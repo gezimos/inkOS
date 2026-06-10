@@ -375,7 +375,8 @@ class AppsRepository(application: Application) {
                 }
                 
                 val privateSpaceUser = cachedPrivateSpaceUser
-                val isUnlocked = privateSpaceUser != null && !profileManager.isPrivateSpaceLocked()
+                val isUnlocked = privateSpaceUser != null &&
+                    try { !profileManager.isPrivateSpaceLocked() } catch (_: Exception) { false }
                 _hasPrivateSpace.value = isUnlocked
 
                 val regularApps: MutableList<AppListItem>

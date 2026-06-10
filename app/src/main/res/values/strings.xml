@@ -552,6 +552,7 @@
     <string name="toast_work_profile_paused">Work profile paused</string>
     <string name="toast_work_profile_resumed">Work profile resumed</string>
     <string name="toast_work_profile_not_available">Work profile is not available</string>
+    <string name="toast_work_profile_default_home_screen">inkOS needs to be the default home screen to toggle the work profile.</string>
 
     <!-- Hub -->
     <string name="hub_all">All</string>

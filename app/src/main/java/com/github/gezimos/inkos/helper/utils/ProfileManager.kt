@@ -62,11 +62,16 @@ class ProfileManager(private val context: Context) {
         return userManager.isQuietModeEnabled(privateSpaceUser)
     }
 
-    private fun lockPrivateSpace(lock: Boolean) {
-        if (!isPrivateSpaceSupported()) return
+    private fun lockPrivateSpace(lock: Boolean): Boolean {
+        if (!isPrivateSpaceSupported()) return false
         val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
-        val privateSpaceUser = getPrivateSpaceUser() ?: return
-        userManager.requestQuietModeEnabled(lock, privateSpaceUser)
+        val privateSpaceUser = getPrivateSpaceUser() ?: return false
+        return try {
+            userManager.requestQuietModeEnabled(lock, privateSpaceUser)
+            true
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     fun togglePrivateSpaceLock(showToast: Boolean, launchSettings: Boolean) {
@@ -77,7 +82,10 @@ class ProfileManager(private val context: Context) {
         }
 
         val wasLocked = isPrivateSpaceLocked()
-        lockPrivateSpace(!wasLocked)
+        if (!lockPrivateSpace(!wasLocked)) {
+            context.showLongToast(context.getString(R.string.toast_private_space_default_home_screen))
+            return
+        }
 
         if (showToast) {
             val msgRes = if (wasLocked) R.string.toast_private_space_unlocked
@@ -131,10 +139,23 @@ class ProfileManager(private val context: Context) {
             }
             return
         }
+        if (!isinkosDefault(context)) {
+            if (showToast) {
+                context.showLongToast(context.getString(R.string.toast_work_profile_default_home_screen))
+            }
+            return
+        }
 
         val wasPaused = isWorkProfilePaused()
         val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
-        userManager.requestQuietModeEnabled(!wasPaused, workUser)
+        try {
+            userManager.requestQuietModeEnabled(!wasPaused, workUser)
+        } catch (_: SecurityException) {
+            if (showToast) {
+                context.showLongToast(context.getString(R.string.toast_work_profile_default_home_screen))
+            }
+            return
+        }
 
         if (showToast) {
             val msgRes = if (wasPaused) R.string.toast_work_profile_resumed
