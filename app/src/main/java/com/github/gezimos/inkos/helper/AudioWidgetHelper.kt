@@ -56,6 +56,7 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         }
     }
     fun initialize(componentName: ComponentName) {
+        cleanup()
         mediaSessionManager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
         setupActiveSessionsListener(componentName)
     }
