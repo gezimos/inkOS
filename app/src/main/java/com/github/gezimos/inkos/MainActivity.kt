@@ -580,6 +580,13 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 } catch (_: Exception) {}
+
+                try {
+                    if (!com.github.gezimos.inkos.services.NotificationService.isConnected) {
+                        com.github.gezimos.inkos.services.NotificationService
+                            .requestRebindThrottled(this)
+                    }
+                } catch (_: Exception) {}
             }
         } catch (_: Exception) {}
 

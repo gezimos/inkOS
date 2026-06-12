@@ -46,6 +46,12 @@ class NotificationService : NotificationListenerService() {
         com.github.gezimos.inkos.widget.NotificationWidget.requestUpdate(applicationContext)
     }
 
+    override fun onListenerDisconnected() {
+        instance = null
+        requestRebindThrottled(applicationContext)
+        super.onListenerDisconnected()
+    }
+
     override fun onDestroy() {
         audioWidgetHelper.cleanup()
         instance = null
@@ -110,8 +116,28 @@ class NotificationService : NotificationListenerService() {
         // Instance reference for accessing service methods
         @Volatile
         private var instance: NotificationService? = null
-        
+
         fun getInstance(): NotificationService? = instance
+
+        val isConnected: Boolean get() = instance != null
+
+        @Volatile
+        private var lastRebindRequestMs = 0L
+        private const val REBIND_MIN_INTERVAL_MS = 5_000L
+
+        fun requestRebindThrottled(context: Context) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastRebindRequestMs < REBIND_MIN_INTERVAL_MS) return
+            lastRebindRequestMs = now
+            try {
+                val component = ComponentName(
+                    context.applicationContext, NotificationService::class.java
+                )
+                NotificationListenerService.requestRebind(component)
+            } catch (e: Exception) {
+                android.util.Log.w("NotificationService", "requestRebind failed", e)
+            }
+        }
         
         /**
          * Send the conversation intent directly using the notification's PendingIntent.
