@@ -133,7 +133,7 @@ You can download the apk directly on the Release section on the rightside of git
 | `PACKAGE_USAGE_STATS` | Recent/most-used apps (Recents screen) |
 | `READ_CONTACTS` | Contact search in app drawer |
 | `READ_CALENDAR` | Calendar events widget |
-| `READ_MEDIA_IMAGES` | Wallpaper selection |
+| `READ_CALL_LOG` | Missed-call badge for the Mudita Phone app (Mudita Kompakt only) |
 | `READ_MEDIA_AUDIO` | Music search in app drawer |
 | `READ_EXTERNAL_STORAGE` | Media access (Android 12 and below) |
 | `BIND_APPWIDGET` | Embed Android widgets on home screen |

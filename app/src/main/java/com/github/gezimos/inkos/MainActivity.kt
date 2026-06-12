@@ -56,6 +56,16 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         }
 
+    // Mudita Kompakt only: missed-call badge for the Mudita Phone app.
+    private val callLogPermissionLauncher: ActivityResultLauncher<String> =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                try {
+                    com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).start()
+                } catch (_: Exception) {}
+            }
+        }
+
     val backupWriteLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -437,6 +447,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Mudita Kompakt only: the Mudita Phone app posts no notifications, so read
+        // the call log directly for a missed-call badge. Request the permission once.
+        if (com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) {
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.READ_CALL_LOG
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                try { callLogPermissionLauncher.launch(android.Manifest.permission.READ_CALL_LOG) } catch (_: Exception) {}
+            }
+        }
+
         // --- Centralized insets listener ---
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             if (EinkHelper.isMuditaKompakt()) {
@@ -588,6 +609,10 @@ class MainActivity : AppCompatActivity() {
                     }
                 } catch (_: Exception) {}
             }
+
+            try {
+                com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).start()
+            } catch (_: Exception) {}
         } catch (_: Exception) {}
 
         if (prefs.showNavigationBar) {
@@ -630,6 +655,9 @@ class MainActivity : AppCompatActivity() {
         try {
             wasInBackground = true
                 EditModeHelper.exitEditMode()
+        } catch (_: Exception) {}
+        try {
+            com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).stop()
         } catch (_: Exception) {}
     }
 
