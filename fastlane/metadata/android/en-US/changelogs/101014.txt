@@ -1,0 +1,8 @@
+v0.7
+- Notifications now auto-recover when the system disconnects the listener (e.g. HiBreak)
+- Phone/missed-call notifications now surfaced on Mudita Kompakt
+- Bottom widgets (Shortcuts, Media, Events) are now D-pad/keypad navigable with left/right
+- Left/right no longer trigger swipe gestures while a widget is focused
+- Media selection highlight now matches the chosen icon shape (pill/rounded/square)
+- Events calendar icon stays visible when focused
+- Fixed crash toggling the work profile when inkOS isn't the default launcher

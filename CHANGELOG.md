@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.7 - June 2026
+
+### D-pad / Keypad Navigation
+- **Bottom widgets are now keyboard navigable.** On devices with a D-pad or keypad you can move through the bottom widgets: Shortcuts (left/right selects between the two icons), Media (left/right moves across the playback buttons), and Events (left/right steps through upcoming events). Press center to activate the focused item.
+- **No more swipe gesture conflict.** While a widget is focused, left/right move within the widget instead of triggering your home swipe gestures.
+- **Focus rendering fixes.** The Events calendar icon stays visible when focused, the focus highlight padding is balanced, and the Media widget's selection highlight now matches your chosen icon shape (pill, rounded, or square) instead of always being a circle.
+
+### Notifications
+- **Notifications recover after the listener is disconnected.** On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.
+- **Phone notifications on Mudita Kompakt.** Added a dialer helper that surfaces missed-call and phone notifications on the Mudita Kompakt, which does not post them normally.
+
+### Fixes
+- **Work profile toggle no longer crashes.** Toggling the work profile or private space while inkOS was not the default launcher could crash the app. It now shows a prompt to set inkOS as the default home screen instead.
+
 ## v0.6 - June 2026
 
 ### Fixes

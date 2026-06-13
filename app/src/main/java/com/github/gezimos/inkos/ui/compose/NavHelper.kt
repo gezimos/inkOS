@@ -101,6 +101,12 @@ object NavHelper {
         // Multi-zone navigation parameters
         focusZone: MutableState<FocusZone>? = null,
         selectedMediaButton: MutableState<Int>? = null,
+        selectedShortcutButton: MutableState<Int>? = null,
+        shortcutBothVisible: Boolean = false,
+        onShortcutActivate: ((Int) -> Unit)? = null,
+        isEventsWidget: Boolean = false,
+        onEventsPrev: (() -> Unit)? = null,
+        onEventsNext: (() -> Unit)? = null,
         showClock: Boolean = false,
         showDate: Boolean = false,
         showMediaWidget: Boolean = false,
@@ -120,7 +126,10 @@ object NavHelper {
                         FocusZone.CLOCK -> onClockClick?.invoke()
                         FocusZone.DATE -> onDateClick?.invoke()
                         FocusZone.MEDIA_WIDGET -> selectedMediaButton?.value?.let { onMediaAction?.invoke(it) }
-                        FocusZone.QUOTE -> onQuoteClick?.invoke()
+                        FocusZone.QUOTE -> {
+                            if (onShortcutActivate != null) onShortcutActivate(selectedShortcutButton?.value ?: 0)
+                            else onQuoteClick?.invoke()
+                        }
                         else -> {}
                     }
                     return true
@@ -192,18 +201,11 @@ object NavHelper {
                             }
                         }
                         FocusZone.MEDIA_WIDGET -> {
-                            // Navigate down through media buttons
-                            if (selectedMediaButton != null) {
-                                if (selectedMediaButton.value < 4) {
-                                    selectedMediaButton.value = selectedMediaButton.value + 1
-                                } else if (showQuote) {
-                                    // Move to quote from last button
-                                    focusZone.value = FocusZone.QUOTE
-                                } else {
-                                    onSwipeDown?.invoke()
-                                }
-                            } else if (showQuote) {
+                            // Buttons are navigated with left/right; down exits the widget
+                            if (showQuote) {
                                 focusZone.value = FocusZone.QUOTE
+                            } else {
+                                onSwipeDown?.invoke()
                             }
                         }
                         FocusZone.QUOTE -> {
@@ -255,12 +257,12 @@ object NavHelper {
                             }
                         }
                         FocusZone.MEDIA_WIDGET -> {
-                            // Navigate up through media buttons
-                            if (selectedMediaButton != null && selectedMediaButton.value > 0) {
-                                selectedMediaButton.value = selectedMediaButton.value - 1
-                            } else if (appsOnPageSize > 0) {
+                            // Buttons are navigated with left/right; up exits the widget
+                            if (appsOnPageSize > 0) {
                                 focusZone.value = FocusZone.APPS
                                 selectedIndex.value = appsOnPageSize - 1
+                            } else {
+                                onSwipeUp?.invoke()
                             }
                         }
                         FocusZone.QUOTE -> {
@@ -288,15 +290,37 @@ object NavHelper {
             }
             Key.DirectionLeft -> {
                 dpadMode.value = true
-                if (!disableSwipeGestures) {
-                    try { onSwipeLeft?.invoke() } catch (_: Exception) {}
+                when {
+                    focusZone?.value == FocusZone.MEDIA_WIDGET && selectedMediaButton != null -> {
+                        if (selectedMediaButton.value > 0) selectedMediaButton.value = selectedMediaButton.value - 1
+                    }
+                    focusZone?.value == FocusZone.QUOTE && shortcutBothVisible -> {
+                        selectedShortcutButton?.value = 0
+                    }
+                    focusZone?.value == FocusZone.QUOTE && isEventsWidget -> {
+                        onEventsPrev?.invoke()
+                    }
+                    !disableSwipeGestures -> {
+                        try { onSwipeLeft?.invoke() } catch (_: Exception) {}
+                    }
                 }
                 true
             }
             Key.DirectionRight -> {
                 dpadMode.value = true
-                if (!disableSwipeGestures) {
-                    try { onSwipeRight?.invoke() } catch (_: Exception) {}
+                when {
+                    focusZone?.value == FocusZone.MEDIA_WIDGET && selectedMediaButton != null -> {
+                        if (selectedMediaButton.value < 4) selectedMediaButton.value = selectedMediaButton.value + 1
+                    }
+                    focusZone?.value == FocusZone.QUOTE && shortcutBothVisible -> {
+                        selectedShortcutButton?.value = 1
+                    }
+                    focusZone?.value == FocusZone.QUOTE && isEventsWidget -> {
+                        onEventsNext?.invoke()
+                    }
+                    !disableSwipeGestures -> {
+                        try { onSwipeRight?.invoke() } catch (_: Exception) {}
+                    }
                 }
                 true
             }

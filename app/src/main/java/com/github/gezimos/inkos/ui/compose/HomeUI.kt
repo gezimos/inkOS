@@ -169,6 +169,7 @@ fun HomeUI(
     onBottomWidgetHeightChanged: (Int) -> Unit = {},
     focusZone: FocusZone? = null,
     selectedMediaButton: Int? = null,
+    selectedShortcutButton: Int? = null,
     showEditMode: Boolean = false,
     navBarPaddingDp: Dp = 0.dp,
     isPreview: Boolean = false
@@ -444,6 +445,7 @@ fun HomeUI(
                         onBottomWidgetClick = callbacks.onBottomWidgetClick,
                         isEditMode = showEditMode,
                         isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
+                        selectedIndex = selectedShortcutButton,
                         showTextIslands = state.textIslands
                     )
                 }
@@ -1685,7 +1687,7 @@ private fun HomeHeader(
                                         isClockFocused -> highlightColor
                                         else -> islandBackgroundColor
                                     }
-                                    Modifier.background(bgColor, bgShape).padding(horizontal = 8.dp, vertical = 4.dp)
+                                    Modifier.background(bgColor, bgShape).padding(8.dp)
                                 } else {
                                     Modifier
                                 }
@@ -2472,8 +2474,7 @@ private fun EventsBlock(
         Box(
             modifier = Modifier
                 .size(iconButtonSize)
-                .background(Theme.colors.background, buttonShape)
-                .border(1.5.dp, textColor, buttonShape)
+                .then(if (isFocused || showTextIslands) Modifier.border(1.5.dp, textColor, buttonShape) else Modifier.background(Theme.colors.background, buttonShape).border(1.5.dp, textColor, buttonShape))
                 .clip(buttonShape)
                 .then(if (isEditMode) Modifier else Modifier.clickableNoRipple(callbacks.onEventsCalendarClick)),
             contentAlignment = Alignment.Center
@@ -2566,7 +2567,7 @@ private fun EventsBlock(
                         isFocused -> highlightColor
                         else -> islandBackgroundColor
                     }
-                    Modifier.background(bgColor, bgShape).padding(horizontal = 8.dp, vertical = 4.dp)
+                    Modifier.background(bgColor, bgShape).padding(8.dp)
                 } else {
                     Modifier
                 }
@@ -2745,19 +2746,27 @@ private fun ShortcutsBlock(
     onBottomWidgetClick: () -> Unit,
     isEditMode: Boolean = false,
     isFocused: Boolean = false,
+    selectedIndex: Int? = null,
     showTextIslands: Boolean = false
 ) {
+    // Per-button focus: in D-pad mode only the selected icon is highlighted.
+    // When selectedIndex is null (touch / edit mode) both fall back to the shared isFocused.
+    val leftFocused = isFocused && (selectedIndex == null || selectedIndex == 0)
+    val rightFocused = isFocused && (selectedIndex == null || selectedIndex == 1)
+    val backgroundColor = Theme.colors.background
     val highlightColor = Theme.colors.text
-    val islandBackgroundColor = if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text
-    val islandTextColor = if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background
-    val focusBackgroundColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background) else highlightColor
-    val focusTextColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text) else Theme.colors.background
-    val iconColor = when {
-        isFocused && showTextIslands -> focusTextColor
-        isFocused -> Theme.colors.background
+    val islandBackgroundColor = if (state.textIslandsInverted) backgroundColor else Theme.colors.text
+    val islandTextColor = if (state.textIslandsInverted) Theme.colors.text else backgroundColor
+    val focusBackgroundColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.text else backgroundColor) else highlightColor
+    val focusTextColor = if (showTextIslands) (if (state.textIslandsInverted) backgroundColor else Theme.colors.text) else backgroundColor
+    fun iconColorFor(focused: Boolean) = when {
+        focused && showTextIslands -> focusTextColor
+        focused -> backgroundColor
         showTextIslands -> islandTextColor
         else -> Color(state.textColor)
     }
+    val leftIconColor = iconColorFor(leftFocused)
+    val rightIconColor = iconColorFor(rightFocused)
     val iconButtonSize = (state.quoteSize * 1.5f).dp
     val buttonShape = remember(state.textIslandsShape, iconButtonSize) {
         ShapeHelper.getRoundedCornerShape(
@@ -2769,16 +2778,18 @@ private fun ShortcutsBlock(
     val showLeft = state.shortcutLeftIcon != Constants.ShortcutIcon.Disabled
     val showRight = state.shortcutRightIcon != Constants.ShortcutIcon.Disabled
 
-    val islandBgModifier = if (isFocused || showTextIslands) {
+    fun islandBgModifierFor(focused: Boolean) = if (focused || showTextIslands) {
         val bgColor = when {
-            isFocused && showTextIslands -> focusBackgroundColor
-            isFocused -> highlightColor
+            focused && showTextIslands -> focusBackgroundColor
+            focused -> highlightColor
             else -> islandBackgroundColor
         }
         Modifier.background(bgColor, buttonShape).padding(4.dp)
     } else {
         Modifier
     }
+    val leftBgModifier = islandBgModifierFor(leftFocused)
+    val rightBgModifier = islandBgModifierFor(rightFocused)
 
     Row(
         modifier = Modifier
@@ -2797,9 +2808,9 @@ private fun ShortcutsBlock(
             Box(
                 modifier = Modifier
                     .graphicsLayer(alpha = if (isEditMode && !showLeft) 0.5f else 1f)
-                    .then(islandBgModifier)
+                    .then(leftBgModifier)
                     .size(iconButtonSize)
-                    .then(if (state.shortcutHideOutline) Modifier else if (isFocused || showTextIslands) Modifier.border(1.5.dp, iconColor, buttonShape) else Modifier.background(Theme.colors.background, buttonShape).border(1.5.dp, iconColor, buttonShape))
+                    .then(if (state.shortcutHideOutline) Modifier else if (leftFocused || showTextIslands) Modifier.border(1.5.dp, leftIconColor, buttonShape) else Modifier.background(Theme.colors.background, buttonShape).border(1.5.dp, leftIconColor, buttonShape))
                     .clip(buttonShape)
                     .then(if (isEditMode) Modifier else Modifier.clickableNoRipple(onLeftClick)),
                 contentAlignment = Alignment.Center
@@ -2807,7 +2818,7 @@ private fun ShortcutsBlock(
                 Icon(
                     imageVector = if (showLeft) state.shortcutLeftIcon.toImageVector() else Icons.Rounded.Search,
                     contentDescription = stringResource(R.string.cd_left_shortcut),
-                    tint = iconColor,
+                    tint = leftIconColor,
                     modifier = Modifier.size(if (state.shortcutHideOutline) iconButtonSize else iconButtonSize * 0.6f)
                 )
             }
@@ -2853,9 +2864,9 @@ private fun ShortcutsBlock(
             Box(
                 modifier = Modifier
                     .graphicsLayer(alpha = if (isEditMode && !showRight) 0.5f else 1f)
-                    .then(islandBgModifier)
+                    .then(rightBgModifier)
                     .size(iconButtonSize)
-                    .then(if (state.shortcutHideOutline) Modifier else if (isFocused || showTextIslands) Modifier.border(1.5.dp, iconColor, buttonShape) else Modifier.background(Theme.colors.background, buttonShape).border(1.5.dp, iconColor, buttonShape))
+                    .then(if (state.shortcutHideOutline) Modifier else if (rightFocused || showTextIslands) Modifier.border(1.5.dp, rightIconColor, buttonShape) else Modifier.background(Theme.colors.background, buttonShape).border(1.5.dp, rightIconColor, buttonShape))
                     .clip(buttonShape)
                     .then(if (isEditMode) Modifier else Modifier.clickableNoRipple(onRightClick)),
                 contentAlignment = Alignment.Center
@@ -2863,7 +2874,7 @@ private fun ShortcutsBlock(
                 Icon(
                     imageVector = if (showRight) state.shortcutRightIcon.toImageVector() else Icons.Rounded.Search,
                     contentDescription = stringResource(R.string.cd_right_shortcut),
-                    tint = iconColor,
+                    tint = rightIconColor,
                     modifier = Modifier.size(if (state.shortcutHideOutline) iconButtonSize else iconButtonSize * 0.6f)
                 )
             }
@@ -3156,7 +3167,12 @@ private fun HomeMediaWidget(
                 .align(Alignment.CenterVertically)
                 .drawBehind {
                     if (selectedButtonIndex == 0) {
-                        if (showTextIslands) {
+                        if (textIslandsShape == 0) {
+                            drawCircle(
+                                color = highlightColor,
+                                radius = size.minDimension / 2f + 4.dp.toPx()
+                            )
+                        } else {
                             val corner = ShapeHelper.getCornerRadius(
                                 textIslandsShape = textIslandsShape,
                                 height = 36.dp.toPx(),
@@ -3167,12 +3183,6 @@ private fun HomeMediaWidget(
                                 size = Size(36.dp.toPx() + 8.dp.toPx(), 36.dp.toPx() + 8.dp.toPx()),
                                 cornerRadius = corner,
                                 topLeft = Offset(-4.dp.toPx(), -4.dp.toPx())
-                            )
-                        } else {
-                            // Use circle when text islands disabled
-                            drawCircle(
-                                color = highlightColor,
-                                radius = size.minDimension / 2f + 4.dp.toPx()
                             )
                         }
                     }
@@ -3473,7 +3483,12 @@ private fun MediaButton(
                 .size(size)
                 .drawBehind {
                     if (isSelected) {
-                        if (showTextIslands) {
+                        if (textIslandsShape == 0) {
+                            drawCircle(
+                                color = highlightColor,
+                                radius = size.toPx() / 2f + 4.dp.toPx()
+                            )
+                        } else {
                             val corner = ShapeHelper.getCornerRadius(
                                 textIslandsShape = textIslandsShape,
                                 height = size.toPx(),
@@ -3484,12 +3499,6 @@ private fun MediaButton(
                                 size = Size(size.toPx() + 8.dp.toPx(), size.toPx() + 8.dp.toPx()),
                                 cornerRadius = corner,
                                 topLeft = Offset(-4.dp.toPx(), -4.dp.toPx())
-                            )
-                        } else {
-                            // Use circle when text islands disabled
-                            drawCircle(
-                                color = highlightColor,
-                                radius = size.toPx() / 2f + 4.dp.toPx()
                             )
                         }
                     }
@@ -3510,10 +3519,24 @@ private fun MediaButton(
                 .size(size)
                 .drawBehind {
                     if (isSelected) {
-                        drawCircle(
-                            color = highlightColor,
-                            radius = size.toPx() / 2f + 4.dp.toPx()
-                        )
+                        if (textIslandsShape == 0) {
+                            drawCircle(
+                                color = highlightColor,
+                                radius = size.toPx() / 2f + 4.dp.toPx()
+                            )
+                        } else {
+                            val corner = ShapeHelper.getCornerRadius(
+                                textIslandsShape = textIslandsShape,
+                                height = size.toPx(),
+                                density = density
+                            )
+                            drawRoundRect(
+                                color = highlightColor,
+                                size = Size(size.toPx() + 8.dp.toPx(), size.toPx() + 8.dp.toPx()),
+                                cornerRadius = corner,
+                                topLeft = Offset(-4.dp.toPx(), -4.dp.toPx())
+                            )
+                        }
                     }
                 }
         ) {

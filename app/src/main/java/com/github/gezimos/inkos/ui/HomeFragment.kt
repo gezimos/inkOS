@@ -118,6 +118,10 @@ class HomeFragmentCompose : Fragment() {
     }
     private var vibrator: Vibrator? = null
 
+    // D-pad on a widget that owns left/right (shortcuts, media, events): Activity passes left/right to NavHelper
+    @Volatile
+    private var dpadZoneConsumesLeftRight: Boolean = false
+
     // Widget picker launcher
     var pendingWidgetId: Int = -1
     private lateinit var widgetPickerLauncher: ActivityResultLauncher<Intent>
@@ -266,6 +270,7 @@ class HomeFragmentCompose : Fragment() {
                     // Multi-zone focus navigation state
                     val focusZone = remember { mutableStateOf(com.github.gezimos.inkos.ui.compose.FocusZone.APPS) }
                     val selectedMediaButton = remember { mutableStateOf(0) }
+                    val selectedShortcutButton = remember { mutableStateOf(0) } // 0 = left, 1 = right
 
                     
                     // Observe edit mode state changes
@@ -329,6 +334,12 @@ class HomeFragmentCompose : Fragment() {
                         selectedIndex.value = selectedIndex.value.coerceIn(0, maxOf(appsOnPage.size - 1, 0))
                     }
                     
+        val isShortcutsWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Shortcuts.value
+        val shortcutLeftVisible = fullRenderState.shortcutLeftIcon != Constants.ShortcutIcon.Disabled
+        val shortcutRightVisible = fullRenderState.shortcutRightIcon != Constants.ShortcutIcon.Disabled
+        val shortcutBothVisible = isShortcutsWidget && shortcutLeftVisible && shortcutRightVisible
+        val isEventsWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Events.value
+
         LaunchedEffect(focusZone.value) {
             if (focusZone.value != com.github.gezimos.inkos.ui.compose.FocusZone.APPS) {
                 selectedIndex.value = -1
@@ -338,6 +349,17 @@ class HomeFragmentCompose : Fragment() {
             if (focusZone.value != com.github.gezimos.inkos.ui.compose.FocusZone.MEDIA_WIDGET) {
                 selectedMediaButton.value = 0
             }
+            if (focusZone.value == com.github.gezimos.inkos.ui.compose.FocusZone.QUOTE) {
+                selectedShortcutButton.value = if (shortcutLeftVisible) 0 else 1
+            }
+        }
+
+        LaunchedEffect(focusZone.value, dpadMode.value, shortcutBothVisible, isEventsWidget) {
+            val z = focusZone.value
+            dpadZoneConsumesLeftRight = dpadMode.value && (
+                z == com.github.gezimos.inkos.ui.compose.FocusZone.MEDIA_WIDGET ||
+                (z == com.github.gezimos.inkos.ui.compose.FocusZone.QUOTE && (shortcutBothVisible || isEventsWidget))
+            )
         }
         
                     Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()
@@ -383,6 +405,14 @@ class HomeFragmentCompose : Fragment() {
                                     // Multi-zone parameters
                                     focusZone = focusZone,
                                     selectedMediaButton = selectedMediaButton,
+                                    selectedShortcutButton = selectedShortcutButton,
+                                    shortcutBothVisible = shortcutBothVisible,
+                                    onShortcutActivate = if (isShortcutsWidget) {
+                                        { index -> if (index == 1) activateShortcutRight() else activateShortcutLeft() }
+                                    } else null,
+                                    isEventsWidget = isEventsWidget,
+                                    onEventsPrev = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex - 1) },
+                                    onEventsNext = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex + 1) },
                                     showClock = fullRenderState.showClock || isEditMode,
                                     showDate = fullRenderState.showDate || isEditMode,
                                     showMediaWidget = (fullRenderState.showMediaWidget && fullRenderState.mediaInfo != null) || (isEditMode && fullRenderState.showMediaWidget),
@@ -468,6 +498,7 @@ class HomeFragmentCompose : Fragment() {
                             onDpadActivatedHandled = { id -> if (dpadActivatedAppId.value == id) dpadActivatedAppId.value = null },
                             focusZone = focusZone.value,
                             selectedMediaButton = selectedMediaButton.value,
+                            selectedShortcutButton = selectedShortcutButton.value,
                             showEditMode = isEditMode,
                             callbacks = HomeUiCallbacks(
                                 onAppClick = { handleHomeAppClick(it) },
@@ -484,20 +515,8 @@ class HomeFragmentCompose : Fragment() {
                                 onEventsNextClick = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex + 1) },
                                 onEventsFirstClick = { viewModel.setEventsIndex(0) },
                                 onEventsLastClick = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsList.size - 1) },
-                                onShortcutLeftClick = {
-                                    val action = viewModel.homeUiState.value.shortcutLeftAction
-                                    val app = prefs.appShortcutLeft
-                                    GestureHelper.executeAction(requireContext(), this@HomeFragmentCompose, viewModel, action, app)
-                                },
-                                onShortcutRightClick = {
-                                    val action = viewModel.homeUiState.value.shortcutRightAction
-                                    val app = prefs.appShortcutRight
-                                    if (action == Constants.Action.OpenApp && app.activityPackage.isEmpty()) {
-                                        requireContext().openCameraApp()
-                                    } else {
-                                        GestureHelper.executeAction(requireContext(), this@HomeFragmentCompose, viewModel, action, app)
-                                    }
-                                },
+                                onShortcutLeftClick = { activateShortcutLeft() },
+                                onShortcutRightClick = { activateShortcutRight() },
                                 onMediaAction = { action -> handleMediaAction(action) },
                                 onSwipeLeft = {},
                                 onSwipeRight = {},
@@ -599,6 +618,12 @@ class HomeFragmentCompose : Fragment() {
         act.fragmentKeyHandler = object : com.github.gezimos.inkos.MainActivity.FragmentKeyHandler {
             override fun handleKeyEvent(keyCode: Int, event: KeyEvent): Boolean {
                 try {
+                    // While focused on a widget that owns left/right, let those reach NavHelper
+                    if (dpadZoneConsumesLeftRight &&
+                        (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+                    ) {
+                        return false
+                    }
                     val mapped = KeyMapperHelper.mapHomeKey(prefs, keyCode, event)
                     when (mapped) {
                         KeyMapperHelper.HomeKeyAction.None -> return false
@@ -832,6 +857,22 @@ class HomeFragmentCompose : Fragment() {
                 } catch (_: Exception) {}
             }
             else -> {}
+        }
+    }
+
+    private fun activateShortcutLeft() {
+        val action = viewModel.homeUiState.value.shortcutLeftAction
+        val app = prefs.appShortcutLeft
+        GestureHelper.executeAction(requireContext(), this, viewModel, action, app)
+    }
+
+    private fun activateShortcutRight() {
+        val action = viewModel.homeUiState.value.shortcutRightAction
+        val app = prefs.appShortcutRight
+        if (action == Constants.Action.OpenApp && app.activityPackage.isEmpty()) {
+            requireContext().openCameraApp()
+        } else {
+            GestureHelper.executeAction(requireContext(), this, viewModel, action, app)
         }
     }
 
