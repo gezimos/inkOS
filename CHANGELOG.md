@@ -6,6 +6,8 @@
 - **Bottom widgets are now keyboard navigable.** On devices with a D-pad or keypad you can move through the bottom widgets: Shortcuts (left/right selects between the two icons), Media (left/right moves across the playback buttons), and Events (left/right steps through upcoming events). Press center to activate the focused item.
 - **No more swipe gesture conflict.** While a widget is focused, left/right move within the widget instead of triggering your home swipe gestures.
 - **Focus rendering fixes.** The Events calendar icon stays visible when focused, the focus highlight padding is balanced, and the Media widget's selection highlight now matches your chosen icon shape (pill, rounded, or square) instead of always being a circle.
+- **First Down press selects the first item.** In the app drawer and the home app list, the first D-pad down press no longer skips to the second item; it now highlights the first.
+- **Center opens the selected app.** When navigating the app drawer by D-pad with the keyboard showing, pressing center now opens the highlighted app instead of the first one on screen.
 
 ### Notifications
 - **Notifications recover after the listener is disconnected.** On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.

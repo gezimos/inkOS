@@ -118,6 +118,7 @@ object NavHelper {
         onSwipeUp: (() -> Unit)? = null,
         onSwipeDown: (() -> Unit)? = null
     ): Boolean {
+        val wasDpadMode = dpadMode.value
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
             if (keyEvent.type == KeyEventType.KeyDown && keyEvent.nativeKeyEvent.repeatCount == 0) {
                 dpadMode.value = true
@@ -183,7 +184,9 @@ object NavHelper {
                         }
                         FocusZone.APPS -> {
                             if (appsOnPageSize > 0) {
-                                if (selectedIndex.value < appsOnPageSize - 1) {
+                                if (!wasDpadMode) {
+                                    selectedIndex.value = selectedIndex.value.coerceIn(0, appsOnPageSize - 1)
+                                } else if (selectedIndex.value < appsOnPageSize - 1) {
                                     selectedIndex.value = selectedIndex.value + 1
                                 } else if (currentPage < totalPages - 1) {
                                     adjustPageBy(1)
@@ -414,6 +417,7 @@ object NavHelper {
         onAppClick: (index: Int) -> Unit,
         onAppLongClick: (index: Int) -> Unit,
         onNavigateBack: () -> Unit,
+        isDpadActive: Boolean = false,
         // New parameters for A-Z filter and search
         showAzFilter: Boolean = false,
         azFilterFocused: Boolean = false,
@@ -573,10 +577,10 @@ object NavHelper {
                     val newIndex = (azFilterSelectedIndex + 1).coerceAtMost(azFilterSize - 1)
                     onAzFilterIndexChange?.invoke(newIndex)
                 } else {
-                    // If in search field, move back to app list
-
                     val selected = selectedIndexGetter()
-                    if (selected < displayAppsSize - 1) {
+                    if (!isDpadActive) {
+                        selectedIndexSetter(selected.coerceIn(0, (displayAppsSize - 1).coerceAtLeast(0)))
+                    } else if (selected < displayAppsSize - 1) {
                         selectedIndexSetter(selected + 1)
                     } else if (currentPage < totalPages - 1) {
                         onNextPage()

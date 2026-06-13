@@ -5,4 +5,6 @@ v0.7
 - Left/right no longer trigger swipe gestures while a widget is focused
 - Media selection highlight now matches the chosen icon shape (pill/rounded/square)
 - Events calendar icon stays visible when focused
+- App drawer/home list: first D-pad down now selects the first item, not the second
+- App drawer: center opens the highlighted app instead of the first one on screen
 - Fixed crash toggling the work profile when inkOS isn't the default launcher

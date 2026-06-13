@@ -839,6 +839,7 @@ class AppsFragment : Fragment() {
                                                 }
                                             },
                                             onNavigateBack = { findNavController().popBackStack() },
+                                            isDpadActive = state.isDpadMode,
                                             showAzFilter = appsDrawer.appDrawerAzFilter && !state.showRenameOverlay && !state.isHiddenAppsMode && !state.isEditFavoritesMode && !state.isEditHiddenMode,
                                             azFilterFocused = state.azFilterFocused,
                                             onAzFilterFocusChange = { focused ->
@@ -1161,8 +1162,10 @@ class AppsFragment : Fragment() {
                                 },
                                 onSearchAction = {
                                     try {
-                                        val first = displayApps.firstOrNull()
-                                        if (first != null) handleAppClick(first)
+                                        val target = if (state.isDpadMode && state.selectedItemIndex in displayApps.indices)
+                                            displayApps[state.selectedItemIndex]
+                                        else displayApps.firstOrNull()
+                                        if (target != null) handleAppClick(target)
                                     } catch (_: Exception) {}
                                 },
                                 onInteract = { state.isDpadMode = false },
