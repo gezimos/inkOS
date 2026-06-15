@@ -12,7 +12,9 @@ import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
 import androidx.compose.runtime.LaunchedEffect
@@ -713,6 +715,26 @@ class AppsFragment : Fragment() {
                     }
                 }
 
+                val imeVisible = WindowInsets.ime.getBottom(density) > 0
+                val imeWasVisible = remember { mutableStateOf(false) }
+                LaunchedEffect(imeVisible) {
+                    if (imeVisible) {
+                        imeWasVisible.value = true
+                    } else if (imeWasVisible.value) {
+                        imeWasVisible.value = false
+                        if (state.searchEnabled && !state.showRenameOverlay) {
+                            if (state.searchQuery.text.isNotEmpty()) {
+                                state.searchQuery = androidx.compose.ui.text.input.TextFieldValue("")
+                                setCurrentPageSafe(0)
+                            }
+                            state.searchFocused = false
+                            state.isDpadMode = true
+                            state.selectedItemIndex = 0
+                            try { columnFocusRequester.requestFocus() } catch (_: Exception) {}
+                        }
+                    }
+                }
+
                 LaunchedEffect(Unit) {
                     try {
                         columnFocusRequester.requestFocus()
@@ -749,15 +771,15 @@ class AppsFragment : Fragment() {
                                             setCurrentPageSafe(0)
                                             return@onPreviewKeyEvent true
                                         }
-                                        if (state.searchEnabled && state.searchQuery.text.isNotEmpty()) {
-                                            state.searchQuery = androidx.compose.ui.text.input.TextFieldValue("")
-                                            setCurrentPageSafe(0)
-                                            return@onPreviewKeyEvent true
-                                        }
-                                        if (state.searchFocused) {
+                                        if (state.searchFocused || (state.searchEnabled && state.searchQuery.text.isNotEmpty())) {
+                                            if (state.searchQuery.text.isNotEmpty()) {
+                                                state.searchQuery = androidx.compose.ui.text.input.TextFieldValue("")
+                                                setCurrentPageSafe(0)
+                                            }
                                             state.searchFocused = false
                                             state.isDpadMode = true
                                             state.selectedItemIndex = 0
+                                            try { keyboardController?.hide() } catch (_: Exception) {}
                                             columnFocusRequester.requestFocus()
                                             return@onPreviewKeyEvent true
                                         }

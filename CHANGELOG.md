@@ -8,6 +8,7 @@
 - **Focus rendering fixes.** The Events calendar icon stays visible when focused, the focus highlight padding is balanced, and the Media widget's selection highlight now matches your chosen icon shape (pill, rounded, or square) instead of always being a circle.
 - **First Down press selects the first item.** In the app drawer and the home app list, the first D-pad down press no longer skips to the second item; it now highlights the first.
 - **Center opens the selected app.** When navigating the app drawer by D-pad with the keyboard showing, pressing center now opens the highlighted app instead of the first one on screen.
+- **Exit app drawer search in one back press.** Leaving search used to take several back presses (dismiss keyboard, clear query, unfocus, then close). Now a single back press fully exits search (clears the query, hides the keyboard, and removes focus), and a second back press closes the drawer.
 
 ### Notifications
 - **Notifications recover after the listener is disconnected.** On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.

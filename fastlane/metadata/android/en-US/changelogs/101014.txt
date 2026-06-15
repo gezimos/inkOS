@@ -7,4 +7,5 @@ v0.7
 - Events calendar icon stays visible when focused
 - App drawer/home list: first D-pad down now selects the first item, not the second
 - App drawer: center opens the highlighted app instead of the first one on screen
+- App drawer search now exits in one back press (clears query, hides keyboard, unfocuses); a second back closes the drawer
 - Fixed crash toggling the work profile when inkOS isn't the default launcher
