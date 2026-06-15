@@ -133,6 +133,7 @@ data class HomeUiState(
     val settingsLocked: Boolean = false,
     val longPressAppInfoEnabled: Boolean = false,
     val homeReset: Boolean = false,
+    val bottomSwipeDeadzone: Boolean = false,
     val extendHomeAppsArea: Boolean = false,
     val bottomWidgetType: String = "quote",
     val shortcutLeftIcon: Constants.ShortcutIcon = Constants.ShortcutIcon.Search,
@@ -478,6 +479,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         settingsLocked = prefs.settingsLocked,
         longPressAppInfoEnabled = prefs.longPressAppInfoEnabled,
         homeReset = prefs.homeReset,
+        bottomSwipeDeadzone = prefs.bottomSwipeDeadzone,
         extendHomeAppsArea = prefs.extendHomeAppsArea,
         // Bottom widget + Android AppWidget hosting
         bottomWidgetType = prefs.bottomWidgetType,
@@ -2111,6 +2113,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setHomeReset(enabled: Boolean) {
         prefs.homeReset = enabled
         _homeUiState.value = _homeUiState.value.copy(homeReset = enabled)
+    }
+
+    fun setBottomSwipeDeadzone(enabled: Boolean) {
+        prefs.bottomSwipeDeadzone = enabled
+        _homeUiState.value = _homeUiState.value.copy(bottomSwipeDeadzone = enabled)
     }
 
     fun setExtendHomeAppsArea(enabled: Boolean) {

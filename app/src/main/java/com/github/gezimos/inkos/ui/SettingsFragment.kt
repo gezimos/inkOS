@@ -2054,6 +2054,9 @@ class SettingsFragment : Fragment() {
             SettingsSwitch(text = stringResource(R.string.edge_swipe_back), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_edge_swipe),
                 defaultState = uiState.edgeSwipeBackEnabled, onCheckedChange = { viewModel.setEdgeSwipeBackEnabled(it) })
+            SettingsSwitch(text = stringResource(R.string.bottom_swipe_deadzone), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_bottom_swipe_deadzone),
+                defaultState = uiState.bottomSwipeDeadzone, onCheckedChange = { viewModel.setBottomSwipeDeadzone(it) })
             Spacer(modifier = Modifier.height(24.dp))
         }
     }

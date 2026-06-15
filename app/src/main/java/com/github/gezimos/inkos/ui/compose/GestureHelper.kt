@@ -349,7 +349,8 @@ fun Modifier.gestureHelper(
     onVerticalPageMove: ((deltaPages: Int) -> Unit)? = null,
     onAnyTouch: (() -> Unit)? = null,
     scrollPageMoveMultiplier: Float = 3.0f,
-    useShortSwipeForActions: Boolean = false
+    useShortSwipeForActions: Boolean = false,
+    bottomDeadzonePx: Int = 0
 ): Modifier {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -367,6 +368,8 @@ fun Modifier.gestureHelper(
     val currentOnLongSwipeDown = androidx.compose.runtime.rememberUpdatedState(onLongSwipeDown)
     val currentOnVerticalPageMove = androidx.compose.runtime.rememberUpdatedState(onVerticalPageMove)
     val currentUseShortSwipeForActions = androidx.compose.runtime.rememberUpdatedState(useShortSwipeForActions)
+    val currentBottomDeadzonePx = androidx.compose.runtime.rememberUpdatedState(bottomDeadzonePx)
+    val containerHeightPx = remember { androidx.compose.runtime.mutableStateOf(0) }
 
     val currentPageMoveThresholdPx = androidx.compose.runtime.rememberUpdatedState(
         (thresholdPx * shortSwipeRatio * scrollPageMoveMultiplier).toInt().coerceAtLeast(8)
@@ -394,6 +397,9 @@ fun Modifier.gestureHelper(
                 val callback = currentOnVerticalPageMove.value ?: return false
 
                 if (currentOnSwipeUp.value != null || currentOnSwipeDown.value != null) return false
+
+                val dz = currentBottomDeadzonePx.value
+                if (dz > 0 && e1.y >= containerHeightPx.value - dz) return false
 
                 val totalDiffX = e2.x - e1.x
                 val totalDiffY = e2.y - e1.y
@@ -509,7 +515,9 @@ fun Modifier.gestureHelper(
                                 val now = System.currentTimeMillis()
 
                                 val callback = currentOnVerticalPageMove.value
-                                if (callback != null && now - lastPageMove.value >= pageMoveCooldownMs) {
+                                val dz = currentBottomDeadzonePx.value
+                                val startedInDeadzone = dz > 0 && event1.y >= containerHeightPx.value - dz
+                                if (callback != null && !startedInDeadzone && now - lastPageMove.value >= pageMoveCooldownMs) {
                                     try {
                                         callback(deltaPages)
                                         lastPageMove.value = now
@@ -529,6 +537,7 @@ fun Modifier.gestureHelper(
 
     return this.pointerInput(Unit) {
         awaitEachGesture {
+            containerHeightPx.value = size.height
             val down = awaitFirstDown(requireUnconsumed = false)
             var motionEvent = MotionEvent.obtain(
                 down.uptimeMillis,

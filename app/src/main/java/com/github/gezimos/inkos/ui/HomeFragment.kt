@@ -362,6 +362,11 @@ class HomeFragmentCompose : Fragment() {
             )
         }
         
+                    val gestureDensity = LocalDensity.current
+                    val bottomDeadzonePx = if (prefs.bottomSwipeDeadzone) {
+                        with(gestureDensity) { 48.dp.roundToPx() }
+                    } else 0
+
                     Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()
                         .focusRequester(focusRequester)
                         .focusable()
@@ -477,7 +482,8 @@ class HomeFragmentCompose : Fragment() {
                                 dpadMode.value = false
                                 focusZone.value = com.github.gezimos.inkos.ui.compose.FocusZone.APPS
                             } catch (_: Exception) {} },
-                            useShortSwipeForActions = fullRenderState.totalPages <= 1
+                            useShortSwipeForActions = fullRenderState.totalPages <= 1,
+                            bottomDeadzonePx = bottomDeadzonePx
                         )
                         .pointerInput(Unit) {
                             detectTransformGestures { _, _, zoom, _ ->

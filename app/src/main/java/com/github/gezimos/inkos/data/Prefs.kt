@@ -25,6 +25,7 @@ private const val HOME_PAGES_NUM = "HOME_PAGES_NUM"
 private const val HOME_PAGES_PAGER = "HOME_PAGES_PAGER"
 
 private const val HOME_PAGE_RESET = "HOME_PAGE_RESET"
+private const val BOTTOM_SWIPE_DEADZONE = "BOTTOM_SWIPE_DEADZONE"
 private const val HOME_CLICK_AREA = "HOME_CLICK_AREA"
 private const val STATUS_BAR = "STATUS_BAR"
 private const val NAVIGATION_BAR = "NAVIGATION_BAR"
@@ -851,6 +852,10 @@ class Prefs(val context: Context) {
     var homeReset: Boolean
         get() = prefs.getBoolean(HOME_PAGE_RESET, true)
         set(value) = prefs.edit { putBoolean(HOME_PAGE_RESET, value) }
+
+    var bottomSwipeDeadzone: Boolean
+        get() = prefs.getBoolean(BOTTOM_SWIPE_DEADZONE, false)
+        set(value) = prefs.edit { putBoolean(BOTTOM_SWIPE_DEADZONE, value) }
 
     var homeAppsNum: Int
         get() = prefs.getInt(HOME_APPS_NUM, 12)

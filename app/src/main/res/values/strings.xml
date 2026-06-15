@@ -133,6 +133,7 @@
     <string name="pages_on_home_screen">Number of Pages</string>
     <string name="enable_home_pager">Enable Page Indicator</string>
     <string name="home_page_reset">Home Page Reset</string>
+    <string name="bottom_swipe_deadzone">Bottom Swipe Deadzone</string>
     <string name="lock_home_apps">Lock Home Apps</string>
     <string name="lock_settings">Lock Settings</string>
     <string name="longpress_app_info">Long Press for App Info</string>
@@ -702,6 +703,7 @@
     <string name="desc_home_pages_num">Number of pages in home</string>
     <string name="desc_page_indicator">Show page indicator dots</string>
     <string name="desc_page_reset">Always returns to 1st page</string>
+    <string name="desc_bottom_swipe_deadzone">Ignores page swipes near bottom edge</string>
     <string name="desc_home_alignment">Align home apps</string>
     <string name="desc_show_clock">Show clock on home</string>
     <string name="desc_clock_format">Choose 12h, 24h, or system</string>
