@@ -83,7 +83,7 @@ class CrashReportActivity : AppCompatActivity() {
 
         val emailSender = SimpleEmailSender()
         val crashReportContent = getString(R.string.acra_mail_body)
-        val subject = String.format("Crash Report %s - %s", pkgName, pkgVersion)
+        val subject = getString(R.string.acra_email_subject, pkgName, pkgVersion)
         val recipient = getString(R.string.acra_email)
 
         emailSender.sendCrashReport(context, crashReportContent, crashFileUris, subject, recipient)

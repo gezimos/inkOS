@@ -218,7 +218,7 @@ class Prefs(val context: Context) {
         }
 
     var quoteText: String
-        get() = prefs.getString(QUOTE_TEXT, "Stay inspired") ?: "Stay inspired"
+        get() = prefs.getString(QUOTE_TEXT, context.getString(R.string.default_quote_text)) ?: context.getString(R.string.default_quote_text)
         set(value) = prefs.edit { putString(QUOTE_TEXT, value) }
 
     var quoteSize: Int
@@ -1348,7 +1348,7 @@ class Prefs(val context: Context) {
         set(value) = prefs.edit { putInt(LETTERS_TEXT_SIZE, value) }
 
     var lettersTitle: String
-        get() = prefs.getString(LETTERS_TITLE, "Letters") ?: "Letters"
+        get() = prefs.getString(LETTERS_TITLE, context.getString(R.string.shortcut_letters_short)) ?: context.getString(R.string.shortcut_letters_short)
         set(value) = prefs.edit { putString(LETTERS_TITLE, value) }
 
     var lettersTitleFont: Constants.FontFamily

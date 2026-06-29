@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
+import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -34,7 +35,7 @@ class BatteryReceiver(private val onBatteryUpdate: (String, String, Boolean) -> 
         val dateFormat = SimpleDateFormat(datePattern, Locale.getDefault())
         val currentDate = dateFormat.format(Date())
 
-        val newBatteryText = "$batteryLevelInt%"
+        val newBatteryText = context.getString(R.string.battery_level_percent, batteryLevelInt)
 
         onBatteryUpdate(currentDate, newBatteryText, isCharging)
     }

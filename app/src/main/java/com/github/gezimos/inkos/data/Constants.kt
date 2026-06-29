@@ -2,6 +2,7 @@ package com.github.gezimos.inkos.data
 
 import android.content.Context
 import android.graphics.Typeface
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.res.ResourcesCompat
@@ -214,12 +215,12 @@ object Constants {
         PageDots("page_dots")
     }
 
-    enum class NotificationIndicator(val symbol: String, val label: String, val isSuperscript: Boolean) {
-        Asterisk("*", "Asterisk", true),
-        FilledCircle("●", "Filled Circle", false),
-        OutlineCircle("○", "Outline Circle", false),
-        FilledDiamond("◆", "Filled Diamond", false),
-        FilledSquare("■", "Filled Square", false);
+    enum class NotificationIndicator(val symbol: String, @get:StringRes val labelRes: Int, val isSuperscript: Boolean) {
+        Asterisk("*", R.string.indicator_asterisk, true),
+        FilledCircle("●", R.string.indicator_filled_circle, false),
+        OutlineCircle("○", R.string.indicator_outline_circle, false),
+        FilledDiamond("◆", R.string.indicator_filled_diamond, false),
+        FilledSquare("■", R.string.indicator_filled_square, false);
 
         companion object {
             fun fromOrdinal(value: Int): NotificationIndicator =
@@ -297,10 +298,10 @@ object Constants {
                 ToggleWorkProfile -> context.getString(R.string.work_profile)
                 RestartApp -> context.getString(R.string.restart_launcher)
                 OpenLettersScreen -> context.getString(R.string.letters_screen_title)
-                OpenRecentsScreen -> "Recents"
+                OpenRecentsScreen -> context.getString(R.string.option_recents)
                 OpenSimpleTray -> context.getString(R.string.simple_tray_title)
                 OpenHub -> context.getString(R.string.shortcut_hub_short)
-                OpenSettings -> "Settings"
+                OpenSettings -> context.getString(R.string.settings_entry_settings)
                 OpenAppDrawer -> context.getString(R.string.app_drawer)
                 EinkRefresh -> context.getString(R.string.eink_refresh)
                 ExitLauncher -> context.getString(R.string.settings_exit_inkos_title)
@@ -308,8 +309,8 @@ object Constants {
                 ShowRecents -> context.getString(R.string.show_recents)
                 OpenQuickSettings -> context.getString(R.string.quick_settings)
                 OpenPowerDialog -> context.getString(R.string.power_dialog)
-                Brightness -> "Brightness" // Temporary string, add to strings.xml later
-                Search -> "Search"
+                Brightness -> context.getString(R.string.brightness)
+                Search -> context.getString(R.string.search)
                 Disabled -> context.getString(R.string.disabled)
             }
         }
@@ -322,10 +323,10 @@ object Constants {
                 ToggleWorkProfile -> stringResource(R.string.work_profile)
                 RestartApp -> stringResource(R.string.restart_launcher)
                 OpenLettersScreen -> stringResource(R.string.letters_screen_title)
-                OpenRecentsScreen -> "Recents"
+                OpenRecentsScreen -> stringResource(R.string.option_recents)
                 OpenSimpleTray -> stringResource(R.string.simple_tray_title)
                 OpenHub -> stringResource(R.string.shortcut_hub_short)
-                OpenSettings -> "Settings"
+                OpenSettings -> stringResource(R.string.settings_entry_settings)
                 OpenAppDrawer -> stringResource(R.string.app_drawer)
                 EinkRefresh -> stringResource(R.string.eink_refresh)
                 ExitLauncher -> stringResource(R.string.settings_exit_inkos_title)
@@ -333,8 +334,8 @@ object Constants {
                 ShowRecents -> stringResource(R.string.show_recents)
                 OpenQuickSettings -> stringResource(R.string.quick_settings)
                 OpenPowerDialog -> stringResource(R.string.power_dialog)
-                Brightness -> "Brightness" // Temporary string, add to strings.xml later
-                Search -> "Search"
+                Brightness -> stringResource(R.string.brightness)
+                Search -> stringResource(R.string.search)
                 Disabled -> stringResource(R.string.disabled)
             }
         }
@@ -414,17 +415,17 @@ object Constants {
         fun getString(context: Context): String {
             return when (this) {
                 System -> context.getString(R.string.system_default)
-                Shortstack -> "Shortstack"
-                PublicSans -> "Public Sans"
-                Vollkorn -> "Vollkorn"
-                SpaceGrotesk -> "Space Grotesk"
-                PlusJakarta -> "Plus Jakarta"
+                Shortstack -> context.getString(R.string.settings_font_shortstack)
+                PublicSans -> context.getString(R.string.settings_font_public_sans)
+                Vollkorn -> context.getString(R.string.settings_font_vollkorn)
+                SpaceGrotesk -> context.getString(R.string.settings_font_space_grotesk)
+                PlusJakarta -> context.getString(R.string.settings_font_plus_jakarta)
                 Merriweather -> context.getString(R.string.settings_font_merriweather)
-                Manrope -> "Manrope Medium"
+                Manrope -> context.getString(R.string.settings_font_manrope_medium)
                 Hoog -> context.getString(R.string.settings_font_hoog)
-                Iosevka -> "Iosevka"
-                ZalandoExp -> "Zalando Expanded"
-                Custom -> "Custom Font"
+                Iosevka -> context.getString(R.string.settings_font_iosevka)
+                ZalandoExp -> context.getString(R.string.settings_font_zalando_expanded)
+                Custom -> context.getString(R.string.settings_font_custom)
             }
         }
 
@@ -442,17 +443,17 @@ object Constants {
         override fun string(): String {
             return when (this) {
                 System -> stringResource(R.string.system_default)
-                Shortstack -> "Shortstack"
-                PublicSans -> "Public Sans"
-                Vollkorn -> "Vollkorn"
-                SpaceGrotesk -> "Space Grotesk"
-                PlusJakarta -> "Plus Jakarta"
+                Shortstack -> stringResource(R.string.settings_font_shortstack)
+                PublicSans -> stringResource(R.string.settings_font_public_sans)
+                Vollkorn -> stringResource(R.string.settings_font_vollkorn)
+                SpaceGrotesk -> stringResource(R.string.settings_font_space_grotesk)
+                PlusJakarta -> stringResource(R.string.settings_font_plus_jakarta)
                 Merriweather -> stringResource(R.string.settings_font_merriweather)
-                Manrope -> "Manrope Medium"
+                Manrope -> stringResource(R.string.settings_font_manrope_medium)
                 Hoog -> stringResource(R.string.settings_font_hoog)
-                Iosevka -> "Iosevka"
-                ZalandoExp -> "Zalando Expanded"
-                Custom -> "Custom Font"
+                Iosevka -> stringResource(R.string.settings_font_iosevka)
+                ZalandoExp -> stringResource(R.string.settings_font_zalando_expanded)
+                Custom -> stringResource(R.string.settings_font_custom)
             }
         }
     }

@@ -99,7 +99,7 @@ class PinShortcutActivity : AppCompatActivity() {
                         val accepted = PinnedShortcutUtility.acceptPinRequest(this, request)
                         
                         if (accepted) {
-                            showShortToast("Shortcut pinned: $label")
+                            showShortToast(getString(R.string.toast_shortcut_pinned, label))
                             
                             // Notify the apps repository to refresh
                             try {
@@ -109,7 +109,7 @@ class PinShortcutActivity : AppCompatActivity() {
                                 Log.e(TAG, "Failed to refresh app list", e)
                             }
                         } else {
-                            showShortToast("Failed to pin shortcut")
+                            showShortToast(getString(R.string.toast_shortcut_pin_failed))
                         }
                     } else {
                         Log.e(TAG, "ShortcutInfo is null in pin request")
@@ -119,7 +119,7 @@ class PinShortcutActivity : AppCompatActivity() {
                 LauncherApps.PinItemRequest.REQUEST_TYPE_APPWIDGET -> {
                     // We don't support widget pinning yet
                     Log.d(TAG, "Widget pin request - not supported")
-                    showShortToast("Widget pinning not supported")
+                    showShortToast(getString(R.string.toast_widget_pin_unsupported))
                 }
                 
                 else -> {
@@ -128,7 +128,7 @@ class PinShortcutActivity : AppCompatActivity() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error handling pin shortcut request", e)
-            showShortToast("Error pinning shortcut")
+            showShortToast(getString(R.string.toast_shortcut_pin_error))
         }
         
         finish()
@@ -148,13 +148,13 @@ class PinShortcutActivity : AppCompatActivity() {
                 intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT)
             }
             
-            val shortcutName = intent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: "Shortcut"
-            
+            val shortcutName = intent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: getString(R.string.default_shortcut_name)
+
             if (shortcutIntent != null) {
-                val packageName = shortcutIntent.`package` 
+                val packageName = shortcutIntent.`package`
                     ?: shortcutIntent.component?.packageName
                     ?: "unknown"
-                
+
                 // Generate a unique ID for this shortcut
                 val shortcutId = "legacy_${System.currentTimeMillis()}"
                 
@@ -169,7 +169,7 @@ class PinShortcutActivity : AppCompatActivity() {
                 )
                 
                 if (added) {
-                    showShortToast("Shortcut added: $shortcutName")
+                    showShortToast(getString(R.string.toast_shortcut_added, shortcutName))
                     
                     // Notify refresh
                     try {
@@ -182,7 +182,7 @@ class PinShortcutActivity : AppCompatActivity() {
                     // Set result OK for the requesting app
                     setResult(RESULT_OK)
                 } else {
-                    showShortToast("Shortcut already exists")
+                    showShortToast(getString(R.string.toast_shortcut_exists))
                     setResult(RESULT_CANCELED)
                 }
             } else {
@@ -191,7 +191,7 @@ class PinShortcutActivity : AppCompatActivity() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error handling legacy shortcut", e)
-            showShortToast("Error creating shortcut")
+            showShortToast(getString(R.string.toast_shortcut_create_error))
             setResult(RESULT_CANCELED)
         }
         
@@ -211,13 +211,13 @@ class PinShortcutActivity : AppCompatActivity() {
                 intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT)
             }
             
-            val shortcutName = intent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: "Shortcut"
-            
+            val shortcutName = intent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: getString(R.string.default_shortcut_name)
+
             if (shortcutIntent != null) {
-                val packageName = shortcutIntent.`package` 
+                val packageName = shortcutIntent.`package`
                     ?: shortcutIntent.component?.packageName
                     ?: "unknown"
-                
+
                 val shortcutId = "install_${System.currentTimeMillis()}"
                 
                 Log.d(TAG, "Install shortcut: $packageName/$shortcutId ($shortcutName)")
@@ -230,7 +230,7 @@ class PinShortcutActivity : AppCompatActivity() {
                 )
                 
                 if (added) {
-                    showShortToast("Shortcut installed: $shortcutName")
+                    showShortToast(getString(R.string.toast_shortcut_installed, shortcutName))
                     
                     try {
                         val appsRepo = com.github.gezimos.inkos.data.repository.AppsRepository.getInstance(application)

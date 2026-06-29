@@ -124,7 +124,7 @@ class MainActivity : AppCompatActivity() {
                                 android.widget.Toast.makeText(this, getString(R.string.theme_imported), android.widget.Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
                                 Log.e("ThemeImport", "Import failed", e)
-                                ComposeDialogManager(this, this).showErrorDialog(this, "Import failed", e.message ?: "Unknown error")
+                                ComposeDialogManager(this, this).showErrorDialog(this, getString(R.string.error_import_failed_title), e.message ?: getString(R.string.error_unknown))
                                 return@registerForActivityResult
                             }
                         } else {
@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
                         android.widget.Toast.makeText(this, getString(R.string.theme_exported), android.widget.Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
                         Log.e("ThemeExport", "Export failed", e)
-                        ComposeDialogManager(this, this).showErrorDialog(this, "Export failed", e.message ?: "Unknown error")
+                        ComposeDialogManager(this, this).showErrorDialog(this, getString(R.string.error_export_failed_title), e.message ?: getString(R.string.error_unknown))
                     }
                 }
             }
@@ -164,13 +164,13 @@ class MainActivity : AppCompatActivity() {
                         val prefs = Prefs(applicationContext)
                         val json = applicationContext.contentResolver.openInputStream(uri)?.use { input ->
                             BufferedReader(InputStreamReader(input)).use { it.readText() }
-                        } ?: throw IllegalArgumentException("Cannot read file")
+                        } ?: throw IllegalArgumentException(getString(R.string.error_cannot_read_file))
                         prefs.loadThemeFromJson(json)
                         android.widget.Toast.makeText(this, getString(R.string.theme_imported), android.widget.Toast.LENGTH_SHORT).show()
                         startActivity(Intent.makeRestartActivityTask(this.intent?.component))
                     } catch (e: Exception) {
                         Log.e("ThemeImport", "Import failed", e)
-                        ComposeDialogManager(this, this).showErrorDialog(this, "Import failed", e.message ?: "Unknown error")
+                        ComposeDialogManager(this, this).showErrorDialog(this, getString(R.string.error_import_failed_title), e.message ?: getString(R.string.error_unknown))
                     }
                 }
             }

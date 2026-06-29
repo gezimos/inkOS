@@ -164,10 +164,10 @@ fun AppsDrawerLayout(
     if (state.flag == com.github.gezimos.inkos.data.Constants.AppDrawerFlag.EditFavorites) {
         OneTimeTooltip(
             key = "tooltip_edit_favorites_shown",
-            title = "Edit Favorites",
+            title = stringResource(R.string.edit_favorites),
             lines = listOf(
-                "Tap the numbers on top to change the number of apps/pages.",
-                "Drag the = icon to re-order apps."
+                stringResource(R.string.tooltip_edit_favorites_numbers),
+                stringResource(R.string.tooltip_edit_favorites_reorder)
             )
         )
     }
@@ -175,9 +175,9 @@ fun AppsDrawerLayout(
     if (state.flag == com.github.gezimos.inkos.data.Constants.AppDrawerFlag.HiddenApps) {
         OneTimeTooltip(
             key = "tooltip_hidden_apps_shown",
-            title = "Hidden Apps",
+            title = stringResource(R.string.settings_hidden_apps_title),
             lines = listOf(
-                "Tap the title to multi-select apps to hide or unhide."
+                stringResource(R.string.tooltip_hidden_apps_multiselect)
             )
         )
     }
@@ -185,9 +185,9 @@ fun AppsDrawerLayout(
     if (state.flag == com.github.gezimos.inkos.data.Constants.AppDrawerFlag.EditHiddenApps) {
         OneTimeTooltip(
             key = "tooltip_edit_hidden_apps_shown",
-            title = "Hide Apps",
+            title = stringResource(R.string.tooltip_hide_apps_title),
             lines = listOf(
-                "Tap apps to hide or unhide them, then tap Done."
+                stringResource(R.string.tooltip_hide_apps_instructions)
             )
         )
     }
@@ -210,7 +210,7 @@ fun AppsDrawerLayout(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Calculating...",
+                        text = stringResource(R.string.apps_calculating),
                         color = Theme.colors.text,
                         fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                         fontFamily = appFontFamily
@@ -222,7 +222,7 @@ fun AppsDrawerLayout(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (isSearchActive) "No apps found" else "No apps available",
+                        text = if (isSearchActive) stringResource(R.string.drawer_list_empty_hint) else stringResource(R.string.apps_no_apps_available),
                         color = Theme.colors.text,
                         fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                         fontFamily = appFontFamily
@@ -237,10 +237,10 @@ fun AppsDrawerLayout(
                         if (state.flag == Constants.AppDrawerFlag.SetHomeApp || state.flag == Constants.AppDrawerFlag.HiddenApps || state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps) {
                             item(key = "title") {
                                 val titleText = when (state.flag) {
-                                    Constants.AppDrawerFlag.SetHomeApp -> "SELECT APP"
-                                    Constants.AppDrawerFlag.HiddenApps -> "HIDDEN APPS"
-                                    Constants.AppDrawerFlag.EditFavorites -> "$selectedFavoritesCount/$maxFavorites apps"
-                                    Constants.AppDrawerFlag.EditHiddenApps -> "$selectedFavoritesCount hidden"
+                                    Constants.AppDrawerFlag.SetHomeApp -> stringResource(R.string.apps_header_select_app)
+                                    Constants.AppDrawerFlag.HiddenApps -> stringResource(R.string.apps_header_hidden_apps)
+                                    Constants.AppDrawerFlag.EditFavorites -> stringResource(R.string.favorites_count_fmt, selectedFavoritesCount, maxFavorites)
+                                    Constants.AppDrawerFlag.EditHiddenApps -> stringResource(R.string.hidden_count_fmt, selectedFavoritesCount)
                                     else -> ""
                                 }
 
@@ -310,7 +310,7 @@ fun AppsDrawerLayout(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.Edit,
-                                                contentDescription = "Edit hidden apps",
+                                                contentDescription = stringResource(R.string.cd_edit_hidden_apps),
                                                 tint = editIconTint,
                                                 modifier = Modifier.size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
                                             )
@@ -319,7 +319,7 @@ fun AppsDrawerLayout(
                                     // Right-aligned: Done / edit icon on left
                                     if (hasDone && isRightAlignedTitle) {
                                         Text(
-                                            text = "Done",
+                                            text = stringResource(R.string.done),
                                             color = doneTextColor,
                                             fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                             maxLines = 1,
@@ -353,7 +353,7 @@ fun AppsDrawerLayout(
                                     // Left/center: Done on right
                                     if (hasDone && !isRightAlignedTitle) {
                                         Text(
-                                            text = "Done",
+                                            text = stringResource(R.string.done),
                                             color = doneTextColor,
                                             fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                             maxLines = 1,
@@ -754,9 +754,8 @@ fun AppItem(
             else -> displayText
         }
     }
-    val labelWithCloneIndicator = remember(finalText, isWorkProfile) {
-        if (isWorkProfile) "$finalText^" else finalText
-    }
+    val cloneLabel = if (isWorkProfile) stringResource(R.string.clone_label_fmt, finalText) else finalText
+    val labelWithCloneIndicator = remember(cloneLabel) { cloneLabel }
     
     val boxAlignment = remember(uiState.appDrawerAlignment) {
         when (uiState.appDrawerAlignment) {
@@ -787,11 +786,14 @@ fun AppItem(
         }
     }
     
-    val saveButtonText = remember(renameText.text, originalRenameText) {
+    val resetLabel = stringResource(R.string.reset)
+    val closeLabel = stringResource(R.string.close)
+    val saveLabel = stringResource(R.string.btn_save)
+    val saveButtonText = remember(renameText.text, originalRenameText, resetLabel, closeLabel, saveLabel) {
         when {
-            renameText.text.isEmpty() -> "Reset"
-            renameText.text == originalRenameText -> "Close"
-            else -> "Save"
+            renameText.text.isEmpty() -> resetLabel
+            renameText.text == originalRenameText -> closeLabel
+            else -> saveLabel
         }
     }
     
@@ -1048,7 +1050,7 @@ fun AppItem(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DragHandle,
-                                contentDescription = "Drag to reorder",
+                                contentDescription = stringResource(R.string.cd_drag_to_reorder),
                                 tint = if (isDpadGrabbed) bgColor else textColor,
                                 modifier = Modifier.size(handleSize * 0.8f)
                             )
@@ -1060,7 +1062,7 @@ fun AppItem(
                         val checkboxSize = uiState.appDrawerSize.dp.coerceAtLeast(20.dp)
                         Icon(
                             imageVector = if (isFavoriteChecked) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
-                            contentDescription = if (isFavoriteChecked) "Selected" else "Not selected",
+                            contentDescription = if (isFavoriteChecked) stringResource(R.string.cd_selected) else stringResource(R.string.cd_not_selected),
                             tint = textColor,
                             modifier = Modifier
                                 .size(checkboxSize)
@@ -1183,7 +1185,7 @@ fun AppItem(
                         val checkboxSize = uiState.appDrawerSize.dp.coerceAtLeast(20.dp)
                         Icon(
                             imageVector = if (isFavoriteChecked) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
-                            contentDescription = if (isFavoriteChecked) "Selected" else "Not selected",
+                            contentDescription = if (isFavoriteChecked) stringResource(R.string.cd_selected) else stringResource(R.string.cd_not_selected),
                             tint = textColor,
                             modifier = Modifier
                                 .size(checkboxSize)
@@ -1193,7 +1195,7 @@ fun AppItem(
                     if (isNewlyInstalled && !isSelectionMode) {
                         Icon(
                             imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = "Newly installed",
+                            contentDescription = stringResource(R.string.cd_newly_installed),
                             tint = if (isSelected && isDpadMode) invertedHighlightTextColor else textColor,
                             modifier = Modifier.size((uiState.appDrawerSize * 0.8f).dp)
                         )
@@ -1239,7 +1241,7 @@ fun AppItem(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DragHandle,
-                                contentDescription = "Drag to reorder",
+                                contentDescription = stringResource(R.string.cd_drag_to_reorder),
                                 tint = if (isDpadGrabbed) bgColor else textColor,
                                 modifier = Modifier.size(handleSize * 0.8f)
                             )
@@ -1287,10 +1289,12 @@ internal fun DrawerAppIconContent(
 
     if (iconSourceMode == 0) {
         // Mode 0: Letter codes for all apps and shortcuts
-        val letterCode = remember(label, packageName) {
+        val musicCode = stringResource(R.string.icon_code_music)
+        val filesCode = stringResource(R.string.icon_code_files)
+        val letterCode = remember(label, packageName, musicCode, filesCode) {
             when {
-                packageName == Constants.INTERNAL_MUSIC -> "Mu"
-                packageName == Constants.INTERNAL_FILES -> "Do"
+                packageName == Constants.INTERNAL_MUSIC -> musicCode
+                packageName == Constants.INTERNAL_FILES -> filesCode
                 else -> IconUtility.generateCodeForLabel(label)
             }
         }

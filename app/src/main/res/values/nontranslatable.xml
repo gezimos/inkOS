@@ -4,6 +4,15 @@
 
     <!-- Font Stings -->
     <string name="settings_font_merriweather" translatable="false">Merriweather</string>
+    <string name="settings_font_shortstack" translatable="false">Shortstack</string>
+    <string name="settings_font_public_sans" translatable="false">Public Sans</string>
+    <string name="settings_font_vollkorn" translatable="false">Vollkorn</string>
+    <string name="settings_font_space_grotesk" translatable="false">Space Grotesk</string>
+    <string name="settings_font_plus_jakarta" translatable="false">Plus Jakarta</string>
+    <string name="settings_font_manrope_medium" translatable="false">Manrope Medium</string>
+    <string name="settings_font_iosevka" translatable="false">Iosevka</string>
+    <string name="settings_font_zalando_expanded" translatable="false">Zalando Expanded</string>
 
 
+    <string name="acra_email_subject" translatable="false">Crash Report %1$s - %2$s</string>
 </resources>

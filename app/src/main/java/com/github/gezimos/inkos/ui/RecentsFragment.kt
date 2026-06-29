@@ -55,6 +55,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.MainViewModel
+import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
@@ -177,8 +178,8 @@ class RecentsFragment : Fragment() {
                         if (!hasShownDialog) {
                             hasShownDialog = true
                             showPermissionExplanationDialog(
-                                title = "Usage Stats Permission",
-                                message = "This app needs usage stats permission to show your recently used apps. You will be taken to Android settings to grant this permission.",
+                                title = context.getString(R.string.usage_stats_permission_title),
+                                message = context.getString(R.string.usage_stats_permission_message),
                                 onContinue = { requestUsageStatsPermission() }
                             )
                         }
@@ -622,7 +623,7 @@ class RecentsFragment : Fragment() {
             val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
             startActivity(intent)
         } catch (_: Exception) {
-            showShortToast("Unable to open settings")
+            showShortToast(getString(R.string.toast_unable_to_open_settings))
         }
     }
 

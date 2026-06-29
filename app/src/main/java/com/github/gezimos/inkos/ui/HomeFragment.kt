@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -196,10 +197,10 @@ class HomeFragmentCompose : Fragment() {
                         onCustomFontSelected?.invoke(typeface, fontFile.absolutePath)
                     } catch (e: Exception) {
                         e.printStackTrace()
-                        dialogManager.showErrorDialog(requireContext(), title = "Invalid Font File", message = "The selected file could not be loaded as a font. Please choose a valid font file.")
+                        dialogManager.showErrorDialog(requireContext(), title = requireContext().getString(R.string.error_invalid_font_title), message = requireContext().getString(R.string.error_invalid_font_message))
                     }
                 } else {
-                    dialogManager.showErrorDialog(requireContext(), title = "File Error", message = "Could not copy the selected file. Please try again.")
+                    dialogManager.showErrorDialog(requireContext(), title = requireContext().getString(R.string.error_file_copy_title), message = requireContext().getString(R.string.error_file_copy_message))
                 }
             }
         }
@@ -286,18 +287,18 @@ class HomeFragmentCompose : Fragment() {
                         val isLastEditStep = editTooltipStep == 5
                         TooltipBubble(
                             title = when (editTooltipStep) {
-                                1 -> "Background"
-                                2 -> "Clock"
-                                3 -> "Date"
-                                4 -> "Bottom Widget"
-                                else -> "Cue Bars"
+                                1 -> stringResource(R.string.background_color)
+                                2 -> stringResource(R.string.clock_section)
+                                3 -> stringResource(R.string.show_date)
+                                4 -> stringResource(R.string.bottom_widget)
+                                else -> stringResource(R.string.tooltip_edit_cue_bars_title)
                             },
                             lines = when (editTooltipStep) {
-                                1 -> listOf("Tap on background (empty areas) to edit theme, alignment, etc")
-                                2 -> listOf("Tap on clock to edit clock widget, font size, clock format etc")
-                                3 -> listOf("Click on date to edit date row size, font, format etc")
-                                4 -> listOf("Click on bottom widget to edit widget size, widget type & other settings")
-                                else -> listOf("Drag the cue bars to adjust the position of the home elements")
+                                1 -> listOf(stringResource(R.string.tooltip_edit_background_line))
+                                2 -> listOf(stringResource(R.string.tooltip_edit_clock_line))
+                                3 -> listOf(stringResource(R.string.tooltip_edit_date_line))
+                                4 -> listOf(stringResource(R.string.tooltip_edit_bottom_widget_line))
+                                else -> listOf(stringResource(R.string.tooltip_edit_cue_bars_line))
                             },
                             icon = when (editTooltipStep) {
                                 1 -> Icons.Rounded.Palette
@@ -307,7 +308,7 @@ class HomeFragmentCompose : Fragment() {
                                 else -> Icons.Rounded.DragHandle
                             },
                             alignment = Alignment.Center,
-                            nextLabel = if (isLastEditStep) "Done" else "Next",
+                            nextLabel = if (isLastEditStep) stringResource(R.string.done) else stringResource(R.string.next),
                             minContentHeight = 80.dp,
                             onNext = {
                                 if (isLastEditStep) {
@@ -945,7 +946,7 @@ class HomeFragmentCompose : Fragment() {
         } catch (_: Exception) {
             appWidgetHelper.deallocateWidgetId(widgetId)
             pendingWidgetId = -1
-            requireContext().showShortToast("Widget picker not available")
+            requireContext().showShortToast(requireContext().getString(R.string.toast_widget_picker_unavailable))
         }
     }
 

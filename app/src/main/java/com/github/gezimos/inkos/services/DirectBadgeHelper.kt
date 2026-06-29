@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.provider.CallLog
 import androidx.core.content.ContextCompat
+import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.helper.device.DeviceHelper
 
 class DirectBadgeHelper private constructor(private val context: Context) {
@@ -96,7 +97,7 @@ class DirectBadgeHelper private constructor(private val context: Context) {
                 NotificationManager.NotificationInfo(
                     count = count,
                     title = latestName,
-                    text = "Missed call",
+                    text = context.getString(R.string.notif_missed_call),
                     category = null,
                     timestamp = if (latestTime > 0) latestTime else System.currentTimeMillis()
                 )

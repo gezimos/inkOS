@@ -74,7 +74,7 @@ class WallpaperFragment : Fragment() {
                                     val intent = android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER)
                                     startActivity(intent)
                                 } catch (e: Exception) {
-                                    android.widget.Toast.makeText(context, "Wallpaper settings not available", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(com.github.gezimos.inkos.R.string.toast_wallpaper_unavailable), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             },
                             onWallpaperSet = {

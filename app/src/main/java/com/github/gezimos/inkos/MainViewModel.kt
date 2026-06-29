@@ -349,9 +349,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
         return when {
-            hours > 0 && minutes > 0 -> "${hours}h ${minutes}min"
-            hours > 0 -> "${hours}h"
-            else -> "${minutes}min"
+            hours > 0 && minutes > 0 -> appContext.getString(R.string.usage_hours_minutes, hours, minutes)
+            hours > 0 -> appContext.getString(R.string.usage_hours, hours)
+            else -> appContext.getString(R.string.usage_minutes, minutes)
         }
     }
 
@@ -773,7 +773,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             eventsCalendarName = "",
             eventsHideControls = prefs.eventsHideControls,
             eventsCalendarId = -1L,
-            eventsFilter = 1
+            eventsFilter = 1,
+            totalUsageText = formatDailyUsage(0L)
         )
     )
 
@@ -1622,7 +1623,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 val dateFormat = java.text.SimpleDateFormat(datePattern, java.util.Locale.getDefault())
                 val dateText = dateFormat.format(java.util.Date())
-                val batteryText = "$batteryLevel%"
+                val batteryText = context.getString(R.string.battery_level_percent, batteryLevel)
                 
                 updateDateAndBatteryText(dateText, batteryText, isCharging)
             }
@@ -1671,7 +1672,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val component = ComponentName(packageName, activityInfo.first().name)
             launchAppWithPermissionCheck(component, packageName, userHandle, launcher)
         } else {
-            appContext.showShortToast("App not found")
+            appContext.showShortToast(appContext.getString(R.string.app_not_found))
         }
     }
     
@@ -1700,7 +1701,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 newlyInstalled.remove(packageName)
                 prefs.newlyInstalledApps = newlyInstalled
             } catch (_: Exception) {
-                appContext.showShortToast("Unable to launch shortcut")
+                appContext.showShortToast(appContext.getString(R.string.unable_to_launch_shortcut))
             }
         } catch (e: Exception) {
             android.util.Log.e("MainViewModel", "Failed to launch shortcut: ${e.message}")
@@ -1710,10 +1711,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val component = ComponentName(packageName, activityInfo.first().name)
                     launchAppWithPermissionCheck(component, packageName, userHandle, launcher)
                 } else {
-                    appContext.showShortToast("Shortcut no longer available")
+                    appContext.showShortToast(appContext.getString(R.string.shortcut_no_longer_available))
                 }
             } catch (_: Exception) {
-                appContext.showShortToast("Unable to launch shortcut")
+                appContext.showShortToast(appContext.getString(R.string.unable_to_launch_shortcut))
             }
         }
     }
@@ -1740,10 +1741,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 newlyInstalled.remove(component.packageName)
                 prefs.newlyInstalledApps = newlyInstalled
             } catch (_: Exception) {
-                appContext.showShortToast("Unable to launch app")
+                appContext.showShortToast(appContext.getString(R.string.unable_to_launch_app))
             }
         } catch (_: Exception) {
-            appContext.showShortToast("Unable to launch app")
+            appContext.showShortToast(appContext.getString(R.string.unable_to_launch_app))
         }
     }
 

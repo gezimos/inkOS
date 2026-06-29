@@ -77,8 +77,8 @@ fun RecentsLayout(
 
     OneTimeTooltip(
         key = "tooltip_recents_shown",
-        title = "Recents",
-        lines = listOf("Tap the title to toggle between Recents and Most Used"),
+        title = stringResource(R.string.shortcut_recents_short),
+        lines = listOf(stringResource(R.string.tooltip_recents_body)),
         trigger = hasPermission
     )
 
@@ -179,7 +179,7 @@ fun RecentsLayout(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Settings,
-                                    contentDescription = "Recents settings",
+                                    contentDescription = stringResource(R.string.cd_recents_settings),
                                     tint = if (headerFocused && headerSelectedIndex == 1) bgColor else textColor,
                                     modifier = Modifier
                                         .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
@@ -284,9 +284,9 @@ fun RecentAppItem(
             else -> { // Time (default)
                 val totalMinutes = recentApp.totalUsageTime / (1000 * 60)
                 when {
-                    totalMinutes < 60 -> "${totalMinutes}m"
-                    totalMinutes < 1440 -> "${totalMinutes / 60}h"
-                    else -> "${totalMinutes / 1440}d"
+                    totalMinutes < 60 -> stringResource(R.string.usage_minutes_short, totalMinutes.toInt())
+                    totalMinutes < 1440 -> stringResource(R.string.usage_hours_short, (totalMinutes / 60).toInt())
+                    else -> stringResource(R.string.usage_days_short, (totalMinutes / 1440).toInt())
                 }
             }
         }
@@ -295,10 +295,10 @@ fun RecentAppItem(
         val now = System.currentTimeMillis()
         val diff = now - recentApp.lastUsedTime
         when {
-            diff < 60_000 -> "Just now"
-            diff < 3_600_000 -> "${diff / 60_000}m ago"
-            diff < 86_400_000 -> "${diff / 3_600_000}h ago"
-            diff < 604_800_000 -> "${diff / 86_400_000}d ago"
+            diff < 60_000 -> stringResource(R.string.time_just_now)
+            diff < 3_600_000 -> stringResource(R.string.time_minutes_ago, (diff / 60_000).toInt())
+            diff < 86_400_000 -> stringResource(R.string.time_hours_ago, (diff / 3_600_000).toInt())
+            diff < 604_800_000 -> stringResource(R.string.time_days_ago, (diff / 86_400_000).toInt())
             else -> {
                 val sdf = SimpleDateFormat("MMM d", Locale.getDefault())
                 sdf.format(Date(recentApp.lastUsedTime))

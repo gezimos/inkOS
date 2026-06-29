@@ -17,6 +17,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.core.content.ContextCompat
+import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import java.text.Normalizer
@@ -301,9 +302,9 @@ object SearchHelper {
     }
 
 
-    fun createWebSearchItem(query: String): AppListItem {
+    fun createWebSearchItem(context: Context, query: String): AppListItem {
         return AppListItem(
-            activityLabel = "Search web for \"$query\"",
+            activityLabel = context.getString(R.string.search_web_for, query),
             activityPackage = Constants.INTERNAL_WEB_SEARCH,
             activityClass = query,
             user = Process.myUserHandle(),
@@ -372,7 +373,7 @@ object ContactsHelper {
                     val name = cursor.getString(nameCol)
                     val key = type ?: LOCAL_ACCOUNT_KEY
                     if (seen.add(key)) {
-                        result.add(key to accountLabel(type, name))
+                        result.add(key to accountLabel(context, type, name))
                     }
                 }
             }
@@ -393,14 +394,22 @@ object ContactsHelper {
     }
 
     /** Human-readable label for an account type. */
-    private fun accountLabel(accountType: String?, accountName: String?): String = when (accountType) {
-        null -> "Phone"
-        "com.google" -> "Google" + (if (!accountName.isNullOrBlank()) " ($accountName)" else "")
+    private fun accountLabel(context: Context, accountType: String?, accountName: String?): String = when (accountType) {
+        null -> context.getString(R.string.contact_account_phone)
+        "com.google" -> if (!accountName.isNullOrBlank())
+            context.getString(R.string.contact_account_google_named, accountName)
+        else context.getString(R.string.contact_account_google)
         else -> when {
-            accountType.contains("sim", ignoreCase = true) -> "SIM" + (if (!accountName.isNullOrBlank() && accountName.contains("2")) " 2" else "")
-            accountType.contains("sdn", ignoreCase = true) -> "SDN"
-            accountType.contains("phone", ignoreCase = true) -> "Phone"
-            accountType.contains("exchange", ignoreCase = true) -> "Exchange" + (if (!accountName.isNullOrBlank()) " ($accountName)" else "")
+            accountType.contains("sim", ignoreCase = true) ->
+                if (!accountName.isNullOrBlank() && accountName.contains("2"))
+                    context.getString(R.string.contact_account_sim_2)
+                else context.getString(R.string.contact_account_sim)
+            accountType.contains("sdn", ignoreCase = true) -> context.getString(R.string.contact_account_sdn)
+            accountType.contains("phone", ignoreCase = true) -> context.getString(R.string.contact_account_phone)
+            accountType.contains("exchange", ignoreCase = true) ->
+                if (!accountName.isNullOrBlank())
+                    context.getString(R.string.contact_account_exchange_named, accountName)
+                else context.getString(R.string.contact_account_exchange)
             else -> accountType.substringAfterLast(".").replaceFirstChar { it.uppercase() }
         }
     }
@@ -622,7 +631,7 @@ object ContactsHelper {
         }
 
         if (intents.isNotEmpty()) {
-            val chooserIntent = Intent.createChooser(intents.removeAt(0), "Contact Action")
+            val chooserIntent = Intent.createChooser(intents.removeAt(0), context.getString(R.string.contact_action_chooser_title))
             if (intents.isNotEmpty()) {
                 chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intents.toTypedArray())
             }
@@ -677,7 +686,7 @@ object MusicSearchHelper {
                     val id = cursor.getLong(idCol)
                     val contentUri = Uri.withAppendedPath(uri, id.toString()).toString()
                     val label = if (!artist.isNullOrBlank() && artist != "<unknown>") {
-                        "$title - $artist"
+                        context.getString(R.string.music_search_label, title, artist)
                     } else {
                         title
                     }
@@ -707,7 +716,7 @@ object MusicSearchHelper {
             }
             context.startActivity(intent)
         } catch (_: Exception) {
-            android.widget.Toast.makeText(context, "No music player found", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, context.getString(R.string.toast_no_music_player_found), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 }
@@ -829,7 +838,7 @@ object FileSearchHelper {
             }
             context.startActivity(intent)
         } catch (_: Exception) {
-            android.widget.Toast.makeText(context, "No app found to open this file", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, context.getString(R.string.toast_no_app_to_open_file), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -860,72 +869,94 @@ object SettingsSearchHelper {
     private data class SettingsEntry(
         val keywords: List<String>,
         val normalizedKeywords: List<String>,
-        val label: String,
-        val normalizedLabel: String,
+        @get:androidx.annotation.StringRes val labelRes: Int,
         val action: String
     )
 
-    /** Build a SettingsEntry with pre-normalized keywords and label (computed once at init). */
-    private fun entry(keywords: List<String>, label: String, action: String) = SettingsEntry(
+    /** Build a SettingsEntry with pre-normalized keywords (computed once at init). */
+    private fun entry(keywords: List<String>, @androidx.annotation.StringRes labelRes: Int, action: String) = SettingsEntry(
         keywords = keywords,
         normalizedKeywords = keywords.map { SearchHelper.normalizeString(it) },
-        label = label,
-        normalizedLabel = SearchHelper.normalizeString(label),
+        labelRes = labelRes,
         action = action
     )
 
     private val entries = listOf(
-        entry(listOf("wifi", "wlan", "wireless", "network", "internet"), "Wi-Fi", Settings.ACTION_WIFI_SETTINGS),
-        entry(listOf("bluetooth", "bt", "pair"), "Bluetooth", Settings.ACTION_BLUETOOTH_SETTINGS),
-        entry(listOf("airplane", "flight", "aeroplane"), "Airplane Mode", Settings.ACTION_AIRPLANE_MODE_SETTINGS),
-        entry(listOf("data", "mobile", "cellular", "sim", "roaming"), "Mobile Data", Settings.ACTION_DATA_ROAMING_SETTINGS),
-        entry(listOf("vpn"), "VPN", Settings.ACTION_VPN_SETTINGS),
-        entry(listOf("nfc", "tap", "contactless"), "NFC", Settings.ACTION_NFC_SETTINGS),
-        entry(listOf("hotspot", "tethering", "portable"), "Hotspot & Tethering", "android.settings.TETHERING_SETTINGS"),
-        entry(listOf("cast", "miracast", "wireless display", "screen cast"), "Cast", Settings.ACTION_CAST_SETTINGS),
-        entry(listOf("display", "screen", "brightness"), "Display", Settings.ACTION_DISPLAY_SETTINGS),
-        entry(listOf("dpi", "density", "smallest width", "resolution", "scale"), "Display Size & DPI", Settings.ACTION_DISPLAY_SETTINGS),
-        entry(listOf("font", "text size", "font size"), "Font Size", Settings.ACTION_DISPLAY_SETTINGS),
-        entry(listOf("wallpaper", "background", "theme"), "Wallpaper", Intent.ACTION_SET_WALLPAPER),
-        entry(listOf("dark mode", "dark theme", "night mode", "night light"), "Dark Mode", Settings.ACTION_DISPLAY_SETTINGS),
-        entry(listOf("rotation", "auto rotate", "orientation"), "Auto-Rotate", Settings.ACTION_DISPLAY_SETTINGS),
-        entry(listOf("sound", "volume", "ring", "audio", "vibrat"), "Sound", Settings.ACTION_SOUND_SETTINGS),
-        entry(listOf("do not disturb", "dnd", "silent", "quiet"), "Do Not Disturb", Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS),
-        entry(listOf("battery", "power", "charge", "saver"), "Battery", Settings.ACTION_BATTERY_SAVER_SETTINGS),
-        entry(listOf("storage", "disk", "space", "free"), "Storage", Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
-        entry(listOf("location", "gps"), "Location", Settings.ACTION_LOCATION_SOURCE_SETTINGS),
-        entry(listOf("security", "lock", "password", "pin", "fingerprint", "biometric"), "Security", Settings.ACTION_SECURITY_SETTINGS),
-        entry(listOf("privacy", "permission"), "Privacy", Settings.ACTION_PRIVACY_SETTINGS),
-        entry(listOf("accessibility", "a11y", "talkback", "magnif"), "Accessibility", Settings.ACTION_ACCESSIBILITY_SETTINGS),
-        entry(listOf("language", "locale", "keyboard", "input", "ime"), "Language & Input", Settings.ACTION_INPUT_METHOD_SETTINGS),
-        entry(listOf("date", "time", "clock", "timezone"), "Date & Time", Settings.ACTION_DATE_SETTINGS),
-        entry(listOf("developer", "dev options", "usb debug", "debug", "adb", "oem unlock", "bootloader"), "Developer Options", Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
-        entry(listOf("usb", "otg", "connected devices"), "Connected Devices", Settings.ACTION_BLUETOOTH_SETTINGS),
-        entry(listOf("apps", "application", "installed", "manage apps"), "Apps", Settings.ACTION_APPLICATION_SETTINGS),
-        entry(listOf("notification", "alerts", "app notifications"), "App Notifications", "com.android.settings/com.android.settings.Settings\$NotificationAppListActivity"),
-        entry(listOf("default app", "default browser", "default launcher"), "Default Apps", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
-        entry(listOf("account", "sync", "google", "email"), "Accounts", Settings.ACTION_SYNC_SETTINGS),
-        entry(listOf("backup", "restore", "reset"), "Backup & Reset", Settings.ACTION_PRIVACY_SETTINGS),
-        entry(listOf("about", "device", "info", "model", "build", "version", "android version"), "About Phone", Settings.ACTION_DEVICE_INFO_SETTINGS),
-        entry(listOf("update", "system update", "software"), "System Update", "android.settings.SYSTEM_UPDATE_SETTINGS"),
-        entry(listOf("memory", "ram", "memory usage"), "Memory Usage", "com.android.settings/com.android.settings.Settings\$AppMemoryUsageActivity"),
-        entry(listOf("notification log", "notification history"), "Notification Log", "com.android.settings/com.android.settings.Settings\$NotificationStationActivity"),
-        entry(listOf("sim lock", "sim pin", "sim card lock"), "SIM Lock", "com.android.settings/com.android.settings.Settings\$IccLockSettingsActivity"),
-        entry(listOf("battery optimization", "battery exempt", "doze", "whitelist"), "Battery Optimization", "com.android.settings/com.android.settings.Settings\$HighPowerApplicationsActivity"),
-        entry(listOf("data usage", "data consumption", "bandwidth"), "Data Usage", "com.android.settings/com.android.settings.Settings\$DataUsageSummaryActivity"),
-        entry(listOf("mobile network", "network operator", "carrier", "apn"), "Mobile Network", "com.android.settings/com.android.settings.network.telephony.MobileNetworkActivity"),
-        entry(listOf("storage manager", "free up space", "cleanup", "deletion helper"), "Storage Manager", "com.android.storagemanager/com.android.storagemanager.deletionhelper.DeletionHelperActivity"),
-        entry(listOf("brightness dialog", "brightness slider", "brightness control"), "Brightness Dialog", "com.android.systemui/com.android.systemui.settings.brightness.BrightnessDialog"),
-        entry(listOf("vision", "vision settings", "low vision", "screen reader"), "Vision Settings", "com.android.settings/com.android.settings.accessibility.AccessibilitySettingsForSetupWizardActivity"),
-        entry(listOf("settings search", "search settings", "find setting"), "Settings Search", "android.settings.APP_SEARCH_SETTINGS"),
-        entry(listOf("settings"), "Settings", Settings.ACTION_SETTINGS)
+        entry(listOf("wifi", "wlan", "wireless", "network", "internet"), R.string.settings_entry_wifi, Settings.ACTION_WIFI_SETTINGS),
+        entry(listOf("bluetooth", "bt", "pair"), R.string.settings_entry_bluetooth, Settings.ACTION_BLUETOOTH_SETTINGS),
+        entry(listOf("airplane", "flight", "aeroplane"), R.string.settings_entry_airplane_mode, Settings.ACTION_AIRPLANE_MODE_SETTINGS),
+        entry(listOf("data", "mobile", "cellular", "sim", "roaming"), R.string.settings_entry_mobile_data, Settings.ACTION_DATA_ROAMING_SETTINGS),
+        entry(listOf("vpn"), R.string.settings_entry_vpn, Settings.ACTION_VPN_SETTINGS),
+        entry(listOf("nfc", "tap", "contactless"), R.string.settings_entry_nfc, Settings.ACTION_NFC_SETTINGS),
+        entry(listOf("hotspot", "tethering", "portable"), R.string.settings_entry_hotspot_tethering, "android.settings.TETHERING_SETTINGS"),
+        entry(listOf("cast", "miracast", "wireless display", "screen cast"), R.string.settings_entry_cast, Settings.ACTION_CAST_SETTINGS),
+        entry(listOf("display", "screen", "brightness"), R.string.settings_entry_display, Settings.ACTION_DISPLAY_SETTINGS),
+        entry(listOf("dpi", "density", "smallest width", "resolution", "scale"), R.string.settings_entry_display_size_dpi, Settings.ACTION_DISPLAY_SETTINGS),
+        entry(listOf("font", "text size", "font size"), R.string.settings_entry_font_size, Settings.ACTION_DISPLAY_SETTINGS),
+        entry(listOf("wallpaper", "background", "theme"), R.string.settings_entry_wallpaper, Intent.ACTION_SET_WALLPAPER),
+        entry(listOf("dark mode", "dark theme", "night mode", "night light"), R.string.settings_entry_dark_mode, Settings.ACTION_DISPLAY_SETTINGS),
+        entry(listOf("rotation", "auto rotate", "orientation"), R.string.settings_entry_auto_rotate, Settings.ACTION_DISPLAY_SETTINGS),
+        entry(listOf("sound", "volume", "ring", "audio", "vibrat"), R.string.settings_entry_sound, Settings.ACTION_SOUND_SETTINGS),
+        entry(listOf("do not disturb", "dnd", "silent", "quiet"), R.string.settings_entry_do_not_disturb, Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS),
+        entry(listOf("battery", "power", "charge", "saver"), R.string.settings_entry_battery, Settings.ACTION_BATTERY_SAVER_SETTINGS),
+        entry(listOf("storage", "disk", "space", "free"), R.string.settings_entry_storage, Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
+        entry(listOf("location", "gps"), R.string.settings_entry_location, Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+        entry(listOf("security", "lock", "password", "pin", "fingerprint", "biometric"), R.string.settings_entry_security, Settings.ACTION_SECURITY_SETTINGS),
+        entry(listOf("privacy", "permission"), R.string.settings_entry_privacy, Settings.ACTION_PRIVACY_SETTINGS),
+        entry(listOf("accessibility", "a11y", "talkback", "magnif"), R.string.settings_entry_accessibility, Settings.ACTION_ACCESSIBILITY_SETTINGS),
+        entry(listOf("language", "locale", "keyboard", "input", "ime"), R.string.settings_entry_language_input, Settings.ACTION_INPUT_METHOD_SETTINGS),
+        entry(listOf("date", "time", "clock", "timezone"), R.string.settings_entry_date_time, Settings.ACTION_DATE_SETTINGS),
+        entry(listOf("developer", "dev options", "usb debug", "debug", "adb", "oem unlock", "bootloader"), R.string.settings_entry_developer_options, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
+        entry(listOf("usb", "otg", "connected devices"), R.string.settings_entry_connected_devices, Settings.ACTION_BLUETOOTH_SETTINGS),
+        entry(listOf("apps", "application", "installed", "manage apps"), R.string.settings_entry_apps, Settings.ACTION_APPLICATION_SETTINGS),
+        entry(listOf("notification", "alerts", "app notifications"), R.string.settings_entry_app_notifications, "com.android.settings/com.android.settings.Settings\$NotificationAppListActivity"),
+        entry(listOf("default app", "default browser", "default launcher"), R.string.settings_entry_default_apps, Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
+        entry(listOf("account", "sync", "google", "email"), R.string.settings_entry_accounts, Settings.ACTION_SYNC_SETTINGS),
+        entry(listOf("backup", "restore", "reset"), R.string.settings_entry_backup_reset, Settings.ACTION_PRIVACY_SETTINGS),
+        entry(listOf("about", "device", "info", "model", "build", "version", "android version"), R.string.settings_entry_about_phone, Settings.ACTION_DEVICE_INFO_SETTINGS),
+        entry(listOf("update", "system update", "software"), R.string.settings_entry_system_update, "android.settings.SYSTEM_UPDATE_SETTINGS"),
+        entry(listOf("memory", "ram", "memory usage"), R.string.settings_entry_memory_usage, "com.android.settings/com.android.settings.Settings\$AppMemoryUsageActivity"),
+        entry(listOf("notification log", "notification history"), R.string.settings_entry_notification_log, "com.android.settings/com.android.settings.Settings\$NotificationStationActivity"),
+        entry(listOf("sim lock", "sim pin", "sim card lock"), R.string.settings_entry_sim_lock, "com.android.settings/com.android.settings.Settings\$IccLockSettingsActivity"),
+        entry(listOf("battery optimization", "battery exempt", "doze", "whitelist"), R.string.settings_entry_battery_optimization, "com.android.settings/com.android.settings.Settings\$HighPowerApplicationsActivity"),
+        entry(listOf("data usage", "data consumption", "bandwidth"), R.string.settings_entry_data_usage, "com.android.settings/com.android.settings.Settings\$DataUsageSummaryActivity"),
+        entry(listOf("mobile network", "network operator", "carrier", "apn"), R.string.settings_entry_mobile_network, "com.android.settings/com.android.settings.network.telephony.MobileNetworkActivity"),
+        entry(listOf("storage manager", "free up space", "cleanup", "deletion helper"), R.string.settings_entry_storage_manager, "com.android.storagemanager/com.android.storagemanager.deletionhelper.DeletionHelperActivity"),
+        entry(listOf("brightness dialog", "brightness slider", "brightness control"), R.string.settings_entry_brightness_dialog, "com.android.systemui/com.android.systemui.settings.brightness.BrightnessDialog"),
+        entry(listOf("vision", "vision settings", "low vision", "screen reader"), R.string.settings_entry_vision_settings, "com.android.settings/com.android.settings.accessibility.AccessibilitySettingsForSetupWizardActivity"),
+        entry(listOf("settings search", "search settings", "find setting"), R.string.settings_entry_settings_search, "android.settings.APP_SEARCH_SETTINGS"),
+        entry(listOf("settings"), R.string.settings_entry_settings, Settings.ACTION_SETTINGS)
     )
 
-    fun search(query: String, limit: Int = 3): List<AppListItem> {
+    @Volatile
+    private var cachedLocale: Locale? = null
+    @Volatile
+    private var cachedLabels: Array<String>? = null
+    @Volatile
+    private var cachedNormalizedLabels: Array<String>? = null
+
+    private fun ensureLabelCache(context: Context): Pair<Array<String>, Array<String>> {
+        val locale = Locale.getDefault()
+        val labels = cachedLabels
+        val normalized = cachedNormalizedLabels
+        if (labels != null && normalized != null && cachedLocale == locale) {
+            return labels to normalized
+        }
+        val newLabels = Array(entries.size) { context.getString(entries[it].labelRes) }
+        val newNormalized = Array(entries.size) { SearchHelper.normalizeString(newLabels[it]) }
+        cachedLabels = newLabels
+        cachedNormalizedLabels = newNormalized
+        cachedLocale = locale
+        return newLabels to newNormalized
+    }
+
+    fun search(context: Context, query: String, limit: Int = 3): List<AppListItem> {
         if (query.isBlank()) return emptyList()
         val normalizedQuery = SearchHelper.normalizeString(query)
+        val (labels, normalizedLabels) = ensureLabelCache(context)
         return entries
-            .mapNotNull { entry ->
+            .withIndex()
+            .mapNotNull { (index, entry) ->
                 val keywordScore = entry.normalizedKeywords.maxOf { normalizedKw ->
                     maxOf(
                         SearchHelper.scoreStrict(normalizedKw, normalizedQuery, 100),
@@ -933,14 +964,14 @@ object SettingsSearchHelper {
                     )
                 }
                 val labelScore = SearchHelper.scoreStrict(
-                    entry.normalizedLabel, normalizedQuery, 100
+                    normalizedLabels[index], normalizedQuery, 100
                 )
                 val best = maxOf(keywordScore, labelScore)
-                if (best > 0) entry to best else null
+                if (best > 0) Triple(index, entry, best) else null
             }
-            .sortedByDescending { it.second }
+            .sortedByDescending { it.third }
             .take(limit)
-            .map { (entry, _) -> createSettingsItem(entry.label, entry.action) }
+            .map { (index, entry, _) -> createSettingsItem(labels[index], entry.action) }
     }
 
     private fun createSettingsItem(label: String, action: String): AppListItem {

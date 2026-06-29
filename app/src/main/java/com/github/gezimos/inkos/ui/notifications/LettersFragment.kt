@@ -302,7 +302,7 @@ class LettersFragment : Fragment() {
                 hasShownNotifDialog = true
                 showPermissionExplanationDialog(
                     title = getString(R.string.perm_notification_title),
-                    message = "inkOS needs notification access to show your notifications here. You will be taken to Android settings to grant this permission.",
+                    message = getString(R.string.perm_notification_body),
                     onContinue = {
                         try {
                             ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -319,17 +319,18 @@ class LettersFragment : Fragment() {
         // One-time tooltip for Letters (only after notification permission granted)
         com.github.gezimos.inkos.ui.compose.OneTimeTooltip(
             key = "tooltip_letters_shown",
-            title = "Letters",
+            title = stringResource(R.string.shortcut_letters_short),
             lines = listOf(
-                "Swipe up and down to move between notifications.",
-                "Long press dismiss to dismiss all notifications."
+                stringResource(R.string.tooltip_letters_swipe),
+                stringResource(R.string.tooltip_letters_dismiss_all)
             ),
             trigger = hasNotifPermission
         )
 
         val notificationsMap by rememberNotifications()
         val isEditMode by EditModeHelper.isEditModeFlow.collectAsState()
-        val defaultState = remember { com.github.gezimos.inkos.HomeUiState() }
+        val defaultLettersTitle = stringResource(R.string.shortcut_letters_short)
+        val defaultState = remember(defaultLettersTitle) { com.github.gezimos.inkos.HomeUiState(lettersTitle = defaultLettersTitle) }
         val uiState by (viewModel?.homeUiState?.collectAsState() ?: remember { mutableStateOf<com.github.gezimos.inkos.HomeUiState>(defaultState) })
 
         val notifTitle = uiState.lettersTitle
@@ -760,7 +761,7 @@ class LettersFragment : Fragment() {
                 
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "Notification settings",
+                    contentDescription = stringResource(R.string.cd_notification_settings),
                     tint = Theme.colors.text,
                     modifier = Modifier
                         .size(16.dp)

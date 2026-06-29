@@ -159,7 +159,7 @@ fun WallpaperUI(
     fun triggerSet(preset: WallpaperUtility.PresetWallpaper) {
         if (preset.isGenerated) {
             showSheet {
-                com.github.gezimos.inkos.ui.dialogs.SheetTitle(preset.name)
+                com.github.gezimos.inkos.ui.dialogs.SheetTitle(stringResource(preset.labelRes))
                 AlignmentPickerRow(
                     variants = preset.variants!!,
                     onSelect = { variantId ->
@@ -202,7 +202,7 @@ fun WallpaperUI(
             // Header
             SettingsComposable.PageHeader(
                 iconRes = R.drawable.ic_back,
-                title = selectedPreset.name.uppercase(),
+                title = stringResource(selectedPreset.labelRes).uppercase(),
                 onClick = onBackClick,
                 showStatusBar = showStatusBar,
                 titleFontSize = titleFontSize,
@@ -338,7 +338,7 @@ fun WallpaperUI(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ChevronLeft,
-                        contentDescription = "Previous",
+                        contentDescription = stringResource(R.string.cd_previous),
                         tint = if (setFocused) bgColor else textColor,
                         modifier = Modifier
                             .size(24.dp.scaled(screenScale))
@@ -355,7 +355,7 @@ fun WallpaperUI(
                     )
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = "Next",
+                        contentDescription = stringResource(R.string.next),
                         tint = if (setFocused) bgColor else textColor,
                         modifier = Modifier
                             .size(24.dp.scaled(screenScale))

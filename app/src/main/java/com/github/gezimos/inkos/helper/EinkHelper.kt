@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.os.IBinder
 import android.os.Parcel
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 
@@ -26,11 +27,12 @@ class EinkHelper(private val packageName: String) : DefaultLifecycleObserver {
         const val MEINK_MODE_CLEAR = 3
         const val MEINK_MODE_READING = 4
 
-        fun modeName(mode: Int): String = when (mode) {
-            MEINK_MODE_CLEAR -> "Clear"
-            MEINK_MODE_CONTRAST -> "Contrast"
-            MEINK_MODE_READING -> "Reading"
-            else -> "Disabled"
+        @StringRes
+        fun modeNameRes(mode: Int): Int = when (mode) {
+            MEINK_MODE_CLEAR -> R.string.hub_clear
+            MEINK_MODE_CONTRAST -> R.string.eink_mode_contrast
+            MEINK_MODE_READING -> R.string.eink_mode_reading
+            else -> R.string.disabled
         }
 
         fun nextMode(current: Int): Int = when (current) {

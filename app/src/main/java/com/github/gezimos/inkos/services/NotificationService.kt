@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.helper.AudioWidgetHelper
 
 class NotificationService : NotificationListenerService() {
@@ -338,20 +339,20 @@ class NotificationService : NotificationListenerService() {
             
             // Provide category-specific fallback text
             message = when (sbn.notification.category) {
-                android.app.Notification.CATEGORY_MESSAGE -> "New message"
-                android.app.Notification.CATEGORY_EMAIL -> "New email"
-                android.app.Notification.CATEGORY_CALL -> "Missed call"
-                android.app.Notification.CATEGORY_ALARM -> "Alarm"
-                android.app.Notification.CATEGORY_REMINDER -> "Reminder"
-                android.app.Notification.CATEGORY_EVENT -> "Event"
-                android.app.Notification.CATEGORY_PROMO -> "Promotion"
-                android.app.Notification.CATEGORY_SYSTEM -> "System notification"
-                android.app.Notification.CATEGORY_SERVICE -> "Service notification"
-                android.app.Notification.CATEGORY_ERROR -> "Error"
-                android.app.Notification.CATEGORY_PROGRESS -> "Progress update"
-                android.app.Notification.CATEGORY_SOCIAL -> "Social update"
-                android.app.Notification.CATEGORY_STATUS -> "Status update"
-                android.app.Notification.CATEGORY_RECOMMENDATION -> "Recommendation"
+                android.app.Notification.CATEGORY_MESSAGE -> applicationContext.getString(R.string.notif_new_message)
+                android.app.Notification.CATEGORY_EMAIL -> applicationContext.getString(R.string.notif_new_email)
+                android.app.Notification.CATEGORY_CALL -> applicationContext.getString(R.string.notif_missed_call)
+                android.app.Notification.CATEGORY_ALARM -> applicationContext.getString(R.string.notif_alarm)
+                android.app.Notification.CATEGORY_REMINDER -> applicationContext.getString(R.string.notif_reminder)
+                android.app.Notification.CATEGORY_EVENT -> applicationContext.getString(R.string.notif_event)
+                android.app.Notification.CATEGORY_PROMO -> applicationContext.getString(R.string.notif_promotion)
+                android.app.Notification.CATEGORY_SYSTEM -> applicationContext.getString(R.string.notif_system)
+                android.app.Notification.CATEGORY_SERVICE -> applicationContext.getString(R.string.notif_service)
+                android.app.Notification.CATEGORY_ERROR -> applicationContext.getString(R.string.notif_error)
+                android.app.Notification.CATEGORY_PROGRESS -> applicationContext.getString(R.string.notif_progress)
+                android.app.Notification.CATEGORY_SOCIAL -> applicationContext.getString(R.string.notif_social)
+                android.app.Notification.CATEGORY_STATUS -> applicationContext.getString(R.string.notif_status)
+                android.app.Notification.CATEGORY_RECOMMENDATION -> applicationContext.getString(R.string.notif_recommendation)
                 else -> null
             }
         }
