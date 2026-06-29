@@ -137,6 +137,7 @@ object Constants {
         const val SHOW_DATE = "SHOW_DATE"
         const val SHOW_AM_PM = "SHOW_AM_PM"
         const val SHOW_SECOND_CLOCK = "SHOW_SECOND_CLOCK"
+        const val SHOW_CLOCK_SECONDS = "SHOW_CLOCK_SECONDS"
         const val CLOCK_MODE = "CLOCK_MODE"
         const val CLOCK_STYLE = "CLOCK_STYLE"
         const val SECOND_CLOCK_OFFSET_HOURS = "SECOND_CLOCK_OFFSET_HOURS"

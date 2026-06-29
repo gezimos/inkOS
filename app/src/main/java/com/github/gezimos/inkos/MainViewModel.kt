@@ -45,6 +45,7 @@ data class HomeUiState(
     val showQuote: Boolean = false,
     val showAmPm: Boolean = true,
     val showSecondClock: Boolean = false,
+    val showClockSeconds: Boolean = false,
     val secondClockOffsetHours: Int = 0,
     val quoteText: String = "",
     val showAudioWidget: Boolean = false,
@@ -381,6 +382,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showQuote = prefs.showQuote,
         showAmPm = prefs.showAmPm,
         showSecondClock = prefs.showSecondClock,
+        showClockSeconds = prefs.showClockSeconds,
         secondClockOffsetHours = prefs.secondClockOffsetHours,
         quoteText = prefs.quoteText,
         showAudioWidget = prefs.showAudioWidgetEnabled,
@@ -974,6 +976,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.SHOW_CLOCK -> currentState.copy(showClock = prefs.showClock)
             PrefKeys.SHOW_AM_PM -> currentState.copy(showAmPm = prefs.showAmPm)
             PrefKeys.SHOW_SECOND_CLOCK -> currentState.copy(showSecondClock = prefs.showSecondClock)
+            PrefKeys.SHOW_CLOCK_SECONDS -> currentState.copy(showClockSeconds = prefs.showClockSeconds)
             PrefKeys.SECOND_CLOCK_OFFSET_HOURS -> currentState.copy(secondClockOffsetHours = prefs.secondClockOffsetHours)
             PrefKeys.CLOCK_MODE -> currentState.copy(clockMode = prefs.clockMode)
             PrefKeys.CLOCK_STYLE -> currentState.copy(clockStyle = prefs.clockStyle)
@@ -1088,10 +1091,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             2, 3 -> false
             else -> is24HourSystem
         }
+        val showSeconds = _homeUiState.value.showClockSeconds &&
+                _homeUiState.value.clockStyle in intArrayOf(0, 2, 5, 6)
+        val sec = if (showSeconds) ":ss" else ""
         val clockPattern = when {
-            effectiveIs24Hour -> "HH:mm"
-            prefMode == 3 -> "h:mm"
-            else -> "hh:mm"
+            effectiveIs24Hour -> "HH:mm$sec"
+            prefMode == 3 -> "h:mm$sec"
+            else -> "hh:mm$sec"
         }
         val timeFormatter = java.text.SimpleDateFormat(clockPattern, java.util.Locale.getDefault())
         val now = java.util.Date()
@@ -1376,6 +1382,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.showSecondClock = enabled
     }
 
+    fun setShowClockSeconds(enabled: Boolean) {
+        _homeUiState.value = _homeUiState.value.copy(showClockSeconds = enabled)
+        prefs.showClockSeconds = enabled
+        updateClockState()
+    }
+
     fun setClockMode(mode: Int) {
         val clamped = mode.coerceIn(0, 3)
         prefs.clockMode = clamped
@@ -1409,6 +1421,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             _homeUiState.value = _homeUiState.value.copy(clockStyle = clamped)
         }
+        updateClockState()
     }
 
     fun setSecondClockOffsetHours(hours: Int) {

@@ -1672,7 +1672,7 @@ private fun HomeHeader(
                         Box(modifier = Modifier.clickableNoRipple(onClockClick)) {
                             Text(
                                 text = state.clockText,
-                                style = TextStyle(color = horizColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, lineHeight = scaledClockSize.sp),
+                                style = TextStyle(color = horizColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, lineHeight = scaledClockSize.sp, fontFeatureSettings = "tnum"),
                                 maxLines = 1
                             )
                         }
@@ -2004,7 +2004,8 @@ private fun HomeHeader(
                                 color = defaultTextColor,
                                 fontSize = scaledClockSize.sp,
                                 fontFamily = clockFontFamily,
-                                lineHeight = scaledClockSize.sp
+                                lineHeight = scaledClockSize.sp,
+                                fontFeatureSettings = "tnum"
                             ),
                             maxLines = 1,
                             textAlign = textAlign
@@ -2049,7 +2050,8 @@ private fun HomeHeader(
                                     color = defaultTextColor,
                                     fontSize = scaledClockSize.sp,
                                     fontFamily = clockFontFamily,
-                                    lineHeight = scaledClockSize.sp
+                                    lineHeight = scaledClockSize.sp,
+                                    fontFeatureSettings = "tnum"
                                 ),
                                 maxLines = 1
                             )

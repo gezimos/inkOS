@@ -1012,6 +1012,11 @@ class SettingsFragment : Fragment() {
             SettingsSwitch(text = stringResource(R.string.show_am_pm), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_show_am_pm),
                 defaultState = homeUiState.showAmPm, onCheckedChange = { viewModel.setShowAmPm(it) })
+            if (homeUiState.clockStyle in intArrayOf(0, 2, 5, 6)) {
+                SettingsSwitch(text = stringResource(R.string.show_clock_seconds), fontSize = titleFontSize,
+                    description = stringResource(R.string.desc_show_clock_seconds),
+                    defaultState = homeUiState.showClockSeconds, onCheckedChange = { viewModel.setShowClockSeconds(it) })
+            }
             if (homeUiState.clockStyle in intArrayOf(0, 2, 6)) {
             SettingsSwitch(text = stringResource(R.string.dual_clocks), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_dual_clocks),

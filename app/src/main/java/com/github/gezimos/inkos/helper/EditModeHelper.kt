@@ -344,6 +344,13 @@ object EditModeHelper {
                             onUpdate()
                         }
 
+                        if (uiState.clockStyle in intArrayOf(0, 2, 5, 6)) {
+                            ToggleRow(stringResource(R.string.show_clock_seconds), uiState.showClockSeconds) { checked ->
+                                vm.setShowClockSeconds(checked)
+                                onUpdate()
+                            }
+                        }
+
                         if (uiState.clockStyle in intArrayOf(0, 2, 6)) {
                             ToggleRow(stringResource(R.string.dual_clocks), uiState.showSecondClock) { checked ->
                                 vm.setShowSecondClock(checked)

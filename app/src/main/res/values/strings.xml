@@ -140,6 +140,7 @@
     <string name="clock_format">Clock Format</string>
     <string name="clock_style">Clock Style</string>
     <string name="show_am_pm">Show AM/PM</string>
+    <string name="show_clock_seconds">Show seconds</string>
     <string name="dual_clocks">Dual Clocks</string>
     <string name="second_clock_offset">Second clock offset</string>
 
@@ -650,6 +651,7 @@
     <string name="desc_clock_format">Choose 12h, 24h, or system</string>
     <string name="desc_clock_style">Visual style of the clock</string>
     <string name="desc_show_am_pm">Display AM/PM on the clock</string>
+    <string name="desc_show_clock_seconds">Show seconds on the clock (Default, Box, and Horizontal styles)</string>
     <string name="desc_dual_clocks">Dual clocks with timezone</string>
     <string name="desc_second_clock_offset">Set time zone difference</string>
     <string name="desc_clock_alignment">Align clock</string>

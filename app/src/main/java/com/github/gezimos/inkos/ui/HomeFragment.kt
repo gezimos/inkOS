@@ -81,6 +81,9 @@ import com.github.gezimos.inkos.ui.compose.NavHelper
 import com.github.gezimos.inkos.ui.compose.gestureHelper
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -565,6 +568,22 @@ class HomeFragmentCompose : Fragment() {
                     // Refresh home apps to update notification badges
                     viewModel.refreshHomeAppsUiState(requireContext())
                 }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                viewModel.homeUiState
+                    .map { it.showClockSeconds && it.clockStyle in intArrayOf(0, 2, 5, 6) }
+                    .distinctUntilChanged()
+                    .collectLatest { secondsActive ->
+                        if (secondsActive) {
+                            while (true) {
+                                val now = System.currentTimeMillis()
+                                kotlinx.coroutines.delay(1000L - now % 1000L)
+                                viewModel.refreshClock()
+                            }
+                        }
+                    }
             }
         }
     }

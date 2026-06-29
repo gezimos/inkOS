@@ -17,6 +17,9 @@
 - **Notifications recover after the listener is disconnected.** On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.
 - **Phone notifications on Mudita Kompakt.** Added a dialer helper that surfaces missed-call and phone notifications on the Mudita Kompakt, which does not post them normally.
 
+### Clock
+- **Show seconds.** New toggle in Clock settings and Edit Mode to display seconds on the clock, available on the Default, Box, and Horizontal styles. Off by default and intended for OLED/LCD screens, since showing seconds refreshes the clock every second.
+
 ### Fixes
 - **Work profile toggle no longer crashes.** Toggling the work profile or private space while inkOS was not the default launcher could crash the app. It now shows a prompt to set inkOS as the default home screen instead.
 - **Fixed Hide Nav Bar on older Android versions.** On Android versions below 11, the status bar setting could override the nav bar setting, so the navigation bar could stay visible on the home screen even with Hide Nav Bar enabled. The two bars are now applied independently.

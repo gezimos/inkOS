@@ -92,6 +92,7 @@ private const val SHOW_QUOTE = "SHOW_QUOTE"
 
 private const val SHOW_AM_PM = "SHOW_AM_PM"
 private const val SHOW_SECOND_CLOCK = "SHOW_SECOND_CLOCK"
+private const val SHOW_CLOCK_SECONDS = "SHOW_CLOCK_SECONDS"
 private const val CLOCK_MODE = "CLOCK_MODE"
 private const val CLOCK_STYLE = "CLOCK_STYLE"
 private const val SECOND_CLOCK_OFFSET_HOURS = "SECOND_CLOCK_OFFSET_HOURS"
@@ -947,6 +948,10 @@ class Prefs(val context: Context) {
     var showSecondClock: Boolean
         get() = prefs.getBoolean(SHOW_SECOND_CLOCK, false)
         set(value) = prefs.edit { putBoolean(SHOW_SECOND_CLOCK, value) }
+
+    var showClockSeconds: Boolean
+        get() = prefs.getBoolean(SHOW_CLOCK_SECONDS, false)
+        set(value) = prefs.edit { putBoolean(SHOW_CLOCK_SECONDS, value) }
 
     var secondClockOffsetHours: Int
         get() = prefs.getInt(SECOND_CLOCK_OFFSET_HOURS, 0)
