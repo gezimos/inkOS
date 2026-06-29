@@ -66,6 +66,32 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private var pendingPermissionResult: ((Boolean) -> Unit)? = null
+    private val permissionLauncher: ActivityResultLauncher<String> =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val cb = pendingPermissionResult
+            pendingPermissionResult = null
+            cb?.invoke(granted)
+        }
+
+    private var pendingMultiPermissionResult: ((Map<String, Boolean>) -> Unit)? = null
+    private val multiPermissionLauncher: ActivityResultLauncher<Array<String>> =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            val cb = pendingMultiPermissionResult
+            pendingMultiPermissionResult = null
+            cb?.invoke(result)
+        }
+
+    fun requestAppPermission(permission: String, onResult: (Boolean) -> Unit) {
+        pendingPermissionResult = onResult
+        permissionLauncher.launch(permission)
+    }
+
+    fun requestAppPermissions(permissions: Array<String>, onResult: (Map<String, Boolean>) -> Unit) {
+        pendingMultiPermissionResult = onResult
+        multiPermissionLauncher.launch(permissions)
+    }
+
     val backupWriteLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {

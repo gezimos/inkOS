@@ -12,7 +12,6 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,10 +57,6 @@ class SimpleTrayFragment : Fragment() {
     private val LONG_PRESS_THRESHOLD_MS = 700L
     private var wasPaused = false
     private var focusRestoreTriggerState: androidx.compose.runtime.MutableState<Int>? = null
-
-    private val writeSettingsPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { /* User returned from settings */ }
 
     private var permissionExplanationDialog: ComposeBottomSheetHost? = null
     private fun showPermissionExplanationDialog(
@@ -119,7 +114,7 @@ class SimpleTrayFragment : Fragment() {
                         try {
                             val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
                             intent.data = "package:${ctx.packageName}".toUri()
-                            writeSettingsPermissionLauncher.launch(intent)
+                            startActivity(intent)
                         } catch (e: Exception) {
                             Log.w("SimpleTray", "Failed to launch write settings permission", e)
                         }
@@ -129,7 +124,7 @@ class SimpleTrayFragment : Fragment() {
                 try {
                     val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
                     intent.data = "package:${ctx.packageName}".toUri()
-                    writeSettingsPermissionLauncher.launch(intent)
+                    startActivity(intent)
                 } catch (e: Exception) {
                     Log.w("SimpleTray", "Failed to launch write settings permission", e)
                 }
@@ -145,21 +140,54 @@ class SimpleTrayFragment : Fragment() {
         }
     }
 
-    private var pendingBluetoothAction: (() -> Unit)? = null
-    private val bluetoothPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            result[Manifest.permission.BLUETOOTH_CONNECT] == true
-        } else true
-        if (granted) {
-            pendingBluetoothAction?.invoke()
-            simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.BluetoothConnect, true)
-        } else {
-            context?.showShortToast(getString(R.string.toast_bluetooth_permission))
-            simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.BluetoothConnect, false)
+    private fun mainActivity() = activity as? com.github.gezimos.inkos.MainActivity
+
+    private fun launchBluetoothPermission(onGranted: (() -> Unit)?) {
+        val act = mainActivity() ?: run {
+            context?.showShortToast(getString(R.string.toast_permission_failed)); return
         }
-        pendingBluetoothAction = null
+        act.requestAppPermissions(getBluetoothPermissions()) { result ->
+            val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                result[Manifest.permission.BLUETOOTH_CONNECT] == true
+            } else true
+            if (granted) {
+                onGranted?.invoke()
+                simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.BluetoothConnect, true)
+            } else {
+                context?.showShortToast(getString(R.string.toast_bluetooth_permission))
+                simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.BluetoothConnect, false)
+            }
+        }
+    }
+
+    private fun launchPhoneStatePermission(onGranted: (() -> Unit)?) {
+        val act = mainActivity() ?: run {
+            context?.showShortToast(getString(R.string.toast_permission_failed)); return
+        }
+        act.requestAppPermission(phoneStatePermission) { granted ->
+            if (granted) {
+                onGranted?.invoke()
+                simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.ReadPhoneState, true)
+            } else {
+                context?.let { it.showShortToast(it.getString(R.string.toast_phone_permission)) }
+                simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.ReadPhoneState, false)
+            }
+        }
+    }
+
+    private fun launchCameraPermission(onGranted: (() -> Unit)?) {
+        val act = mainActivity() ?: run {
+            context?.showShortToast(getString(R.string.toast_permission_failed)); return
+        }
+        act.requestAppPermission(Manifest.permission.CAMERA) { granted ->
+            if (granted) {
+                onGranted?.invoke()
+                simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.Camera, true)
+            } else {
+                context?.let { it.showShortToast(it.getString(R.string.toast_camera_permission)) }
+                simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.Camera, false)
+            }
+        }
     }
 
     private fun requestBluetoothPermissions(onGranted: () -> Unit, showExplanation: Boolean = true) {
@@ -187,56 +215,15 @@ class SimpleTrayFragment : Fragment() {
                 title = getString(R.string.perm_bluetooth_title),
                 message = getString(R.string.perm_bluetooth_body),
                 onContinue = {
-                    if (isAdded) {
-                        pendingBluetoothAction = onGranted
-                        try {
-                            bluetoothPermissionLauncher.launch(perms)
-                        } catch (e: IllegalStateException) {
-                            view?.postDelayed({
-                                if (isAdded) {
-                                    try {
-                                        bluetoothPermissionLauncher.launch(perms)
-                                    } catch (_: Exception) {
-                                        ctx.showShortToast(getString(R.string.toast_permission_failed))
-                                    }
-                                }
-                            }, 100)
-                        }
-                    }
+                    launchBluetoothPermission(onGranted)
                 }
             )
         } else {
-            pendingBluetoothAction = onGranted
-            try {
-                bluetoothPermissionLauncher.launch(perms)
-            } catch (e: IllegalStateException) {
-                view?.postDelayed({
-                    if (isAdded) {
-                        try {
-                            bluetoothPermissionLauncher.launch(perms)
-                        } catch (_: Exception) {
-                            ctx.showShortToast(getString(R.string.toast_permission_failed))
-                        }
-                    }
-                }, 100)
-            }
+            launchBluetoothPermission(onGranted)
         }
     }
 
     private val phoneStatePermission = Manifest.permission.READ_PHONE_STATE
-    private var pendingPhoneStateAction: (() -> Unit)? = null
-    private val phoneStatePermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            pendingPhoneStateAction?.invoke()
-            simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.ReadPhoneState, true)
-        } else {
-            context?.let { it.showShortToast(it.getString(R.string.toast_phone_permission)) }
-            simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.ReadPhoneState, false)
-        }
-        pendingPhoneStateAction = null
-    }
 
     private fun requestPhoneStatePermission(onGranted: () -> Unit, showExplanation: Boolean = true) {
         val ctx = context ?: return
@@ -255,55 +242,14 @@ class SimpleTrayFragment : Fragment() {
                 title = getString(R.string.perm_phone_title),
                 message = getString(R.string.perm_phone_body),
                 onContinue = {
-                    if (isAdded) {
-                        pendingPhoneStateAction = onGranted
-                        try {
-                            phoneStatePermissionLauncher.launch(phoneStatePermission)
-                        } catch (e: IllegalStateException) {
-                            view?.postDelayed({
-                                if (isAdded) {
-                                    try {
-                                        phoneStatePermissionLauncher.launch(phoneStatePermission)
-                                    } catch (_: Exception) {
-                                        ctx.showShortToast(getString(R.string.toast_permission_failed))
-                                    }
-                                }
-                            }, 100)
-                        }
-                    }
+                    launchPhoneStatePermission(onGranted)
                 }
             )
         } else {
-            pendingPhoneStateAction = onGranted
-            try {
-                phoneStatePermissionLauncher.launch(phoneStatePermission)
-            } catch (e: IllegalStateException) {
-                view?.postDelayed({
-                    if (isAdded) {
-                        try {
-                            phoneStatePermissionLauncher.launch(phoneStatePermission)
-                        } catch (_: Exception) {
-                            ctx.showShortToast(getString(R.string.toast_permission_failed))
-                        }
-                    }
-                }, 100)
-            }
+            launchPhoneStatePermission(onGranted)
         }
     }
 
-    private var pendingCameraAction: (() -> Unit)? = null
-    private val cameraPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            pendingCameraAction?.invoke()
-            simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.Camera, true)
-        } else {
-            context?.let { it.showShortToast(it.getString(R.string.toast_camera_permission)) }
-            simpleTrayViewModel?.onPermissionResult(SimpleTrayPermissionRequest.Camera, false)
-        }
-        pendingCameraAction = null
-    }
 
     private fun requestCameraPermission(onGranted: () -> Unit, showExplanation: Boolean = true) {
         val ctx = context ?: return
@@ -322,39 +268,11 @@ class SimpleTrayFragment : Fragment() {
                 title = getString(R.string.perm_camera_title),
                 message = getString(R.string.perm_camera_body),
                 onContinue = {
-                    if (isAdded) {
-                        pendingCameraAction = onGranted
-                        try {
-                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                        } catch (e: IllegalStateException) {
-                            view?.postDelayed({
-                                if (isAdded) {
-                                    try {
-                                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                                    } catch (_: Exception) {
-                                        ctx.showShortToast(getString(R.string.toast_permission_failed))
-                                    }
-                                }
-                            }, 100)
-                        }
-                    }
+                    launchCameraPermission(onGranted)
                 }
             )
         } else {
-            pendingCameraAction = onGranted
-            try {
-                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-            } catch (e: IllegalStateException) {
-                view?.postDelayed({
-                    if (isAdded) {
-                        try {
-                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                        } catch (_: Exception) {
-                            ctx.showShortToast(getString(R.string.toast_permission_failed))
-                        }
-                    }
-                }, 100)
-            }
+            launchCameraPermission(onGranted)
         }
     }
 
@@ -392,56 +310,13 @@ class SimpleTrayFragment : Fragment() {
                             showPermissionExplanationDialog(title, message, onContinue)
                         },
                         onLaunchBluetoothPermission = {
-                            if (isAdded) {
-                                val perms = getBluetoothPermissions()
-                                try {
-                                    bluetoothPermissionLauncher.launch(perms)
-                                } catch (e: IllegalStateException) {
-                                    view?.postDelayed({
-                                        if (isAdded) {
-                                            try {
-                                                bluetoothPermissionLauncher.launch(perms)
-                                            } catch (_: Exception) {
-                                                context?.showShortToast(getString(R.string.toast_permission_failed))
-                                            }
-                                        }
-                                    }, 100)
-                                }
-                            }
+                            launchBluetoothPermission(null)
                         },
                         onLaunchCameraPermission = {
-                            if (isAdded) {
-                                try {
-                                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                                } catch (e: IllegalStateException) {
-                                    view?.postDelayed({
-                                        if (isAdded) {
-                                            try {
-                                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                                            } catch (_: Exception) {
-                                                context?.showShortToast(getString(R.string.toast_permission_failed))
-                                            }
-                                        }
-                                    }, 100)
-                                }
-                            }
+                            launchCameraPermission(null)
                         },
                         onLaunchPhoneStatePermission = {
-                            if (isAdded) {
-                                try {
-                                    phoneStatePermissionLauncher.launch(phoneStatePermission)
-                                } catch (e: IllegalStateException) {
-                                    view?.postDelayed({
-                                        if (isAdded) {
-                                            try {
-                                                phoneStatePermissionLauncher.launch(phoneStatePermission)
-                                            } catch (_: Exception) {
-                                                context?.showShortToast(getString(R.string.toast_permission_failed))
-                                            }
-                                        }
-                                    }, 100)
-                                }
-                            }
+                            launchPhoneStatePermission(null)
                         },
                         onRequestWriteSettingsPermission = { requestWriteSettingsPermission(showExplanation = true) },
                         onNavigateBack = {

@@ -10,6 +10,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -137,6 +138,10 @@ class AppWidgetHelper private constructor(private val context: Context) {
     private fun restoreWidget() {
         val widgetId = prefs.androidWidgetId
         if (widgetId != -1 && prefs.showAndroidWidget) {
+            val existing = _widgetView.value
+            if (existing != null && existing.appWidgetId == widgetId) {
+                return
+            }
             val view = createWidgetView(widgetId)
             if (view != null) {
                 _widgetView.value = view
@@ -216,11 +221,12 @@ class AppWidgetHelper private constructor(private val context: Context) {
                 ?: inflatePreviewLayout(info)
                 ?: info.loadIcon(context, 0)
                 ?: pm.getApplicationIcon(info.provider.packageName)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             null
         }
     }
     private fun inflatePreviewLayout(info: AppWidgetProviderInfo): android.graphics.drawable.Drawable? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         val layoutId = info.previewLayout
         if (layoutId == 0 || info.provider.packageName != context.packageName) return null
         return try {

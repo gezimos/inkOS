@@ -12,3 +12,6 @@ v0.7
 - Fixed crash toggling the work profile when inkOS isn't the default launcher
 - Fixed Hide Nav Bar being overridden by the status bar on older Android versions
 - Moved hardcoded text into string resources so the app can be translated
+- Fixed crash browsing widgets to add on Android 11 and older
+- Fixed crash granting permissions (Bluetooth, camera, modify settings) from the notification tray
+- Fixed home-screen widget crash, mainly on foldables or when returning to the app

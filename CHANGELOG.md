@@ -20,6 +20,9 @@
 ### Fixes
 - **Work profile toggle no longer crashes.** Toggling the work profile or private space while inkOS was not the default launcher could crash the app. It now shows a prompt to set inkOS as the default home screen instead.
 - **Fixed Hide Nav Bar on older Android versions.** On Android versions below 11, the status bar setting could override the nav bar setting, so the navigation bar could stay visible on the home screen even with Hide Nav Bar enabled. The two bars are now applied independently.
+- **Widget picker no longer crashes on older Android.** Browsing the list of widgets to add could crash on Android 11 and below. It now works on all supported versions.
+- **Permission requests from the notification tray no longer crash.** Granting Bluetooth, camera, phone, or modify-system-settings access from the SimpleTray quick settings could crash the app in some cases. Those requests are now handled reliably.
+- **Home-screen widget crash fixed.** The embedded Android widget could crash the launcher while redrawing, most often on foldables (folding/unfolding) or when returning to the app. The widget now stays stable across those events.
 
 ### Localization
 - **Translation ready.** Moved hardcoded text throughout the app into string resources, so inkOS can now be translated into other languages.
