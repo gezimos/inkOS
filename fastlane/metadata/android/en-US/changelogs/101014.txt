@@ -10,3 +10,4 @@ v0.7
 - App drawer search now exits in one back press (clears query, hides keyboard, unfocuses); a second back closes the drawer
 - New Bottom Swipe Deadzone toggle (Settings > Gestures) to stop the system home gesture from turning home pages
 - Fixed crash toggling the work profile when inkOS isn't the default launcher
+- Fixed Hide Nav Bar being overridden by the status bar on older Android versions

@@ -362,8 +362,10 @@ fun showStatusBar(activity: Activity) {
     } else {
         @Suppress("DEPRECATION", "InlinedApi")
         activity.window.decorView.apply {
-            systemUiVisibility =
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            systemUiVisibility = (systemUiVisibility and
+                    View.SYSTEM_UI_FLAG_FULLSCREEN.inv()) or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         }
     }
 }
@@ -378,7 +380,8 @@ fun hideStatusBar(activity: Activity) {
     } else {
         @Suppress("DEPRECATION")
         activity.window.decorView.apply {
-            systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+            systemUiVisibility = systemUiVisibility or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
                     View.SYSTEM_UI_FLAG_FULLSCREEN or
                     View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -402,8 +405,10 @@ fun showNavigationBar(activity: Activity) {
     } else {
         @Suppress("DEPRECATION", "InlinedApi")
         activity.window.decorView.apply {
-            systemUiVisibility =
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            systemUiVisibility = (systemUiVisibility and
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION.inv()) or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         }
     }
 }
@@ -418,9 +423,9 @@ fun hideNavigationBar(activity: Activity) {
     } else {
         @Suppress("DEPRECATION")
         activity.window.decorView.apply {
-            systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+            systemUiVisibility = systemUiVisibility or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
                     View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                    View.SYSTEM_UI_FLAG_FULLSCREEN or
                     View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         }
