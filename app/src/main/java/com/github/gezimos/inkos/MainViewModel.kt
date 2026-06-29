@@ -1076,12 +1076,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ================================================================================
 
     init {
-        viewModelScope.launch {
-            while (true) {
-                updateClockState()
-                kotlinx.coroutines.delay(60_000L)
-            }
-        }
+        viewModelScope.launch { updateClockState() }
     }
 
     private fun updateClockState() {

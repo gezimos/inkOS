@@ -3,6 +3,8 @@ package com.github.gezimos.inkos.ui
 import android.app.Notification
 import com.github.gezimos.common.openCameraApp
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
@@ -103,6 +105,11 @@ class HomeFragmentCompose : Fragment() {
     private lateinit var prefs: Prefs
     private lateinit var viewModel: MainViewModel
     private lateinit var batteryReceiver: BatteryReceiver
+    private val timeTickReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            try { viewModel.refreshClock() } catch (_: Exception) {}
+        }
+    }
     
     private val notificationManager: NotificationManager by lazy {
         NotificationManager.getInstance(requireContext())
@@ -581,6 +588,17 @@ class HomeFragmentCompose : Fragment() {
             batteryIntent?.let { batteryReceiver.onReceive(requireContext(), it) }
         } catch (_: Exception) {
         }
+
+        try {
+            val timeFilter = IntentFilter().apply {
+                addAction(Intent.ACTION_TIME_TICK)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            }
+            requireContext().registerReceiver(timeTickReceiver, timeFilter)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     override fun onStop() {
@@ -589,6 +607,11 @@ class HomeFragmentCompose : Fragment() {
         appWidgetHelper.stopListening()
         try {
             requireContext().unregisterReceiver(batteryReceiver)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        try {
+            requireContext().unregisterReceiver(timeTickReceiver)
         } catch (e: Exception) {
             e.printStackTrace()
         }

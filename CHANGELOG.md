@@ -23,6 +23,7 @@
 - **Widget picker no longer crashes on older Android.** Browsing the list of widgets to add could crash on Android 11 and below. It now works on all supported versions.
 - **Permission requests from the notification tray no longer crash.** Granting Bluetooth, camera, phone, or modify-system-settings access from the SimpleTray quick settings could crash the app in some cases. Those requests are now handled reliably.
 - **Home-screen widget crash fixed.** The embedded Android widget could crash the launcher while redrawing, most often on foldables (folding/unfolding) or when returning to the app. The widget now stays stable across those events.
+- **Clock no longer lags behind the system time.** The home-screen clock could trail real time by up to a minute because it refreshed on a fixed timer from launch instead of on the actual minute. It now updates exactly on the minute, in step with the system clock.
 
 ### Localization
 - **Translation ready.** Moved hardcoded text throughout the app into string resources, so inkOS can now be translated into other languages.
