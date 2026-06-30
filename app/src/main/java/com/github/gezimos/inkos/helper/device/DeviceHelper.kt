@@ -11,6 +11,13 @@ object DeviceHelper {
                Build.PRODUCT.equals("Kompakt", ignoreCase = true)
     }
 
+    fun isHiBreak(): Boolean {
+        val brand = Build.BRAND.lowercase()
+        val manufacturer = Build.MANUFACTURER.lowercase()
+        val model = Build.MODEL.lowercase()
+        return manufacturer == "hibreak" || brand == "hibreak" || model.contains("hibreak")
+    }
+
     fun isEinkDevice(): Boolean {
         if (isMuditaKompakt()) return true
 
@@ -28,7 +35,7 @@ object DeviceHelper {
             // Dasung
             manufacturer == "dasung" || brand == "dasung" -> true
             // HiBreak
-            manufacturer == "hibreak" || brand == "hibreak" -> true
+            isHiBreak() -> true
             // Vivwoods
             manufacturer == "vivwoods" || brand == "vivwoods" -> true
             // Minimal Phone

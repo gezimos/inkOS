@@ -4,10 +4,16 @@ import android.content.Context
 import android.widget.Toast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
+import com.github.gezimos.inkos.helper.device.DeviceHelper
 import androidx.core.net.toUri
 
 object BrightnessHelper {
+
+    private fun toFrontlight(level: Int): Int = (level.coerceIn(0, 255) * 254) / 255
+
     fun toggleBrightness(context: Context, prefs: Prefs, window: android.view.Window) {
+        if (DeviceHelper.isHiBreak() && toggleHiBreak(context, prefs)) return
+
         if (!android.provider.Settings.System.canWrite(context)) {
             val intent = android.content.Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS)
             intent.data = ("package:${context.packageName}").toUri()
@@ -45,7 +51,7 @@ object BrightnessHelper {
                     android.provider.Settings.System.SCREEN_BRIGHTNESS,
                     savedBrightness
                 )
-                
+
                 // Update prefs to reflect restored brightness
                 prefs.brightnessLevel = savedBrightness
 
@@ -83,12 +89,46 @@ object BrightnessHelper {
             Toast.makeText(context, context.getString(R.string.toast_brightness_permission_required), Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun toggleHiBreak(context: Context, prefs: Prefs): Boolean {
+        val isOff = prefs.brightnessLevel <= 0
+        return if (isOff) {
+            val restore = if (prefs.lastBrightnessLevel > 0) prefs.lastBrightnessLevel.coerceIn(1, 255) else 128
+            val br = toFrontlight(restore)
+            if (HiBreakFrontlight.setBrightness(br, br)) {
+                prefs.brightnessLevel = restore
+                Toast.makeText(context, context.getString(R.string.toast_brightness_restored, restore), Toast.LENGTH_SHORT).show()
+                true
+            } else false
+        } else {
+            val previous = prefs.brightnessLevel
+            if (HiBreakFrontlight.setBrightness(0, 0)) {
+                prefs.lastBrightnessLevel = previous
+                prefs.brightnessLevel = 0
+                Toast.makeText(context, context.getString(R.string.toast_brightness_dimmed, previous), Toast.LENGTH_SHORT).show()
+                true
+            } else false
+        }
+    }
+
     fun setBrightness(context: Context, prefs: Prefs, level: Int): Boolean {
+        val clampedLevel = level.coerceIn(0, 255)
+
+        if (DeviceHelper.isHiBreak()) {
+            val br = toFrontlight(clampedLevel)
+            if (HiBreakFrontlight.setBrightness(br, br)) {
+                prefs.brightnessLevel = clampedLevel
+                if (clampedLevel > 0) {
+                    prefs.lastBrightnessLevel = clampedLevel
+                }
+                return true
+            }
+        }
+
         if (!android.provider.Settings.System.canWrite(context)) {
             return false
         }
-        
-        val clampedLevel = level.coerceIn(0, 255)
+
         return try {
             val writeVal = if (clampedLevel == 0) 1 else clampedLevel
             val success = android.provider.Settings.System.putInt(

@@ -27,6 +27,7 @@
 - **Permission requests from the notification tray no longer crash.** Granting Bluetooth, camera, phone, or modify-system-settings access from the SimpleTray quick settings could crash the app in some cases. Those requests are now handled reliably.
 - **Home-screen widget crash fixed.** The embedded Android widget could crash the launcher while redrawing, most often on foldables (folding/unfolding) or when returning to the app. The widget now stays stable across those events.
 - **Clock no longer lags behind the system time.** The home-screen clock could trail real time by up to a minute because it refreshed on a fixed timer from launch instead of on the actual minute. It now updates exactly on the minute, in step with the system clock.
+- **HiBreak brightness slider (experimental).** On HiBreak e-ink phones the brightness slider did nothing, because those panels light the screen with a separate two-channel frontlight that Android's brightness setting does not control. inkOS now sends brightness to the HiBreak frontlight directly, so the slider and dim toggle work on those devices. Experimental: it requires the HiBreak patching service to be installed and running, and is untested on hardware. All other devices are unaffected.
 
 ### Localization
 - **Translation ready.** Moved hardcoded text throughout the app into string resources, so inkOS can now be translated into other languages.
