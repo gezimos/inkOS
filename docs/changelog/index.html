@@ -48,6 +48,112 @@
     </div>
 </section>
 
+<!-- v0.7 -->
+<section class="faq-section">
+    <div class="faq-split">
+        <div class="faq-left">
+            <h2 class="faq-head">v0.7</h2>
+            <p class="faq-sub">June 2026 - D-pad navigation for the bottom widgets, a Show Seconds clock option, full translation support, and a batch of crash fixes.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="https://github.com/gezimos/inkOS/blob/main/CHANGELOG.md" target="_blank" class="faq-contact">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    Full Changelog
+                </a>
+            </div>
+        </div>
+        <div class="faq-right">
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">D-pad / Keypad Navigation<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Bottom widgets are now keyboard navigable.</strong> On devices with a D-pad or keypad you can move through the bottom widgets: Shortcuts (left/right selects between the two icons), Media (left/right moves across the playback buttons), and Events (left/right steps through upcoming events). Press center to activate the focused item.</li>
+                        <li><strong>No more swipe gesture conflict.</strong> While a widget is focused, left/right move within the widget instead of triggering your home swipe gestures.</li>
+                        <li><strong>Focus rendering fixes.</strong> The Events calendar icon stays visible when focused, the focus highlight padding is balanced, and the Media widget's selection highlight now matches your chosen icon shape (pill, rounded, or square) instead of always being a circle.</li>
+                        <li><strong>First Down press selects the first item.</strong> In the app drawer and the home app list, the first D-pad down press no longer skips to the second item; it now highlights the first.</li>
+                        <li><strong>Center opens the selected app.</strong> When navigating the app drawer by D-pad with the keyboard showing, pressing center now opens the highlighted app instead of the first one on screen.</li>
+                        <li><strong>Exit app drawer search in one back press.</strong> Leaving search used to take several back presses (dismiss keyboard, clear query, unfocus, then close). Now a single back press fully exits search, and a second back press closes the drawer.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Gestures<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Bottom Swipe Deadzone.</strong> New toggle under Settings &gt; Gestures (off by default). On devices with gesture navigation, the system's swipe-up-from-bottom "home" gesture was also being read as a home page turn, which defeated Home Page Reset. When enabled, page-turn swipes that start within a small band at the bottom of the screen are ignored.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Notifications<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Notifications recover after the listener is disconnected.</strong> On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.</li>
+                        <li><strong>Phone notifications on Mudita Kompakt.</strong> Added a dialer helper that surfaces missed-call and phone notifications on the Mudita Kompakt, which does not post them normally.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Clock<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Show seconds.</strong> New toggle in Clock settings and Edit Mode to display seconds on the clock, available on the Default, Box, and Horizontal styles. Off by default and intended for OLED/LCD screens, since showing seconds refreshes the clock every second.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Fixes<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Work profile toggle no longer crashes.</strong> Toggling the work profile or private space while inkOS was not the default launcher could crash the app. It now shows a prompt to set inkOS as the default home screen instead.</li>
+                        <li><strong>Fixed Hide Nav Bar on older Android versions.</strong> On Android versions below 11, the status bar setting could override the nav bar setting, so the navigation bar could stay visible on the home screen even with Hide Nav Bar enabled. The two bars are now applied independently.</li>
+                        <li><strong>Widget picker no longer crashes on older Android.</strong> Browsing the list of widgets to add could crash on Android 11 and below. It now works on all supported versions.</li>
+                        <li><strong>Permission requests from the notification tray no longer crash.</strong> Granting Bluetooth, camera, phone, or modify-system-settings access from the SimpleTray quick settings could crash the app in some cases. Those requests are now handled reliably.</li>
+                        <li><strong>Home-screen widget crash fixed.</strong> The embedded Android widget could crash the launcher while redrawing, most often on foldables (folding/unfolding) or when returning to the app. The widget now stays stable across those events.</li>
+                        <li><strong>Clock no longer lags behind the system time.</strong> The home-screen clock could trail real time by up to a minute because it refreshed on a fixed timer from launch instead of on the actual minute. It now updates exactly on the minute, in step with the system clock.</li>
+                        <li><strong>"Search settings" toggle now respected in the app drawer.</strong> With the Search settings option turned off, system settings entries (e.g. "wifi") no longer appear in app drawer search results.</li>
+                        <li><strong>HiBreak brightness slider (experimental).</strong> On HiBreak e-ink phones the brightness slider did nothing, because those panels light the screen with a separate two-channel frontlight that Android's brightness setting does not control. inkOS now sends brightness to the HiBreak frontlight directly. Experimental: it requires the HiBreak patching service and is untested on hardware. All other devices are unaffected.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Localization<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Translation ready.</strong> Moved hardcoded text throughout the app into string resources, so inkOS can now be translated into other languages.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- v0.6 -->
+<section class="faq-section">
+    <div class="faq-split">
+        <div class="faq-left">
+            <h2 class="faq-head">v0.6</h2>
+            <p class="faq-sub">June 2026 - Stability release fixing two crashes on the home screen and in Settings.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="https://github.com/gezimos/inkOS/blob/main/CHANGELOG.md" target="_blank" class="faq-contact">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    Full Changelog
+                </a>
+            </div>
+        </div>
+        <div class="faq-right">
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Fixes<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Fixed crash when tapping apps on the home screen.</strong> Apps with saved message notifications (Signal, WhatsApp, Phone, etc.) could crash the launcher when opened from the home screen. Corrupted leftover notification data is now cleaned up automatically.</li>
+                        <li><strong>Fixed crash opening Settings on Android 12-14.</strong> Work-profile detection used an API that only exists on Android 15+, crashing Settings on older versions. It now falls back to the older detection method below Android 15.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- v0.5 -->
 <section class="faq-section">
     <div class="faq-split">
@@ -98,7 +204,7 @@
                 <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Home Screen<span class="faq-plus">+</span></button>
                 <div class="faq-a">
                     <ul class="changelog-list">
-                        <li><strong>New clock designs.</strong> 9 styles to choose from - Default, Flip, Boxed, Round, Split, Horizontal, Box Outline, Analog, and Stacked. Some combine clock and date into a single element, others separate them for more creative layouts.</li>
+                        <li><strong>New clock designs.</strong> 11 styles to choose from - Default, Flip, Boxed, Round, Split, Horizontal, Box Outline, Analog, Stacked, Digital, and Matrix. Some combine clock and date into a single element, others separate them for more creative layouts.</li>
                         <li><strong>Per-element alignment.</strong> Clock, date, apps, and quote can each be aligned independently, so you can create asymmetrical layouts - for example, clock on the left, apps centered, quote on the right.</li>
                         <li><strong>Bottom widgets.</strong> The area below your apps now supports 7 widget types: Quote, Calendar Events, Android Widget, Shortcuts, Total Usage, Page Dots, or Disabled.</li>
                         <li><strong>Shortcuts widget.</strong> Two customizable buttons with 11 icon options and configurable tap actions. Quick access to anything without leaving home.</li>

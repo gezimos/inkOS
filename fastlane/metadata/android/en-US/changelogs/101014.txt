@@ -17,4 +17,5 @@ v0.7
 - Fixed crash granting permissions (Bluetooth, camera, modify settings) from the notification tray
 - Fixed home-screen widget crash, mainly on foldables or when returning to the app
 - Fixed the clock lagging behind system time (now updates exactly on the minute)
+- Fixed "Search settings" toggle being ignored, so settings results no longer appear in app drawer search when it is off
 - (Experimental) HiBreak brightness slider now drives the e-ink frontlight (needs the HiBreak patching service)
