@@ -225,8 +225,21 @@ fun WallpaperUI(
                                 interactionSource = browseInteraction,
                                 indication = null
                             ) {
-                                val intent = Intent(Intent.ACTION_PICK).apply { type = "image/*" }
-                                imagePickerLauncher.launch(intent)
+                                try {
+                                    val intent = Intent(Intent.ACTION_PICK).apply { type = "image/*" }
+                                    imagePickerLauncher.launch(intent)
+                                } catch (_: android.content.ActivityNotFoundException) {
+                                    try {
+                                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }
+                                        imagePickerLauncher.launch(intent)
+                                    } catch (_: Exception) {
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.toast_no_app_to_open_file),
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
                             }
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     )

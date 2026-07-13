@@ -18,4 +18,6 @@ v0.7
 - Fixed home-screen widget crash, mainly on foldables or when returning to the app
 - Fixed the clock lagging behind system time (now updates exactly on the minute)
 - Fixed "Search settings" toggle being ignored, so settings results no longer appear in app drawer search when it is off
+- Fixed random crash when switching away from inkOS on devices with many apps (saved-state size limit)
+- Fixed crash tapping Browse on the wallpaper screen when no gallery app is installed (falls back to the file picker)
 - (Experimental) HiBreak brightness slider now drives the e-ink frontlight (needs the HiBreak patching service)
