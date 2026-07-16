@@ -515,7 +515,7 @@ object EditModeHelper {
                         if (uiState.showNotificationCount) {
                             val countSourceOptions = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub))
                             CycleRow(
-                                label = stringResource(R.string.desc_notification_style),
+                                label = stringResource(R.string.notification_count_origin),
                                 options = countSourceOptions,
                                 currentIndex = uiState.notificationCountSource.coerceIn(0, 2),
                             ) { nextIndex ->

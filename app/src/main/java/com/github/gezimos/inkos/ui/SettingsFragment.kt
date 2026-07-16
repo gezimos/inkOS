@@ -1057,7 +1057,7 @@ class SettingsFragment : Fragment() {
                 defaultState = homeUiState.showNotificationCount, onCheckedChange = { viewModel.setShowNotificationCount(it) })
             if (homeUiState.showNotificationCount) {
                 val countSourceLabels = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub))
-                SettingsSelect(title = stringResource(R.string.desc_notification_style),
+                SettingsSelect(title = stringResource(R.string.notification_count_origin),
                     option = countSourceLabels.getOrElse(homeUiState.notificationCountSource) { stringResource(R.string.option_simple_tray) },
                     description = stringResource(R.string.desc_notification_style),
                     fontSize = titleFontSize, onClick = { viewModel.setNotificationCountSource((homeUiState.notificationCountSource + 1) % 3) })

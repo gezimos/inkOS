@@ -659,7 +659,8 @@
     <string name="desc_date_format">Date display format</string>
     <string name="desc_show_battery">Battery % next to date</string>
     <string name="desc_notification_count">Unread notification count</string>
-    <string name="desc_notification_style">Letters or Simple Tray</string>
+    <string name="notification_count_origin">Notification Count Origin</string>
+    <string name="desc_notification_style">Which screen the count reflects and opens: SimpleTray, Letters, or Hub</string>
     <string name="desc_date_alignment">Align date row</string>
     <string name="desc_audio_widget">Media controls on playback</string>
     <string name="desc_bottom_widget">Choose your bottom widget</string>
