@@ -643,6 +643,10 @@ class Prefs(val context: Context) {
         get() = prefs.getBoolean(ENABLE_BOTTOM_NAV, true)
         set(value) = prefs.edit { putBoolean(ENABLE_BOTTOM_NAV, value) }
 
+    var showBrightnessSlider: Boolean
+        get() = prefs.getBoolean(SHOW_BRIGHTNESS_SLIDER, true)
+        set(value) = prefs.edit { putBoolean(SHOW_BRIGHTNESS_SLIDER, value) }
+
     var showNotificationSenderFullName: Boolean
         get() = prefs.getBoolean("show_notification_sender_full_name", false)
         set(value) = prefs.edit { putBoolean("show_notification_sender_full_name", value) }
@@ -1844,5 +1848,6 @@ class Prefs(val context: Context) {
         private const val NOTIFICATIONS_TEXT_SIZE = "notifications_text_size"
         private const val NOTIFICATIONS_PER_PAGE = "notifications_per_page"
         private const val ENABLE_BOTTOM_NAV = "enable_bottom_nav"
+        private const val SHOW_BRIGHTNESS_SLIDER = "show_brightness_slider"
     }
 }

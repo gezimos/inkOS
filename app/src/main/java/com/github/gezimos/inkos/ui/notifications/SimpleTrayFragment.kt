@@ -333,7 +333,7 @@ class SimpleTrayFragment : Fragment() {
                             )
                         },
                         onBackgroundEditModeClick = {
-                            EditModeHelper.showSimpleTrayBackgroundSettings(
+                            EditModeHelper.showSimpleTrayNotificationSettings(
                                 fragment.requireContext(), fragment, prefs, onSimpleTraySettingsUpdate
                             )
                         }

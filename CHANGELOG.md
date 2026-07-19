@@ -16,6 +16,7 @@
 ### Notifications
 - **Notifications recover after the listener is disconnected.** On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.
 - **Phone notifications on Mudita Kompakt.** Added a dialer helper that surfaces missed-call and phone notifications on the Mudita Kompakt, which does not post them normally.
+- **Hide the SimpleTray brightness slider.** New toggle in Notification settings and SimpleTray Edit Mode to remove the brightness slider for devices where it does not work. On by default. When hidden, D-pad navigation skips the slider. The SimpleTray edit sheet now also holds the Bottom Buttons toggle, so every edit-mode tap opens the same settings sheet.
 
 ### Clock
 - **Show seconds.** New toggle in Clock settings and Edit Mode to display seconds on the clock, available on the Default, Box, and Horizontal styles. Off by default and intended for OLED/LCD screens, since showing seconds refreshes the clock every second.
@@ -31,6 +32,7 @@
 - **Wallpaper Browse no longer crashes without a gallery app.** Tapping Browse on the wallpaper screen crashed on devices with no gallery app installed. It now falls back to the system file picker, and shows a message if no picker exists at all.
 - **"Search settings" toggle now respected in the app drawer.** With the Search settings option turned off, system settings entries (e.g. "wifi") no longer appeared in app drawer search results because that toggle was ignored. Settings results are now hidden when the option is off, matching the other search sources.
 - **HiBreak brightness slider (experimental).** On HiBreak e-ink phones the brightness slider did nothing, because those panels light the screen with a separate two-channel frontlight that Android's brightness setting does not control. inkOS now sends brightness to the HiBreak frontlight directly, so the slider and dim toggle work on those devices. Experimental: it requires the HiBreak patching service to be installed and running, and is untested on hardware. All other devices are unaffected.
+- **SimpleTray brightness slider no longer sticks at zero on D-pad.** Lowering brightness to zero with the D-pad left the slider unable to raise it again, because each step rounded back down to zero. The slider now always moves at least one step in the pressed direction.
 
 ### Localization
 - **Translation ready.** Moved hardcoded text throughout the app into string resources, so inkOS can now be translated into other languages.

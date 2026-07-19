@@ -2129,6 +2129,14 @@ object EditModeHelper {
                     vm.setNotificationsPerPage(next)
                     onUpdate()
                 }
+                ToggleRow(stringResource(R.string.show_brightness_slider), uiState.showBrightnessSlider) { checked ->
+                    vm.setShowBrightnessSlider(checked)
+                    onUpdate()
+                }
+                ToggleRow(stringResource(R.string.enable_bottom_navigation), uiState.enableBottomNav) { checked ->
+                    vm.setEnableBottomNav(checked)
+                    onUpdate()
+                }
                 SettingRow(
                     label = stringResource(R.string.simple_tray_allowlist),
                     value = if (uiState.allowedSimpleTrayApps.isEmpty()) stringResource(R.string.option_none_widget) else "${uiState.allowedSimpleTrayApps.size}" + stringResource(R.string.count_selected_suffix),
@@ -2256,30 +2264,6 @@ object EditModeHelper {
                             )
                         }
                     }
-                }
-                SettingRow(label = stringResource(R.string.all_notification_settings_2), value = "") {
-                    currentSheet?.dismiss()
-                    try {
-                        fragment.findNavController().navigate(R.id.settingsFragment)
-                    } catch (_: Exception) {}
-                }
-            }
-        }
-    }
-    fun showSimpleTrayBackgroundSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
-        currentSheet?.dismiss()
-        ComposeDialogManager(context, fragment.requireActivity())
-        val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
-        showDialog(context, prefs) {
-            val uiState by vm.homeUiState.collectAsState()
-            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                Title(text = stringResource(R.string.shortcut_simple_tray_short))
-                ToggleRow(
-                    text = context.getString(R.string.enable_bottom_navigation),
-                    checked = uiState.enableBottomNav
-                ) { checked ->
-                    vm.setEnableBottomNav(checked)
-                    onUpdate()
                 }
                 SettingRow(label = stringResource(R.string.all_notification_settings_2), value = "") {
                     currentSheet?.dismiss()

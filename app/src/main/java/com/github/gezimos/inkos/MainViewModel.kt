@@ -122,6 +122,7 @@ data class HomeUiState(
     // SimpleTray Settings
     val notificationsPerPage: Int = 3,
     val enableBottomNav: Boolean = true,
+    val showBrightnessSlider: Boolean = true,
     // Extras Settings
     val einkRefreshEnabled: Boolean = false,
     val einkRefreshHomeButtonOnly: Boolean = false,
@@ -469,6 +470,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // SimpleTray Settings
         notificationsPerPage = prefs.notificationsPerPage,
         enableBottomNav = prefs.enableBottomNav,
+        showBrightnessSlider = prefs.showBrightnessSlider,
         // Extras Settings
         einkRefreshEnabled = prefs.einkRefreshEnabled,
         einkRefreshHomeButtonOnly = prefs.einkRefreshHomeButtonOnly,
@@ -2674,6 +2676,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setEnableBottomNav(enabled: Boolean) {
         prefs.enableBottomNav = enabled
         _homeUiState.value = _homeUiState.value.copy(enableBottomNav = enabled)
+    }
+
+    fun setShowBrightnessSlider(enabled: Boolean) {
+        prefs.showBrightnessSlider = enabled
+        _homeUiState.value = _homeUiState.value.copy(showBrightnessSlider = enabled)
     }
 
 }

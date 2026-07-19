@@ -1,6 +1,7 @@
 v0.7
 - Notifications now auto-recover when the system disconnects the listener (e.g. HiBreak)
 - Phone/missed-call notifications now surfaced on Mudita Kompakt
+- New toggle to hide the SimpleTray brightness slider (Notification settings and SimpleTray Edit Mode)
 - Bottom widgets (Shortcuts, Media, Events) are now D-pad/keypad navigable with left/right
 - Left/right no longer trigger swipe gestures while a widget is focused
 - Media selection highlight now matches the chosen icon shape (pill/rounded/square)
@@ -21,3 +22,4 @@ v0.7
 - Fixed random crash when switching away from inkOS on devices with many apps (saved-state size limit)
 - Fixed crash tapping Browse on the wallpaper screen when no gallery app is installed (falls back to the file picker)
 - (Experimental) HiBreak brightness slider now drives the e-ink frontlight (needs the HiBreak patching service)
+- Fixed the SimpleTray brightness slider getting stuck at zero on D-pad devices

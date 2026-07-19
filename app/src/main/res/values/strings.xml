@@ -206,7 +206,8 @@
     <string name="chat_notifications_section">Chat Notifications</string>
     <string name="home_notifications_allowlist">Home Noti. Allowlist</string>
     <string name="notifications_per_page">Notifications Per Page</string>
-    <string name="enable_bottom_navigation">Enable Bottom Navigation</string>
+    <string name="enable_bottom_navigation">Enable Bottom Buttons</string>
+    <string name="show_brightness_slider">Brightness Slider</string>
     <string name="no_notifications">No notifications</string>
     <string name="letters_screen_title">Letters</string>
     <string name="simple_tray_title">Simple Tray</string>
@@ -755,7 +756,8 @@
     <string name="desc_clear_on_open">Clear on app open</string>
     <string name="desc_letters_filter">Letters app filter</string>
     <string name="desc_noti_per_page">Notifications per page</string>
-    <string name="desc_bottom_nav">Bottom page navigation</string>
+    <string name="desc_bottom_nav">Bottom buttons</string>
+    <string name="desc_brightness_slider">Show the brightness slider in SimpleTray</string>
     <string name="desc_simple_tray_filter">Simple tray app filter</string>
 
     <string name="accessibility_permission_title">Accessibility Permission Required</string>

@@ -1628,9 +1628,7 @@ fun SimpleTrayScreen(
         v
     }
 
-    val onBrightnessChange: (Float) -> Unit = { newBrightness ->
-        val systemValue = sliderToSystem(newBrightness)
-
+    val applyBrightness: (Int) -> Unit = { systemValue ->
         if (!Settings.System.canWrite(ctx)) {
             onRequestWriteSettingsPermission()
         }
@@ -1648,6 +1646,10 @@ fun SimpleTrayScreen(
                 } catch (_: Exception) {}
             }
         }
+    }
+
+    val onBrightnessChange: (Float) -> Unit = { newBrightness ->
+        applyBrightness(sliderToSystem(newBrightness))
     }
 
     val wifiState = vmLocal?.wifiEnabled?.collectAsState(initial = currentWifiState()) ?: remember { mutableStateOf(currentWifiState()) }
@@ -1939,7 +1941,16 @@ fun SimpleTrayScreen(
                         }
                     },
                     onBrightnessAdjust = { delta ->
-                        onBrightnessChange((brightness + delta).coerceIn(0f, 1f))
+                        var systemValue = sliderToSystem((brightness + delta).coerceIn(0f, 1f))
+                        if (delta > 0f && systemValue <= brightnessLevel) {
+                            systemValue = (brightnessLevel + 1).coerceAtMost(255)
+                        } else if (delta < 0f && systemValue >= brightnessLevel) {
+                            systemValue = (brightnessLevel - 1).coerceAtLeast(0)
+                        }
+                        applyBrightness(systemValue)
+                    },
+                    onBrightnessActivate = {
+                        if (isEditMode) onNotificationEditModeClick()
                     },
                     onClearAll = {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
@@ -2013,7 +2024,8 @@ fun SimpleTrayScreen(
                             }
                         }
                     },
-                    bottomNavEnabled = prefsLocal.enableBottomNav
+                    bottomNavEnabled = prefsLocal.enableBottomNav,
+                    brightnessSliderEnabled = prefsLocal.showBrightnessSlider
                 )
             }
             .gestureHelper(onSwipeUp = {
@@ -2144,14 +2156,28 @@ fun SimpleTrayScreen(
                 onBrightnessLongPress = { openBrightnessSettings() }
             )
 
-            Box(modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)) {
-                BrightnessSlider(
-                    prefs = prefs,
-                    brightness = brightness,
-                    onBrightnessChange = onBrightnessChange,
-                    isDpadMode = isDpadModeState,
-                    isFocused = isDpadMode && focusZone.value == SimpleTrayFocusZone.BRIGHTNESS_SLIDER
-                )
+            if (prefs.showBrightnessSlider) {
+                Box(modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)) {
+                    BrightnessSlider(
+                        prefs = prefs,
+                        brightness = brightness,
+                        onBrightnessChange = onBrightnessChange,
+                        isDpadMode = isDpadModeState,
+                        isFocused = isDpadMode && focusZone.value == SimpleTrayFocusZone.BRIGHTNESS_SLIDER
+                    )
+                    if (isEditMode) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                    try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                                    onNotificationEditModeClick()
+                                }
+                        )
+                    }
+                }
+            } else {
+                Spacer(modifier = Modifier.height(24.dp))
             }
 
             if (validNotifications.isNotEmpty()) {

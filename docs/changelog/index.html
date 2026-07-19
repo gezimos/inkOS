@@ -89,6 +89,7 @@
                     <ul class="changelog-list">
                         <li><strong>Notifications recover after the listener is disconnected.</strong> On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.</li>
                         <li><strong>Phone notifications on Mudita Kompakt.</strong> Added a dialer helper that surfaces missed-call and phone notifications on the Mudita Kompakt, which does not post them normally.</li>
+                        <li><strong>Hide the SimpleTray brightness slider.</strong> New toggle in Notification settings and SimpleTray Edit Mode to remove the brightness slider for devices where it does not work. On by default. When hidden, D-pad navigation skips the slider. The SimpleTray edit sheet now also holds the Bottom Buttons toggle, so every edit-mode tap opens the same settings sheet.</li>
                     </ul>
                 </div>
             </div>
@@ -112,6 +113,7 @@
                         <li><strong>Clock no longer lags behind the system time.</strong> The home-screen clock could trail real time by up to a minute because it refreshed on a fixed timer from launch instead of on the actual minute. It now updates exactly on the minute, in step with the system clock.</li>
                         <li><strong>"Search settings" toggle now respected in the app drawer.</strong> With the Search settings option turned off, system settings entries (e.g. "wifi") no longer appear in app drawer search results.</li>
                         <li><strong>HiBreak brightness slider (experimental).</strong> On HiBreak e-ink phones the brightness slider did nothing, because those panels light the screen with a separate two-channel frontlight that Android's brightness setting does not control. inkOS now sends brightness to the HiBreak frontlight directly. Experimental: it requires the HiBreak patching service and is untested on hardware. All other devices are unaffected.</li>
+                        <li><strong>SimpleTray brightness slider no longer sticks at zero on D-pad.</strong> Lowering brightness to zero with the D-pad left the slider unable to raise it again, because each step rounded back down to zero. The slider now always moves at least one step in the pressed direction.</li>
                     </ul>
                 </div>
             </div>

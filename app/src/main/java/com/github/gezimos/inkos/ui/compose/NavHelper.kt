@@ -672,6 +672,7 @@ object NavHelper {
         onQuickSettingActivate: (index: Int) -> Unit,
         // Brightness Slider
         onBrightnessAdjust: (delta: Float) -> Unit,
+        onBrightnessActivate: () -> Unit = {},
         // Clear All
         onClearAll: () -> Unit,
         // Notifications (up to 3 per page)
@@ -687,7 +688,8 @@ object NavHelper {
         // Bottom Nav (2 buttons)
         selectedBottomNavIndex: MutableState<Int>,
         onBottomNavActivate: (index: Int) -> Unit,
-        bottomNavEnabled: Boolean = true
+        bottomNavEnabled: Boolean = true,
+        brightnessSliderEnabled: Boolean = true
     ): Boolean {
         // Handle activation keys (Enter, DPAD Center)
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
@@ -701,7 +703,7 @@ object NavHelper {
                     // For other zones, activate immediately
                     when (focusZone.value) {
                         SimpleTrayFocusZone.QUICK_SETTINGS -> onQuickSettingActivate(selectedQuickSettingIndex.value)
-                        SimpleTrayFocusZone.BRIGHTNESS_SLIDER -> {} // No activation for slider
+                        SimpleTrayFocusZone.BRIGHTNESS_SLIDER -> onBrightnessActivate()
                         SimpleTrayFocusZone.CLEAR_ALL -> onClearAll()
                         SimpleTrayFocusZone.BOTTOM_NAV -> onBottomNavActivate(selectedBottomNavIndex.value)
                         else -> {}
@@ -752,8 +754,7 @@ object NavHelper {
                         if (selectedQuickSettingIndex.value < 4) {
                             selectedQuickSettingIndex.value = selectedQuickSettingIndex.value + 1
                         } else {
-                            // At last button, move to brightness zone
-                            focusZone.value = SimpleTrayFocusZone.BRIGHTNESS_SLIDER
+                            focusZone.value = if (brightnessSliderEnabled) SimpleTrayFocusZone.BRIGHTNESS_SLIDER else SimpleTrayFocusZone.CLEAR_ALL
                         }
                     }
                     SimpleTrayFocusZone.BRIGHTNESS_SLIDER -> {
@@ -810,8 +811,12 @@ object NavHelper {
                         selectedQuickSettingIndex.value = 4
                     }
                     SimpleTrayFocusZone.CLEAR_ALL -> {
-                        // Move back to brightness zone
-                        focusZone.value = SimpleTrayFocusZone.BRIGHTNESS_SLIDER
+                        if (brightnessSliderEnabled) {
+                            focusZone.value = SimpleTrayFocusZone.BRIGHTNESS_SLIDER
+                        } else {
+                            focusZone.value = SimpleTrayFocusZone.QUICK_SETTINGS
+                            selectedQuickSettingIndex.value = 4
+                        }
                     }
                     SimpleTrayFocusZone.NOTIFICATIONS -> {
                         if (notificationsOnPageSize > 0) {
