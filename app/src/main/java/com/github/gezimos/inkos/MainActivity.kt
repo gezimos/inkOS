@@ -476,28 +476,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Mudita Kompakt only: the Mudita Phone and Messages apps post no notifications, so read
-        // the call log and SMS providers directly for missed-call and unread-SMS badges.
-        if (com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) {
-            val needed = arrayOf(
-                android.Manifest.permission.READ_CALL_LOG,
-                android.Manifest.permission.READ_SMS
-            ).filter {
-                androidx.core.content.ContextCompat.checkSelfPermission(this, it) !=
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-            }
-            if (needed.isNotEmpty()) {
-                ComposeDialogManager(this, this).showConfirmSheet(
-                    title = getString(R.string.perm_mudita_badge_title),
-                    message = getString(R.string.perm_mudita_badge_body),
-                    confirmText = getString(R.string.okay),
-                    cancelText = getString(R.string.cancel)
-                ) {
-                    try { muditaBadgePermissionsLauncher.launch(needed.toTypedArray()) } catch (_: Exception) {}
-                }
-            }
-        }
-
         // --- Centralized insets listener ---
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             if (EinkHelper.isMuditaKompakt()) {
@@ -653,6 +631,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).start()
             } catch (_: Exception) {}
+
+            try { maybeRequestMuditaBadgePermissions() } catch (_: Exception) {}
         } catch (_: Exception) {}
 
         if (prefs.showNavigationBar) {
@@ -837,6 +817,31 @@ class MainActivity : AppCompatActivity() {
     private fun isNotificationServiceEnabled(): Boolean {
         return NotificationManagerCompat.getEnabledListenerPackages(this)
             .contains(packageName)
+    }
+
+    // Mudita Kompakt only: ask for call log / SMS access for the missed-call and unread-SMS
+    // badges. Waits for notification access (onboarding page 2) so it never covers earlier pages.
+    private var muditaBadgeSheetShown = false
+    private fun maybeRequestMuditaBadgePermissions() {
+        if (muditaBadgeSheetShown) return
+        if (!com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) return
+        if (!isNotificationServiceEnabled()) return
+        if (isOnboarding() && prefs.onboardingPage < 2) return
+        val needed = arrayOf(
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_SMS,
+            Manifest.permission.READ_CONTACTS
+        ).filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (needed.isEmpty()) return
+        muditaBadgeSheetShown = true
+        ComposeDialogManager(this, this).showConfirmSheet(
+            title = getString(R.string.perm_mudita_badge_title),
+            message = getString(R.string.perm_mudita_badge_body),
+            confirmText = getString(R.string.okay),
+            cancelText = getString(R.string.cancel)
+        ) {
+            try { muditaBadgePermissionsLauncher.launch(needed.toTypedArray()) } catch (_: Exception) {}
+        }
     }
 
 

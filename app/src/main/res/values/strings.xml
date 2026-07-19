@@ -605,7 +605,7 @@
     <string name="perm_notification_title">Notification Access</string>
     <string name="perm_notification_body">inkOS needs notification access to show your notifications here. You will be taken to Android settings to grant this permission.</string>
     <string name="perm_mudita_badge_title">Missed Calls and SMS</string>
-    <string name="perm_mudita_badge_body">The Mudita Phone and SMS apps do not post notifications, so inkOS reads your call log and messages directly to show missed-call and unread-message badges. You will be asked to grant call log and SMS access.</string>
+    <string name="perm_mudita_badge_body">The Mudita Phone and SMS apps do not post notifications, so inkOS reads your call log and messages directly to show missed-call and unread-message badges. You will be asked to grant call log, SMS, and contacts access (contacts shows names instead of numbers).</string>
 
     <!-- Widgets (Android home/lock screen) -->
     <string name="quote_widget_label">Quote</string>
