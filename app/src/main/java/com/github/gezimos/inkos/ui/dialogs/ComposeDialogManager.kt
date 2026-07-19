@@ -368,6 +368,25 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
+    fun showConfirmSheet(
+        title: String,
+        message: String,
+        confirmText: String,
+        cancelText: String,
+        onConfirm: () -> Unit
+    ) {
+        sheetHost.show {
+            ConfirmSheet(
+                title = title,
+                message = message,
+                confirmText = confirmText,
+                cancelText = cancelText,
+                onConfirm = onConfirm,
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
     private fun confirmClearData() {
         sheetHost.show {
             ConfirmSheet(

@@ -568,18 +568,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             else -> {
-                // SimpleTray: count live system notifications
+                // SimpleTray / Hub: count live system notifications plus direct-badge entries
                 val allowed = homeUi.allowedSimpleTrayApps
                 val notificationManager = NotificationManager.getInstance(appContext)
                 val notificationsFromSbn = rawNotifications.count { sbn ->
                     if (sbn.notification.category == android.app.Notification.CATEGORY_TRANSPORT) {
                         return@count false
                     }
+                    if (sbn.packageName in com.github.gezimos.inkos.services.DirectBadgeHelper.DIRECT_PACKAGES) {
+                        return@count false
+                    }
                     !notificationManager.isNotificationSummary(sbn) &&
                     (allowed.isEmpty() || allowed.contains(sbn.packageName))
                 }
+                @Suppress("UNCHECKED_CAST")
+                val conversations = values[2] as Map<String, List<NotificationManager.ConversationNotification>>
+                val directCount = conversations.entries.sumOf { (pkg, list) ->
+                    if (pkg in com.github.gezimos.inkos.services.DirectBadgeHelper.DIRECT_PACKAGES &&
+                        (allowed.isEmpty() || allowed.contains(pkg))) list.size else 0
+                }
                 val mediaCount = if (mediaInfo != null && (allowed.isEmpty() || allowed.contains(mediaInfo.packageName))) 1 else 0
-                notificationsFromSbn + mediaCount
+                notificationsFromSbn + directCount + mediaCount
             }
         }
         

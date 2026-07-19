@@ -65,6 +65,10 @@ class NotificationService : NotificationListenerService() {
         return allowed.isEmpty() || allowed.contains(packageName)
     }
 
+    private fun isDirectBadgePackage(packageName: String): Boolean =
+        com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt() &&
+            packageName in DirectBadgeHelper.DIRECT_PACKAGES
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         updateBadgeNotification(sbn)
 
@@ -81,11 +85,17 @@ class NotificationService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        val activeNotifications = getActiveNotifications()
-        val remainingForPackage = activeNotifications.filter { 
-            it.packageName == sbn.packageName && it.key != sbn.key 
+        if (isDirectBadgePackage(sbn.packageName)) {
+            try {
+                _sbnState.value = getActiveNotifications()?.toList() ?: emptyList()
+            } catch (e: Exception) { android.util.Log.w("NotificationService", "sbnState update failed", e) }
+            return
         }
-        
+        val activeNotifications = getActiveNotifications()
+        val remainingForPackage = activeNotifications.filter {
+            it.packageName == sbn.packageName && it.key != sbn.key
+        }
+
         if (remainingForPackage.isEmpty()) {
             notificationManager.updateBadgeNotification(sbn.packageName, null)
         } else {
@@ -239,6 +249,7 @@ class NotificationService : NotificationListenerService() {
     }
 
     private fun updateBadgeNotification(sbn: StatusBarNotification) {
+        if (isDirectBadgePackage(sbn.packageName)) return
         val activeNotifications = try {
             getActiveNotifications()
         } catch (_: SecurityException) {
@@ -253,6 +264,7 @@ class NotificationService : NotificationListenerService() {
 
     private fun updateConversationNotifications(sbn: StatusBarNotification) {
         val packageName = sbn.packageName
+        if (isDirectBadgePackage(packageName)) return
         val extras = sbn.notification.extras
         
         if (notificationManager.isNotificationSummary(sbn)) {

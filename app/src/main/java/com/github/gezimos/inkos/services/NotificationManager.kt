@@ -30,6 +30,10 @@ class NotificationManager private constructor(private val context: Context) {
         val notificationKey: String? = null
     )
 
+    private fun isDirectBadgePackage(packageName: String): Boolean =
+        com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt() &&
+            packageName in DirectBadgeHelper.DIRECT_PACKAGES
+
     private val summaryCache = mutableMapOf<String, Boolean>()
 
 
@@ -131,6 +135,9 @@ class NotificationManager private constructor(private val context: Context) {
         conversation: ConversationNotification
     ) {
         val appMap = conversationNotifications.getOrPut(packageName) { mutableMapOf() }
+        if (isDirectBadgePackage(packageName)) {
+            appMap.keys.filter { it != conversation.conversationId }.forEach { appMap.remove(it) }
+        }
         appMap[conversation.conversationId] = conversation
         _conversationNotificationsState.value = getConversationNotifications()
         saveConversationNotifications()
@@ -204,6 +211,9 @@ class NotificationManager private constructor(private val context: Context) {
             val restored: Map<String, List<ConversationNotification>> = Gson().fromJson(json, type)
             conversationNotifications.clear()
             restored.forEach { (pkg, list) ->
+                // Direct-badge packages are owned by DirectBadgeHelper; drop any stale persisted
+                // entries so old placeholders don't show alongside the freshly built one.
+                if (isDirectBadgePackage(pkg)) return@forEach
                 val valid = list.filter { (it.conversationId as String?) != null }
                 if (valid.isNotEmpty()) {
                     conversationNotifications[pkg] =

@@ -56,15 +56,14 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         }
 
-    // Mudita Kompakt only: missed-call badge for the Mudita Phone app.
-    private val callLogPermissionLauncher: ActivityResultLauncher<String> =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                try {
-                    com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).start()
-                } catch (_: Exception) {}
-            }
+    // Mudita Kompakt only: missed-call and unread-SMS badges for the Mudita Phone/Messages apps.
+    private val muditaBadgePermissionsLauncher: ActivityResultLauncher<Array<String>> =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            try {
+                com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).start()
+            } catch (_: Exception) {}
         }
+
 
     private var pendingPermissionResult: ((Boolean) -> Unit)? = null
     private val permissionLauncher: ActivityResultLauncher<String> =
@@ -477,14 +476,25 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Mudita Kompakt only: the Mudita Phone app posts no notifications, so read
-        // the call log directly for a missed-call badge. Request the permission once.
+        // Mudita Kompakt only: the Mudita Phone and Messages apps post no notifications, so read
+        // the call log and SMS providers directly for missed-call and unread-SMS badges.
         if (com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) {
-            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
-                this, android.Manifest.permission.READ_CALL_LOG
-            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                try { callLogPermissionLauncher.launch(android.Manifest.permission.READ_CALL_LOG) } catch (_: Exception) {}
+            val needed = arrayOf(
+                android.Manifest.permission.READ_CALL_LOG,
+                android.Manifest.permission.READ_SMS
+            ).filter {
+                androidx.core.content.ContextCompat.checkSelfPermission(this, it) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            if (needed.isNotEmpty()) {
+                ComposeDialogManager(this, this).showConfirmSheet(
+                    title = getString(R.string.perm_mudita_badge_title),
+                    message = getString(R.string.perm_mudita_badge_body),
+                    confirmText = getString(R.string.okay),
+                    cancelText = getString(R.string.cancel)
+                ) {
+                    try { muditaBadgePermissionsLauncher.launch(needed.toTypedArray()) } catch (_: Exception) {}
+                }
             }
         }
 

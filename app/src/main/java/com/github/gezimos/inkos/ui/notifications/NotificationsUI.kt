@@ -124,6 +124,7 @@ import com.github.gezimos.inkos.helper.IconShapeUtility
 import com.github.gezimos.inkos.helper.IconUtility
 import com.github.gezimos.inkos.helper.utils.BrightnessHelper
 import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.services.DirectBadgeHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
 import com.github.gezimos.inkos.style.Theme
@@ -149,7 +150,7 @@ import kotlinx.coroutines.withContext
 internal data class HubNotification(
     val packageName: String,
     val notif: NotificationManager.ConversationNotification,
-    val sbn: StatusBarNotification
+    val sbn: StatusBarNotification?
 )
 
 internal data class CategoryTab(
@@ -434,13 +435,19 @@ fun HubScreen(
     val notificationManager = NotificationManager.getInstance(ctx)
 
     val allowed = prefsLocal.allowedSimpleTrayApps
-    val validNotifications = rawNotifications
+    val conversationState by notificationManager.conversationNotificationsState.collectAsState()
+    val directNotifications = conversationState
+        .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
+        .flatMap { (pkg, list) -> list.map { HubNotification(pkg, it, null) } }
+    val validNotifications = (rawNotifications
         .filter { sbn ->
             if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
+            if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
             !notificationManager.isNotificationSummary(sbn) &&
                 (allowed.isEmpty() || allowed.contains(sbn.packageName))
         }
-        .map { sbn -> HubNotification(sbn.packageName, convertSbnToHubConversationNotification(ctx, prefsLocal, sbn), sbn) }
+        .map { sbn -> HubNotification(sbn.packageName, convertSbnToHubConversationNotification(ctx, prefsLocal, sbn), sbn) } +
+        directNotifications)
         .sortedByDescending { it.notif.timestamp }
 
     val selectedCategoryIndex = remember { mutableIntStateOf(0) }
@@ -900,7 +907,7 @@ private fun HubNotificationList(
     ) {
         notifications.forEachIndexed { index, hn ->
             key(hn.notif.conversationId) {
-                val actions = hn.sbn.notification.actions?.toList() ?: emptyList()
+                val actions = hn.sbn?.notification?.actions?.toList() ?: emptyList()
                 HubNotificationItem(
                     prefs = prefs,
                     packageName = hn.packageName,
@@ -1472,10 +1479,16 @@ fun SimpleTrayScreen(
     val notificationsFromSbn = rawNotifications
         .filter { sbn ->
             if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
+            if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
             !notificationManager.isNotificationSummary(sbn) &&
                 (allowed.isEmpty() || allowed.contains(sbn.packageName))
         }
         .map { sbn -> sbn.packageName to convertSbnToSimpleTrayConversationNotification(ctx, prefsLocal, sbn) }
+
+    val conversationState by notificationManager.conversationNotificationsState.collectAsState()
+    val directNotifications = conversationState
+        .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
+        .flatMap { (pkg, list) -> list.map { pkg to it } }
 
     val audioWidgetHelper = AudioWidgetHelper.getInstance(ctx)
     val currentMediaPlayer by audioWidgetHelper.mediaPlayerState.collectAsState()
@@ -1497,7 +1510,7 @@ fun SimpleTrayScreen(
             }
         } ?: emptyList()
 
-    val validNotifications = (notificationsFromSbn + mediaNotifications)
+    val validNotifications = (notificationsFromSbn + mediaNotifications + directNotifications)
         .sortedByDescending { (_, notif) -> notif.timestamp }
 
     val isDpadModeState = remember { mutableStateOf(false) }
