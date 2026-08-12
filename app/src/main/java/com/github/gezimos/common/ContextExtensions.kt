@@ -118,6 +118,21 @@ fun Context.openDialerApp() {
     CrashHandler.logUserAction("Dialer App Launched")
 }
 
+// Hands the number to the system dialer prefilled. inkOS never places the call itself, so no
+// CALL_PHONE permission and no ACTION_CALL.
+fun Context.dialNumber(number: String) {
+    val digits = number.trim()
+    if (digits.isEmpty()) return
+    try {
+        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(digits)}"))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        this.startActivity(intent)
+    } catch (e: java.lang.Exception) {
+        d("dialNumber", e.toString())
+    }
+    CrashHandler.logUserAction("Dialer Opened With Number")
+}
+
 fun Context.openAlarmApp() {
     try {
         val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS)

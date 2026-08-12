@@ -88,6 +88,16 @@
         android:label="HubFragment" />
 
     <fragment
+        android:id="@+id/callFragment"
+        android:name="com.github.gezimos.inkos.ui.CallFragment"
+        android:label="CallFragment">
+        <argument
+            android:name="fromKeypad"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </fragment>
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.github.gezimos.inkos.ui.SettingsFragment"
         android:label="SettingsFragment">

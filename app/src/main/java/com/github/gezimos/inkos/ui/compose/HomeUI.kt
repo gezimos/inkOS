@@ -66,6 +66,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -318,6 +319,21 @@ fun HomeUI(
                         stringResource(R.string.gesture_split_notice_body2)
                     ),
                     icon = Icons.Rounded.SwipeVertical,
+                    alignment = Alignment.Center
+                )
+            }
+
+            // D-pad up and down no longer fall back to a swipe action at the list boundary, so
+            // anyone who had gesture settings before is told where the bindings moved.
+            if (tooltipStep == 0 && prefs.keypadNoticePending) {
+                OneTimeTooltip(
+                    key = "tooltip_keypad_split",
+                    title = stringResource(R.string.keypad_notice_title),
+                    lines = listOf(
+                        stringResource(R.string.keypad_notice_body),
+                        stringResource(R.string.keypad_notice_body2)
+                    ),
+                    icon = Icons.Rounded.Dialpad,
                     alignment = Alignment.Center
                 )
             }

@@ -168,6 +168,14 @@ data class HomeUiState(
     val quoteAction: Constants.Action = Constants.Action.Disabled,
     val edgeSwipeBackEnabled: Boolean = true,
 
+    // D-pad & Keypad Settings
+    val keyActions: Map<String, Constants.Action> = emptyMap(),
+    // Bumped whenever an app is assigned to a gesture or key slot. The settings pages read those
+    // app labels straight from prefs, so without this the state would dedupe and never recompose.
+    val gestureAppsRevision: Int = 0,
+    val numberKeysMode: Int = 0,
+    val callContactMatchMode: Int = 1,
+
     // Drawer Settings
     val appDrawerSize: Int = Constants.DEFAULT_APP_DRAWER_SIZE,
     val appDrawerGap: Int = Constants.DEFAULT_APP_DRAWER_GAP,
@@ -183,6 +191,7 @@ data class HomeUiState(
     val appDrawerSearchMusicEnabled: Boolean = false,
     val appDrawerSearchFilesEnabled: Boolean = false,
     val appDrawerSearchHiddenAppsEnabled: Boolean = false,
+    val appDrawerT9Search: Boolean = false,
 
     val labelnotificationsTextSize: Int = 0,
     val clockCustomFontPath: String? = null,
@@ -252,6 +261,7 @@ data class AppsDrawerUiState(
     val appDrawerSearchMusicEnabled: Boolean = false,
     val appDrawerSearchFilesEnabled: Boolean = false,
     val appDrawerSearchHiddenAppsEnabled: Boolean = false,
+    val appDrawerT9Search: Boolean = false,
     val extendHomeAppsArea: Boolean = false,
     val textIslandsShape: Int = 0,
     val highlightStyle: Int = 0,
@@ -272,6 +282,11 @@ data class AppsDrawerUiState(
     val privateSpaceApps: List<AppListItem> = emptyList(),
     val hasPrivateSpace: Boolean = false
 )
+
+private fun readKeyActions(prefs: Prefs): Map<String, Constants.Action> {
+    val slots = Constants.KeySlot.NUMBER_KEYS + Constants.KeySlot.DPAD_KEYS
+    return slots.associateWith { prefs.getKeyAction(it) }
+}
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext by lazy { application.applicationContext }
@@ -444,6 +459,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appDrawerSearchMusicEnabled = prefs.appDrawerSearchMusicEnabled,
         appDrawerSearchFilesEnabled = prefs.appDrawerSearchFilesEnabled,
         appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled,
+        appDrawerT9Search = prefs.appDrawerT9Search,
         allCapsApps = prefs.allCapsApps,
         smallCapsApps = prefs.smallCapsApps,
         showNotificationBadge = prefs.showNotificationBadge,
@@ -522,6 +538,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         shortSwipeUpAction = prefs.shortSwipeUpAction,
         shortSwipeDownAction = prefs.shortSwipeDownAction,
         quoteAction = prefs.quoteAction,
+        // D-pad & Keypad Settings
+        keyActions = readKeyActions(prefs),
+        numberKeysMode = prefs.numberKeysMode,
+        callContactMatchMode = prefs.callContactMatchMode,
         // Events widget
         eventsList = emptyList(),
         eventsIndex = 0,
@@ -850,6 +870,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appDrawerSearchMusicEnabled = prefs.appDrawerSearchMusicEnabled,
         appDrawerSearchFilesEnabled = prefs.appDrawerSearchFilesEnabled,
         appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled,
+        appDrawerT9Search = prefs.appDrawerT9Search,
         extendHomeAppsArea = prefs.extendHomeAppsArea,
         textIslandsShape = prefs.textIslandsShape,
         highlightStyle = prefs.highlightStyle,
@@ -1027,6 +1048,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             
             PrefKeys.APP_DRAWER_SEARCH_ENABLED -> currentState.copy(appDrawerSearchEnabled = prefs.appDrawerSearchEnabled)
             PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS -> currentState.copy(appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled)
+            PrefKeys.APP_DRAWER_T9_SEARCH -> currentState.copy(appDrawerT9Search = prefs.appDrawerT9Search)
             PrefKeys.APP_DRAWER_AUTO_LAUNCH -> currentState.copy(appDrawerAutoLaunch = prefs.appDrawerAutoLaunch)
             PrefKeys.APP_DRAWER_AUTO_SHOW_KEYBOARD -> currentState.copy(appDrawerAutoShowKeyboard = prefs.appDrawerAutoShowKeyboard)
             PrefKeys.ALL_CAPS_APPS -> currentState.copy(allCapsApps = prefs.allCapsApps)
@@ -1082,6 +1104,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.APP_DRAWER_AUTO_LAUNCH -> currentAppsState.copy(appDrawerAutoLaunch = prefs.appDrawerAutoLaunch)
             PrefKeys.APP_DRAWER_AUTO_SHOW_KEYBOARD -> currentAppsState.copy(appDrawerAutoShowKeyboard = prefs.appDrawerAutoShowKeyboard)
             PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS -> currentAppsState.copy(appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled)
+            PrefKeys.APP_DRAWER_T9_SEARCH -> currentAppsState.copy(appDrawerT9Search = prefs.appDrawerT9Search)
             PrefKeys.TEXT_ISLANDS_SHAPE -> currentAppsState.copy(textIslandsShape = prefs.textIslandsShape)
             PrefKeys.HIGHLIGHT_STYLE -> currentAppsState.copy(highlightStyle = prefs.highlightStyle)
             PrefKeys.DRAWER_SHOW_ICONS -> currentAppsState.copy(drawerShowIcons = prefs.drawerShowIcons)
@@ -1222,10 +1245,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { try { _backspaceEvents.emit(Unit) } catch (e: Exception) { android.util.Log.w("MainViewModel", "emitBackspaceEvent failed", e) } }
     }
 
+    private val _typedDigitEvents = MutableSharedFlow<Char>(replay = 4, extraBufferCapacity = 32)
+    val typedDigitEvents = _typedDigitEvents.asSharedFlow()
+
+    fun emitTypedDigit(ch: Char) {
+        viewModelScope.launch { try { _typedDigitEvents.emit(ch) } catch (e: Exception) { android.util.Log.w("MainViewModel", "emitTypedDigit failed", e) } }
+    }
+
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun clearTypedCharReplay() {
         try {
             _typedCharEvents.resetReplayCache()
+            _typedDigitEvents.resetReplayCache()
         } catch (e: Exception) {
             android.util.Log.w("MainViewModel", "clearTypedCharReplay failed", e)
         }
@@ -1297,6 +1328,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectAppForFlag(app: AppListItem, flag: AppDrawerFlag, position: Int = 0) {
+        bumpGestureAppsRevision()
         when (flag) {
             AppDrawerFlag.SetHomeApp -> {
                 prefs.setHomeAppModel(position, app)
@@ -2323,6 +2355,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(longSwipeThresholdRatio = ratio)
     }
 
+    fun setKeyAction(slot: String, action: Constants.Action) {
+        prefs.setKeyAction(slot, action)
+        _homeUiState.value = _homeUiState.value.copy(keyActions = readKeyActions(prefs))
+    }
+
+    fun setKeyApp(slot: String, app: AppListItem) {
+        prefs.setKeyApp(slot, app)
+        prefs.setKeyAction(slot, Constants.Action.OpenApp)
+        _homeUiState.value = _homeUiState.value.copy(
+            keyActions = readKeyActions(prefs),
+            gestureAppsRevision = _homeUiState.value.gestureAppsRevision + 1
+        )
+    }
+
+    private fun bumpGestureAppsRevision() {
+        try {
+            _homeUiState.value = _homeUiState.value.copy(
+                gestureAppsRevision = _homeUiState.value.gestureAppsRevision + 1
+            )
+        } catch (_: Exception) {}
+    }
+
+    fun setNumberKeysMode(mode: Int) {
+        prefs.numberKeysMode = mode
+        _homeUiState.value = _homeUiState.value.copy(numberKeysMode = mode)
+    }
+
+    fun setCallContactMatchMode(mode: Int) {
+        prefs.callContactMatchMode = mode
+        _homeUiState.value = _homeUiState.value.copy(callContactMatchMode = mode)
+    }
+
     fun setDoubleTapAction(action: Constants.Action) {
         prefs.doubleTapAction = action
         _homeUiState.value = _homeUiState.value.copy(doubleTapAction = action)
@@ -2463,6 +2527,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.appDrawerSearchHiddenAppsEnabled = enabled
         _homeUiState.value = _homeUiState.value.copy(appDrawerSearchHiddenAppsEnabled = enabled)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appDrawerSearchHiddenAppsEnabled = enabled)
+    }
+
+    fun setAppDrawerT9Search(enabled: Boolean) {
+        prefs.appDrawerT9Search = enabled
+        _homeUiState.value = _homeUiState.value.copy(appDrawerT9Search = enabled)
+        _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appDrawerT9Search = enabled)
     }
 
     // ---------------------- Font / Text setters ----------------------

@@ -335,6 +335,29 @@ class MainActivity : AppCompatActivity() {
         val superHandled = super.dispatchKeyEvent(event)
         if (superHandled) return true
 
+        // --- Forward unhandled number keys to the call screen ---
+        try {
+            if (event.action == KeyEvent.ACTION_DOWN && !suppressKeyForwarding &&
+                prefs.numberKeysMode == 1
+            ) {
+                val digit = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event)
+                if (digit != null) {
+                    try { viewModel.emitTypedDigit(digit) } catch (_: Exception) {}
+                    try {
+                        if (::navController.isInitialized &&
+                            navController.currentDestination?.id == R.id.mainFragment
+                        ) {
+                            navController.navigate(
+                                R.id.callFragment,
+                                androidx.core.os.bundleOf("fromKeypad" to true)
+                            )
+                        }
+                    } catch (_: Exception) {}
+                    return true
+                }
+            }
+        } catch (_: Exception) {}
+
         // --- Forward unhandled keys to app drawer search ---
         try {
             if (event.action == KeyEvent.ACTION_DOWN && !suppressKeyForwarding && prefs.appDrawerSearchEnabled) {
@@ -457,9 +480,9 @@ class MainActivity : AppCompatActivity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+        // Must run before setContentView: inflating the nav host builds the fragments, which build
+        // MainViewModel, which seeds its state from prefs. Migrating after that would leave the
+        // whole session reading pre-migration values.
         prefs = Prefs(this)
 
         try {
@@ -467,6 +490,9 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {}
         migration = Migration(this)
         migration.migratePreferencesOnVersionUpdate(prefs)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (EinkHelper.isMuditaKompakt()) {
             einkHelper = EinkHelper(packageName)

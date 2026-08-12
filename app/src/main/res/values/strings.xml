@@ -321,6 +321,39 @@
     <string name="edge_swipe_back">Edge swipe back</string>
     <string name="use_volume_keys_for_pages">VolumeKey Navigation</string>
 
+    <!-- D-pad &amp; Keypad -->
+    <string name="dpad_keypad_settings_title">D-pad &amp; Keypad</string>
+    <string name="desc_dpad_keypad_settings">Assign an action to each number key and D-pad direction</string>
+    <string name="number_keys_section">Number Keys</string>
+    <string name="dpad_section">D-pad</string>
+    <string name="number_keys_mode">Number keys</string>
+    <string name="number_keys_mode_actions">Actions</string>
+    <string name="number_keys_mode_numbers">Numbers</string>
+    <string name="desc_number_keys_mode">Actions: each key runs its assigned action. Numbers: keys type a phone number on the home screen.</string>
+    <string name="key_slot_title">Key %1$s</string>
+    <string name="dpad_left_key">D-pad left</string>
+    <string name="dpad_right_key">D-pad right</string>
+    <string name="dpad_up_key">D-pad up</string>
+    <string name="dpad_down_key">D-pad down</string>
+    <string name="desc_key_9">Holding 9 always opens the quick menu.</string>
+    <string name="navigate_up">Navigate Up</string>
+    <string name="navigate_down">Navigate Down</string>
+    <string name="keypad_notice_title">Keys are configurable</string>
+    <string name="keypad_notice_body">Number and D-pad keys now have their own settings page.</string>
+    <string name="keypad_notice_body2">Your current keys are unchanged. Change them in Settings, D-pad &amp; Keypad.</string>
+
+    <!-- Call screen -->
+    <string name="call_screen_title">Call</string>
+    <string name="call_screen_section">Call Screen</string>
+    <string name="call_contact_match">Contact matching</string>
+    <string name="call_match_number">Number</string>
+    <string name="call_match_t9">Number + T9</string>
+    <string name="desc_call_contact_match">T9 also matches names typed on the keypad, so 5646 finds John.</string>
+    <string name="call_number_hint">Number</string>
+    <string name="call_dial_number">Call %1$s</string>
+    <string name="t9_search">T9 search</string>
+    <string name="desc_t9_search">Match apps by number keys as well as letters</string>
+
     <!-- Gesture actions -->
     <string name="open_app">Apps</string>
     <string name="gesture_tab_inkos">inkOS</string>
@@ -1079,9 +1112,11 @@
     <string name="guide_dpad_longpress_center_title">Long-press DPad center</string>
     <string name="guide_dpad_longpress_center_desc">To choose or replace shortcuts</string>
     <string name="guide_dpad_up_down_title">DPad up / down</string>
-    <string name="guide_dpad_up_down_desc">Move between apps and home pages</string>
+    <string name="guide_dpad_up_down_desc">Move between apps and home pages, or run their assigned actions</string>
     <string name="guide_dpad_left_right_title">DPad left / right</string>
-    <string name="guide_dpad_left_right_desc">Trigger configured swipe actions</string>
+    <string name="guide_dpad_left_right_desc">Run their assigned actions</string>
+    <string name="guide_dpad_number_keys_title">Number keys</string>
+    <string name="guide_dpad_number_keys_desc">Assign any action to 0-9, * and #, or switch them to number entry, in Settings, D-pad &amp; Keypad</string>
     <string name="guide_letters_open_title">DPad center / Enter / 3</string>
     <string name="guide_letters_open_desc">Open the focused notification</string>
     <string name="guide_letters_dismiss_title">Backspace / Menu / 1</string>

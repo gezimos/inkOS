@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Widgets
@@ -148,6 +149,7 @@ sealed interface SettingsRoute {
     data object Drawer : SettingsRoute
     data object LookFeel : SettingsRoute
     data object Gestures : SettingsRoute
+    data object DpadKeypad : SettingsRoute
     data object Fonts : SettingsRoute
     data object Notifications : SettingsRoute
     data object Advanced : SettingsRoute
@@ -160,6 +162,7 @@ sealed interface SettingsRoute {
         Drawer -> context.getString(R.string.app_drawer)
         LookFeel -> context.getString(R.string.look_feel_settings_title)
         Gestures -> context.getString(R.string.gestures_settings_title)
+        DpadKeypad -> context.getString(R.string.dpad_keypad_settings_title)
         Fonts -> context.getString(R.string.fonts_settings_title)
         Notifications -> context.getString(R.string.notification_section)
         Advanced -> context.getString(R.string.advanced_settings_title)
@@ -303,6 +306,7 @@ class SettingsFragment : Fragment() {
                 "LookFeel" -> SettingsRoute.LookFeel
                 "Drawer" -> SettingsRoute.Drawer
                 "Gestures" -> SettingsRoute.Gestures
+                "DpadKeypad" -> SettingsRoute.DpadKeypad
                 "Fonts" -> SettingsRoute.Fonts
                 "Advanced" -> SettingsRoute.Advanced
                 "Support" -> SettingsRoute.Support
@@ -537,6 +541,7 @@ class SettingsFragment : Fragment() {
             SettingsRoute.Drawer -> DrawerContent(fontSize)
             SettingsRoute.LookFeel -> LookFeelContent(fontSize)
             SettingsRoute.Gestures -> GesturesContent(fontSize)
+            SettingsRoute.DpadKeypad -> DpadKeypadContent(fontSize)
             SettingsRoute.Fonts -> FontsContent(fontSize)
             SettingsRoute.Notifications -> NotificationsContent(fontSize)
             SettingsRoute.Advanced -> AdvancedContent(fontSize)
@@ -594,6 +599,13 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_gestures_settings),
                 titleFontSize = titleFontSize,
                 onClick = { navigateTo(SettingsRoute.Gestures) },
+            )
+            SettingsHomeItem(
+                title = stringResource(R.string.dpad_keypad_settings_title),
+                imageVector = Icons.Rounded.Dialpad,
+                description = stringResource(R.string.desc_dpad_keypad_settings),
+                titleFontSize = titleFontSize,
+                onClick = { navigateTo(SettingsRoute.DpadKeypad) },
             )
             SettingsHomeItem(
                 title = stringResource(R.string.notification_section),
@@ -782,12 +794,6 @@ class SettingsFragment : Fragment() {
                         onValueSelected = { newDelay -> viewModel.setEinkRefreshDelay(((newDelay + 12) / 25) * 25) }
                     )
                 }
-            )
-            SettingsSwitch(
-                text = getString(R.string.use_volume_keys_for_pages), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_volume_keys),
-                defaultState = uiState.useVolumeKeysForPages,
-                onCheckedChange = { viewModel.setUseVolumeKeysForPages(it) }
             )
         }
     }
@@ -1455,6 +1461,10 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_search_hidden),
                 defaultState = uiState.appDrawerSearchHiddenAppsEnabled, enabled = uiState.appDrawerSearchEnabled,
                 onCheckedChange = { viewModel.setAppDrawerSearchHiddenAppsEnabled(it) })
+            SettingsSwitch(text = stringResource(R.string.t9_search), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_t9_search),
+                defaultState = uiState.appDrawerT9Search, enabled = uiState.appDrawerSearchEnabled,
+                onCheckedChange = { viewModel.setAppDrawerT9Search(it) })
             SettingsSwitch(text = stringResource(R.string.search_contacts), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_search_contacts),
                 defaultState = uiState.appDrawerSearchContactsEnabled, enabled = uiState.appDrawerSearchEnabled,
@@ -1940,23 +1950,30 @@ class SettingsFragment : Fragment() {
         if (!quoteGestureActions.contains(Action.OpenQuickSettings)) quoteGestureActions.add(Action.OpenQuickSettings)
         if (!quoteGestureActions.contains(Action.OpenPowerDialog)) quoteGestureActions.add(Action.OpenPowerDialog)
 
+        // Read so Compose re-reads the prefs-backed app labels below when an app is assigned.
+        @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
+        // Resolved once; these only change when the user's default apps change.
+        val fallbackAlarm = remember { prefs.defaultAlarmApp()?.activityLabel.orEmpty() }
+        val fallbackCalendar = remember { prefs.defaultCalendarApp()?.activityLabel.orEmpty() }
+        val fallbackCamera = remember { prefs.defaultCameraApp()?.activityLabel.orEmpty() }
+        val fallbackDialer = remember { prefs.defaultDialerApp()?.activityLabel.orEmpty() }
         val appLabelDoubleTapAction = getOpenAppLabel(prefs.appDoubleTap.activityLabel)
-        val appLabelClickClockAction = getOpenAppLabel(prefs.appClickClock.activityLabel)
-        val appLabelClickDateAction = getOpenAppLabel(prefs.appClickDate.activityLabel)
+        val appLabelClickClockAction = getOpenAppLabel(prefs.appClickClock.activityLabel).ifEmpty { fallbackAlarm }
+        val appLabelClickDateAction = getOpenAppLabel(prefs.appClickDate.activityLabel).ifEmpty { fallbackCalendar }
         val appLabelQuoteAction = getOpenAppLabel(prefs.appQuoteWidget.activityLabel)
-        val appLabelSwipeLeftAction = getOpenAppLabel(prefs.appLongSwipeLeft.activityLabel)
+        val appLabelSwipeLeftAction = getOpenAppLabel(prefs.appLongSwipeLeft.activityLabel).ifEmpty { fallbackCamera }
         val appLabelShortSwipeLeftAction = getOpenAppLabel(prefs.appShortSwipeLeft.activityLabel)
         val appLabelShortSwipeRightAction = getOpenAppLabel(prefs.appShortSwipeRight.activityLabel)
         val appLabelShortSwipeUpAction = getOpenAppLabel(prefs.appShortSwipeUp.activityLabel)
         val appLabelShortSwipeDownAction = getOpenAppLabel(prefs.appShortSwipeDown.activityLabel)
-        val appLabelSwipeRightAction = getOpenAppLabel(prefs.appLongSwipeRight.activityLabel)
+        val appLabelSwipeRightAction = getOpenAppLabel(prefs.appLongSwipeRight.activityLabel).ifEmpty { fallbackDialer }
         val appLabelSwipeUpAction = getOpenAppLabel(prefs.appLongSwipeUp.activityLabel)
         val appLabelSwipeDownAction = getOpenAppLabel(prefs.appLongSwipeDown.activityLabel)
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsTitle(text = stringResource(R.string.tap_click_actions), fontSize = titleFontSize)
             SettingsSelect(
-                title = "${stringResource(R.string.double_tap)} (2)",
+                title = stringResource(R.string.double_tap),
                 option = if (uiState.doubleTapAction == Action.OpenApp) openAppDisplay(appLabelDoubleTapAction) else uiState.doubleTapAction.string(),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_double_tap),
@@ -1966,7 +1983,7 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsSelect(
-                title = "${stringResource(R.string.clock_click_app)} (6)",
+                title = stringResource(R.string.clock_click_app),
                 option = when (uiState.clickClockAction) { Action.OpenApp -> openAppDisplay(appLabelClickClockAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.clickClockAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_clock_tap),
@@ -1978,7 +1995,7 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsSelect(
-                title = "${stringResource(R.string.date_click_app)} (7)",
+                title = stringResource(R.string.date_click_app),
                 option = when (uiState.clickDateAction) { Action.OpenApp -> openAppDisplay(appLabelClickDateAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.clickDateAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_date_tap),
@@ -1990,7 +2007,7 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsSelect(
-                title = "${stringResource(R.string.quote_click_app)} (8)",
+                title = stringResource(R.string.quote_click_app),
                 option = when (uiState.quoteAction) { Action.OpenApp -> openAppDisplay(appLabelQuoteAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.quoteAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_quote_tap),
@@ -2060,7 +2077,7 @@ class SettingsFragment : Fragment() {
             )
             SettingsTitle(text = stringResource(R.string.long_swipes_section), fontSize = titleFontSize)
             SettingsSelect(
-                title = "${stringResource(R.string.swipe_up_app)} (^)",
+                title = stringResource(R.string.swipe_up_app),
                 option = when (uiState.longSwipeUpAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeUpAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeUpAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_swipe_up),
@@ -2072,7 +2089,7 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsSelect(
-                title = "${stringResource(R.string.swipe_down_app)} (v)",
+                title = stringResource(R.string.swipe_down_app),
                 option = when (uiState.longSwipeDownAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeDownAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeDownAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_swipe_down),
@@ -2084,7 +2101,7 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsSelect(
-                title = "${stringResource(R.string.swipe_left_app)} (>)",
+                title = stringResource(R.string.swipe_left_app),
                 option = when (uiState.longSwipeLeftAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeLeftAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.longSwipeLeftAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_swipe_left),
@@ -2096,7 +2113,7 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsSelect(
-                title = "${stringResource(R.string.swipe_right_app)} (<)",
+                title = stringResource(R.string.swipe_right_app),
                 option = when (uiState.longSwipeRightAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeRightAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeRightAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_swipe_right),
@@ -2128,6 +2145,112 @@ class SettingsFragment : Fragment() {
             SettingsSwitch(text = stringResource(R.string.bottom_swipe_deadzone), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_bottom_swipe_deadzone),
                 defaultState = uiState.bottomSwipeDeadzone, onCheckedChange = { viewModel.setBottomSwipeDeadzone(it) })
+            SettingsTitle(text = stringResource(R.string.dpad_keypad_settings_title), fontSize = titleFontSize)
+            SettingsSelect(
+                title = stringResource(R.string.dpad_keypad_settings_title),
+                option = stringResource(R.string.option_read_more),
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_dpad_keypad_settings),
+                onClick = { navigateTo(SettingsRoute.DpadKeypad) }
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+
+    // ==================================================================
+    // D-PAD & KEYPAD
+    // ==================================================================
+
+    @Composable
+    private fun DpadKeypadContent(fontSize: TextUnit) {
+        val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
+        val uiState by viewModel.homeUiState.collectAsState()
+
+        val psm = remember { ProfileManager(requireContext()) }
+        val keyActions = Action.entries.filter {
+            (psm.isPrivateSpaceSetUp() || it != Action.TogglePrivateSpace) &&
+            (psm.hasWorkProfile() || it != Action.ToggleWorkProfile) &&
+            it !in Action.NAVIGATION_ACTIONS &&
+            when (it) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
+        }
+        // Only the D-pad rows can meaningfully move a list selection.
+        val dpadActions = keyActions + Action.NAVIGATION_ACTIONS
+
+        val numbersMode = uiState.numberKeysMode == 1
+
+        @Composable
+        fun keyRow(slot: String, title: String, allowed: List<Action>, enabled: Boolean, description: String? = null) {
+            @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
+            val current = uiState.keyActions[slot] ?: Action.Disabled
+            val appLabel = getOpenAppLabel(prefs.getKeyApp(slot).activityLabel)
+            SettingsSelect(
+                title = title,
+                option = if (current == Action.OpenApp) openAppDisplay(appLabel) else current.string(),
+                fontSize = titleFontSize,
+                enabled = enabled,
+                description = description,
+                onClick = {
+                    dialogBuilder.showGestureActionPicker(
+                        requireContext(), R.string.dpad_keypad_settings_title,
+                        AppDrawerFlag.LaunchApp, allowed, current, appLabel, viewModel
+                    ) { action, app ->
+                        if (action == Action.OpenApp && app != null) viewModel.setKeyApp(slot, app)
+                        else viewModel.setKeyAction(slot, action)
+                        view?.postDelayed({ checkGesturePermission(action) }, 300)
+                    }
+                }
+            )
+        }
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
+            val modeLabels = listOf(
+                stringResource(R.string.number_keys_mode_actions),
+                stringResource(R.string.number_keys_mode_numbers)
+            )
+            SettingsSelect(
+                title = stringResource(R.string.number_keys_mode),
+                option = modeLabels.getOrElse(uiState.numberKeysMode) { modeLabels[0] },
+                description = stringResource(R.string.desc_number_keys_mode),
+                fontSize = titleFontSize,
+                onClick = { viewModel.setNumberKeysMode((uiState.numberKeysMode + 1) % 2) }
+            )
+            Constants.KeySlot.NUMBER_KEYS.forEach { slot ->
+                keyRow(
+                    slot = slot,
+                    title = stringResource(R.string.key_slot_title, Constants.KeySlot.label(slot)),
+                    allowed = keyActions,
+                    enabled = !numbersMode,
+                    description = if (slot == "9") stringResource(R.string.desc_key_9) else null
+                )
+            }
+
+            SettingsTitle(text = stringResource(R.string.dpad_section), fontSize = titleFontSize)
+            SettingsSwitch(
+                text = stringResource(R.string.use_volume_keys_for_pages), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_volume_keys),
+                defaultState = uiState.useVolumeKeysForPages,
+                onCheckedChange = { viewModel.setUseVolumeKeysForPages(it) }
+            )
+            keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), dpadActions, true)
+            keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), dpadActions, true)
+            keyRow(Constants.KeySlot.DPAD_UP, stringResource(R.string.dpad_up_key), dpadActions, true)
+            keyRow(Constants.KeySlot.DPAD_DOWN, stringResource(R.string.dpad_down_key), dpadActions, true)
+
+            if (numbersMode) {
+                SettingsTitle(text = stringResource(R.string.call_screen_section), fontSize = titleFontSize)
+                val matchLabels = listOf(
+                    stringResource(R.string.call_match_number),
+                    stringResource(R.string.call_match_t9)
+                )
+                SettingsSelect(
+                    title = stringResource(R.string.call_contact_match),
+                    option = matchLabels.getOrElse(uiState.callContactMatchMode) { matchLabels[1] },
+                    description = stringResource(R.string.desc_call_contact_match),
+                    fontSize = titleFontSize,
+                    onClick = { viewModel.setCallContactMatchMode((uiState.callContactMatchMode + 1) % 2) }
+                )
+            }
             Spacer(modifier = Modifier.height(24.dp))
         }
     }

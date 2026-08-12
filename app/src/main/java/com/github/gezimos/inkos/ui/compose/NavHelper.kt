@@ -95,9 +95,6 @@ object NavHelper {
         onAppClick: (index: Int) -> Unit,
         onAppLongClick: (index: Int) -> Unit,
         onNavigateBack: () -> Unit,
-        onSwipeLeft: (() -> Unit)? = null,
-        onSwipeRight: (() -> Unit)? = null,
-        disableSwipeGestures: Boolean = false,
         // Multi-zone navigation parameters
         focusZone: MutableState<FocusZone>? = null,
         selectedMediaButton: MutableState<Int>? = null,
@@ -114,9 +111,7 @@ object NavHelper {
         onClockClick: (() -> Unit)? = null,
         onDateClick: (() -> Unit)? = null,
         onMediaAction: ((Int) -> Unit)? = null,
-        onQuoteClick: (() -> Unit)? = null,
-        onSwipeUp: (() -> Unit)? = null,
-        onSwipeDown: (() -> Unit)? = null
+        onQuoteClick: (() -> Unit)? = null
     ): Boolean {
         val wasDpadMode = dpadMode.value
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
@@ -197,8 +192,6 @@ object NavHelper {
                                         selectedMediaButton?.value = 0
                                     } else if (showQuote) {
                                         focusZone.value = FocusZone.QUOTE
-                                    } else {
-                                        onSwipeDown?.invoke()
                                     }
                                 }
                             }
@@ -207,13 +200,10 @@ object NavHelper {
                             // Buttons are navigated with left/right; down exits the widget
                             if (showQuote) {
                                 focusZone.value = FocusZone.QUOTE
-                            } else {
-                                onSwipeDown?.invoke()
                             }
                         }
                         FocusZone.QUOTE -> {
-                            // At bottom boundary - trigger swipe down action
-                            onSwipeDown?.invoke()
+                            // Bottom boundary; D-pad Down owns any action from here
                         }
                     }
                 } else {
@@ -234,12 +224,10 @@ object NavHelper {
                 if (focusZone != null) {
                     when (focusZone.value) {
                         FocusZone.CLOCK -> {
-                            // At top boundary - trigger swipe up action
-                            onSwipeUp?.invoke()
+                            // Top boundary; D-pad Up owns any action from here
                         }
                         FocusZone.DATE -> {
                             if (showClock) focusZone.value = FocusZone.CLOCK
-                            else onSwipeUp?.invoke()
                         }
                         FocusZone.APPS -> {
                             if (appsOnPageSize > 0) {
@@ -253,8 +241,6 @@ object NavHelper {
                                         focusZone.value = FocusZone.DATE
                                     } else if (showClock) {
                                         focusZone.value = FocusZone.CLOCK
-                                    } else {
-                                        onSwipeUp?.invoke()
                                     }
                                 }
                             }
@@ -264,8 +250,6 @@ object NavHelper {
                             if (appsOnPageSize > 0) {
                                 focusZone.value = FocusZone.APPS
                                 selectedIndex.value = appsOnPageSize - 1
-                            } else {
-                                onSwipeUp?.invoke()
                             }
                         }
                         FocusZone.QUOTE -> {
@@ -303,9 +287,6 @@ object NavHelper {
                     focusZone?.value == FocusZone.QUOTE && isEventsWidget -> {
                         onEventsPrev?.invoke()
                     }
-                    !disableSwipeGestures -> {
-                        try { onSwipeLeft?.invoke() } catch (_: Exception) {}
-                    }
                 }
                 true
             }
@@ -320,9 +301,6 @@ object NavHelper {
                     }
                     focusZone?.value == FocusZone.QUOTE && isEventsWidget -> {
                         onEventsNext?.invoke()
-                    }
-                    !disableSwipeGestures -> {
-                        try { onSwipeRight?.invoke() } catch (_: Exception) {}
                     }
                 }
                 true

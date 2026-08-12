@@ -158,6 +158,7 @@ object Constants {
         const val APP_DRAWER_GAP = "APP_DRAWER_GAP"
         const val APP_DRAWER_SEARCH_ENABLED = "APP_DRAWER_SEARCH_ENABLED"
         const val APP_DRAWER_SEARCH_HIDDEN_APPS = "APP_DRAWER_SEARCH_HIDDEN_APPS"
+        const val APP_DRAWER_T9_SEARCH = "APP_DRAWER_T9_SEARCH"
         const val APP_DRAWER_AUTO_LAUNCH = "APP_DRAWER_AUTO_LAUNCH"
         const val APP_DRAWER_AUTO_SHOW_KEYBOARD = "APP_DRAWER_AUTO_SHOW_KEYBOARD"
         const val TEXT_ISLANDS = "TEXT_ISLANDS"
@@ -263,6 +264,27 @@ object Constants {
 
     }
 
+    // Slot ids for the D-pad & Keypad page. Stored as "KEY_ACTION_<slot>" / "KEY_<slot>", so these
+    // strings are persisted and must not be renamed.
+    object KeySlot {
+        const val STAR = "STAR"
+        const val POUND = "POUND"
+        const val DPAD_LEFT = "DPAD_LEFT"
+        const val DPAD_RIGHT = "DPAD_RIGHT"
+        const val DPAD_UP = "DPAD_UP"
+        const val DPAD_DOWN = "DPAD_DOWN"
+
+        val DIGITS: List<String> = (0..9).map { it.toString() }
+        val NUMBER_KEYS: List<String> = DIGITS + listOf(STAR, POUND)
+        val DPAD_KEYS: List<String> = listOf(DPAD_LEFT, DPAD_RIGHT, DPAD_UP, DPAD_DOWN)
+
+        fun label(slot: String): String = when (slot) {
+            STAR -> "*"
+            POUND -> "#"
+            else -> slot
+        }
+    }
+
     enum class Action : EnumOption {
     Disabled,
     OpenApp,
@@ -284,15 +306,21 @@ object Constants {
     TogglePrivateSpace,
     ToggleWorkProfile,
     NextPage,
-    PreviousPage;
+    PreviousPage,
+    OpenCall,
+    NavigateUp,
+    NavigateDown;
 
         companion object {
             /** inkOS-related actions for gesture picker Tab 2 */
             val INKOS_ACTIONS = listOf(
                 OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen,
                 OpenSimpleTray, OpenHub, OpenSettings, Search, EinkRefresh, Brightness,
-                PreviousPage, NextPage
+                PreviousPage, NextPage, OpenCall
             )
+
+            /** List navigation, only offered on the D-pad & Keypad page */
+            val NAVIGATION_ACTIONS = listOf(NavigateUp, NavigateDown)
             /** System actions for gesture picker Tab 3 */
             val SYSTEM_ACTIONS = listOf(
                 LockScreen, ShowRecents, OpenQuickSettings, OpenPowerDialog,
@@ -322,6 +350,9 @@ object Constants {
                 Search -> context.getString(R.string.search)
                 NextPage -> context.getString(R.string.next_page)
                 PreviousPage -> context.getString(R.string.previous_page)
+                OpenCall -> context.getString(R.string.call_screen_title)
+                NavigateUp -> context.getString(R.string.navigate_up)
+                NavigateDown -> context.getString(R.string.navigate_down)
                 Disabled -> context.getString(R.string.disabled)
             }
         }
@@ -349,6 +380,9 @@ object Constants {
                 Search -> stringResource(R.string.search)
                 NextPage -> stringResource(R.string.next_page)
                 PreviousPage -> stringResource(R.string.previous_page)
+                OpenCall -> stringResource(R.string.call_screen_title)
+                NavigateUp -> stringResource(R.string.navigate_up)
+                NavigateDown -> stringResource(R.string.navigate_down)
                 Disabled -> stringResource(R.string.disabled)
             }
         }

@@ -481,12 +481,18 @@ class AppsFragment : Fragment() {
                                 val ctx = requireContext()
                                 val scored = ArrayList<Pair<AppListItem, Int>>()
 
+                                val t9Active = appsDrawer.appDrawerT9Search &&
+                                    com.github.gezimos.inkos.helper.T9Helper.isT9Query(normalizedQuery)
+
                                 fun scoreApp(app: AppListItem): Int {
                                     val aliasScore = SearchHelper.scorePreNormalized(app.normalizedLabel, normalizedQuery, 100, app.label)
                                     val origScore = app.normalizedOriginalLabel?.let {
                                         SearchHelper.scorePreNormalized(it, normalizedQuery, 100, app.activityLabel)
                                     } ?: 0
-                                    return maxOf(aliasScore, origScore)
+                                    val t9Score = if (t9Active) {
+                                        com.github.gezimos.inkos.helper.T9Helper.score(app.normalizedLabel, normalizedQuery, 100)
+                                    } else 0
+                                    return maxOf(aliasScore, origScore, t9Score)
                                 }
 
                                 for (app in sortedApps) {
@@ -508,7 +514,11 @@ class AppsFragment : Fragment() {
 
                                 val contactScored = ArrayList<Pair<AppListItem, Int>>()
                                 for (app in allContacts) {
-                                    val score = SearchHelper.scorePreNormalized(app.normalizedLabel, normalizedQuery, 75, app.label)
+                                    var score = SearchHelper.scorePreNormalized(app.normalizedLabel, normalizedQuery, 75, app.label)
+                                    if (t9Active) {
+                                        val t9 = com.github.gezimos.inkos.helper.T9Helper.score(app.normalizedLabel, normalizedQuery, 75)
+                                        if (t9 > score) score = t9
+                                    }
                                     if (score > 0) contactScored.add(app to score)
                                 }
                                 contactScored.sortByDescending { it.second }
@@ -1035,6 +1045,15 @@ class AppsFragment : Fragment() {
                                                     if (char != null) {
                                                         state.searchQuery = SearchHelper.appendCharToSearch(state.searchQuery, char)
                                                         return@onPreviewKeyEvent true
+                                                    }
+                                                    // T9 search needs the number keys to reach the
+                                                    // search field once the drawer is open.
+                                                    if (appsDrawer.appDrawerT9Search) {
+                                                        val digit = SearchHelper.keyToDigit(keyEvent.key)
+                                                        if (digit != null) {
+                                                            state.searchQuery = SearchHelper.appendCharToSearch(state.searchQuery, digit)
+                                                            return@onPreviewKeyEvent true
+                                                        }
                                                     }
                                                 }
                                             }

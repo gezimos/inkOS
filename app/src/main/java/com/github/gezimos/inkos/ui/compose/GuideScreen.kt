@@ -587,6 +587,7 @@ object GuideScreen {
             GuideItem(Icons.Rounded.TouchApp, stringResource(R.string.guide_dpad_longpress_center_title), stringResource(R.string.guide_dpad_longpress_center_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.SwipeVertical, stringResource(R.string.guide_dpad_up_down_title), stringResource(R.string.guide_dpad_up_down_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.SwapHoriz, stringResource(R.string.guide_dpad_left_right_title), stringResource(R.string.guide_dpad_left_right_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Dialpad, stringResource(R.string.guide_dpad_number_keys_title), stringResource(R.string.guide_dpad_number_keys_desc), titleFontSize, bodyFontSize, screenScale, textColor)
         }
     }
 

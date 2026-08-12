@@ -50,6 +50,12 @@ private const val SHORT_SWIPE_LEFT = "SHORT_SWIPE_LEFT"
 private const val SHORT_SWIPE_RIGHT = "SHORT_SWIPE_RIGHT"
 private const val GESTURE_SPLIT_MIGRATED = "GESTURE_SPLIT_MIGRATED"
 private const val GESTURE_SPLIT_NOTICE = "GESTURE_SPLIT_NOTICE"
+private const val KEY_ACTION_PREFIX = "KEY_ACTION_"
+private const val KEY_APP_PREFIX = "KEY_"
+private const val NUMBER_KEYS_MODE = "NUMBER_KEYS_MODE"
+private const val CALL_CONTACT_MATCH_MODE = "CALL_CONTACT_MATCH_MODE"
+private const val KEYPAD_MIGRATED = "KEYPAD_MIGRATED_3"
+private const val KEYPAD_NOTICE = "KEYPAD_NOTICE"
 private const val SHORT_SWIPE_THRESHOLD_RATIO = "SHORT_SWIPE_THRESHOLD_RATIO"
 private const val LONG_SWIPE_THRESHOLD_RATIO = "LONG_SWIPE_THRESHOLD_RATIO"
 private const val DOUBLE_TAP_ACTION = "DOUBLE_TAP_ACTION"
@@ -1299,6 +1305,121 @@ class Prefs(val context: Context) {
         gestureSplitMigrated = true
     }
 
+    // D-pad & Keypad slots. One accessor pair for all 16 slots instead of 16 pref pairs; the slot
+    // id is a free-form string, which is exactly what loadApp/storeApp already take.
+    fun getKeyAction(slot: String): Constants.Action {
+        return try {
+            Constants.Action.valueOf(
+                prefs.getString(KEY_ACTION_PREFIX + slot, Constants.Action.Disabled.name).toString()
+            )
+        } catch (_: Exception) {
+            Constants.Action.Disabled
+        }
+    }
+
+    fun setKeyAction(slot: String, action: Constants.Action) =
+        prefs.edit { putString(KEY_ACTION_PREFIX + slot, action.name) }
+
+    fun getKeyApp(slot: String): AppListItem = loadApp(KEY_APP_PREFIX + slot)
+
+    fun setKeyApp(slot: String, app: AppListItem) = storeApp(KEY_APP_PREFIX + slot, app)
+
+    // 0 = keys fire their bound action, 1 = keys are numeric input for the call screen
+    var numberKeysMode: Int
+        get() = prefs.getInt(NUMBER_KEYS_MODE, 0)
+        set(value) = prefs.edit { putInt(NUMBER_KEYS_MODE, value) }
+
+    // 0 = match contacts by number only, 1 = also match names by T9
+    var callContactMatchMode: Int
+        get() = prefs.getInt(CALL_CONTACT_MATCH_MODE, 1)
+        set(value) = prefs.edit { putInt(CALL_CONTACT_MATCH_MODE, value) }
+
+    var keypadMigrated: Boolean
+        get() = prefs.getBoolean(KEYPAD_MIGRATED, false)
+        set(value) = prefs.edit { putBoolean(KEYPAD_MIGRATED, value) }
+
+    var keypadNoticePending: Boolean
+        get() = prefs.getBoolean(KEYPAD_NOTICE, false)
+        set(value) = prefs.edit { putBoolean(KEYPAD_NOTICE, value) }
+
+    // Number and D-pad keys used to be hardcoded aliases onto the tap and long-swipe gesture prefs.
+    // Copy what each key does today into its own slot, including the deliberate left/right
+    // inversion, so behaviour is unchanged on upgrade.
+    private val ALARM_INTENT get() = android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)
+
+    private val CALENDAR_INTENT
+        get() = android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .addCategory(android.content.Intent.CATEGORY_APP_CALENDAR)
+
+    private val CAMERA_INTENT
+        get() = android.content.Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+
+    private val DIALER_INTENT get() = android.content.Intent(android.content.Intent.ACTION_DIAL)
+
+    // Several gestures treat "Open App with nothing picked" as an implicit default: the clock opens
+    // the alarm app, the date the calendar, swipe left the camera, swipe right the dialer. These
+    // resolve that default so the settings rows can name it instead of showing a bare "Apps".
+    fun defaultAlarmApp(): AppListItem? = resolveDefaultApp(ALARM_INTENT)
+    fun defaultCalendarApp(): AppListItem? = resolveDefaultApp(CALENDAR_INTENT)
+    fun defaultCameraApp(): AppListItem? = resolveDefaultApp(CAMERA_INTENT)
+    fun defaultDialerApp(): AppListItem? = resolveDefaultApp(DIALER_INTENT)
+
+    private fun resolveDefaultApp(intent: android.content.Intent): AppListItem? {
+        return try {
+            val pm = context.packageManager
+            val info = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+                ?: return null
+            val pkg = info.activityInfo?.packageName ?: return null
+            // A system resolver means there is no single default app to point at.
+            if (pkg.isBlank() || pkg == "android") return null
+            AppListItem(
+                activityLabel = info.loadLabel(pm).toString(),
+                activityPackage = pkg,
+                activityClass = info.activityInfo?.name.orEmpty(),
+                user = android.os.Process.myUserHandle(),
+                customLabel = "",
+                shortcutId = null
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun migrateKeypadBindingsIfNeeded() {
+        if (keypadMigrated) return
+        val hadSettings = prefs.contains(DOUBLE_TAP_ACTION) || prefs.contains(CLICK_CLOCK_ACTION) ||
+                prefs.contains(CLICK_DATE_ACTION) || prefs.contains(QUOTE_ACTION) ||
+                prefs.contains(SWIPE_LEFT_ACTION) || prefs.contains(SWIPE_RIGHT_ACTION)
+
+        // Clock and date default to OpenApp with no app picked, which the old handlers treated as
+        // "open the alarm app" and "open the calendar". Resolve those to the real app so the key
+        // keeps working and the settings row can name it.
+        fun copy(slot: String, action: Constants.Action, app: AppListItem, fallback: AppListItem?) {
+            val resolved = if (action == Constants.Action.OpenApp && app.activityPackage.isBlank()) {
+                fallback
+            } else app
+            if (action == Constants.Action.OpenApp && resolved?.activityPackage.isNullOrBlank()) {
+                setKeyAction(slot, Constants.Action.Disabled)
+                return
+            }
+            setKeyAction(slot, action)
+            if (action == Constants.Action.OpenApp && resolved != null) setKeyApp(slot, resolved)
+        }
+
+        copy("2", doubleTapAction, appDoubleTap, null)
+        copy("6", clickClockAction, appClickClock, resolveDefaultApp(ALARM_INTENT))
+        copy("7", clickDateAction, appClickDate, resolveDefaultApp(CALENDAR_INTENT))
+        copy("8", quoteAction, appQuoteWidget, null)
+        copy(Constants.KeySlot.DPAD_LEFT, longSwipeRightAction, appLongSwipeRight, null)
+        copy(Constants.KeySlot.DPAD_RIGHT, longSwipeLeftAction, appLongSwipeLeft, null)
+
+        setKeyAction(Constants.KeySlot.DPAD_UP, Constants.Action.NavigateUp)
+        setKeyAction(Constants.KeySlot.DPAD_DOWN, Constants.Action.NavigateDown)
+
+        if (hadSettings) keypadNoticePending = true
+        keypadMigrated = true
+    }
+
     var shortSwipeThresholdRatio: Float
         get() = getFloatCompat(SHORT_SWIPE_THRESHOLD_RATIO, Constants.DEFAULT_SHORT_SWIPE_RATIO)
             .coerceIn(Constants.MIN_SHORT_SWIPE_RATIO, Constants.MAX_SHORT_SWIPE_RATIO)
@@ -1730,6 +1851,10 @@ class Prefs(val context: Context) {
     var appDrawerSearchHiddenAppsEnabled: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS, false)
         set(value) = prefs.edit { putBoolean(Constants.PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS, value) }
+
+    var appDrawerT9Search: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.APP_DRAWER_T9_SEARCH, false)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.APP_DRAWER_T9_SEARCH, value) }
 
     var appDrawerAzFilter: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.APP_DRAWER_AZ_FILTER, true)

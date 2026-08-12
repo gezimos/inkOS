@@ -11,6 +11,22 @@
 - **Center opens the selected app.** When navigating the app drawer by D-pad with the keyboard showing, pressing center now opens the highlighted app instead of the first one on screen.
 - **Exit app drawer search in one back press.** Leaving search used to take several back presses (dismiss keyboard, clear query, unfocus, then close). Now a single back press fully exits search (clears the query, hides the keyboard, and removes focus), and a second back press closes the drawer.
 
+### D-pad & Keypad Page
+- **Every key is now configurable.** New Settings > D-pad & Keypad page. Number keys 0-9, `*` and `#`, and the four D-pad directions each get their own action slot, chosen from the same picker as the swipe gestures (Open App / inkOS / System). Previously these were invisible aliases onto the tap and swipe settings, and 0, 4, 5, `*` and `#` did nothing at all.
+- **Nothing changes on upgrade.** Existing behaviour is copied into the new slots: key 2 keeps the double tap action, 6 the clock action, 7 the date action, 8 the quote action, and D-pad left/right keep their swipe actions. Holding 9 still opens the Quick Menu.
+- **Navigate Up / Navigate Down actions.** D-pad up and down default to these, which move the selection through the clock, date, home apps and bottom widgets. List navigation is now just another assignable action rather than something hardwired, so it cannot conflict with a binding.
+- **D-pad up/down no longer fall back to a swipe action** at the top or bottom of the list. Assign the action to the D-pad Up or D-pad Down slot instead. Bottom widgets still keep left/right while focused.
+- **Key hints removed from the Gestures page.** The `(2)`, `(6)`, `(7)`, `(8)` and chevron suffixes are gone, since those keys are no longer tied to those gestures.
+
+### Call Screen
+- **Type a number from the home screen.** Set Number keys to "Numbers" on the D-pad & Keypad page and the number keys open a new Call screen with what you typed, the same way letters already open app drawer search.
+- **Contact lookup while you type.** Matching contacts are listed under the number, and a "Call \<number\>" row is always offered so an unknown number can still be dialled. Matching is by phone number, or by number plus T9 so 5646 finds John.
+- **Hands off to your dialer.** inkOS opens the system dialer with the number filled in. It never places the call and requests no calling permission.
+- **Assignable anywhere.** A new Call Screen action is available for any gesture or key slot.
+
+### App Drawer
+- **T9 search.** New toggle under Settings > App Drawer. Match apps and contacts by number keys as well as letters, and type into the search field with the number keys while the drawer is open.
+
 ### Gestures
 - **Short and long swipes are now separate gestures.** Each direction has two slots, so a short swipe and a long swipe can do different things. Previously swipe length only mattered vertically, and what a short swipe did depended on how many home pages you had. Existing setups are migrated: short swipe up/down turn pages, your old swipe actions move to the long swipes.
 - **Next Page / Previous Page gesture actions.** Two new actions in the gesture picker, so you can put home page turning on a swipe (e.g. swipe left and right) instead of only the vertical swipe. Available for the four swipe gestures.

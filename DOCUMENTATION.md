@@ -270,16 +270,19 @@ Option to show/hide the navigation bar for fullscreen look.
 
 ### Tap & Click Actions
 
-**Double Tap (2)**
+These are touch gestures only. The number keys that used to double as shortcuts for them now have
+their own page, see D-pad & Keypad below.
+
+**Double Tap**
 Customize double tap to open an app or perform an action.
 
-**Click on Clock (6)**
+**Click on Clock**
 Customize clock tap to open an app or perform an action.
 
-**Click on Date (7)**
+**Click on Date**
 Customize date tap to open an app or perform an action.
 
-**Click on Quote (8)**
+**Click on Quote**
 Customize quote widget tap to open an app or perform an action.
 
 ### Swipe Gestures
@@ -287,10 +290,10 @@ Customize quote widget tap to open an app or perform an action.
 Every direction has two slots. A short swipe and a long swipe can be set to different actions, and
 how far you have to swipe for each is set by the threshold ratios below.
 
-**Short Swipe Up (^) / Down (v) / Left / Right (<)**
+**Short Swipe Up / Down / Left / Right**
 Customize the short swipe in each direction. By default short swipe up and down turn home pages.
 
-**Long Swipe Up (^) / Down (v) / Left / Right (<)**
+**Long Swipe Up / Down / Left / Right**
 Customize the long swipe in each direction. By default long swipe up opens the app drawer and long
 swipe down opens the Simple Tray.
 
@@ -310,7 +313,9 @@ swipe down opens the Simple Tray.
 - Exit inkOS (switch between launchers)
 - Toggle Private Space (if supported)
 - Toggle Work Profile (if available)
-- Next Page / Previous Page (swipe gestures only)
+- Next Page / Previous Page (swipe gestures and key slots only)
+- Call Screen
+- Navigate Up / Navigate Down (D-pad slots only)
 - Disabled
 
 ### Swipe Threshold Ratios
@@ -323,6 +328,57 @@ Adjusts the sensitivity threshold for long swipes (1.1 to 5.0). Higher values re
 
 **Edge Swipe Back**
 Enables edge swipe back gesture functionality.
+
+---
+
+## ⌨️ D-pad & Keypad
+
+Every number key and D-pad direction has its own action slot, independent of the touch gestures.
+Each slot takes the same actions as a swipe gesture, chosen from the same three-tab picker
+(Open App / inkOS / System).
+
+### Number Keys
+
+**Number keys: Actions or Numbers**
+- **Actions** (default): each key runs the action assigned to it below.
+- **Numbers**: the number keys type a phone number on the home screen and open the Call screen. The
+  assignment rows are greyed out while this is on.
+
+**Keys 0-9, \* and #**
+Assign any action to any key. On upgrade the existing behaviour is carried over, so key 2 keeps the
+double tap action, 6 the clock action, 7 the date action and 8 the quote action. Keys 0, 4, 5, \*
+and # start out unassigned.
+
+Holding **9** always opens the Quick Menu, whatever key 9 is assigned to.
+
+### D-pad
+
+**D-pad Left / Right**
+Assign any action. On upgrade these keep what they did before: D-pad left runs the long swipe
+**right** action, and D-pad right runs the long swipe **left** action, matching page-turn direction.
+
+**D-pad Up / Down**
+Default to **Navigate Up** and **Navigate Down**, which move the selection through the clock, date,
+home apps and bottom widgets. Assign anything else and that key stops navigating the list.
+
+Up and down no longer fall back to a swipe action when you reach the top or bottom of the list. If
+you relied on that, assign the action to the D-pad Up or D-pad Down slot directly.
+
+While a bottom widget is focused (Shortcuts, Media or Events), left and right still move within the
+widget rather than running the assigned action.
+
+### Call Screen
+
+Type a number and inkOS hands it to your system dialer. inkOS never places the call itself and asks
+for no calling permission; it only opens the dialer with the number filled in.
+
+Contacts matching what you type are listed below the field, and a "Call \<number\>" row is always
+offered so an unknown number can still be dialled. Reachable by typing a digit on the home screen in
+Numbers mode, or by assigning **Call Screen** to any key or gesture.
+
+**Contact matching**
+- **Number**: match contacts whose phone number matches the digits.
+- **Number + T9** (default): also match names typed on the keypad, so 5646 finds John.
 
 ---
 
@@ -481,6 +537,11 @@ Automatically launches the first search result when typing in the app drawer sea
 
 **Search Hidden Apps**
 Include hidden apps in search results.
+
+**T9 Search**
+Match results by number keys as well as letters, so 5646 finds John. While this is on, the number
+keys type into the drawer's search field. This applies inside the app drawer; on the home screen the
+number keys still follow the Number keys setting under D-pad & Keypad.
 
 **Search Contacts**
 Include contacts in search results. Requires contacts permission. When multiple contact accounts exist, you can choose which accounts to include.

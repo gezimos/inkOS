@@ -117,6 +117,15 @@ object SearchHelper {
         else -> null
     }
 
+    fun keyToDigit(key: Key): Char? = when (key) {
+        Key.Zero, Key.NumPad0 -> '0'; Key.One, Key.NumPad1 -> '1'
+        Key.Two, Key.NumPad2 -> '2'; Key.Three, Key.NumPad3 -> '3'
+        Key.Four, Key.NumPad4 -> '4'; Key.Five, Key.NumPad5 -> '5'
+        Key.Six, Key.NumPad6 -> '6'; Key.Seven, Key.NumPad7 -> '7'
+        Key.Eight, Key.NumPad8 -> '8'; Key.Nine, Key.NumPad9 -> '9'
+        else -> null
+    }
+
     fun appendCharToSearch(searchQuery: TextFieldValue, ch: Char): TextFieldValue {
         val newText = (searchQuery.text + ch).lowercase()
         return TextFieldValue(text = newText, selection = TextRange(newText.length))
@@ -126,6 +135,23 @@ object SearchHelper {
         if (searchQuery.text.isEmpty()) return searchQuery
         val newText = searchQuery.text.dropLast(1)
         return TextFieldValue(text = newText, selection = TextRange(newText.length))
+    }
+
+    // Digits are excluded from keyEventToChar so the keypad slots can claim them. This is the
+    // parallel path for Numbers mode.
+    fun keyEventToDigit(event: KeyEvent): Char? {
+        return try {
+            when (event.keyCode) {
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
+                    ('0' + (event.keyCode - KeyEvent.KEYCODE_0))
+                KeyEvent.KEYCODE_STAR, KeyEvent.KEYCODE_NUMPAD_MULTIPLY -> '*'
+                KeyEvent.KEYCODE_POUND -> '#'
+                KeyEvent.KEYCODE_PLUS -> '+'
+                else -> null
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun keyEventToChar(event: KeyEvent): Char? {

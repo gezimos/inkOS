@@ -407,17 +407,6 @@ class HomeFragmentCompose : Fragment() {
                                         }
                                     },
                                     onNavigateBack = { /* not used here */ },
-                                    onSwipeLeft = {
-                                        try {
-                                            GestureHelper.handleSwipeLeft(requireContext(), this@HomeFragmentCompose, viewModel, prefs)
-                                        } catch (_: Exception) {}
-                                    },
-                                    onSwipeRight = {
-                                        try {
-                                            GestureHelper.handleSwipeRight(requireContext(), this@HomeFragmentCompose, viewModel, prefs)
-                                        } catch (_: Exception) {}
-                                    },
-                                    disableSwipeGestures = focusZone.value == com.github.gezimos.inkos.ui.compose.FocusZone.MEDIA_WIDGET,
                                     // Multi-zone parameters
                                     focusZone = focusZone,
                                     selectedMediaButton = selectedMediaButton,
@@ -446,13 +435,7 @@ class HomeFragmentCompose : Fragment() {
                                         }
                                         handleMediaAction(action)
                                     },
-                                    onQuoteClick = { handleBottomWidgetClick() },
-                                    onSwipeUp = if (prefs.longSwipeDownAction != Action.Disabled) {
-                                        { try { GestureHelper.handleSwipeDown(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {} }
-                                    } else null,
-                                    onSwipeDown = if (prefs.longSwipeUpAction != Action.Disabled) {
-                                        { try { GestureHelper.handleSwipeUp(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {} }
-                                    } else null
+                                    onQuoteClick = { handleBottomWidgetClick() }
                                 )
 
                                 return@onPreviewKeyEvent handled
@@ -687,25 +670,8 @@ class HomeFragmentCompose : Fragment() {
                     ) {
                         return false
                     }
-                    val mapped = KeyMapperHelper.mapHomeKey(prefs, keyCode, event)
-                    when (mapped) {
+                    when (val mapped = KeyMapperHelper.mapHomeKey(prefs, keyCode, event)) {
                         KeyMapperHelper.HomeKeyAction.None -> return false
-                        KeyMapperHelper.HomeKeyAction.ClickClock -> {
-                            handleClockClick()
-                            return true
-                        }
-                        KeyMapperHelper.HomeKeyAction.ClickDate -> {
-                            handleDateClick()
-                            return true
-                        }
-                        KeyMapperHelper.HomeKeyAction.ClickQuote -> {
-                            handleBottomWidgetClick()
-                            return true
-                        }
-                        KeyMapperHelper.HomeKeyAction.DoubleTap -> {
-                            handleDoubleTapAction()
-                            return true
-                        }
                         KeyMapperHelper.HomeKeyAction.PageUp -> {
                             adjustPageBy(-1, viewModel.homeUiState.value.homePagesNum)
                             return true
@@ -718,21 +684,16 @@ class HomeFragmentCompose : Fragment() {
                             showQuickMenuWithAuth()
                             return true
                         }
-                        KeyMapperHelper.HomeKeyAction.SwipeLeft -> {
-                            GestureHelper.handleSwipeLeft(requireContext(), this@HomeFragmentCompose, viewModel, prefs)
+                        is KeyMapperHelper.HomeKeyAction.RunSlot -> {
+                            GestureHelper.executeAction(
+                                requireContext(),
+                                this@HomeFragmentCompose,
+                                viewModel,
+                                prefs.getKeyAction(mapped.slot),
+                                prefs.getKeyApp(mapped.slot)
+                            )
                             return true
                         }
-                        KeyMapperHelper.HomeKeyAction.SwipeRight -> {
-                            GestureHelper.handleSwipeRight(requireContext(), this@HomeFragmentCompose, viewModel, prefs)
-                            return true
-                        }
-                        KeyMapperHelper.HomeKeyAction.LongPressSelected -> {
-                            try {
-                                showAppList(AppDrawerFlag.SetHomeApp, includeHiddenApps = true)
-                            } catch (_: Exception) {}
-                            return true
-                        }
-                        else -> return false
                     }
                 } catch (_: Exception) {}
                 return false
