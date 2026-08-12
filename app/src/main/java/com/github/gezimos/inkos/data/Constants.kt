@@ -248,6 +248,10 @@ object Constants {
         SetSwipeDown,
         SetSwipeLeft,
         SetSwipeRight,
+        SetShortSwipeUp,
+        SetShortSwipeDown,
+        SetShortSwipeLeft,
+        SetShortSwipeRight,
         SetClickClock,
         SetDoubleTap,
         SetClickDate,
@@ -278,13 +282,16 @@ object Constants {
     OpenSettings,
     Search,
     TogglePrivateSpace,
-    ToggleWorkProfile;
+    ToggleWorkProfile,
+    NextPage,
+    PreviousPage;
 
         companion object {
             /** inkOS-related actions for gesture picker Tab 2 */
             val INKOS_ACTIONS = listOf(
                 OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen,
-                OpenSimpleTray, OpenHub, OpenSettings, Search, EinkRefresh, Brightness
+                OpenSimpleTray, OpenHub, OpenSettings, Search, EinkRefresh, Brightness,
+                PreviousPage, NextPage
             )
             /** System actions for gesture picker Tab 3 */
             val SYSTEM_ACTIONS = listOf(
@@ -313,6 +320,8 @@ object Constants {
                 OpenPowerDialog -> context.getString(R.string.power_dialog)
                 Brightness -> context.getString(R.string.brightness)
                 Search -> context.getString(R.string.search)
+                NextPage -> context.getString(R.string.next_page)
+                PreviousPage -> context.getString(R.string.previous_page)
                 Disabled -> context.getString(R.string.disabled)
             }
         }
@@ -338,6 +347,8 @@ object Constants {
                 OpenPowerDialog -> stringResource(R.string.power_dialog)
                 Brightness -> stringResource(R.string.brightness)
                 Search -> stringResource(R.string.search)
+                NextPage -> stringResource(R.string.next_page)
+                PreviousPage -> stringResource(R.string.previous_page)
                 Disabled -> stringResource(R.string.disabled)
             }
         }

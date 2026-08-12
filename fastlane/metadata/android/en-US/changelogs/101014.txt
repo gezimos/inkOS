@@ -11,6 +11,8 @@ v0.7
 - App drawer/home list: first D-pad down now selects the first item, not the second
 - App drawer: center opens the highlighted app instead of the first one on screen
 - App drawer search now exits in one back press (clears query, hides keyboard, unfocuses); a second back closes the drawer
+- Short and long swipes are now separate gestures, one slot each per direction (existing setups migrated)
+- New Next Page / Previous Page gesture actions, so swipes (e.g. left/right) can turn home pages
 - New Bottom Swipe Deadzone toggle (Settings > Gestures) to stop the system home gesture from turning home pages
 - New Show Seconds clock option for Default/Box/Horizontal styles (off by default, for OLED/LCD)
 - Fixed crash toggling the work profile when inkOS isn't the default launcher

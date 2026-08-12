@@ -20,7 +20,8 @@ class Migration(val context: Context) {
                     prefs.remove(key)
                 }
             }
-        }        
+        }
+        prefs.migrateGestureSplitIfNeeded()
         try {
             val stored = prefs.brightnessLevel
             if (stored == 20) {

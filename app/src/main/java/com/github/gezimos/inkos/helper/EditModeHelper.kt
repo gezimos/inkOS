@@ -117,6 +117,7 @@ object EditModeHelper {
             if (!includeOpenApp && action == Constants.Action.OpenApp) return@filter false
             when (action) {
                 Constants.Action.OpenLettersScreen -> notificationsEnabled
+                Constants.Action.NextPage, Constants.Action.PreviousPage -> false
                 else -> true
             }
         }.toMutableList()

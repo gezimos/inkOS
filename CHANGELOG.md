@@ -12,6 +12,8 @@
 - **Exit app drawer search in one back press.** Leaving search used to take several back presses (dismiss keyboard, clear query, unfocus, then close). Now a single back press fully exits search (clears the query, hides the keyboard, and removes focus), and a second back press closes the drawer.
 
 ### Gestures
+- **Short and long swipes are now separate gestures.** Each direction has two slots, so a short swipe and a long swipe can do different things. Previously swipe length only mattered vertically, and what a short swipe did depended on how many home pages you had. Existing setups are migrated: short swipe up/down turn pages, your old swipe actions move to the long swipes.
+- **Next Page / Previous Page gesture actions.** Two new actions in the gesture picker, so you can put home page turning on a swipe (e.g. swipe left and right) instead of only the vertical swipe. Available for the four swipe gestures.
 - **Bottom Swipe Deadzone.** New toggle under Settings > Gestures (off by default). On devices with gesture navigation, the system's swipe-up-from-bottom "home" gesture was also being read as a home page turn, which defeated Home Page Reset. When enabled, page-turn swipes that start within a small band at the bottom of the screen are ignored.
 
 ### Notifications

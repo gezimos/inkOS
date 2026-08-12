@@ -447,10 +447,10 @@ class HomeFragmentCompose : Fragment() {
                                         handleMediaAction(action)
                                     },
                                     onQuoteClick = { handleBottomWidgetClick() },
-                                    onSwipeUp = if (prefs.swipeDownAction != Action.Disabled) {
+                                    onSwipeUp = if (prefs.longSwipeDownAction != Action.Disabled) {
                                         { try { GestureHelper.handleSwipeDown(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {} }
                                     } else null,
-                                    onSwipeDown = if (prefs.swipeUpAction != Action.Disabled) {
+                                    onSwipeDown = if (prefs.longSwipeUpAction != Action.Disabled) {
                                         { try { GestureHelper.handleSwipeUp(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {} }
                                     } else null
                                 )
@@ -474,26 +474,40 @@ class HomeFragmentCompose : Fragment() {
                             onSwipeRight = {
                                 GestureHelper.handleSwipeRight(requireContext(), this@HomeFragmentCompose, viewModel, prefs)
                             },
-                            onSwipeUp = if (prefs.swipeUpAction != Action.Disabled) {
+                            onShortSwipeLeft = if (prefs.shortSwipeLeftAction != Action.Disabled) {
+                                {
+                                    try { GestureHelper.handleShortSwipeLeft(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
+                                }
+                            } else null,
+                            onShortSwipeRight = if (prefs.shortSwipeRightAction != Action.Disabled) {
+                                {
+                                    try { GestureHelper.handleShortSwipeRight(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
+                                }
+                            } else null,
+                            onShortSwipeUp = if (prefs.shortSwipeUpAction != Action.Disabled) {
+                                {
+                                    try { GestureHelper.handleShortSwipeUp(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
+                                }
+                            } else null,
+                            onShortSwipeDown = if (prefs.shortSwipeDownAction != Action.Disabled) {
+                                {
+                                    try { GestureHelper.handleShortSwipeDown(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
+                                }
+                            } else null,
+                            onSwipeUp = if (prefs.longSwipeUpAction != Action.Disabled) {
                                 {
                                     try { GestureHelper.handleSwipeUp(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
                                 }
                             } else null,
-                            onSwipeDown = if (prefs.swipeDownAction != Action.Disabled) {
+                            onSwipeDown = if (prefs.longSwipeDownAction != Action.Disabled) {
                                 {
                                     try { GestureHelper.handleSwipeDown(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
                                 }
                             } else null,
-                            onVerticalPageMove = { delta ->
-                                try {
-                                    if (fullRenderState.totalPages > 1) adjustPageBy(delta, fullRenderState.totalPages)
-                                } catch (_: Exception) {}
-                            },
                             onAnyTouch = { try {
                                 dpadMode.value = false
                                 focusZone.value = com.github.gezimos.inkos.ui.compose.FocusZone.APPS
                             } catch (_: Exception) {} },
-                            useShortSwipeForActions = fullRenderState.totalPages <= 1,
                             bottomDeadzonePx = bottomDeadzonePx
                         )
                         .pointerInput(Unit) {

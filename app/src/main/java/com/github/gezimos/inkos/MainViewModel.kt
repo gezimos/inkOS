@@ -157,10 +157,14 @@ data class HomeUiState(
     val doubleTapAction: Constants.Action = Constants.Action.Disabled,
     val clickClockAction: Constants.Action = Constants.Action.Disabled,
     val clickDateAction: Constants.Action = Constants.Action.Disabled,
-    val swipeLeftAction: Constants.Action = Constants.Action.Disabled,
-    val swipeRightAction: Constants.Action = Constants.Action.Disabled,
-    val swipeUpAction: Constants.Action = Constants.Action.Disabled,
-    val swipeDownAction: Constants.Action = Constants.Action.Disabled,
+    val longSwipeLeftAction: Constants.Action = Constants.Action.Disabled,
+    val longSwipeRightAction: Constants.Action = Constants.Action.Disabled,
+    val longSwipeUpAction: Constants.Action = Constants.Action.Disabled,
+    val longSwipeDownAction: Constants.Action = Constants.Action.Disabled,
+    val shortSwipeLeftAction: Constants.Action = Constants.Action.Disabled,
+    val shortSwipeRightAction: Constants.Action = Constants.Action.Disabled,
+    val shortSwipeUpAction: Constants.Action = Constants.Action.Disabled,
+    val shortSwipeDownAction: Constants.Action = Constants.Action.Disabled,
     val quoteAction: Constants.Action = Constants.Action.Disabled,
     val edgeSwipeBackEnabled: Boolean = true,
 
@@ -509,10 +513,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         doubleTapAction = prefs.doubleTapAction,
         clickClockAction = prefs.clickClockAction,
         clickDateAction = prefs.clickDateAction,
-        swipeLeftAction = prefs.swipeLeftAction,
-        swipeRightAction = prefs.swipeRightAction,
-        swipeUpAction = prefs.swipeUpAction,
-        swipeDownAction = prefs.swipeDownAction,
+        longSwipeLeftAction = prefs.longSwipeLeftAction,
+        longSwipeRightAction = prefs.longSwipeRightAction,
+        longSwipeUpAction = prefs.longSwipeUpAction,
+        longSwipeDownAction = prefs.longSwipeDownAction,
+        shortSwipeLeftAction = prefs.shortSwipeLeftAction,
+        shortSwipeRightAction = prefs.shortSwipeRightAction,
+        shortSwipeUpAction = prefs.shortSwipeUpAction,
+        shortSwipeDownAction = prefs.shortSwipeDownAction,
         quoteAction = prefs.quoteAction,
         // Events widget
         eventsList = emptyList(),
@@ -1295,24 +1303,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 refreshHomeAppsUiState(appContext)
             }
             AppDrawerFlag.SetSwipeLeft -> {
-                prefs.appSwipeLeft = app
-                prefs.swipeLeftAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeLeftAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeLeft = app
+                prefs.longSwipeLeftAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeLeftAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeUp -> {
+                prefs.appShortSwipeUp = app
+                prefs.shortSwipeUpAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeUpAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeDown -> {
+                prefs.appShortSwipeDown = app
+                prefs.shortSwipeDownAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeDownAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeLeft -> {
+                prefs.appShortSwipeLeft = app
+                prefs.shortSwipeLeftAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeLeftAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeRight -> {
+                prefs.appShortSwipeRight = app
+                prefs.shortSwipeRightAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeRightAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetSwipeUp -> {
-                prefs.appSwipeUp = app
-                prefs.swipeUpAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeUpAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeUp = app
+                prefs.longSwipeUpAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeUpAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetSwipeRight -> {
-                prefs.appSwipeRight = app
-                prefs.swipeRightAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeRightAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeRight = app
+                prefs.longSwipeRightAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeRightAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetSwipeDown -> {
-                prefs.appSwipeDown = app
-                prefs.swipeDownAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeDownAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeDown = app
+                prefs.longSwipeDownAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeDownAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetClickClock -> {
                 prefs.appClickClock = app
@@ -2310,24 +2338,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(clickDateAction = action)
     }
 
-    fun setSwipeLeftAction(action: Constants.Action) {
-        prefs.swipeLeftAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeLeftAction = action)
+    fun setLongSwipeLeftAction(action: Constants.Action) {
+        prefs.longSwipeLeftAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeLeftAction = action)
     }
 
-    fun setSwipeRightAction(action: Constants.Action) {
-        prefs.swipeRightAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeRightAction = action)
+    fun setLongSwipeRightAction(action: Constants.Action) {
+        prefs.longSwipeRightAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeRightAction = action)
     }
 
-    fun setSwipeUpAction(action: Constants.Action) {
-        prefs.swipeUpAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeUpAction = action)
+    fun setLongSwipeUpAction(action: Constants.Action) {
+        prefs.longSwipeUpAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeUpAction = action)
     }
 
-    fun setSwipeDownAction(action: Constants.Action) {
-        prefs.swipeDownAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeDownAction = action)
+    fun setLongSwipeDownAction(action: Constants.Action) {
+        prefs.longSwipeDownAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeDownAction = action)
+    }
+
+    fun setShortSwipeLeftAction(action: Constants.Action) {
+        prefs.shortSwipeLeftAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeLeftAction = action)
+    }
+
+    fun setShortSwipeRightAction(action: Constants.Action) {
+        prefs.shortSwipeRightAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeRightAction = action)
+    }
+
+    fun setShortSwipeUpAction(action: Constants.Action) {
+        prefs.shortSwipeUpAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeUpAction = action)
+    }
+
+    fun setShortSwipeDownAction(action: Constants.Action) {
+        prefs.shortSwipeDownAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeDownAction = action)
     }
 
     fun setQuoteAction(action: Constants.Action) {

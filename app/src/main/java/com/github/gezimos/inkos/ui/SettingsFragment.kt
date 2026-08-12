@@ -1108,6 +1108,7 @@ class SettingsFragment : Fragment() {
                     Action.entries.filter {
                         (psm.isPrivateSpaceSetUp() || it != Action.TogglePrivateSpace) &&
                         (psm.hasWorkProfile() || it != Action.ToggleWorkProfile) &&
+                        it != Action.NextPage && it != Action.PreviousPage &&
                         when (it) { Action.OpenLettersScreen -> prefs.notificationsEnabled; else -> true }
                     }.toMutableList().apply {
                         if (!contains(Action.Brightness)) add(Action.Brightness)
@@ -1809,10 +1810,14 @@ class SettingsFragment : Fragment() {
             AppDrawerFlag.SetDoubleTap -> viewModel.setDoubleTapAction(action)
             AppDrawerFlag.SetClickClock -> viewModel.setClickClockAction(action)
             AppDrawerFlag.SetClickDate -> viewModel.setClickDateAction(action)
-            AppDrawerFlag.SetSwipeLeft -> viewModel.setSwipeLeftAction(action)
-            AppDrawerFlag.SetSwipeRight -> viewModel.setSwipeRightAction(action)
-            AppDrawerFlag.SetSwipeUp -> viewModel.setSwipeUpAction(action)
-            AppDrawerFlag.SetSwipeDown -> viewModel.setSwipeDownAction(action)
+            AppDrawerFlag.SetSwipeLeft -> viewModel.setLongSwipeLeftAction(action)
+            AppDrawerFlag.SetSwipeRight -> viewModel.setLongSwipeRightAction(action)
+            AppDrawerFlag.SetSwipeUp -> viewModel.setLongSwipeUpAction(action)
+            AppDrawerFlag.SetSwipeDown -> viewModel.setLongSwipeDownAction(action)
+            AppDrawerFlag.SetShortSwipeLeft -> viewModel.setShortSwipeLeftAction(action)
+            AppDrawerFlag.SetShortSwipeRight -> viewModel.setShortSwipeRightAction(action)
+            AppDrawerFlag.SetShortSwipeUp -> viewModel.setShortSwipeUpAction(action)
+            AppDrawerFlag.SetShortSwipeDown -> viewModel.setShortSwipeDownAction(action)
             AppDrawerFlag.SetQuoteWidget -> viewModel.setQuoteAction(action)
             else -> {}
         }
@@ -1894,14 +1899,15 @@ class SettingsFragment : Fragment() {
             (psm.isPrivateSpaceSetUp() || it != Action.TogglePrivateSpace) &&
             (psm.hasWorkProfile() || it != Action.ToggleWorkProfile)
         }
+        val pageActions = listOf(Action.NextPage, Action.PreviousPage)
         val doubleTapGestureActions = filteredActions.filter { action ->
-            action != Action.OpenApp && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
+            action != Action.OpenApp && action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
         }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
         val clickClockGestureActions = filteredActions.filter { action ->
-            when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
+            action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
         }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
         val clickDateGestureActions = filteredActions.filter { action ->
-            when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
+            action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
         }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
         val gestureActions = filteredActions.filter { action ->
             when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
@@ -1925,7 +1931,7 @@ class SettingsFragment : Fragment() {
         if (!doubleTapGestureActions.contains(Action.OpenQuickSettings)) doubleTapGestureActions.add(Action.OpenQuickSettings)
         if (!doubleTapGestureActions.contains(Action.OpenPowerDialog)) doubleTapGestureActions.add(Action.OpenPowerDialog)
         val quoteGestureActions = filteredActions.filter { action ->
-            when (action) { Action.OpenLettersScreen -> prefs.notificationsEnabled; else -> true }
+            action !in pageActions && when (action) { Action.OpenLettersScreen -> prefs.notificationsEnabled; else -> true }
         }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
         if (!quoteGestureActions.contains(Action.OpenAppDrawer)) quoteGestureActions.add(Action.OpenAppDrawer)
         if (!quoteGestureActions.contains(Action.ExitLauncher)) quoteGestureActions.add(Action.ExitLauncher)
@@ -1938,10 +1944,14 @@ class SettingsFragment : Fragment() {
         val appLabelClickClockAction = getOpenAppLabel(prefs.appClickClock.activityLabel)
         val appLabelClickDateAction = getOpenAppLabel(prefs.appClickDate.activityLabel)
         val appLabelQuoteAction = getOpenAppLabel(prefs.appQuoteWidget.activityLabel)
-        val appLabelSwipeLeftAction = getOpenAppLabel(prefs.appSwipeLeft.activityLabel)
-        val appLabelSwipeRightAction = getOpenAppLabel(prefs.appSwipeRight.activityLabel)
-        val appLabelSwipeUpAction = getOpenAppLabel(prefs.appSwipeUp.activityLabel)
-        val appLabelSwipeDownAction = getOpenAppLabel(prefs.appSwipeDown.activityLabel)
+        val appLabelSwipeLeftAction = getOpenAppLabel(prefs.appLongSwipeLeft.activityLabel)
+        val appLabelShortSwipeLeftAction = getOpenAppLabel(prefs.appShortSwipeLeft.activityLabel)
+        val appLabelShortSwipeRightAction = getOpenAppLabel(prefs.appShortSwipeRight.activityLabel)
+        val appLabelShortSwipeUpAction = getOpenAppLabel(prefs.appShortSwipeUp.activityLabel)
+        val appLabelShortSwipeDownAction = getOpenAppLabel(prefs.appShortSwipeDown.activityLabel)
+        val appLabelSwipeRightAction = getOpenAppLabel(prefs.appLongSwipeRight.activityLabel)
+        val appLabelSwipeUpAction = getOpenAppLabel(prefs.appLongSwipeUp.activityLabel)
+        val appLabelSwipeDownAction = getOpenAppLabel(prefs.appLongSwipeDown.activityLabel)
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsTitle(text = stringResource(R.string.tap_click_actions), fontSize = titleFontSize)
@@ -1993,57 +2003,107 @@ class SettingsFragment : Fragment() {
             )
             SettingsTitle(text = stringResource(R.string.swipe_movement), fontSize = titleFontSize)
             SettingsSelect(
-                title = "${stringResource(R.string.swipe_left_app)}",
-                option = when (uiState.swipeLeftAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeLeftAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.swipeLeftAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_swipe_left),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_left_app, AppDrawerFlag.SetSwipeLeft,
-                        gestureActions, uiState.swipeLeftAction, appLabelSwipeLeftAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeLeft) else setGesture(AppDrawerFlag.SetSwipeLeft, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = "${stringResource(R.string.swipe_right_app)} (<)",
-                option = when (uiState.swipeRightAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeRightAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.swipeRightAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_swipe_right),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_right_app, AppDrawerFlag.SetSwipeRight,
-                        gestureActions, uiState.swipeRightAction, appLabelSwipeRightAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeRight) else setGesture(AppDrawerFlag.SetSwipeRight, action)
-                    }
-                }
-            )
-            SettingsSelect(
                 title = stringResource(R.string.gesture_vs_page_conflict_title),
                 option = stringResource(R.string.option_read_more),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_gesture_vs_page_conflict),
                 onClick = { dialogBuilder.showGestureVsPageConflictSheet() }
             )
+            SettingsTitle(text = stringResource(R.string.short_swipes_section), fontSize = titleFontSize)
+            SettingsSelect(
+                title = stringResource(R.string.short_swipe_up_app),
+                option = when (uiState.shortSwipeUpAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeUpAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeUpAction.string() },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_short_swipe_up),
+                onClick = {
+                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_up_app, AppDrawerFlag.SetShortSwipeUp,
+                        gestureActions, uiState.shortSwipeUpAction, appLabelShortSwipeUpAction, viewModel) { action, app ->
+                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeUp) else setGesture(AppDrawerFlag.SetShortSwipeUp, action)
+                    }
+                }
+            )
+            SettingsSelect(
+                title = stringResource(R.string.short_swipe_down_app),
+                option = when (uiState.shortSwipeDownAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeDownAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeDownAction.string() },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_short_swipe_down),
+                onClick = {
+                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_down_app, AppDrawerFlag.SetShortSwipeDown,
+                        gestureActions, uiState.shortSwipeDownAction, appLabelShortSwipeDownAction, viewModel) { action, app ->
+                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeDown) else setGesture(AppDrawerFlag.SetShortSwipeDown, action)
+                    }
+                }
+            )
+            SettingsSelect(
+                title = stringResource(R.string.short_swipe_left_app),
+                option = when (uiState.shortSwipeLeftAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeLeftAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeLeftAction.string() },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_short_swipe_left),
+                onClick = {
+                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_left_app, AppDrawerFlag.SetShortSwipeLeft,
+                        gestureActions, uiState.shortSwipeLeftAction, appLabelShortSwipeLeftAction, viewModel) { action, app ->
+                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeLeft) else setGesture(AppDrawerFlag.SetShortSwipeLeft, action)
+                    }
+                }
+            )
+            SettingsSelect(
+                title = stringResource(R.string.short_swipe_right_app),
+                option = when (uiState.shortSwipeRightAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeRightAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeRightAction.string() },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_short_swipe_right),
+                onClick = {
+                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_right_app, AppDrawerFlag.SetShortSwipeRight,
+                        gestureActions, uiState.shortSwipeRightAction, appLabelShortSwipeRightAction, viewModel) { action, app ->
+                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeRight) else setGesture(AppDrawerFlag.SetShortSwipeRight, action)
+                    }
+                }
+            )
+            SettingsTitle(text = stringResource(R.string.long_swipes_section), fontSize = titleFontSize)
             SettingsSelect(
                 title = "${stringResource(R.string.swipe_up_app)} (^)",
-                option = when (uiState.swipeUpAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeUpAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.swipeUpAction.string() },
+                option = when (uiState.longSwipeUpAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeUpAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeUpAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_swipe_up),
                 onClick = {
                     dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_up_app, AppDrawerFlag.SetSwipeUp,
-                        gestureActions, uiState.swipeUpAction, appLabelSwipeUpAction, viewModel) { action, app ->
+                        gestureActions, uiState.longSwipeUpAction, appLabelSwipeUpAction, viewModel) { action, app ->
                         if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeUp) else setGesture(AppDrawerFlag.SetSwipeUp, action)
                     }
                 }
             )
             SettingsSelect(
                 title = "${stringResource(R.string.swipe_down_app)} (v)",
-                option = when (uiState.swipeDownAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeDownAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.swipeDownAction.string() },
+                option = when (uiState.longSwipeDownAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeDownAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeDownAction.string() },
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_swipe_down),
                 onClick = {
                     dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_down_app, AppDrawerFlag.SetSwipeDown,
-                        gestureActions, uiState.swipeDownAction, appLabelSwipeDownAction, viewModel) { action, app ->
+                        gestureActions, uiState.longSwipeDownAction, appLabelSwipeDownAction, viewModel) { action, app ->
                         if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeDown) else setGesture(AppDrawerFlag.SetSwipeDown, action)
+                    }
+                }
+            )
+            SettingsSelect(
+                title = "${stringResource(R.string.swipe_left_app)} (>)",
+                option = when (uiState.longSwipeLeftAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeLeftAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.longSwipeLeftAction.string() },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_swipe_left),
+                onClick = {
+                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_left_app, AppDrawerFlag.SetSwipeLeft,
+                        gestureActions, uiState.longSwipeLeftAction, appLabelSwipeLeftAction, viewModel) { action, app ->
+                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeLeft) else setGesture(AppDrawerFlag.SetSwipeLeft, action)
+                    }
+                }
+            )
+            SettingsSelect(
+                title = "${stringResource(R.string.swipe_right_app)} (<)",
+                option = when (uiState.longSwipeRightAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeRightAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeRightAction.string() },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_swipe_right),
+                onClick = {
+                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_right_app, AppDrawerFlag.SetSwipeRight,
+                        gestureActions, uiState.longSwipeRightAction, appLabelSwipeRightAction, viewModel) { action, app ->
+                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeRight) else setGesture(AppDrawerFlag.SetSwipeRight, action)
                     }
                 }
             )

@@ -40,6 +40,16 @@ private const val SWIPE_LEFT_ACTION = "SWIPE_LEFT_ACTION"
 private const val SWIPE_UP_ACTION = "SWIPE_UP_ACTION"
 private const val SWIPE_DOWN_ACTION = "SWIPE_DOWN_ACTION"
 private const val CLICK_CLOCK_ACTION = "CLICK_CLOCK_ACTION"
+private const val SHORT_SWIPE_UP_ACTION = "SHORT_SWIPE_UP_ACTION"
+private const val SHORT_SWIPE_DOWN_ACTION = "SHORT_SWIPE_DOWN_ACTION"
+private const val SHORT_SWIPE_LEFT_ACTION = "SHORT_SWIPE_LEFT_ACTION"
+private const val SHORT_SWIPE_RIGHT_ACTION = "SHORT_SWIPE_RIGHT_ACTION"
+private const val SHORT_SWIPE_UP = "SHORT_SWIPE_UP"
+private const val SHORT_SWIPE_DOWN = "SHORT_SWIPE_DOWN"
+private const val SHORT_SWIPE_LEFT = "SHORT_SWIPE_LEFT"
+private const val SHORT_SWIPE_RIGHT = "SHORT_SWIPE_RIGHT"
+private const val GESTURE_SPLIT_MIGRATED = "GESTURE_SPLIT_MIGRATED"
+private const val GESTURE_SPLIT_NOTICE = "GESTURE_SPLIT_NOTICE"
 private const val SHORT_SWIPE_THRESHOLD_RATIO = "SHORT_SWIPE_THRESHOLD_RATIO"
 private const val LONG_SWIPE_THRESHOLD_RATIO = "LONG_SWIPE_THRESHOLD_RATIO"
 private const val DOUBLE_TAP_ACTION = "DOUBLE_TAP_ACTION"
@@ -1144,7 +1154,7 @@ class Prefs(val context: Context) {
         return selected.contains(key)
     }
 
-    var swipeLeftAction: Constants.Action
+    var longSwipeLeftAction: Constants.Action
         get() {
             return try {
                 Constants.Action.valueOf(
@@ -1159,7 +1169,7 @@ class Prefs(val context: Context) {
         }
         set(value) = prefs.edit { putString(SWIPE_LEFT_ACTION, value.name) }
 
-    var swipeRightAction: Constants.Action
+    var longSwipeRightAction: Constants.Action
         get() {
             return try {
                 Constants.Action.valueOf(
@@ -1174,7 +1184,7 @@ class Prefs(val context: Context) {
         }
         set(value) = prefs.edit { putString(SWIPE_RIGHT_ACTION, value.name) }
 
-    var swipeUpAction: Constants.Action
+    var longSwipeUpAction: Constants.Action
         get() {
             return try {
                 Constants.Action.valueOf(
@@ -1189,7 +1199,7 @@ class Prefs(val context: Context) {
         }
         set(value) = prefs.edit { putString(SWIPE_UP_ACTION, value.name) }
 
-    var swipeDownAction: Constants.Action
+    var longSwipeDownAction: Constants.Action
         get() {
             return try {
                 Constants.Action.valueOf(
@@ -1203,6 +1213,91 @@ class Prefs(val context: Context) {
             }
         }
         set(value) = prefs.edit { putString(SWIPE_DOWN_ACTION, value.name) }
+
+    var shortSwipeUpAction: Constants.Action
+        get() {
+            return try {
+                Constants.Action.valueOf(
+                    prefs.getString(
+                        SHORT_SWIPE_UP_ACTION,
+                        Constants.Action.NextPage.name
+                    ).toString()
+                )
+            } catch (_: Exception) {
+                Constants.Action.NextPage
+            }
+        }
+        set(value) = prefs.edit { putString(SHORT_SWIPE_UP_ACTION, value.name) }
+
+    var shortSwipeDownAction: Constants.Action
+        get() {
+            return try {
+                Constants.Action.valueOf(
+                    prefs.getString(
+                        SHORT_SWIPE_DOWN_ACTION,
+                        Constants.Action.PreviousPage.name
+                    ).toString()
+                )
+            } catch (_: Exception) {
+                Constants.Action.PreviousPage
+            }
+        }
+        set(value) = prefs.edit { putString(SHORT_SWIPE_DOWN_ACTION, value.name) }
+
+    var shortSwipeLeftAction: Constants.Action
+        get() {
+            return try {
+                Constants.Action.valueOf(
+                    prefs.getString(
+                        SHORT_SWIPE_LEFT_ACTION,
+                        Constants.Action.Disabled.name
+                    ).toString()
+                )
+            } catch (_: Exception) {
+                Constants.Action.Disabled
+            }
+        }
+        set(value) = prefs.edit { putString(SHORT_SWIPE_LEFT_ACTION, value.name) }
+
+    var shortSwipeRightAction: Constants.Action
+        get() {
+            return try {
+                Constants.Action.valueOf(
+                    prefs.getString(
+                        SHORT_SWIPE_RIGHT_ACTION,
+                        Constants.Action.Disabled.name
+                    ).toString()
+                )
+            } catch (_: Exception) {
+                Constants.Action.Disabled
+            }
+        }
+        set(value) = prefs.edit { putString(SHORT_SWIPE_RIGHT_ACTION, value.name) }
+
+    var gestureSplitMigrated: Boolean
+        get() = prefs.getBoolean(GESTURE_SPLIT_MIGRATED, false)
+        set(value) = prefs.edit { putBoolean(GESTURE_SPLIT_MIGRATED, value) }
+
+    // Only true for users who actually had gesture settings before the split, so fresh installs
+    // never see the notice.
+    var gestureSplitNoticePending: Boolean
+        get() = prefs.getBoolean(GESTURE_SPLIT_NOTICE, false)
+        set(value) = prefs.edit { putBoolean(GESTURE_SPLIT_NOTICE, value) }
+
+    // Short and long swipes used to be one slot per direction, with short verticals reserved for
+    // paging unless there was a single page. Paging moves to the short vertical slots and the old
+    // actions stay on the long slots. Short horizontal starts out Disabled.
+    fun migrateGestureSplitIfNeeded() {
+        if (gestureSplitMigrated) return
+        if (prefs.contains(SWIPE_UP_ACTION) || prefs.contains(SWIPE_DOWN_ACTION) ||
+            prefs.contains(SWIPE_LEFT_ACTION) || prefs.contains(SWIPE_RIGHT_ACTION)
+        ) {
+            shortSwipeUpAction = Constants.Action.NextPage
+            shortSwipeDownAction = Constants.Action.PreviousPage
+            gestureSplitNoticePending = true
+        }
+        gestureSplitMigrated = true
+    }
 
     var shortSwipeThresholdRatio: Float
         get() = getFloatCompat(SHORT_SWIPE_THRESHOLD_RATIO, Constants.DEFAULT_SHORT_SWIPE_RATIO)
@@ -1401,21 +1496,37 @@ class Prefs(val context: Context) {
         storeApp("$i", appListItem)
     }
 
-    var appSwipeLeft: AppListItem
+    var appLongSwipeLeft: AppListItem
         get() = loadApp(SWIPE_LEFT)
         set(appModel) = storeApp(SWIPE_LEFT, appModel)
 
-    var appSwipeRight: AppListItem
+    var appLongSwipeRight: AppListItem
         get() = loadApp(SWIPE_RIGHT)
         set(appModel) = storeApp(SWIPE_RIGHT, appModel)
 
-    var appSwipeUp: AppListItem
+    var appLongSwipeUp: AppListItem
         get() = loadApp(SWIPE_UP)
         set(appModel) = storeApp(SWIPE_UP, appModel)
 
-    var appSwipeDown: AppListItem
+    var appLongSwipeDown: AppListItem
         get() = loadApp(SWIPE_DOWN)
         set(appModel) = storeApp(SWIPE_DOWN, appModel)
+
+    var appShortSwipeUp: AppListItem
+        get() = loadApp(SHORT_SWIPE_UP)
+        set(appModel) = storeApp(SHORT_SWIPE_UP, appModel)
+
+    var appShortSwipeDown: AppListItem
+        get() = loadApp(SHORT_SWIPE_DOWN)
+        set(appModel) = storeApp(SHORT_SWIPE_DOWN, appModel)
+
+    var appShortSwipeLeft: AppListItem
+        get() = loadApp(SHORT_SWIPE_LEFT)
+        set(appModel) = storeApp(SHORT_SWIPE_LEFT, appModel)
+
+    var appShortSwipeRight: AppListItem
+        get() = loadApp(SHORT_SWIPE_RIGHT)
+        set(appModel) = storeApp(SHORT_SWIPE_RIGHT, appModel)
 
     var appClickClock: AppListItem
         get() = loadApp(CLICK_CLOCK)

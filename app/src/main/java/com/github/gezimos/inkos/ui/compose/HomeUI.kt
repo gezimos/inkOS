@@ -306,6 +306,21 @@ fun HomeUI(
                     }
                 )
             }
+
+            // Single-page users are the only ones whose bindings changed meaning when short and
+            // long swipes were split, so only they get told.
+            if (tooltipStep == 0 && prefs.gestureSplitNoticePending && prefs.homePagesNum <= 1) {
+                OneTimeTooltip(
+                    key = "tooltip_gesture_split",
+                    title = stringResource(R.string.gesture_split_notice_title),
+                    lines = listOf(
+                        stringResource(R.string.gesture_split_notice_body),
+                        stringResource(R.string.gesture_split_notice_body2)
+                    ),
+                    icon = Icons.Rounded.SwipeVertical,
+                    alignment = Alignment.Center
+                )
+            }
         }
 
         val headerAlign = when (state.clockAlignment) {

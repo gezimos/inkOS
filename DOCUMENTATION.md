@@ -284,17 +284,15 @@ Customize quote widget tap to open an app or perform an action.
 
 ### Swipe Gestures
 
-**Swipe Left (>)**
-Customize left swipe to open an app or perform an action.
+Every direction has two slots. A short swipe and a long swipe can be set to different actions, and
+how far you have to swipe for each is set by the threshold ratios below.
 
-**Swipe Right (<)**
-Customize right swipe to open an app or perform an action.
+**Short Swipe Up (^) / Down (v) / Left / Right (<)**
+Customize the short swipe in each direction. By default short swipe up and down turn home pages.
 
-**Swipe Up (^)**
-Customize up swipe to open an app or perform an action.
-
-**Swipe Down (v)**
-Customize down swipe to open an app or perform an action.
+**Long Swipe Up (^) / Down (v) / Left / Right (<)**
+Customize the long swipe in each direction. By default long swipe up opens the app drawer and long
+swipe down opens the Simple Tray.
 
 **Gesture Options**
 - Open App (not available for double tap)
@@ -312,6 +310,7 @@ Customize down swipe to open an app or perform an action.
 - Exit inkOS (switch between launchers)
 - Toggle Private Space (if supported)
 - Toggle Work Profile (if available)
+- Next Page / Previous Page (swipe gestures only)
 - Disabled
 
 ### Swipe Threshold Ratios

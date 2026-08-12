@@ -175,6 +175,12 @@ object GestureHelper {
                     }
                 }
             }
+            Action.NextPage -> {
+                viewModel?.nextPage()
+            }
+            Action.PreviousPage -> {
+                viewModel?.previousPage()
+            }
         }
     }
     fun handleSwipeLeft(
@@ -183,8 +189,8 @@ object GestureHelper {
         viewModel: MainViewModel?,
         prefs: Prefs
     ) {
-        val action = prefs.swipeLeftAction
-        val app = prefs.appSwipeLeft
+        val action = prefs.longSwipeLeftAction
+        val app = prefs.appLongSwipeLeft
         
         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
         if (action == Action.OpenApp) {
@@ -203,8 +209,8 @@ object GestureHelper {
         viewModel: MainViewModel?,
         prefs: Prefs
     ) {
-        val action = prefs.swipeRightAction
-        val app = prefs.appSwipeRight
+        val action = prefs.longSwipeRightAction
+        val app = prefs.appLongSwipeRight
         
         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
         if (action == Action.OpenApp) {
@@ -223,8 +229,8 @@ object GestureHelper {
         viewModel: MainViewModel?,
         prefs: Prefs
     ) {
-        val action = prefs.swipeUpAction
-        val app = prefs.appSwipeUp
+        val action = prefs.longSwipeUpAction
+        val app = prefs.appLongSwipeUp
 
         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
         if (action == Action.OpenApp) {
@@ -241,8 +247,80 @@ object GestureHelper {
         viewModel: MainViewModel?,
         prefs: Prefs
     ) {
-        val action = prefs.swipeDownAction
-        val app = prefs.appSwipeDown
+        val action = prefs.longSwipeDownAction
+        val app = prefs.appLongSwipeDown
+
+        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        if (action == Action.OpenApp) {
+            if (app.activityPackage.isNotEmpty()) {
+                executeAction(context, fragment, viewModel, action, app)
+            }
+        } else {
+            executeAction(context, fragment, viewModel, action)
+        }
+    }
+    fun handleShortSwipeUp(
+        context: Context,
+        fragment: Fragment?,
+        viewModel: MainViewModel?,
+        prefs: Prefs
+    ) {
+        val action = prefs.shortSwipeUpAction
+        val app = prefs.appShortSwipeUp
+
+        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        if (action == Action.OpenApp) {
+            if (app.activityPackage.isNotEmpty()) {
+                executeAction(context, fragment, viewModel, action, app)
+            }
+        } else {
+            executeAction(context, fragment, viewModel, action)
+        }
+    }
+    fun handleShortSwipeDown(
+        context: Context,
+        fragment: Fragment?,
+        viewModel: MainViewModel?,
+        prefs: Prefs
+    ) {
+        val action = prefs.shortSwipeDownAction
+        val app = prefs.appShortSwipeDown
+
+        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        if (action == Action.OpenApp) {
+            if (app.activityPackage.isNotEmpty()) {
+                executeAction(context, fragment, viewModel, action, app)
+            }
+        } else {
+            executeAction(context, fragment, viewModel, action)
+        }
+    }
+    fun handleShortSwipeLeft(
+        context: Context,
+        fragment: Fragment?,
+        viewModel: MainViewModel?,
+        prefs: Prefs
+    ) {
+        val action = prefs.shortSwipeLeftAction
+        val app = prefs.appShortSwipeLeft
+
+        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        if (action == Action.OpenApp) {
+            if (app.activityPackage.isNotEmpty()) {
+                executeAction(context, fragment, viewModel, action, app)
+            }
+        } else {
+            executeAction(context, fragment, viewModel, action)
+        }
+    }
+    fun handleShortSwipeRight(
+        context: Context,
+        fragment: Fragment?,
+        viewModel: MainViewModel?,
+        prefs: Prefs
+    ) {
+        val action = prefs.shortSwipeRightAction
+        val app = prefs.appShortSwipeRight
 
         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
         if (action == Action.OpenApp) {
@@ -346,10 +424,13 @@ fun Modifier.gestureHelper(
     onSwipeUp: (() -> Unit)? = null,
     onSwipeDown: (() -> Unit)? = null,
     onLongSwipeDown: (() -> Unit)? = null,
+    onShortSwipeLeft: (() -> Unit)? = null,
+    onShortSwipeRight: (() -> Unit)? = null,
+    onShortSwipeUp: (() -> Unit)? = null,
+    onShortSwipeDown: (() -> Unit)? = null,
     onVerticalPageMove: ((deltaPages: Int) -> Unit)? = null,
     onAnyTouch: (() -> Unit)? = null,
     scrollPageMoveMultiplier: Float = 3.0f,
-    useShortSwipeForActions: Boolean = false,
     bottomDeadzonePx: Int = 0
 ): Modifier {
     val context = LocalContext.current
@@ -366,13 +447,21 @@ fun Modifier.gestureHelper(
     val currentOnSwipeUp = androidx.compose.runtime.rememberUpdatedState(onSwipeUp)
     val currentOnSwipeDown = androidx.compose.runtime.rememberUpdatedState(onSwipeDown)
     val currentOnLongSwipeDown = androidx.compose.runtime.rememberUpdatedState(onLongSwipeDown)
+    val currentOnShortSwipeLeft = androidx.compose.runtime.rememberUpdatedState(onShortSwipeLeft)
+    val currentOnShortSwipeRight = androidx.compose.runtime.rememberUpdatedState(onShortSwipeRight)
+    val currentOnShortSwipeUp = androidx.compose.runtime.rememberUpdatedState(onShortSwipeUp)
+    val currentOnShortSwipeDown = androidx.compose.runtime.rememberUpdatedState(onShortSwipeDown)
     val currentOnVerticalPageMove = androidx.compose.runtime.rememberUpdatedState(onVerticalPageMove)
-    val currentUseShortSwipeForActions = androidx.compose.runtime.rememberUpdatedState(useShortSwipeForActions)
     val currentBottomDeadzonePx = androidx.compose.runtime.rememberUpdatedState(bottomDeadzonePx)
     val containerHeightPx = remember { androidx.compose.runtime.mutableStateOf(0) }
 
     val currentPageMoveThresholdPx = androidx.compose.runtime.rememberUpdatedState(
         (thresholdPx * shortSwipeRatio * scrollPageMoveMultiplier).toInt().coerceAtLeast(8)
+    )
+    // Fling short-swipe distance. Kept separate from the onScroll drag threshold above, which is
+    // scaled by scrollPageMoveMultiplier for the drawer/recents drag-paging feel.
+    val currentShortFlingThresholdPx = androidx.compose.runtime.rememberUpdatedState(
+        (thresholdPx * shortSwipeRatio * 0.7f).toInt().coerceAtLeast(8)
     )
 
     val gestureDetector = remember(thresholdPx, shortSwipeRatio, longSwipeRatio) {
@@ -450,13 +539,19 @@ fun Modifier.gestureHelper(
                         if (exH > 0f && event1.y >= GestureHelper.exclusionY && event1.y <= GestureHelper.exclusionY + exH) {
                             return false
                         }
-                        // Horizontal swipe dominates
+                        // Horizontal swipe dominates. Long reuses the vertical long-swipe ratio.
                         if (abs(diffX) > thresholdPx && abs(velocityX) > velocityThreshold) {
-                            if (diffX > 0) {
-                                try { currentOnSwipeRight.value?.invoke() } catch (_: Exception) {}
+                            val longHorizontalThresholdPx =
+                                (thresholdPx * longSwipeRatio).toInt().coerceAtLeast(thresholdPx)
+                            val isLongHorizontal = abs(diffX) > longHorizontalThresholdPx
+                            val callback = if (diffX > 0) {
+                                if (isLongHorizontal) currentOnSwipeRight.value
+                                else currentOnShortSwipeRight.value ?: currentOnSwipeRight.value
                             } else {
-                                try { currentOnSwipeLeft.value?.invoke() } catch (_: Exception) {}
+                                if (isLongHorizontal) currentOnSwipeLeft.value
+                                else currentOnShortSwipeLeft.value ?: currentOnSwipeLeft.value
                             }
+                            try { callback?.invoke() } catch (_: Exception) {}
                             return true
                         }
                     } else {
@@ -464,7 +559,9 @@ fun Modifier.gestureHelper(
                         val hasAnyLongSwipeCallbacks =
                             currentOnSwipeUp.value != null ||
                             currentOnSwipeDown.value != null ||
-                            currentOnLongSwipeDown.value != null
+                            currentOnLongSwipeDown.value != null ||
+                            currentOnShortSwipeUp.value != null ||
+                            currentOnShortSwipeDown.value != null
 
                         // Check long swipe first to avoid conflicts
                         val longSwipeThresholdPx = (thresholdPx * longSwipeRatio).toInt().coerceAtLeast(thresholdPx)
@@ -494,7 +591,7 @@ fun Modifier.gestureHelper(
                         if (!scrollPageMoveTriggered) {
                             // Fallback for fast flicks not caught by onScroll
                             val pageMoveThresholdPx = if (hasAnyLongSwipeCallbacks) {
-                                (thresholdPx * shortSwipeRatio * 0.7f).toInt().coerceAtLeast(8)
+                                currentShortFlingThresholdPx.value
                             } else {
                                 currentPageMoveThresholdPx.value
                             }
@@ -502,13 +599,10 @@ fun Modifier.gestureHelper(
                             val isVerticalSwipe = abs(diffY) > pageMoveThresholdPx && abs(velocityY) > pageMoveVelocityThreshold
 
                             if (isVerticalSwipe && !isLongSwipe) {
-                                if (currentUseShortSwipeForActions.value) {
-                                    val handled = if (diffY < 0) {
-                                        try { currentOnSwipeUp.value?.invoke(); currentOnSwipeUp.value != null } catch (_: Exception) { false }
-                                    } else {
-                                        try { currentOnSwipeDown.value?.invoke(); currentOnSwipeDown.value != null } catch (_: Exception) { false }
-                                    }
-                                    if (handled) return true
+                                val shortCallback =
+                                    if (diffY < 0) currentOnShortSwipeUp.value else currentOnShortSwipeDown.value
+                                if (shortCallback != null) {
+                                    try { shortCallback.invoke(); return true } catch (_: Exception) {}
                                 }
 
                                 val deltaPages = if (diffY < 0) 1 else -1
