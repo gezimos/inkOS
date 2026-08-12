@@ -96,7 +96,9 @@ import com.github.gezimos.inkos.helper.IconShape
 import androidx.compose.ui.res.stringResource
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.helper.IconShapeUtility
+import com.github.gezimos.inkos.helper.HighlightHelper
 import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.drawHighlight
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -271,22 +273,19 @@ fun AppsDrawerLayout(
                                             .graphicsLayer(clip = false)
                                             .drawBehind {
                                                 val w = size.width + headerPadPx * 2
-                                                val cr = ShapeHelper.getCornerRadius(
+                                                drawHighlight(
+                                                    highlightStyle = uiState.highlightStyle,
                                                     textIslandsShape = uiState.textIslandsShape,
-                                                    height = size.height,
-                                                    density = density
-                                                )
-                                                drawRoundRect(
                                                     color = headerHighlightColor,
                                                     topLeft = Offset(-headerPadPx, 0f),
                                                     size = Size(w.coerceAtLeast(0f), size.height),
-                                                    cornerRadius = cr
+                                                    density = density
                                                 )
                                             }
                                     } else Modifier
-                                    val doneTextColor = if (state.doneFocused && state.isDpadMode) headerBgColor else Theme.colors.text
+                                    val doneTextColor = HighlightHelper.contentColor(uiState.highlightStyle, state.doneFocused && state.isDpadMode, Theme.colors.text, headerBgColor)
                                     val doneHighlightMod = headerHighlightMod(state.doneFocused)
-                                    val titleTextColor = if (state.titleFocused && state.isDpadMode) headerBgColor else Theme.colors.text
+                                    val titleTextColor = HighlightHelper.contentColor(uiState.highlightStyle, state.titleFocused && state.isDpadMode, Theme.colors.text, headerBgColor)
                                     val titleHighlightMod = headerHighlightMod(state.titleFocused)
                                     val editIconTint = if (state.titleFocused && state.isDpadMode) headerBgColor else Theme.colors.text
                                     val editIcon = @Composable {
@@ -1119,23 +1118,20 @@ fun AppItem(
                             .drawBehind {
                                 if (isSelected && isDpadMode) {
                                     val highlightWidth = size.width + (highlightPaddingPx * 2)
-                                    val cornerRadius = ShapeHelper.getCornerRadius(
+                                    drawHighlight(
+                                        highlightStyle = uiState.highlightStyle,
                                         textIslandsShape = uiState.textIslandsShape,
-                                        height = size.height,
-                                        density = density
-                                    )
-                                    drawRoundRect(
                                         color = textColor,
                                         topLeft = Offset(-highlightPaddingPx, 0f),
                                         size = Size(highlightWidth.coerceAtLeast(0f), size.height),
-                                        cornerRadius = cornerRadius
+                                        density = density
                                     )
                                 }
                             }
                     ) {
                         Text(
                             text = labelWithCloneIndicator,
-                            color = if (isSelected && isDpadMode) invertedHighlightTextColor else textColor,
+                            color = HighlightHelper.contentColor(uiState.highlightStyle, isSelected && isDpadMode, textColor, invertedHighlightTextColor),
                             fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

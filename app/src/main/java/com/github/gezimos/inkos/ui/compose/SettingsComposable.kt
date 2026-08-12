@@ -46,7 +46,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.HighlightHelper
+import com.github.gezimos.inkos.helper.drawHighlight
+import com.github.gezimos.inkos.helper.underlineHighlight
 import com.github.gezimos.inkos.style.LocalPrefs
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
@@ -70,13 +72,16 @@ object SettingsComposable {
         color: Color,
         outerHorizontal: Dp = 16.dp,
         outerVertical: Dp = 16.dp,
-        textIslandsShape: Int = LocalPrefs.current?.textIslandsShape ?: 0
+        textIslandsShape: Int = LocalPrefs.current?.textIslandsShape ?: 0,
+        highlightStyle: Int = LocalPrefs.current?.highlightStyle ?: 0,
+        allowUnderline: Boolean = true
     ): Modifier {
         val density = LocalDensity.current
 
         val insetPx = with(density) { inset.toPx() }
         val outerPxH = with(density) { outerHorizontal.toPx() }
         val outerPxV = with(density) { outerVertical.toPx() }
+        val effectiveStyle = if (allowUnderline) highlightStyle else HighlightHelper.FILLED
         return this
             .graphicsLayer(clip = false)
             .drawBehind {
@@ -84,21 +89,43 @@ object SettingsComposable {
                     val drawH = (size.height + outerPxV * 2 - insetPx * 2).coerceAtLeast(0f)
                     val drawW = (size.width + outerPxH * 2 - insetPx * 2).coerceAtLeast(0f)
                     val topLeft = Offset(-outerPxH + insetPx, -outerPxV + insetPx)
-                    
-                    val cornerRadius = ShapeHelper.getCornerRadius(
+
+                    drawHighlight(
+                        highlightStyle = effectiveStyle,
                         textIslandsShape = textIslandsShape,
-                        height = drawH,
-                        density = density
-                    )
-                    
-                    drawRoundRect(
                         color = color,
                         topLeft = topLeft,
                         size = Size(drawW, drawH),
-                        cornerRadius = cornerRadius
+                        density = density
                     )
                 }
             }
+    }
+
+    // Underline for the text of a row highlighted by pillHighlight. Applied to the label itself
+    // so it spans the text rather than the whole row.
+    @Composable
+    fun Modifier.focusUnderline(
+        isHighlighted: Boolean,
+        color: Color = Theme.colors.text,
+        allowUnderline: Boolean = true
+    ): Modifier {
+        val style = if (allowUnderline) LocalPrefs.current?.highlightStyle ?: 0 else HighlightHelper.FILLED
+        return if (isHighlighted && HighlightHelper.isUnderline(style)) {
+            this.underlineHighlight(color)
+        } else this
+    }
+
+    // Content color for a row highlighted by pillHighlight.
+    @Composable
+    fun highlightContentColor(
+        isHighlighted: Boolean,
+        normal: Color,
+        inverted: Color,
+        allowUnderline: Boolean = true
+    ): Color {
+        val style = if (allowUnderline) LocalPrefs.current?.highlightStyle ?: 0 else HighlightHelper.FILLED
+        return HighlightHelper.contentColor(style, isHighlighted, normal, inverted)
     }
 
     @Composable
@@ -161,7 +188,8 @@ object SettingsComposable {
                         isHighlighted = backHighlighted,
                         color = prefTextColor,
                         outerHorizontal = 8.dp,
-                        outerVertical = 8.dp
+                        outerVertical = 8.dp,
+                        allowUnderline = false
                     )
                     .clickable(onClick = {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
@@ -211,6 +239,8 @@ object SettingsComposable {
         val isHighlighted = isFocused
         val prefTextColor = Theme.colors.text
         val prefBackgroundColor = Theme.colors.background
+        val imageTint = highlightContentColor(isHighlighted, SettingsTheme.color.image, prefBackgroundColor)
+        val titleColor = highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
         val screenScale = rememberScreenScale()
         Row(
             modifier = Modifier
@@ -233,7 +263,7 @@ object SettingsComposable {
                 Image(
                     imageVector,
                     contentDescription = title,
-                    colorFilter = ColorFilter.tint(if (isHighlighted) prefBackgroundColor else SettingsTheme.color.image),
+                    colorFilter = ColorFilter.tint(imageTint),
                     modifier = Modifier
                         .size(iconBoxSize)
                         .padding(iconPadding)
@@ -246,7 +276,7 @@ object SettingsComposable {
                 Image(
                     painter = painterResource(id = iconRes),
                     contentDescription = title,
-                    colorFilter = ColorFilter.tint(if (isHighlighted) prefBackgroundColor else SettingsTheme.color.image),
+                    colorFilter = ColorFilter.tint(imageTint),
                     modifier = Modifier
                         .size(iconBoxSize)
                         .padding(iconPadding)
@@ -258,7 +288,7 @@ object SettingsComposable {
                     text = title,
                     style = SettingsTheme.typography.title,
                     fontSize = titleFontSize,
-                    color = if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                    color = titleColor
                 )
                 if (description != null) {
                     val descFontSize = if (titleFontSize.isSpecified) (titleFontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
@@ -266,7 +296,7 @@ object SettingsComposable {
                         text = description,
                         style = SettingsTheme.typography.title,
                         fontSize = descFontSize,
-                        color = if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                        color = titleColor
                     )
                 }
             }
@@ -429,6 +459,7 @@ object SettingsComposable {
         val isHighlighted = isFocused
         val prefTextColor = Theme.colors.text
         val prefBackgroundColor = Theme.colors.background
+        val switchContentColor = highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -456,7 +487,7 @@ object SettingsComposable {
                         style = if (fontSize.isSpecified) {
                             SettingsTheme.typography.title.copy(fontSize = fontSize)
                         } else SettingsTheme.typography.title,
-                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor
                     )
                     if (description != null) {
                         val descFontSize = if (fontSize.isSpecified) (fontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
@@ -464,14 +495,14 @@ object SettingsComposable {
                             text = description,
                             style = SettingsTheme.typography.title,
                             fontSize = descFontSize,
-                            color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                            color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor
                         )
                     }
                 }
                 CustomToggleSwitch(
                     checked = defaultState,
                     onCheckedChange = { if (enabled) onCheckedChange(it) },
-                    tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                    tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor
                 )
             }
         }
@@ -515,7 +546,7 @@ object SettingsComposable {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val textColor = if (!enabled) prefTextColor.copy(alpha = 0.4f) else if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                val textColor = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
@@ -537,14 +568,14 @@ object SettingsComposable {
                 if (optionAlignment != null) {
                     AlignmentIcon(
                         alignment = optionAlignment,
-                        tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else if (isHighlighted) prefBackgroundColor else prefTextColor
+                        tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
                     )
                 } else {
                     Text(
                         text = option,
                         style = SettingsTheme.typography.item,
                         fontSize = fontSize,
-                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else if (isHighlighted) prefBackgroundColor else fontColor
+                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, fontColor, prefBackgroundColor)
                     )
                 }
             }
@@ -593,7 +624,7 @@ object SettingsComposable {
                         text = title,
                         style = SettingsTheme.typography.title,
                         fontSize = fontSize,
-                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
                     )
                     if (description != null) {
                         val descFontSize = if (fontSize.isSpecified) (fontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
@@ -601,7 +632,7 @@ object SettingsComposable {
                             text = description,
                             style = SettingsTheme.typography.title,
                             fontSize = descFontSize,
-                            color = if (isHighlighted) prefBackgroundColor else SettingsTheme.typography.title.color
+                            color = highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
                         )
                     }
                 }
@@ -613,7 +644,7 @@ object SettingsComposable {
                     Box(
                         modifier = Modifier
                             .size(16.dp)
-                            .border(1.5.dp, if (isHighlighted) prefBackgroundColor else prefTextColor, CircleShape)
+                            .border(1.5.dp, highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor), CircleShape)
                             .padding(1.5.dp)
                             .border(1.dp, Color.White, CircleShape)
                             .background(color1, CircleShape)
@@ -621,7 +652,7 @@ object SettingsComposable {
                     Box(
                         modifier = Modifier
                             .size(16.dp)
-                            .border(1.5.dp, if (isHighlighted) prefBackgroundColor else prefTextColor, CircleShape)
+                            .border(1.5.dp, highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor), CircleShape)
                             .padding(1.5.dp)
                             .border(1.dp, Color.White, CircleShape)
                             .background(color2, CircleShape)

@@ -6,6 +6,7 @@
 - **Bottom widgets are now keyboard navigable.** On devices with a D-pad or keypad you can move through the bottom widgets: Shortcuts (left/right selects between the two icons), Media (left/right moves across the playback buttons), and Events (left/right steps through upcoming events). Press center to activate the focused item.
 - **No more swipe gesture conflict.** While a widget is focused, left/right move within the widget instead of triggering your home swipe gestures.
 - **Focus rendering fixes.** The Events calendar icon stays visible when focused, the focus highlight padding is balanced, and the Media widget's selection highlight now matches your chosen icon shape (pill, rounded, or square) instead of always being a circle.
+- **Recents D-pad selection fixed.** Pressing down in Recents was stuck on the first item and never moved the selection.
 - **First Down press selects the first item.** In the app drawer and the home app list, the first D-pad down press no longer skips to the second item; it now highlights the first.
 - **Center opens the selected app.** When navigating the app drawer by D-pad with the keyboard showing, pressing center now opens the highlighted app instead of the first one on screen.
 - **Exit app drawer search in one back press.** Leaving search used to take several back presses (dismiss keyboard, clear query, unfocus, then close). Now a single back press fully exits search (clears the query, hides the keyboard, and removes focus), and a second back press closes the drawer.
@@ -20,6 +21,9 @@
 
 ### Clock
 - **Show seconds.** New toggle in Clock settings and Edit Mode to display seconds on the clock, available on the Default, Box, and Horizontal styles. Off by default and intended for OLED/LCD screens, since showing seconds refreshes the clock every second.
+
+### Look & Feel
+- **Underline highlight style.** New Highlight Style setting under Settings > Look & Feel and in home Edit Mode, with Filled or Underline. Underline replaces the solid selection shape with a thin line under the text and leaves the text in its normal color. Icon-only controls, buttons, and Text Islands keep the filled look.
 
 ### Fixes
 - **Work profile toggle no longer crashes.** Toggling the work profile or private space while inkOS was not the default launcher could crash the app. It now shows a prompt to set inkOS as the default home screen instead.

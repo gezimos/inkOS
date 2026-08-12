@@ -402,6 +402,8 @@
     <string name="option_pill">Pill</string>
     <string name="option_rounded">Rounded</string>
     <string name="option_square">Square</string>
+    <string name="option_filled">Filled</string>
+    <string name="option_underline">Underline</string>
     <string name="option_az">A-Z</string>
     <string name="option_most_used">Most Used</string>
     <string name="option_last_used">Last Used</string>
@@ -707,6 +709,8 @@
     <string name="desc_icon_pack">Choose icon pack</string>
     <string name="desc_icon_shape">Shape of icon masks</string>
     <string name="desc_button_corners">Corner style for UI buttons</string>
+    <string name="highlight_style">Highlight Style</string>
+    <string name="desc_highlight_style">Focus indicator for menus and lists</string>
     <string name="desc_text_islands">Text background shapes</string>
     <string name="desc_invert_islands">Swap island text &amp; bg color</string>
     <string name="desc_vibration">Vibrate on touch</string>

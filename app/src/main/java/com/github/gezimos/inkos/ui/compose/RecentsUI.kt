@@ -44,7 +44,9 @@ import com.github.gezimos.inkos.AppsDrawerUiState
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.helper.IconShape
 import com.github.gezimos.inkos.helper.IconShapeUtility
+import com.github.gezimos.inkos.helper.HighlightHelper
 import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.drawHighlight
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
@@ -133,7 +135,7 @@ fun RecentsLayout(
                             // Single toggleable title on the left
                             Text(
                                 text = (if (showStats) stringResource(R.string.option_most_used) else stringResource(R.string.shortcut_recents_short)).uppercase(),
-                                color = if (headerFocused && headerSelectedIndex == 0) bgColor else textColor,
+                                color = HighlightHelper.contentColor(uiState.highlightStyle, headerFocused && headerSelectedIndex == 0, textColor, bgColor),
                                 fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                 maxLines = 1,
                                 fontFamily = appFontFamily,
@@ -142,12 +144,23 @@ fun RecentsLayout(
                                     .drawBehind {
                                         if (headerFocused && headerSelectedIndex == 0) {
                                             val w = size.width + highlightPaddingPx * 2
-                                            drawRoundRect(
-                                                color = textColor,
-                                                topLeft = Offset(-highlightPaddingPx, 0f),
-                                                size = Size(w, size.height),
-                                                cornerRadius = CornerRadius(4.dp.toPx())
-                                            )
+                                            if (HighlightHelper.isUnderline(uiState.highlightStyle)) {
+                                                drawHighlight(
+                                                    highlightStyle = HighlightHelper.UNDERLINE,
+                                                    textIslandsShape = uiState.textIslandsShape,
+                                                    color = textColor,
+                                                    topLeft = Offset(-highlightPaddingPx, 0f),
+                                                    size = Size(w, size.height),
+                                                    density = density
+                                                )
+                                            } else {
+                                                drawRoundRect(
+                                                    color = textColor,
+                                                    topLeft = Offset(-highlightPaddingPx, 0f),
+                                                    size = Size(w, size.height),
+                                                    cornerRadius = CornerRadius(4.dp.toPx())
+                                                )
+                                            }
                                         }
                                     }
                                     .combinedClickable(
@@ -393,23 +406,20 @@ fun RecentAppItem(
                                     .drawBehind {
                                         if (isSelected && isDpadMode) {
                                             val highlightWidth = size.width + (highlightPaddingPx * 2)
-                                            val cornerRadius = ShapeHelper.getCornerRadius(
+                                            drawHighlight(
+                                                highlightStyle = uiState.highlightStyle,
                                                 textIslandsShape = uiState.textIslandsShape,
-                                                height = size.height,
-                                                density = density
-                                            )
-                                            drawRoundRect(
                                                 color = textColor,
                                                 topLeft = Offset(-highlightPaddingPx, 0f),
                                                 size = Size(highlightWidth.coerceAtLeast(0f), size.height),
-                                                cornerRadius = cornerRadius
+                                                density = density
                                             )
                                         }
                                     }
                             ) {
                                 Text(
                                     text = labelWithCloneIndicator,
-                                    color = if (isSelected && isDpadMode) invertedHighlightTextColor else textColor,
+                                    color = HighlightHelper.contentColor(uiState.highlightStyle, isSelected && isDpadMode, textColor, invertedHighlightTextColor),
                                     fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,

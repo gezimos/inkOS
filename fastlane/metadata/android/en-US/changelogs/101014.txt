@@ -6,6 +6,8 @@ v0.7
 - Left/right no longer trigger swipe gestures while a widget is focused
 - Media selection highlight now matches the chosen icon shape (pill/rounded/square)
 - Events calendar icon stays visible when focused
+- New Highlight Style setting (Settings > Look & Feel and Edit Mode): Filled or Underline
+- Fixed Recents D-pad selection being stuck on the first item
 - App drawer/home list: first D-pad down now selects the first item, not the second
 - App drawer: center opens the highlighted app instead of the first one on screen
 - App drawer search now exits in one back press (clears query, hides keyboard, unfocuses); a second back closes the drawer

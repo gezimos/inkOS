@@ -385,7 +385,8 @@ object OnboardingScreen {
                                             isHighlighted = confirmFocused,
                                             color = textColor,
                                             outerHorizontal = 4.dp,
-                                            outerVertical = 4.dp
+                                            outerVertical = 4.dp,
+                                            allowUnderline = false
                                         )
                                     })
                                     .clip(buttonShape)
@@ -469,7 +470,8 @@ object OnboardingScreen {
                                             isHighlighted = privacyFocused,
                                             color = textColor,
                                             outerHorizontal = 4.dp,
-                                            outerVertical = 4.dp
+                                            outerVertical = 4.dp,
+                                            allowUnderline = false
                                         )
                                     })
                                     .clip(buttonShape)
@@ -503,7 +505,8 @@ object OnboardingScreen {
                                             isHighlighted = agreeFocused,
                                             color = textColor,
                                             outerHorizontal = 4.dp,
-                                            outerVertical = 4.dp
+                                            outerVertical = 4.dp,
+                                            allowUnderline = false
                                         )
                                     })
                                     .clip(buttonShape)
@@ -553,7 +556,8 @@ object OnboardingScreen {
                                             isHighlighted = presetFocused,
                                             color = textColor,
                                             outerHorizontal = 4.dp,
-                                            outerVertical = 4.dp
+                                            outerVertical = 4.dp,
+                                            allowUnderline = false
                                         )
                                     })
                                     .clip(buttonShape)
@@ -586,7 +590,8 @@ object OnboardingScreen {
                                             isHighlighted = specialFocused,
                                             color = textColor,
                                             outerHorizontal = 4.dp,
-                                            outerVertical = 4.dp
+                                            outerVertical = 4.dp,
+                                            allowUnderline = false
                                         )
                                     })
                                     .clip(buttonShape)
@@ -619,7 +624,8 @@ object OnboardingScreen {
                                             isHighlighted = actionFocused,
                                             color = textColor,
                                             outerHorizontal = 4.dp,
-                                            outerVertical = 4.dp
+                                            outerVertical = 4.dp,
+                                            allowUnderline = false
                                         )
                                     })
                                     .clip(buttonShape)

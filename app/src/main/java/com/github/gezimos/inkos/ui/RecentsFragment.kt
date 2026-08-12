@@ -461,6 +461,7 @@ class RecentsFragment : Fragment() {
                                             keyEvent = keyEvent,
                                             keyPressTracker = keyPressTracker,
                                             isDpadModeSetter = { v -> state.isDpadMode = v },
+                                            isDpadActive = state.isDpadMode,
                                             selectedIndexGetter = { state.selectedItemIndex },
                                             selectedIndexSetter = { v ->
                                                 state.selectedItemIndex = v

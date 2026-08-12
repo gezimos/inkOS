@@ -1620,12 +1620,13 @@ class SettingsFragment : Fragment() {
                                         },
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    val optionColor = SettingsComposable.highlightContentColor(isFocused, prefTextColor, prefBgColor)
                                     RadioButton(
                                         selected = selectedIdx == index,
                                         onClick = null,
                                         colors = RadioButtonDefaults.colors(
-                                            selectedColor = if (isFocused) prefBgColor else prefTextColor,
-                                            unselectedColor = if (isFocused) prefBgColor else prefTextColor
+                                            selectedColor = optionColor,
+                                            unselectedColor = optionColor
                                         )
                                     )
                                     Spacer(Modifier.width(12.dp))
@@ -1633,7 +1634,7 @@ class SettingsFragment : Fragment() {
                                         text = label,
                                         style = SettingsTheme.typography.item,
                                         fontSize = optionFontSize,
-                                        color = if (isFocused) prefBgColor else prefTextColor
+                                        color = optionColor
                                     )
                                 }
                             }
@@ -1751,6 +1752,10 @@ class SettingsFragment : Fragment() {
                 SettingsSelect(title = stringResource(R.string.button_corners), option = iconShapeLabels.getOrElse(uiState.textIslandsShape) { stringResource(R.string.option_pill) },
                     description = stringResource(R.string.desc_button_corners),
                     fontSize = titleFontSize, onClick = { viewModel.setTextIslandsShape((uiState.textIslandsShape + 1) % 3) })
+                val highlightStyleLabels = listOf(stringResource(R.string.option_filled), stringResource(R.string.option_underline))
+                SettingsSelect(title = stringResource(R.string.highlight_style), option = highlightStyleLabels.getOrElse(uiState.highlightStyle) { stringResource(R.string.option_filled) },
+                    description = stringResource(R.string.desc_highlight_style),
+                    fontSize = titleFontSize, onClick = { viewModel.setHighlightStyle((uiState.highlightStyle + 1) % 2) })
                 SettingsTitle(text = stringResource(R.string.text_islands_section), fontSize = titleFontSize)
                 SettingsSwitch(text = stringResource(R.string.text_islands), fontSize = titleFontSize, description = stringResource(R.string.desc_text_islands), defaultState = uiState.textIslands, onCheckedChange = { viewModel.setTextIslands(it) })
                 SettingsSwitch(text = stringResource(R.string.invert_islands), fontSize = titleFontSize, description = stringResource(R.string.desc_invert_islands), defaultState = uiState.textIslandsInverted, onCheckedChange = { viewModel.setTextIslandsInverted(it) })

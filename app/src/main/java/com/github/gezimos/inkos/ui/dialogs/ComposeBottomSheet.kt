@@ -636,7 +636,7 @@ fun <T> SingleChoiceSheet(
             val isFocused = interactionSource.collectIsFocusedAsState().value
             val prefTextColor = Theme.colors.text
             val prefBackgroundColor = Theme.colors.background
-            val controlColor = if (isFocused) prefBackgroundColor else Theme.colors.text
+            val controlColor = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor)
             val isNonSelectable = nonSelectable(option)
             val showDelete = onItemDeleted != null && isCustomFont(option)
             val label = optionLabel(option)
@@ -674,7 +674,7 @@ fun <T> SingleChoiceSheet(
                 )
                 Spacer(Modifier.width(12.dp))
                 if (typeface != null) {
-                    val labelColor = if (isFocused) prefBackgroundColor else textColor
+                    val labelColor = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor)
                     AndroidView(
                         factory = { ctx ->
                             TextView(ctx).apply {
@@ -697,7 +697,7 @@ fun <T> SingleChoiceSheet(
                     Text(
                         label,
                         style = SettingsTheme.typography.item,
-                        color = if (isFocused) prefBackgroundColor else Theme.colors.text,
+                        color = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor),
                         modifier = Modifier.weight(1f, fill = false)
                     )
                 }
@@ -833,7 +833,7 @@ fun TabbedFontPickerSheet(
                                     Icon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = stringResource(R.string.cd_add),
-                                        tint = if (isFocused) prefBackgroundColor else textColor,
+                                        tint = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor),
                                         modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))
                                     )
                                 }
@@ -841,7 +841,7 @@ fun TabbedFontPickerSheet(
                                 Text(
                                     addCustomFontLabel,
                                     style = SettingsTheme.typography.item,
-                                    color = if (isFocused) prefBackgroundColor else textColor,
+                                    color = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor),
                                     maxLines = 1
                                 )
                             }
@@ -896,7 +896,7 @@ private fun FontPickerRow(
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val prefTextColor = Theme.colors.text
     val prefBackgroundColor = Theme.colors.background
-    val controlColor = if (isFocused) prefBackgroundColor else Theme.colors.text
+    val controlColor = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor)
 
     Row(
         modifier = Modifier
@@ -927,7 +927,7 @@ private fun FontPickerRow(
             )
             Spacer(Modifier.width(12.dp))
             if (typeface != null) {
-                val labelColor = if (isFocused) prefBackgroundColor else textColor
+                val labelColor = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor)
                 AndroidView(
                     factory = { ctx ->
                         TextView(ctx).apply {
@@ -954,7 +954,7 @@ private fun FontPickerRow(
                 Text(
                     label,
                     style = SettingsTheme.typography.item,
-                    color = if (isFocused) prefBackgroundColor else Theme.colors.text,
+                    color = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor),
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
@@ -969,7 +969,7 @@ private fun FontPickerRow(
                 modifier = Modifier
                     .size(28.dp.scaled(rememberScreenScale()))
                     .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(deleteIsFocused, 4.dp, prefTextColor)
+                        Modifier.pillHighlight(deleteIsFocused, 4.dp, prefTextColor, allowUnderline = false)
                     })
                     .focusable(interactionSource = deleteInteractionSource)
                     .clickable(
@@ -1004,7 +1004,7 @@ private fun FontPickerRow(
                 modifier = Modifier
                     .size(28.dp.scaled(rememberScreenScale()))
                     .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(infoIsFocused, 4.dp, prefTextColor)
+                        Modifier.pillHighlight(infoIsFocused, 4.dp, prefTextColor, allowUnderline = false)
                     })
                     .focusable(interactionSource = infoInteractionSource)
                     .clickable(
@@ -1173,7 +1173,7 @@ private fun GesturePickerRow(
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val prefTextColor = Theme.colors.text
     val prefBackgroundColor = Theme.colors.background
-    val controlColor = if (isFocused) prefBackgroundColor else Theme.colors.text
+    val controlColor = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor)
 
     Row(
         modifier = Modifier
@@ -1199,7 +1199,7 @@ private fun GesturePickerRow(
         Text(
             label,
             style = SettingsTheme.typography.item,
-            color = if (isFocused) prefBackgroundColor else Theme.colors.text,
+            color = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor),
             modifier = Modifier.weight(1f, fill = false)
         )
     }
@@ -1318,8 +1318,8 @@ private fun MultiChoiceRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
-    val rowTextColor = if (isFocused) bgColor else textColor
-    val rowBgColor = if (isFocused) textColor else bgColor
+    val rowTextColor = SettingsComposable.highlightContentColor(isFocused, textColor, bgColor)
+    val rowBgColor = SettingsComposable.highlightContentColor(isFocused, bgColor, textColor)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1474,8 +1474,8 @@ private fun GroupHeader(
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val textColor = Theme.colors.text
     val bgColor = Theme.colors.background
-    val rowTextColor = if (isFocused) bgColor else textColor
-    val rowBgColor = if (isFocused) textColor else bgColor
+    val rowTextColor = SettingsComposable.highlightContentColor(isFocused, textColor, bgColor)
+    val rowBgColor = SettingsComposable.highlightContentColor(isFocused, bgColor, textColor)
 
     Row(
         modifier = Modifier
@@ -1528,8 +1528,8 @@ private fun ShortcutItemRow(
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val textColor = Theme.colors.text
     val bgColor = Theme.colors.background
-    val rowTextColor = if (isFocused) bgColor else textColor
-    val rowBgColor = if (isFocused) textColor else bgColor
+    val rowTextColor = SettingsComposable.highlightContentColor(isFocused, textColor, bgColor)
+    val rowBgColor = SettingsComposable.highlightContentColor(isFocused, bgColor, textColor)
 
     Row(
         modifier = Modifier

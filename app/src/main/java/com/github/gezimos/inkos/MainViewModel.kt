@@ -100,6 +100,7 @@ data class HomeUiState(
     val textIslands: Boolean = false,
     val textIslandsInverted: Boolean = false,
     val textIslandsShape: Int = 0,
+    val highlightStyle: Int = 0,
     val showIcons: Boolean = false,
     val iconSourceMode: Int = 0,
     val iconShape: Int = 0,
@@ -249,6 +250,7 @@ data class AppsDrawerUiState(
     val appDrawerSearchHiddenAppsEnabled: Boolean = false,
     val extendHomeAppsArea: Boolean = false,
     val textIslandsShape: Int = 0,
+    val highlightStyle: Int = 0,
     val drawerShowIcons: Boolean = false,
     val iconSourceMode: Int = 0,
     val iconShape: Int = 0,
@@ -448,6 +450,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         textIslands = prefs.textIslands,
         textIslandsInverted = prefs.textIslandsInverted,
         textIslandsShape = prefs.textIslandsShape,
+        highlightStyle = prefs.highlightStyle,
         showIcons = prefs.showIcons,
         iconSourceMode = prefs.iconSourceMode,
         iconShape = prefs.iconShape,
@@ -643,6 +646,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             textIslands = homeUi.textIslands,
             textIslandsInverted = homeUi.textIslandsInverted,
             textIslandsShape = homeUi.textIslandsShape,
+            highlightStyle = homeUi.highlightStyle,
             showIcons = homeUi.showIcons,
             iconSourceMode = homeUi.iconSourceMode,
             iconShape = homeUi.iconShape,
@@ -763,6 +767,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             textIslands = false,
             textIslandsInverted = false,
             textIslandsShape = 0,
+            highlightStyle = 0,
             showIcons = false,
             iconSourceMode = 0,
             iconShape = 0,
@@ -839,6 +844,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled,
         extendHomeAppsArea = prefs.extendHomeAppsArea,
         textIslandsShape = prefs.textIslandsShape,
+        highlightStyle = prefs.highlightStyle,
         drawerShowIcons = prefs.drawerShowIcons,
         iconSourceMode = prefs.iconSourceMode,
         iconShape = prefs.iconShape,
@@ -1025,6 +1031,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.TEXT_ISLANDS -> currentState.copy(textIslands = prefs.textIslands)
             PrefKeys.TEXT_ISLANDS_INVERTED -> currentState.copy(textIslandsInverted = prefs.textIslandsInverted)
             PrefKeys.TEXT_ISLANDS_SHAPE -> currentState.copy(textIslandsShape = prefs.textIslandsShape)
+            PrefKeys.HIGHLIGHT_STYLE -> currentState.copy(highlightStyle = prefs.highlightStyle)
             PrefKeys.SHOW_ICONS -> currentState.copy(showIcons = prefs.showIcons)
             else -> currentState
         }
@@ -1068,6 +1075,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.APP_DRAWER_AUTO_SHOW_KEYBOARD -> currentAppsState.copy(appDrawerAutoShowKeyboard = prefs.appDrawerAutoShowKeyboard)
             PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS -> currentAppsState.copy(appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled)
             PrefKeys.TEXT_ISLANDS_SHAPE -> currentAppsState.copy(textIslandsShape = prefs.textIslandsShape)
+            PrefKeys.HIGHLIGHT_STYLE -> currentAppsState.copy(highlightStyle = prefs.highlightStyle)
             PrefKeys.DRAWER_SHOW_ICONS -> currentAppsState.copy(drawerShowIcons = prefs.drawerShowIcons)
             PrefKeys.SHOW_ICONS -> currentAppsState.copy(iconSourceMode = prefs.iconSourceMode, selectedIconPackPackage = prefs.selectedIconPackPackage)
             else -> currentAppsState
@@ -2043,6 +2051,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setTextIslandsShape(shape: Int) {
         prefs.textIslandsShape = shape
         _homeUiState.value = _homeUiState.value.copy(textIslandsShape = shape)
+    }
+
+    fun setHighlightStyle(style: Int) {
+        prefs.highlightStyle = style
+        _homeUiState.value = _homeUiState.value.copy(highlightStyle = style)
     }
 
     fun setShowIcons(enabled: Boolean) {

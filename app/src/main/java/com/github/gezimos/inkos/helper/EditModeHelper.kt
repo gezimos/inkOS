@@ -1182,6 +1182,16 @@ object EditModeHelper {
                             vm.setTextIslandsShape(next)
                             onUpdate()
                         }
+
+                        val highlightOptions = arrayOf(stringResource(R.string.option_filled), stringResource(R.string.option_underline))
+                        CycleRow(
+                            label = stringResource(R.string.highlight_style),
+                            options = highlightOptions,
+                            currentIndex = uiState.highlightStyle,
+                        ) { next ->
+                            vm.setHighlightStyle(next)
+                            onUpdate()
+                        }
                     }
                     3 -> {
                         // Gestures tab (Double tap action)
@@ -2422,13 +2432,13 @@ object EditModeHelper {
         ) {
             Text(
                 text = label,
-                color = if (isHighlighted) prefBackgroundColor else prefTextColor,
+                color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
                 style = SettingsTheme.typography.item,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = value,
-                color = if (isHighlighted) prefBackgroundColor else prefTextColor,
+                color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
                 style = SettingsTheme.typography.item,
                 textAlign = TextAlign.End
             )
@@ -2442,7 +2452,7 @@ object EditModeHelper {
         val isHighlighted = isFocused
         val prefTextColor = Theme.colors.text
         val prefBackgroundColor = Theme.colors.background
-        val circleBorder = if (isHighlighted) prefBackgroundColor else prefTextColor
+        val circleBorder = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
 
         Row(
             modifier = Modifier
@@ -2463,7 +2473,7 @@ object EditModeHelper {
         ) {
             Text(
                 text = label,
-                color = if (isHighlighted) prefBackgroundColor else prefTextColor,
+                color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
                 style = SettingsTheme.typography.item,
                 modifier = Modifier.weight(1f)
             )
@@ -2520,7 +2530,7 @@ object EditModeHelper {
         ) {
             Text(
                 text = text,
-                color = if (isHighlighted) prefBackgroundColor else prefTextColor,
+                color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
                 style = SettingsTheme.typography.item,
                 modifier = Modifier.weight(1f)
             )
@@ -2533,7 +2543,7 @@ object EditModeHelper {
                             onToggle(checkedState)
                         }
                     },
-                    tint = if (isHighlighted) prefBackgroundColor else prefTextColor
+                    tint = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
                 )
             }
         }
@@ -2568,7 +2578,7 @@ object EditModeHelper {
         ) {
             Text(
                 text = label,
-                color = if (isHighlighted) prefBackgroundColor else prefTextColor,
+                color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
                 style = SettingsTheme.typography.item,
                 modifier = Modifier.weight(1f)
             )
@@ -2576,13 +2586,13 @@ object EditModeHelper {
                 with(SettingsComposable) {
                     AlignmentIcon(
                         alignment = idx,
-                        tint = if (isHighlighted) prefBackgroundColor else prefTextColor
+                        tint = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
                     )
                 }
             } else {
                 Text(
                     text = options[idx],
-                    color = if (isHighlighted) prefBackgroundColor else prefTextColor,
+                    color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
                     style = SettingsTheme.typography.item,
                     textAlign = TextAlign.End
                 )
@@ -2667,7 +2677,7 @@ internal fun WidgetAppListContent(
                 Text(
                     text = app.appLabel,
                     style = SettingsTheme.typography.item,
-                    color = if (isHighlighted) prefBackgroundColor else prefTextColor,
+                    color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
                     modifier = Modifier.weight(1f)
                 )
                 Text(
@@ -2745,7 +2755,7 @@ internal fun WidgetListContent(
                     text = label,
                     style = SettingsTheme.typography.item,
                     fontWeight = FontWeight.Medium,
-                    color = if (isHighlighted) prefBackgroundColor else prefTextColor
+                    color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
                 )
                 if (preview != null) {
                     Spacer(modifier = Modifier.height(6.dp))
@@ -2768,7 +2778,7 @@ internal fun WidgetListContent(
                     Text(
                         text = stringResource(R.string.widget_dimensions_dp, minW, minH),
                         style = SettingsTheme.typography.item,
-                        color = (if (isHighlighted) prefBackgroundColor else prefTextColor).copy(alpha = 0.5f),
+                        color = (SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)).copy(alpha = 0.5f),
                         fontSize = 11.sp
                     )
                 }

@@ -113,6 +113,7 @@ private const val HOME_ALIGNMENT = "HOME_ALIGNMENT"
 private const val TEXT_ISLANDS = "TEXT_ISLANDS"
 private const val TEXT_ISLANDS_INVERTED = "TEXT_ISLANDS_INVERTED"
 private const val TEXT_ISLANDS_SHAPE = "TEXT_ISLANDS_SHAPE"
+private const val HIGHLIGHT_STYLE = "HIGHLIGHT_STYLE"
 private const val SHOW_ICONS = "SHOW_ICONS"
 private const val DRAWER_SHOW_ICONS = "DRAWER_SHOW_ICONS"
 private const val ICON_SOURCE_MODE = "ICON_SOURCE_MODE"
@@ -326,7 +327,7 @@ class Prefs(val context: Context) {
         SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
         SECOND_CLOCK_OFFSET_HOURS, "SHOW_DATE_BATTERY_COMBO", "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
         Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
-        TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE,
+        TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
         "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
         SHOW_AUDIO_WIDGET_ENABLE,
         INKOS_WALLPAPER_RESOURCE_ID
@@ -1673,6 +1674,11 @@ class Prefs(val context: Context) {
     var textIslandsShape: Int
         get() = prefs.getInt(TEXT_ISLANDS_SHAPE, 0)
         set(value) = prefs.edit { putInt(TEXT_ISLANDS_SHAPE, value.coerceIn(0, 2)) }
+
+    // 0 = filled, 1 = underline
+    var highlightStyle: Int
+        get() = prefs.getInt(HIGHLIGHT_STYLE, 0)
+        set(value) = prefs.edit { putInt(HIGHLIGHT_STYLE, value.coerceIn(0, 1)) }
 
     var showIcons: Boolean
         get() = prefs.getBoolean(SHOW_ICONS, false)

@@ -163,6 +163,7 @@ object Constants {
         const val TEXT_ISLANDS = "TEXT_ISLANDS"
         const val TEXT_ISLANDS_INVERTED = "TEXT_ISLANDS_INVERTED"
         const val TEXT_ISLANDS_SHAPE = "TEXT_ISLANDS_SHAPE"
+        const val HIGHLIGHT_STYLE = "HIGHLIGHT_STYLE"
         const val SHOW_ICONS = "SHOW_ICONS"
         const val DRAWER_SHOW_ICONS = "DRAWER_SHOW_ICONS"
         const val APP_DRAWER_AZ_FILTER = "APP_DRAWER_AZ_FILTER"

@@ -148,7 +148,8 @@ fun ColorEditorUI(
                                     isHighlighted = saveHighlighted,
                                     color = prefTextColor,
                                     outerHorizontal = 4.dp,
-                                    outerVertical = 4.dp
+                                    outerVertical = 4.dp,
+                                    allowUnderline = false
                                 )
                             })
                             .clip(buttonShape)
@@ -280,7 +281,8 @@ fun CustomThemeCreator(
                             isHighlighted = lightTabHighlighted,
                             color = Theme.colors.text,
                             outerHorizontal = 4.dp,
-                            outerVertical = 4.dp
+                            outerVertical = 4.dp,
+                            allowUnderline = false
                         )
                     })
                     .clip(tabShape)
@@ -311,7 +313,8 @@ fun CustomThemeCreator(
                             isHighlighted = darkTabHighlighted,
                             color = Theme.colors.text,
                             outerHorizontal = 4.dp,
-                            outerVertical = 4.dp
+                            outerVertical = 4.dp,
+                            allowUnderline = false
                         )
                     })
                     .clip(tabShape)
@@ -394,7 +397,7 @@ fun CustomThemeCreator(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isHighlighted = bgRowHighlighted, color = Theme.colors.text, outerHorizontal = 4.dp, outerVertical = 4.dp)
+                    Modifier.pillHighlight(isHighlighted = bgRowHighlighted, color = Theme.colors.text, outerHorizontal = 4.dp, outerVertical = 4.dp, allowUnderline = false)
                 })
                 .clip(boxShape)
                 .background(if (bgRowHighlighted) Theme.colors.text else Theme.colors.background)
@@ -418,7 +421,7 @@ fun CustomThemeCreator(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isHighlighted = textRowHighlighted, color = Theme.colors.text, outerHorizontal = 4.dp, outerVertical = 4.dp)
+                    Modifier.pillHighlight(isHighlighted = textRowHighlighted, color = Theme.colors.text, outerHorizontal = 4.dp, outerVertical = 4.dp, allowUnderline = false)
                 })
                 .clip(boxShape)
                 .background(if (textRowHighlighted) Theme.colors.text else Theme.colors.background)

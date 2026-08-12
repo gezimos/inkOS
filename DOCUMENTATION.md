@@ -236,6 +236,15 @@ Shape of icon masks: Pill, Rounded, or Square.
 **Button-Island Corners**
 Corner style for UI buttons: Pill, Rounded, or Square.
 
+**Highlight Style**
+Focus indicator for menus and lists: Filled or Underline.
+- **Filled**: the selected item fills with a solid shape and its text inverts.
+- **Underline**: the selected item gets a thin line beneath it and the text keeps its normal color.
+
+In settings and dialogs the line spans the row. On the home screen, app drawer and recents it hugs
+the label and leaves the app icon alone. Icon-only controls, text buttons and Text Islands keep the
+filled look in both modes. Also available in home Edit Mode.
+
 ### Text Islands
 
 **Enable Text Islands**

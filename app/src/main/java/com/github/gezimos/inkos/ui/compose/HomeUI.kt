@@ -100,6 +100,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -140,7 +141,11 @@ import com.github.gezimos.inkos.helper.EditModeHelper
 import com.github.gezimos.inkos.helper.IconShape
 import com.github.gezimos.inkos.helper.IconShapeUtility
 import com.github.gezimos.inkos.helper.IconUtility
+import com.github.gezimos.inkos.helper.HighlightHelper
 import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.drawHighlight
+import com.github.gezimos.inkos.helper.focusIsland
+import com.github.gezimos.inkos.helper.underlineHighlight
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.data.ThemePreset
 import com.github.gezimos.inkos.style.AppColors
@@ -1074,6 +1079,12 @@ private fun HomeHeader(
     val islandTextColor = if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background
     val focusBackgroundColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background) else highlightColor
     val focusTextColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text) else Theme.colors.background
+    val underlineFocus = HighlightHelper.isUnderline(state.highlightStyle)
+    val focusUnderlineColor = if (showTextIslands) islandTextColor else Theme.colors.text
+    val isClockFillFocused = isClockFocused && !underlineFocus
+    val isDateFillFocused = isDateFocused && !underlineFocus
+    val clockUnderlined = isClockFocused && underlineFocus
+    val dateUnderlined = isDateFocused && underlineFocus
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth().wrapContentHeight()) {
         val maxWidthPx = constraints.maxWidth.toFloat()
@@ -1180,8 +1191,8 @@ private fun HomeHeader(
                         (hour24 * 60 + m) / (24f * 60f)
                     }
                     val roundTextColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
@@ -1189,13 +1200,15 @@ private fun HomeHeader(
                         modifier = Modifier
                             .wrapContentSize()
                             .then(
-                                if (isClockFocused || showTextIslands) {
+                                if (isClockFillFocused || showTextIslands) {
                                     val bgColor = when {
-                                        isClockFocused && showTextIslands -> focusBackgroundColor
-                                        isClockFocused -> highlightColor
+                                        isClockFillFocused && showTextIslands -> focusBackgroundColor
+                                        isClockFillFocused -> highlightColor
                                         else -> islandBackgroundColor
                                     }
-                                    Modifier.background(bgColor, roundBgShape).padding(8.dp)
+                                    Modifier.focusIsland(bgColor, roundBgShape, if (clockUnderlined) focusUnderlineColor else null).padding(8.dp)
+                                } else if (clockUnderlined) {
+                                    Modifier.underlineHighlight(focusUnderlineColor)
                                 } else {
                                     Modifier
                                 }
@@ -1352,20 +1365,20 @@ private fun HomeHeader(
                         )
                     }
                     val flipBgColor = when {
-                        isClockFocused && showTextIslands -> focusBackgroundColor
-                        isClockFocused -> highlightColor
+                        isClockFillFocused && showTextIslands -> focusBackgroundColor
+                        isClockFillFocused -> highlightColor
                         showTextIslands -> islandBackgroundColor
                         else -> Theme.colors.text
                     }
                     val flipTextColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.background
                     }
                     val flipBorderColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
@@ -1374,6 +1387,7 @@ private fun HomeHeader(
                         modifier = Modifier
                             .wrapContentSize()
                             .padding(bottom = 16.dp)
+                            .then(if (clockUnderlined) Modifier.underlineHighlight(focusUnderlineColor) else Modifier)
                             .graphicsLayer(alpha = if (showEditMode && !state.showClock) 0.5f else 1f)
                             .clickableNoRipple(onClockClick),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1472,8 +1486,8 @@ private fun HomeHeader(
                     val splitMinutes = state.clockText.substringAfter(":", "").trim().take(2)
                     val splitSmallSize = (state.clockSize * 0.35f).coerceAtLeast(14f)
                     val splitColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
@@ -1491,13 +1505,15 @@ private fun HomeHeader(
                         Row(
                             modifier = Modifier
                                 .then(
-                                    if (isClockFocused || showTextIslands) {
+                                    if (isClockFillFocused || showTextIslands) {
                                         val bgColor = when {
-                                            isClockFocused && showTextIslands -> focusBackgroundColor
-                                            isClockFocused -> highlightColor
+                                            isClockFillFocused && showTextIslands -> focusBackgroundColor
+                                            isClockFillFocused -> highlightColor
                                             else -> islandBackgroundColor
                                         }
-                                        Modifier.background(bgColor, bgShape).padding(vertical = 4.dp, horizontal = 12.dp)
+                                        Modifier.focusIsland(bgColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(vertical = 4.dp, horizontal = 12.dp)
+                                    } else if (clockUnderlined) {
+                                        Modifier.underlineHighlight(focusUnderlineColor)
                                     } else {
                                         Modifier
                                     }
@@ -1589,8 +1605,8 @@ private fun HomeHeader(
                 } else if (state.clockStyle == 5) {
                     val horizSmallSize = (state.clockSize * 0.35f).coerceAtLeast(14f)
                     val horizColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
@@ -1681,13 +1697,15 @@ private fun HomeHeader(
                         modifier = Modifier
                             .wrapContentSize()
                             .then(
-                                if (isClockFocused || showTextIslands) {
+                                if (isClockFillFocused || showTextIslands) {
                                     val bgColor = when {
-                                        isClockFocused && showTextIslands -> focusBackgroundColor
-                                        isClockFocused -> highlightColor
+                                        isClockFillFocused && showTextIslands -> focusBackgroundColor
+                                        isClockFillFocused -> highlightColor
                                         else -> islandBackgroundColor
                                     }
-                                    Modifier.background(bgColor, bgShape).padding(8.dp)
+                                    Modifier.focusIsland(bgColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(8.dp)
+                                } else if (clockUnderlined) {
+                                    Modifier.underlineHighlight(focusUnderlineColor)
                                 } else {
                                     Modifier
                                 }
@@ -1710,15 +1728,19 @@ private fun HomeHeader(
                     val stackedHours = state.clockText.substringBefore(":").trim().padStart(2, '0').take(2)
                     val stackedMinutes = state.clockText.substringAfter(":", "").trim().take(2).padStart(2, '0')
                     val stackedColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
                     val stackedBgModifier = when {
-                        isClockFocused && showTextIslands -> Modifier.background(focusBackgroundColor, bgShape).padding(horizontal = 8.dp, vertical = 4.dp)
-                        isClockFocused -> Modifier.background(highlightColor, bgShape).padding(horizontal = 8.dp, vertical = 4.dp)
-                        showTextIslands -> Modifier.background(islandBackgroundColor, bgShape).padding(horizontal = 8.dp, vertical = 4.dp)
+                        isClockFillFocused && showTextIslands -> Modifier.focusIsland(focusBackgroundColor, bgShape, null).padding(horizontal = 8.dp, vertical = 4.dp)
+
+                        isClockFillFocused -> Modifier.focusIsland(highlightColor, bgShape, null).padding(horizontal = 8.dp, vertical = 4.dp)
+
+                        showTextIslands -> Modifier.focusIsland(islandBackgroundColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = 8.dp, vertical = 4.dp)
+
+                        clockUnderlined -> Modifier.underlineHighlight(focusUnderlineColor)
                         else -> Modifier
                     }
 
@@ -1775,8 +1797,8 @@ private fun HomeHeader(
                         minutePart.coerceIn(0, 59) * 6f
                     }
                     val analogColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
@@ -1784,13 +1806,15 @@ private fun HomeHeader(
                         modifier = Modifier
                             .wrapContentSize()
                             .then(
-                                if (isClockFocused || showTextIslands) {
+                                if (isClockFillFocused || showTextIslands) {
                                     val bgColor = when {
-                                        isClockFocused && showTextIslands -> focusBackgroundColor
-                                        isClockFocused -> highlightColor
+                                        isClockFillFocused && showTextIslands -> focusBackgroundColor
+                                        isClockFillFocused -> highlightColor
                                         else -> islandBackgroundColor
                                     }
-                                    Modifier.background(bgColor, remember { CircleShape }).padding(8.dp)
+                                    Modifier.focusIsland(bgColor, remember { CircleShape }, if (clockUnderlined) focusUnderlineColor else null).padding(8.dp)
+                                } else if (clockUnderlined) {
+                                    Modifier.underlineHighlight(focusUnderlineColor)
                                 } else {
                                     Modifier
                                 }
@@ -1856,8 +1880,8 @@ private fun HomeHeader(
                     }
                 } else if (state.clockStyle == 9) {
                     val digitalColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
@@ -1867,9 +1891,13 @@ private fun HomeHeader(
                             .wrapContentSize()
                             .then(
                                 when {
-                                    isClockFocused && showTextIslands -> Modifier.background(focusBackgroundColor, bgShape).padding(horizontal = 12.dp, vertical = 8.dp)
-                                    isClockFocused -> Modifier.background(highlightColor, bgShape).padding(horizontal = 12.dp, vertical = 8.dp)
-                                    showTextIslands -> Modifier.background(islandBackgroundColor, bgShape).padding(horizontal = 12.dp, vertical = 8.dp)
+                                    isClockFillFocused && showTextIslands -> Modifier.focusIsland(focusBackgroundColor, bgShape, null).padding(horizontal = 12.dp, vertical = 8.dp)
+
+                                    isClockFillFocused -> Modifier.focusIsland(highlightColor, bgShape, null).padding(horizontal = 12.dp, vertical = 8.dp)
+
+                                    showTextIslands -> Modifier.focusIsland(islandBackgroundColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = 12.dp, vertical = 8.dp)
+
+                                    clockUnderlined -> Modifier.underlineHighlight(focusUnderlineColor)
                                     else -> Modifier
                                 }
                             )
@@ -1884,17 +1912,21 @@ private fun HomeHeader(
                     }
                 } else if (state.clockStyle == 10) {
                     val matrixColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
                     }
                     val matrixDotPitch = (state.clockSize * 0.22f).dp
                     val matrixLabelSize = (state.clockSize * 0.28f).coerceAtLeast(10f).sp
                     val matrixBgMod = when {
-                        isClockFocused && showTextIslands -> Modifier.background(focusBackgroundColor, bgShape).padding(horizontal = 8.dp, vertical = 6.dp)
-                        isClockFocused -> Modifier.background(highlightColor, bgShape).padding(horizontal = 8.dp, vertical = 6.dp)
-                        showTextIslands -> Modifier.background(islandBackgroundColor, bgShape).padding(horizontal = 8.dp, vertical = 6.dp)
+                        isClockFillFocused && showTextIslands -> Modifier.focusIsland(focusBackgroundColor, bgShape, null).padding(horizontal = 8.dp, vertical = 6.dp)
+
+                        isClockFillFocused -> Modifier.focusIsland(highlightColor, bgShape, null).padding(horizontal = 8.dp, vertical = 6.dp)
+
+                        showTextIslands -> Modifier.focusIsland(islandBackgroundColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = 8.dp, vertical = 6.dp)
+
+                        clockUnderlined -> Modifier.underlineHighlight(focusUnderlineColor)
                         else -> Modifier
                     }
                     Row(
@@ -1956,8 +1988,8 @@ private fun HomeHeader(
                     val isBoxSolid = state.clockStyle == 2
                     val isBoxOutline = state.clockStyle == 6
                     val defaultTextColor = when {
-                        isClockFocused && showTextIslands -> focusTextColor
-                        isClockFocused -> Theme.colors.background
+                        isClockFillFocused && showTextIslands -> focusTextColor
+                        isClockFillFocused -> Theme.colors.background
                         isBoxSolid -> Theme.colors.background
                         showTextIslands -> islandTextColor
                         else -> Theme.colors.text
@@ -1967,14 +1999,15 @@ private fun HomeHeader(
                             .wrapContentSize()
                             .then(
                                 when {
-                                    isClockFocused || (isBoxSolid && showTextIslands) -> {
+                                    isClockFillFocused || (isBoxSolid && showTextIslands) -> {
                                         val bgColor = when {
-                                            isClockFocused && showTextIslands -> focusBackgroundColor
-                                            isClockFocused -> highlightColor
+                                            isClockFillFocused && showTextIslands -> focusBackgroundColor
+                                            isClockFillFocused -> highlightColor
                                             else -> islandBackgroundColor
                                         }
-                                        Modifier.background(bgColor, bgShape).padding(horizontal = 16.dp, vertical = 4.dp)
+                                        Modifier.focusIsland(bgColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = 16.dp, vertical = 4.dp)
                                     }
+                                    clockUnderlined && !isBoxSolid && !isBoxOutline -> Modifier.underlineHighlight(focusUnderlineColor)
                                     isBoxSolid -> {
                                         Modifier.background(Theme.colors.text, bgShape).padding(horizontal = 16.dp, vertical = 4.dp)
                                     }
@@ -2076,7 +2109,8 @@ private fun HomeHeader(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            // 6dp was exactly the underline's gap + thickness, leaving it flush with the date row.
+            Spacer(modifier = Modifier.height(10.dp))
         if ((state.showDate || state.showBattery || state.showNotificationCount || showEditMode) && state.clockStyle !in 3..5 && state.clockStyle != 10) {
             val bgShape = remember(state.textIslandsShape) {
                 ShapeHelper.getRoundedCornerShape(
@@ -2096,13 +2130,16 @@ private fun HomeHeader(
                 modifier = Modifier
                     .wrapContentWidth()
                     .then(
-                        if (isDateFocused || showTextIslands) {
+                        if (isDateFillFocused || showTextIslands) {
                             val bgColor = when {
-                                isDateFocused && showTextIslands -> focusBackgroundColor
-                                isDateFocused -> highlightColor
+                                isDateFillFocused && showTextIslands -> focusBackgroundColor
+                                isDateFillFocused -> highlightColor
                                 else -> islandBackgroundColor
                             }
-                            Modifier.background(bgColor, bgShape).padding(4.dp)
+                            Modifier.focusIsland(bgColor, bgShape, if (dateUnderlined) focusUnderlineColor else null).padding(4.dp)
+                        } else if (dateUnderlined) {
+                            // Same padding as the unfocused branch, or the row shifts on focus.
+                            Modifier.underlineHighlight(focusUnderlineColor).padding(vertical = 2.dp)
                         } else {
                             Modifier.padding(vertical = 2.dp)
                         }
@@ -2120,8 +2157,8 @@ private fun HomeHeader(
                                 text = state.dateText,
                                 style = TextStyle(
                                     color = when {
-                                    isDateFocused && showTextIslands -> focusTextColor
-                                    isDateFocused -> Theme.colors.background
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
                                     showTextIslands -> islandTextColor
                                     else -> Theme.colors.text
                                 },
@@ -2140,8 +2177,8 @@ private fun HomeHeader(
                             text = "·",
                             style = TextStyle(
                                 color = when {
-                                    isDateFocused && showTextIslands -> focusTextColor
-                                    isDateFocused -> Theme.colors.background
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
                                     showTextIslands -> islandTextColor
                                     else -> Theme.colors.text
                                 },
@@ -2165,8 +2202,8 @@ private fun HomeHeader(
                                     text = state.batteryText,
                                     style = TextStyle(
                                         color = when {
-                                    isDateFocused && showTextIslands -> focusTextColor
-                                    isDateFocused -> Theme.colors.background
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
                                     showTextIslands -> islandTextColor
                                     else -> Theme.colors.text
                                 },
@@ -2183,8 +2220,8 @@ private fun HomeHeader(
                                         imageVector = Icons.Rounded.OfflineBolt,
                                         contentDescription = stringResource(R.string.cd_charging),
                                         tint = when {
-                                        isDateFocused && showTextIslands -> focusTextColor
-                                        isDateFocused -> Theme.colors.background
+                                        isDateFillFocused && showTextIslands -> focusTextColor
+                                        isDateFillFocused -> Theme.colors.background
                                         showTextIslands -> islandTextColor
                                         else -> Theme.colors.text
                                     },
@@ -2201,8 +2238,8 @@ private fun HomeHeader(
                             text = "·",
                             style = TextStyle(
                                 color = when {
-                                    isDateFocused && showTextIslands -> focusTextColor
-                                    isDateFocused -> Theme.colors.background
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
                                     showTextIslands -> islandTextColor
                                     else -> Theme.colors.text
                                 },
@@ -2226,8 +2263,8 @@ private fun HomeHeader(
                                     text = "${state.notificationCount}",
                                     style = TextStyle(
                                         color = when {
-                                    isDateFocused && showTextIslands -> focusTextColor
-                                    isDateFocused -> Theme.colors.background
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
                                     showTextIslands -> islandTextColor
                                     else -> Theme.colors.text
                                 },
@@ -2242,8 +2279,8 @@ private fun HomeHeader(
                                     imageVector = Icons.Filled.Notifications,
                                     contentDescription = stringResource(R.string.cd_notifications),
                                     tint = when {
-                                        isDateFocused && showTextIslands -> focusTextColor
-                                        isDateFocused -> Theme.colors.background
+                                        isDateFillFocused && showTextIslands -> focusTextColor
+                                        isDateFillFocused -> Theme.colors.background
                                         showTextIslands -> islandTextColor
                                         else -> Theme.colors.text
                                     },
@@ -2291,6 +2328,10 @@ private fun QuoteBlock(
     val islandTextColor = if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background
     val focusBackgroundColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background) else highlightColor
     val focusTextColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text) else Theme.colors.background
+    val underlineFocus = HighlightHelper.isUnderline(state.highlightStyle)
+    val focusUnderlineColor = if (showTextIslands) islandTextColor else Theme.colors.text
+    val isFillFocused = isFocused && !underlineFocus
+    val isUnderlined = isFocused && underlineFocus
 
     val bgShape = remember(state.textIslandsShape) {
         ShapeHelper.getRoundedCornerShape(
@@ -2309,8 +2350,8 @@ private fun QuoteBlock(
             text = state.quoteText,
             style = TextStyle(
                 color = when {
-                    isFocused && showTextIslands -> focusTextColor
-                    isFocused -> Theme.colors.background
+                    isFillFocused && showTextIslands -> focusTextColor
+                    isFillFocused -> Theme.colors.background
                     showTextIslands -> islandTextColor
                     else -> Theme.colors.text
                 },
@@ -2321,13 +2362,15 @@ private fun QuoteBlock(
             modifier = Modifier
                 .wrapContentSize()
                 .then(
-                    if (isFocused || showTextIslands) {
+                    if (isFillFocused || showTextIslands) {
                         val bgColor = when {
-                            isFocused && showTextIslands -> focusBackgroundColor
-                            isFocused -> highlightColor
+                            isFillFocused && showTextIslands -> focusBackgroundColor
+                            isFillFocused -> highlightColor
                             else -> islandBackgroundColor
                         }
-                        Modifier.background(bgColor, bgShape).padding(horizontal = 8.dp)
+                        Modifier.focusIsland(bgColor, bgShape, if (isUnderlined) focusUnderlineColor else null).padding(horizontal = 8.dp)
+                    } else if (isUnderlined) {
+                        Modifier.underlineHighlight(focusUnderlineColor)
                     } else {
                         Modifier
                     }
@@ -2368,6 +2411,10 @@ private fun TotalUsageBlock(
     val islandTextColor = if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background
     val focusBackgroundColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background) else highlightColor
     val focusTextColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text) else Theme.colors.background
+    val underlineFocus = HighlightHelper.isUnderline(state.highlightStyle)
+    val focusUnderlineColor = if (showTextIslands) islandTextColor else Theme.colors.text
+    val isFillFocused = isFocused && !underlineFocus
+    val isUnderlined = isFocused && underlineFocus
 
     val bgShape = remember(state.textIslandsShape) {
         ShapeHelper.getRoundedCornerShape(
@@ -2386,8 +2433,8 @@ private fun TotalUsageBlock(
             text = state.totalUsageText,
             style = TextStyle(
                 color = when {
-                    isFocused && showTextIslands -> focusTextColor
-                    isFocused -> Theme.colors.background
+                    isFillFocused && showTextIslands -> focusTextColor
+                    isFillFocused -> Theme.colors.background
                     showTextIslands -> islandTextColor
                     else -> Theme.colors.text
                 },
@@ -2398,13 +2445,15 @@ private fun TotalUsageBlock(
             modifier = Modifier
                 .wrapContentSize()
                 .then(
-                    if (isFocused || showTextIslands) {
+                    if (isFillFocused || showTextIslands) {
                         val bgColor = when {
-                            isFocused && showTextIslands -> focusBackgroundColor
-                            isFocused -> highlightColor
+                            isFillFocused && showTextIslands -> focusBackgroundColor
+                            isFillFocused -> highlightColor
                             else -> islandBackgroundColor
                         }
-                        Modifier.background(bgColor, bgShape).padding(horizontal = 8.dp)
+                        Modifier.focusIsland(bgColor, bgShape, if (isUnderlined) focusUnderlineColor else null).padding(horizontal = 8.dp)
+                    } else if (isUnderlined) {
+                        Modifier.underlineHighlight(focusUnderlineColor)
                     } else {
                         Modifier
                     }
@@ -2431,9 +2480,13 @@ private fun EventsBlock(
     val islandTextColor = if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background
     val focusBackgroundColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.text else Theme.colors.background) else highlightColor
     val focusTextColor = if (showTextIslands) (if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text) else Theme.colors.background
+    val underlineFocus = HighlightHelper.isUnderline(state.highlightStyle)
+    val focusUnderlineColor = if (showTextIslands) islandTextColor else Theme.colors.text
+    val isFillFocused = isFocused && !underlineFocus
+    val isUnderlined = isFocused && underlineFocus
     val textColor = when {
-        isFocused && showTextIslands -> focusTextColor
-        isFocused -> Theme.colors.background
+        isFillFocused && showTextIslands -> focusTextColor
+        isFillFocused -> Theme.colors.background
         showTextIslands -> islandTextColor
         else -> Color(state.textColor)
     }
@@ -2563,13 +2616,15 @@ private fun EventsBlock(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (isFocused || showTextIslands) {
+                if (isFillFocused || showTextIslands) {
                     val bgColor = when {
-                        isFocused && showTextIslands -> focusBackgroundColor
-                        isFocused -> highlightColor
+                        isFillFocused && showTextIslands -> focusBackgroundColor
+                        isFillFocused -> highlightColor
                         else -> islandBackgroundColor
                     }
-                    Modifier.background(bgColor, bgShape).padding(8.dp)
+                    Modifier.focusIsland(bgColor, bgShape, if (isUnderlined) focusUnderlineColor else null).padding(8.dp)
+                } else if (isUnderlined) {
+                    Modifier.underlineHighlight(focusUnderlineColor)
                 } else {
                     Modifier
                 }
@@ -3737,10 +3792,12 @@ private fun HomeAppButton(
     val pulseColor = Theme.colors.text
 
     val isFocused = showDpadMode && isSelected
+    val underlineFocus = HighlightHelper.isUnderline(state.highlightStyle)
+    val focusUnderlineColor = if (showTextIslands) islandTextColor else Theme.colors.text
     val labelColor = when {
         isSep && app.activityPackage == Constants.SEPARATOR_EMPTY -> Color.Transparent
-        isFocused && showTextIslands -> focusTextColor
-        isFocused -> Theme.colors.background
+        isFocused && !underlineFocus && showTextIslands -> focusTextColor
+        isFocused && !underlineFocus -> Theme.colors.background
         showTextIslands -> islandTextColor
         else -> Theme.colors.text
     }
@@ -3786,14 +3843,45 @@ private fun HomeAppButton(
     }
     val subtitle = badgeDisplay.subtitle?.takeIf { it.isNotBlank() }
     val subtitleColor = when {
-        isFocused && showTextIslands -> focusTextColor
-        isFocused -> Theme.colors.background
+        isFocused && !underlineFocus && showTextIslands -> focusTextColor
+        isFocused && !underlineFocus -> Theme.colors.background
         showTextIslands -> islandTextColor
         else -> Theme.colors.text
     }
 
     val interactionSource = remember { MutableInteractionSource() }
     val density = LocalDensity.current
+
+    fun DrawScope.drawLabelHighlight(padPx: Float, underline: Boolean = true) {
+        val topLeft = Offset(-padPx, 0f)
+        val rect = Size(size.width + padPx * 2, size.height)
+        val fill = when {
+            showTextIslands && isFocused && !underlineFocus -> focusBackgroundColor
+            showTextIslands -> islandBackgroundColor
+            isFocused && !underlineFocus -> highlightColor
+            else -> null
+        }
+        if (fill != null) {
+            drawHighlight(
+                highlightStyle = HighlightHelper.FILLED,
+                textIslandsShape = state.textIslandsShape,
+                color = fill,
+                topLeft = topLeft,
+                size = rect,
+                density = density
+            )
+        }
+        if (isFocused && underlineFocus && underline) {
+            drawHighlight(
+                highlightStyle = HighlightHelper.UNDERLINE,
+                textIslandsShape = state.textIslandsShape,
+                color = focusUnderlineColor,
+                topLeft = topLeft,
+                size = rect,
+                density = density
+            )
+        }
+    }
     
     val boxContentAlignment = when (gravity) {
         android.view.Gravity.END -> Alignment.CenterEnd
@@ -3877,7 +3965,7 @@ private fun HomeAppButton(
                     }
                 }
 
-                val notificationRipplePad = if (showTextIslands || (showDpadMode && isSelected)) with(density) { highlightPaddingPx.toDp() } else 0.dp
+                val notificationRipplePad = if (showTextIslands || (showDpadMode && isSelected && !underlineFocus)) with(density) { highlightPaddingPx.toDp() } else 0.dp
 
                 Layout(
                     modifier = Modifier
@@ -3895,27 +3983,7 @@ private fun HomeAppButton(
                                 .wrapContentWidth()
                                 .padding(horizontal = notificationRipplePad)
                                 .graphicsLayer(clip = false)
-                                .drawBehind {
-                                    if ((showDpadMode && isSelected) || showTextIslands) {
-                                        val pad = highlightPaddingPx
-                                        val corner = ShapeHelper.getCornerRadius(
-                                            textIslandsShape = state.textIslandsShape,
-                                            height = size.height,
-                                            density = density
-                                        )
-                                        val bgColor = when {
-                                            isFocused && showTextIslands -> focusBackgroundColor
-                                            isFocused -> highlightColor
-                                            else -> islandBackgroundColor
-                                        }
-                                        drawRoundRect(
-                                            color = bgColor,
-                                            topLeft = Offset(-pad, 0f),
-                                            size = Size(size.width + (pad * 2), size.height),
-                                            cornerRadius = corner
-                                        )
-                                    }
-                                },
+                                .drawBehind { drawLabelHighlight(highlightPaddingPx, underline = false) },
                             contentAlignment = when (horizontalAlignment) {
                                 Alignment.Start -> Alignment.CenterStart
                                 Alignment.End -> Alignment.CenterEnd
@@ -3954,27 +4022,7 @@ private fun HomeAppButton(
                                 .wrapContentWidth()
                                 .padding(horizontal = notificationRipplePad)
                                 .graphicsLayer(clip = false)
-                                .drawBehind {
-                                    if ((showDpadMode && isSelected) || showTextIslands) {
-                                        val pad = highlightPaddingPx
-                                        val corner = ShapeHelper.getCornerRadius(
-                                            textIslandsShape = state.textIslandsShape,
-                                            height = size.height,
-                                            density = density
-                                        )
-                                        val bgColor = when {
-                                            isFocused && showTextIslands -> focusBackgroundColor
-                                            isFocused -> highlightColor
-                                            else -> islandBackgroundColor
-                                        }
-                                        drawRoundRect(
-                                            color = bgColor,
-                                            topLeft = Offset(-pad, 0f),
-                                            size = Size(size.width + (pad * 2), size.height),
-                                            cornerRadius = corner
-                                        )
-                                    }
-                                },
+                                .drawBehind { drawLabelHighlight(highlightPaddingPx) },
                             contentAlignment = when (horizontalAlignment) {
                                 Alignment.Start -> Alignment.CenterStart
                                 Alignment.End -> Alignment.CenterEnd
@@ -4111,7 +4159,7 @@ private fun HomeAppButton(
                 }
 
                 // App label container (with its own ripple)
-                val ripplePad = if (showTextIslands || (showDpadMode && isSelected)) with(density) { highlightPaddingPx.toDp() } else 0.dp
+                val ripplePad = if (showTextIslands || (showDpadMode && isSelected && !underlineFocus)) with(density) { highlightPaddingPx.toDp() } else 0.dp
                 Box(
                     modifier = Modifier
                         .padding(
@@ -4120,27 +4168,7 @@ private fun HomeAppButton(
                         )
                         .padding(horizontal = ripplePad)
                         .graphicsLayer(clip = false)
-                        .drawBehind {
-                            if (isFocused || showTextIslands) {
-                                val pad = highlightPaddingPx
-                                val corner = ShapeHelper.getCornerRadius(
-                                    textIslandsShape = state.textIslandsShape,
-                                    height = size.height,
-                                    density = density
-                                )
-                                val bgColor = when {
-                                    isFocused && showTextIslands -> focusBackgroundColor
-                                    isFocused -> highlightColor
-                                    else -> islandBackgroundColor
-                                }
-                                drawRoundRect(
-                                    color = bgColor,
-                                    topLeft = Offset(-pad, 0f),
-                                    size = Size(size.width + (pad * 2), size.height),
-                                    cornerRadius = corner
-                                )
-                            }
-                        }
+                        .drawBehind { drawLabelHighlight(highlightPaddingPx) }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (badgeDisplay.showIndicator && !indicator.isSuperscript && isRightAligned) {
@@ -4366,6 +4394,7 @@ data class HomeUiRenderState(
     val textIslands: Boolean,
     val textIslandsInverted: Boolean,
     val textIslandsShape: Int,
+    val highlightStyle: Int = 0,
     val showIcons: Boolean,
     val iconSourceMode: Int = 0,
     val iconShape: Int = 0,
