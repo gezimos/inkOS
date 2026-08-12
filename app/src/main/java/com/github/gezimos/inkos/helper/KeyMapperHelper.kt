@@ -46,9 +46,9 @@ object KeyMapperHelper {
 
         val slot = slotForKeyCode(keyCode) ?: return HomeKeyAction.None
 
-        // In Numbers mode the digits belong to the call screen, so let them fall through to the
-        // forwarding block in MainActivity.
-        if (isNumberKey(keyCode) && prefs.numberKeysMode == 1) return HomeKeyAction.None
+        // Only Actions mode runs the per-key bindings. T9 Search and Phone Numbers hand the digits
+        // to the forwarding block in MainActivity instead.
+        if (isNumberKey(keyCode) && prefs.numberKeysMode != 0) return HomeKeyAction.None
 
         // Unbound, or bound to list navigation, means Compose should handle the key instead.
         return when (prefs.getKeyAction(slot)) {

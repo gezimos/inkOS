@@ -335,24 +335,35 @@ class MainActivity : AppCompatActivity() {
         val superHandled = super.dispatchKeyEvent(event)
         if (superHandled) return true
 
-        // --- Forward unhandled number keys to the call screen ---
+        // --- Forward unhandled number keys: 1 = T9 drawer search, 2 = call screen ---
         try {
-            if (event.action == KeyEvent.ACTION_DOWN && !suppressKeyForwarding &&
-                prefs.numberKeysMode == 1
-            ) {
+            val numberMode = prefs.numberKeysMode
+            if (event.action == KeyEvent.ACTION_DOWN && !suppressKeyForwarding && numberMode != 0) {
                 val digit = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event)
                 if (digit != null) {
-                    try { viewModel.emitTypedDigit(digit) } catch (_: Exception) {}
-                    try {
-                        if (::navController.isInitialized &&
+                    val onHome = ::navController.isInitialized &&
                             navController.currentDestination?.id == R.id.mainFragment
-                        ) {
-                            navController.navigate(
-                                R.id.callFragment,
-                                androidx.core.os.bundleOf("fromKeypad" to true)
-                            )
-                        }
-                    } catch (_: Exception) {}
+                    if (numberMode == 1) {
+                        try { viewModel.emitTypedChar(digit) } catch (_: Exception) {}
+                        try {
+                            if (onHome) {
+                                navController.navigate(
+                                    R.id.action_mainFragment_to_appListFragment,
+                                    androidx.core.os.bundleOf("searchMode" to 0)
+                                )
+                            }
+                        } catch (_: Exception) {}
+                    } else {
+                        try { viewModel.emitTypedDigit(digit) } catch (_: Exception) {}
+                        try {
+                            if (onHome) {
+                                navController.navigate(
+                                    R.id.callFragment,
+                                    androidx.core.os.bundleOf("fromKeypad" to true)
+                                )
+                            }
+                        } catch (_: Exception) {}
+                    }
                     return true
                 }
             }

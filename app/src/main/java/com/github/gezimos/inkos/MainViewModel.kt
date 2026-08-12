@@ -191,7 +191,6 @@ data class HomeUiState(
     val appDrawerSearchMusicEnabled: Boolean = false,
     val appDrawerSearchFilesEnabled: Boolean = false,
     val appDrawerSearchHiddenAppsEnabled: Boolean = false,
-    val appDrawerT9Search: Boolean = false,
 
     val labelnotificationsTextSize: Int = 0,
     val clockCustomFontPath: String? = null,
@@ -261,7 +260,7 @@ data class AppsDrawerUiState(
     val appDrawerSearchMusicEnabled: Boolean = false,
     val appDrawerSearchFilesEnabled: Boolean = false,
     val appDrawerSearchHiddenAppsEnabled: Boolean = false,
-    val appDrawerT9Search: Boolean = false,
+    val t9SearchActive: Boolean = false,
     val extendHomeAppsArea: Boolean = false,
     val textIslandsShape: Int = 0,
     val highlightStyle: Int = 0,
@@ -459,7 +458,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appDrawerSearchMusicEnabled = prefs.appDrawerSearchMusicEnabled,
         appDrawerSearchFilesEnabled = prefs.appDrawerSearchFilesEnabled,
         appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled,
-        appDrawerT9Search = prefs.appDrawerT9Search,
         allCapsApps = prefs.allCapsApps,
         smallCapsApps = prefs.smallCapsApps,
         showNotificationBadge = prefs.showNotificationBadge,
@@ -870,7 +868,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appDrawerSearchMusicEnabled = prefs.appDrawerSearchMusicEnabled,
         appDrawerSearchFilesEnabled = prefs.appDrawerSearchFilesEnabled,
         appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled,
-        appDrawerT9Search = prefs.appDrawerT9Search,
+        t9SearchActive = prefs.numberKeysMode == 1,
         extendHomeAppsArea = prefs.extendHomeAppsArea,
         textIslandsShape = prefs.textIslandsShape,
         highlightStyle = prefs.highlightStyle,
@@ -1048,7 +1046,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             
             PrefKeys.APP_DRAWER_SEARCH_ENABLED -> currentState.copy(appDrawerSearchEnabled = prefs.appDrawerSearchEnabled)
             PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS -> currentState.copy(appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled)
-            PrefKeys.APP_DRAWER_T9_SEARCH -> currentState.copy(appDrawerT9Search = prefs.appDrawerT9Search)
             PrefKeys.APP_DRAWER_AUTO_LAUNCH -> currentState.copy(appDrawerAutoLaunch = prefs.appDrawerAutoLaunch)
             PrefKeys.APP_DRAWER_AUTO_SHOW_KEYBOARD -> currentState.copy(appDrawerAutoShowKeyboard = prefs.appDrawerAutoShowKeyboard)
             PrefKeys.ALL_CAPS_APPS -> currentState.copy(allCapsApps = prefs.allCapsApps)
@@ -1104,7 +1101,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.APP_DRAWER_AUTO_LAUNCH -> currentAppsState.copy(appDrawerAutoLaunch = prefs.appDrawerAutoLaunch)
             PrefKeys.APP_DRAWER_AUTO_SHOW_KEYBOARD -> currentAppsState.copy(appDrawerAutoShowKeyboard = prefs.appDrawerAutoShowKeyboard)
             PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS -> currentAppsState.copy(appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled)
-            PrefKeys.APP_DRAWER_T9_SEARCH -> currentAppsState.copy(appDrawerT9Search = prefs.appDrawerT9Search)
             PrefKeys.TEXT_ISLANDS_SHAPE -> currentAppsState.copy(textIslandsShape = prefs.textIslandsShape)
             PrefKeys.HIGHLIGHT_STYLE -> currentAppsState.copy(highlightStyle = prefs.highlightStyle)
             PrefKeys.DRAWER_SHOW_ICONS -> currentAppsState.copy(drawerShowIcons = prefs.drawerShowIcons)
@@ -2380,6 +2376,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setNumberKeysMode(mode: Int) {
         prefs.numberKeysMode = mode
         _homeUiState.value = _homeUiState.value.copy(numberKeysMode = mode)
+        _appsDrawerUiState.value = _appsDrawerUiState.value.copy(t9SearchActive = mode == 1)
     }
 
     fun setCallContactMatchMode(mode: Int) {
@@ -2529,11 +2526,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appDrawerSearchHiddenAppsEnabled = enabled)
     }
 
-    fun setAppDrawerT9Search(enabled: Boolean) {
-        prefs.appDrawerT9Search = enabled
-        _homeUiState.value = _homeUiState.value.copy(appDrawerT9Search = enabled)
-        _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appDrawerT9Search = enabled)
-    }
 
     // ---------------------- Font / Text setters ----------------------
     fun setFontFamily(font: Constants.FontFamily) {

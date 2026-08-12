@@ -328,8 +328,9 @@
     <string name="dpad_section">D-pad</string>
     <string name="number_keys_mode">Number keys</string>
     <string name="number_keys_mode_actions">Actions</string>
-    <string name="number_keys_mode_numbers">Numbers</string>
-    <string name="desc_number_keys_mode">Actions: each key runs its assigned action. Numbers: keys type a phone number on the home screen.</string>
+    <string name="number_keys_mode_t9">T9 Search</string>
+    <string name="number_keys_mode_numbers">Phone Numbers</string>
+    <string name="desc_number_keys_mode">What the number keys do on the home screen. Actions: run the assigned action. T9 Search: search apps and contacts by keypad letters. Phone Numbers: type a number to call.</string>
     <string name="key_slot_title">Key %1$s</string>
     <string name="dpad_left_key">D-pad left</string>
     <string name="dpad_right_key">D-pad right</string>
@@ -351,8 +352,6 @@
     <string name="desc_call_contact_match">T9 also matches names typed on the keypad, so 5646 finds John.</string>
     <string name="call_number_hint">Number</string>
     <string name="call_dial_number">Call %1$s</string>
-    <string name="t9_search">T9 search</string>
-    <string name="desc_t9_search">Match apps by number keys as well as letters</string>
 
     <!-- Gesture actions -->
     <string name="open_app">Apps</string>

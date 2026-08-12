@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,14 +14,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.foundation.focusable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -39,8 +38,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.dialNumber
 import com.github.gezimos.inkos.MainViewModel
+import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
+import com.github.gezimos.inkos.helper.ContactItem
 import com.github.gezimos.inkos.helper.ContactsHelper
 import com.github.gezimos.inkos.helper.SearchHelper
 import com.github.gezimos.inkos.helper.T9Helper
@@ -49,8 +50,7 @@ import com.github.gezimos.inkos.style.LocalPrefs
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.CallContactRow
-import com.github.gezimos.inkos.ui.compose.CallLayout
+import com.github.gezimos.inkos.ui.compose.AppsDrawerLayout
 import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -97,53 +97,62 @@ class CallFragment : Fragment() {
                 val screenScale = rememberScreenScale()
                 val keyboardController = LocalSoftwareKeyboardController.current
 
-                var number by remember { mutableStateOf(TextFieldValue("")) }
-                var selectedIndex by remember { mutableIntStateOf(0) }
-                var isDpadMode by remember { mutableStateOf(fromKeypad) }
+                val state = remember {
+                    AppsDrawerState(
+                        flag = Constants.AppDrawerFlag.LaunchApp,
+                        position = 0,
+                        apps = emptyList(),
+                        appsPerPage = MAX_RESULTS
+                    ).apply {
+                        searchEnabled = true
+                        isDpadMode = fromKeypad
+                        // -1 keeps focus on the typed number until the user steps into the names.
+                        selectedItemIndex = -1
+                    }
+                }
                 var allContacts by remember { mutableStateOf<List<ContactRecord>>(emptyList()) }
 
-                val numberFocusRequester = remember { FocusRequester() }
+                val searchFocusRequester = remember { FocusRequester() }
                 val listFocusRequester = remember { FocusRequester() }
 
                 LaunchedEffect(Unit) {
                     allContacts = withContext(Dispatchers.IO) { loadContacts() }
                 }
 
-                // Arriving from the keypad means the user is already typing on hardware keys, so
-                // keep focus on the list and leave the soft keyboard alone.
                 LaunchedEffect(Unit) {
                     try {
                         if (fromKeypad) listFocusRequester.requestFocus()
-                        else numberFocusRequester.requestFocus()
+                        else searchFocusRequester.requestFocus()
                     } catch (_: Exception) {}
                 }
 
                 LaunchedEffect(viewModel) {
                     viewModel.typedDigitEvents.collect { ch ->
-                        number = appendDigit(number, ch)
-                        selectedIndex = 0
-                        isDpadMode = true
+                        state.searchQuery = appendDigit(state.searchQuery, ch)
+                        state.isDpadMode = true
                     }
                 }
 
-                val matches = remember(number.text, allContacts, homeUi.callContactMatchMode) {
-                    matchContacts(allContacts, number.text, homeUi.callContactMatchMode)
+                val matches = remember(state.searchQuery.text, allContacts, homeUi.callContactMatchMode) {
+                    matchContacts(allContacts, state.searchQuery.text, homeUi.callContactMatchMode)
                 }
-                val rowCount = matches.size + if (number.text.isNotEmpty()) 1 else 0
+                // Typing changes the list under the selection, so drop back to the number.
+                LaunchedEffect(state.searchQuery.text) { state.selectedItemIndex = -1 }
 
                 fun dialRaw() {
-                    val digits = number.text.trim()
+                    val digits = state.searchQuery.text.trim()
                     if (digits.isEmpty()) return
                     ctx.dialNumber(digits)
                 }
 
-                fun openContact(contact: CallContactRow) {
-                    if (contact.number.isNotEmpty()) ctx.dialNumber(contact.number)
-                    else ContactsHelper.launchContactQuickActions(ctx, contact.id, contact.lookupKey)
+                fun openContact(app: AppListItem) {
+                    val number = app.activityClass
+                    if (number.isNotEmpty()) ctx.dialNumber(number) else dialRaw()
                 }
 
-                fun activate(index: Int) {
-                    if (index in matches.indices) openContact(matches[index]) else dialRaw()
+                fun activate() {
+                    val i = state.selectedItemIndex
+                    if (i in matches.indices) openContact(matches[i]) else dialRaw()
                 }
 
                 CompositionLocalProvider(LocalPrefs provides prefs) {
@@ -161,9 +170,8 @@ class CallFragment : Fragment() {
                                     }
                                     when (keyEvent.key) {
                                         Key.Back, Key.Escape -> {
-                                            if (number.text.isNotEmpty()) {
-                                                number = TextFieldValue("")
-                                                selectedIndex = 0
+                                            if (state.searchQuery.text.isNotEmpty()) {
+                                                state.searchQuery = TextFieldValue("")
                                                 return@onPreviewKeyEvent true
                                             }
                                             try { keyboardController?.hide() } catch (_: Exception) {}
@@ -171,60 +179,66 @@ class CallFragment : Fragment() {
                                             return@onPreviewKeyEvent true
                                         }
                                         Key.Backspace, Key.Delete -> {
-                                            if (number.text.isNotEmpty()) {
-                                                val next = number.text.dropLast(1)
-                                                number = TextFieldValue(next, TextRange(next.length))
-                                                selectedIndex = 0
+                                            if (state.searchQuery.text.isNotEmpty()) {
+                                                state.searchQuery =
+                                                    SearchHelper.backspaceSearch(state.searchQuery)
                                                 return@onPreviewKeyEvent true
                                             }
                                             return@onPreviewKeyEvent false
                                         }
                                         Key.DirectionDown -> {
-                                            isDpadMode = true
-                                            if (rowCount > 0) {
-                                                selectedIndex = (selectedIndex + 1).coerceAtMost(rowCount - 1)
+                                            state.isDpadMode = true
+                                            if (matches.isNotEmpty()) {
+                                                state.selectedItemIndex =
+                                                    (state.selectedItemIndex + 1)
+                                                        .coerceAtMost(matches.size - 1)
                                             }
                                             return@onPreviewKeyEvent true
                                         }
                                         Key.DirectionUp -> {
-                                            isDpadMode = true
-                                            if (selectedIndex > 0) selectedIndex -= 1
+                                            state.isDpadMode = true
+                                            if (state.selectedItemIndex >= 0) {
+                                                state.selectedItemIndex -= 1
+                                            }
                                             return@onPreviewKeyEvent true
                                         }
                                         Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.Call -> {
-                                            activate(selectedIndex)
+                                            activate()
                                             return@onPreviewKeyEvent true
                                         }
                                         else -> {}
                                     }
                                     val ch = keyEvent.utf16CodePoint.toChar()
                                     if (ch.isDigit() || ch == '+' || ch == '*' || ch == '#') {
-                                        number = appendDigit(number, ch)
-                                        selectedIndex = 0
-                                        isDpadMode = true
+                                        state.searchQuery = appendDigit(state.searchQuery, ch)
+                                        state.isDpadMode = true
                                         return@onPreviewKeyEvent true
                                     }
                                     false
                                 }
                                 .padding(32.dp.scaled(screenScale))
                         ) {
-                            CallLayout(
+                            AppsDrawerLayout(
+                                state = state,
                                 uiState = drawerUi,
-                                number = number,
-                                onNumberChange = { newValue ->
+                                displayApps = matches,
+                                paddedDisplayApps = matches,
+                                isCalculated = true,
+                                searchFocusRequester = searchFocusRequester,
+                                onAppClick = { openContact(it) },
+                                onAppLongClick = {},
+                                onRename = { _, _ -> },
+                                onSearchQueryChange = { newValue ->
                                     val filtered = newValue.text.filter {
                                         it.isDigit() || it == '+' || it == '*' || it == '#'
                                     }
                                     val sel = newValue.selection.end.coerceAtMost(filtered.length)
-                                    number = TextFieldValue(filtered, TextRange(sel))
-                                    selectedIndex = 0
+                                    state.searchQuery = TextFieldValue(filtered, TextRange(sel))
                                 },
-                                matches = matches,
-                                selectedIndex = selectedIndex,
-                                isDpadMode = isDpadMode,
-                                numberFocusRequester = numberFocusRequester,
-                                onContactClick = { openContact(it) },
-                                onDialClick = { dialRaw() }
+                                onSearchAction = { activate() },
+                                onInteract = { state.isDpadMode = false },
+                                onCloseMenu = {},
+                                homePagesNum = homeUi.homePagesNum
                             )
                         }
                     }
@@ -242,9 +256,7 @@ class CallFragment : Fragment() {
     }
 
     private data class ContactRecord(
-        val id: String,
-        val lookupKey: String,
-        val name: String,
+        val item: AppListItem,
         val normalizedName: String,
         val number: String
     )
@@ -258,25 +270,33 @@ class CallFragment : Fragment() {
                 "",
                 listAll = true,
                 allowedAccounts = prefs.appDrawerSearchContactAccounts
-            ).map {
-                ContactRecord(
-                    id = it.id,
-                    lookupKey = it.lookupKey,
-                    name = it.name,
-                    normalizedName = SearchHelper.normalizeString(it.name),
-                    number = it.phoneNumber.orEmpty()
-                )
-            }
+            ).map { toRecord(it) }
         } catch (_: Exception) {
             emptyList()
         }
     }
 
+    // The drawer's AppItem renders activityLabel and nothing else, which is what we want here: a
+    // name and no number. The number rides along in activityClass, matching the convention that
+    // activityPackage is the type tag and activityClass is the payload.
+    private fun toRecord(contact: ContactItem): ContactRecord = ContactRecord(
+        item = AppListItem(
+            activityLabel = contact.name,
+            activityPackage = Constants.INTERNAL_CONTACT_PREFIX + contact.id,
+            activityClass = contact.phoneNumber.orEmpty(),
+            user = android.os.Process.myUserHandle(),
+            customLabel = "",
+            shortcutId = null
+        ),
+        normalizedName = SearchHelper.normalizeString(contact.name),
+        number = contact.phoneNumber.orEmpty()
+    )
+
     private fun matchContacts(
         contacts: List<ContactRecord>,
         query: String,
         matchMode: Int
-    ): List<CallContactRow> {
+    ): List<AppListItem> {
         val digits = query.filter { it.isDigit() }
         if (digits.isEmpty()) return emptyList()
 
@@ -292,10 +312,11 @@ class CallFragment : Fragment() {
             }
             if (score > 0) scored.add(c to score)
         }
-        scored.sortWith(compareByDescending<Pair<ContactRecord, Int>> { it.second }.thenBy { it.first.name })
-        return scored.take(MAX_RESULTS).map { (c, _) ->
-            CallContactRow(id = c.id, lookupKey = c.lookupKey, name = c.name, number = c.number)
-        }
+        scored.sortWith(
+            compareByDescending<Pair<ContactRecord, Int>> { it.second }
+                .thenBy { it.first.item.activityLabel }
+        )
+        return scored.take(MAX_RESULTS).map { it.first.item }
     }
 
     private fun appendDigit(current: TextFieldValue, ch: Char): TextFieldValue {

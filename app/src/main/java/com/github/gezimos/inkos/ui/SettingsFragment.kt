@@ -1461,10 +1461,6 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_search_hidden),
                 defaultState = uiState.appDrawerSearchHiddenAppsEnabled, enabled = uiState.appDrawerSearchEnabled,
                 onCheckedChange = { viewModel.setAppDrawerSearchHiddenAppsEnabled(it) })
-            SettingsSwitch(text = stringResource(R.string.t9_search), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_t9_search),
-                defaultState = uiState.appDrawerT9Search, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { viewModel.setAppDrawerT9Search(it) })
             SettingsSwitch(text = stringResource(R.string.search_contacts), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_search_contacts),
                 defaultState = uiState.appDrawerSearchContactsEnabled, enabled = uiState.appDrawerSearchEnabled,
@@ -2176,7 +2172,9 @@ class SettingsFragment : Fragment() {
         // Only the D-pad rows can meaningfully move a list selection.
         val dpadActions = keyActions + Action.NAVIGATION_ACTIONS
 
-        val numbersMode = uiState.numberKeysMode == 1
+        // 0 = Actions, 1 = T9 Search, 2 = Phone Numbers. Only Actions runs the per-key bindings.
+        val actionsMode = uiState.numberKeysMode == 0
+        val phoneMode = uiState.numberKeysMode == 2
 
         @Composable
         fun keyRow(slot: String, title: String, allowed: List<Action>, enabled: Boolean, description: String? = null) {
@@ -2206,6 +2204,7 @@ class SettingsFragment : Fragment() {
             SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
             val modeLabels = listOf(
                 stringResource(R.string.number_keys_mode_actions),
+                stringResource(R.string.number_keys_mode_t9),
                 stringResource(R.string.number_keys_mode_numbers)
             )
             SettingsSelect(
@@ -2213,14 +2212,14 @@ class SettingsFragment : Fragment() {
                 option = modeLabels.getOrElse(uiState.numberKeysMode) { modeLabels[0] },
                 description = stringResource(R.string.desc_number_keys_mode),
                 fontSize = titleFontSize,
-                onClick = { viewModel.setNumberKeysMode((uiState.numberKeysMode + 1) % 2) }
+                onClick = { viewModel.setNumberKeysMode((uiState.numberKeysMode + 1) % 3) }
             )
             Constants.KeySlot.NUMBER_KEYS.forEach { slot ->
                 keyRow(
                     slot = slot,
                     title = stringResource(R.string.key_slot_title, Constants.KeySlot.label(slot)),
                     allowed = keyActions,
-                    enabled = !numbersMode,
+                    enabled = actionsMode,
                     description = if (slot == "9") stringResource(R.string.desc_key_9) else null
                 )
             }
@@ -2237,7 +2236,7 @@ class SettingsFragment : Fragment() {
             keyRow(Constants.KeySlot.DPAD_UP, stringResource(R.string.dpad_up_key), dpadActions, true)
             keyRow(Constants.KeySlot.DPAD_DOWN, stringResource(R.string.dpad_down_key), dpadActions, true)
 
-            if (numbersMode) {
+            if (phoneMode) {
                 SettingsTitle(text = stringResource(R.string.call_screen_section), fontSize = titleFontSize)
                 val matchLabels = listOf(
                     stringResource(R.string.call_match_number),

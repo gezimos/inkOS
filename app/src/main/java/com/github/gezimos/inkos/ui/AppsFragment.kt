@@ -481,7 +481,7 @@ class AppsFragment : Fragment() {
                                 val ctx = requireContext()
                                 val scored = ArrayList<Pair<AppListItem, Int>>()
 
-                                val t9Active = appsDrawer.appDrawerT9Search &&
+                                val t9Active = appsDrawer.t9SearchActive &&
                                     com.github.gezimos.inkos.helper.T9Helper.isT9Query(normalizedQuery)
 
                                 fun scoreApp(app: AppListItem): Int {
@@ -1048,7 +1048,7 @@ class AppsFragment : Fragment() {
                                                     }
                                                     // T9 search needs the number keys to reach the
                                                     // search field once the drawer is open.
-                                                    if (appsDrawer.appDrawerT9Search) {
+                                                    if (appsDrawer.t9SearchActive) {
                                                         val digit = SearchHelper.keyToDigit(keyEvent.key)
                                                         if (digit != null) {
                                                             state.searchQuery = SearchHelper.appendCharToSearch(state.searchQuery, digit)

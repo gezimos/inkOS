@@ -1324,7 +1324,7 @@ class Prefs(val context: Context) {
 
     fun setKeyApp(slot: String, app: AppListItem) = storeApp(KEY_APP_PREFIX + slot, app)
 
-    // 0 = keys fire their bound action, 1 = keys are numeric input for the call screen
+    // 0 = keys run their assigned action, 1 = T9 app drawer search, 2 = phone number entry
     var numberKeysMode: Int
         get() = prefs.getInt(NUMBER_KEYS_MODE, 0)
         set(value) = prefs.edit { putInt(NUMBER_KEYS_MODE, value) }
@@ -1851,10 +1851,6 @@ class Prefs(val context: Context) {
     var appDrawerSearchHiddenAppsEnabled: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS, false)
         set(value) = prefs.edit { putBoolean(Constants.PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS, value) }
-
-    var appDrawerT9Search: Boolean
-        get() = prefs.getBoolean(Constants.PrefKeys.APP_DRAWER_T9_SEARCH, false)
-        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.APP_DRAWER_T9_SEARCH, value) }
 
     var appDrawerAzFilter: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.APP_DRAWER_AZ_FILTER, true)
