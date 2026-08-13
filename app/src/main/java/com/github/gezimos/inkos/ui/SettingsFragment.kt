@@ -66,6 +66,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -250,6 +252,9 @@ class SettingsFragment : Fragment() {
     }
 
     // File search folder picker
+    // Bumped so the folder count re-reads after the system picker returns
+    private var folderRefreshTrigger by mutableStateOf(0)
+
     private val settingsFolderPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri ->
@@ -258,6 +263,7 @@ class SettingsFragment : Fragment() {
                 it, Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
+        folderRefreshTrigger++
     }
 
     // ------------------------------------------------------------------
@@ -286,6 +292,13 @@ class SettingsFragment : Fragment() {
         currentPage = 0
         pageCount = 1
         scrollResetTrigger++
+    }
+
+    // Signal to Compose to reveal a row that a toggle just added below the fold
+    private var scrollToBottomTrigger by mutableStateOf(0)
+
+    private fun scrollToBottom() {
+        scrollToBottomTrigger++
     }
 
     // ------------------------------------------------------------------
@@ -457,6 +470,21 @@ class SettingsFragment : Fragment() {
                     val resetTrigger = scrollResetTrigger
                     LaunchedEffect(resetTrigger) {
                         scrollState.scrollTo(0)
+                    }
+
+                    // A toggle can reveal a row past the bottom of the screen, which the user has
+                    // no way of knowing about. Wait for it to be measured, then jump to it.
+                    val bottomTrigger = scrollToBottomTrigger
+                    LaunchedEffect(bottomTrigger) {
+                        if (bottomTrigger == 0) return@LaunchedEffect
+                        val before = scrollState.maxValue
+                        kotlinx.coroutines.withTimeoutOrNull(500) {
+                            snapshotFlow { scrollState.maxValue }
+                                .first { it > before }
+                        }
+                        // Instant, not animated: a scroll animation is a burst of partial
+                        // refreshes on e-ink.
+                        scrollState.scrollTo(scrollState.maxValue)
                     }
 
                     // Page calculation from scroll state
@@ -1526,21 +1554,24 @@ class SettingsFragment : Fragment() {
                         viewModel.setAppDrawerSearchMusicEnabled(enabled)
                     }
                 })
+            var folderCount by remember(folderRefreshTrigger) {
+                mutableIntStateOf(
+                    com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(requireContext()).size
+                )
+            }
             SettingsSwitch(text = stringResource(R.string.search_files), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_search_files),
                 defaultState = uiState.appDrawerSearchFilesEnabled, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = {
-                    viewModel.setAppDrawerSearchFilesEnabled(it)
-                    if (it && com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(requireContext()).isEmpty()) {
-                        settingsFolderPickerLauncher.launch(null)
+                onCheckedChange = { enabled ->
+                    viewModel.setAppDrawerSearchFilesEnabled(enabled)
+                    if (enabled) {
+                        // Reveal the folder row, and show which folders are searched rather than
+                        // dropping straight into the system picker with no context.
+                        scrollToBottom()
+                        showSearchFoldersSheet { folderCount = it }
                     }
                 })
             if (uiState.appDrawerSearchFilesEnabled && uiState.appDrawerSearchEnabled) {
-                var folderCount by remember {
-                    mutableIntStateOf(
-                        com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(requireContext()).size
-                    )
-                }
                 SettingsSelect(
                     title = stringResource(R.string.search_folders),
                     option = if (folderCount == 0) stringResource(R.string.cd_add) else folderCount.toString(),
@@ -2166,15 +2197,8 @@ class SettingsFragment : Fragment() {
         val keyActions = Action.entries.filter {
             (psm.isPrivateSpaceSetUp() || it != Action.TogglePrivateSpace) &&
             (psm.hasWorkProfile() || it != Action.ToggleWorkProfile) &&
-            it !in Action.NAVIGATION_ACTIONS &&
             when (it) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
         }
-        // Only the D-pad rows can meaningfully move a list selection.
-        val dpadActions = keyActions + Action.NAVIGATION_ACTIONS
-
-        // 0 = Actions, 1 = T9 Search, 2 = Phone Numbers. Only Actions runs the per-key bindings.
-        val actionsMode = uiState.numberKeysMode == 0
-        val phoneMode = uiState.numberKeysMode == 2
 
         @Composable
         fun keyRow(slot: String, title: String, allowed: List<Action>, enabled: Boolean, description: String? = null) {
@@ -2202,25 +2226,19 @@ class SettingsFragment : Fragment() {
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
-            val modeLabels = listOf(
-                stringResource(R.string.number_keys_mode_actions),
-                stringResource(R.string.number_keys_mode_t9),
-                stringResource(R.string.number_keys_mode_numbers)
-            )
             SettingsSelect(
-                title = stringResource(R.string.number_keys_mode),
-                option = modeLabels.getOrElse(uiState.numberKeysMode) { modeLabels[0] },
-                description = stringResource(R.string.desc_number_keys_mode),
+                title = stringResource(R.string.keys_help_title),
+                option = stringResource(R.string.option_read_more),
                 fontSize = titleFontSize,
-                onClick = { viewModel.setNumberKeysMode((uiState.numberKeysMode + 1) % 3) }
+                onClick = { dialogBuilder.showNumberKeysHelpSheet() }
             )
             Constants.KeySlot.NUMBER_KEYS.forEach { slot ->
                 keyRow(
                     slot = slot,
                     title = stringResource(R.string.key_slot_title, Constants.KeySlot.label(slot)),
                     allowed = keyActions,
-                    enabled = actionsMode,
-                    description = if (slot == "9") stringResource(R.string.desc_key_9) else null
+                    enabled = true,
+                    description = null
                 )
             }
 
@@ -2231,25 +2249,9 @@ class SettingsFragment : Fragment() {
                 defaultState = uiState.useVolumeKeysForPages,
                 onCheckedChange = { viewModel.setUseVolumeKeysForPages(it) }
             )
-            keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), dpadActions, true)
-            keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), dpadActions, true)
-            keyRow(Constants.KeySlot.DPAD_UP, stringResource(R.string.dpad_up_key), dpadActions, true)
-            keyRow(Constants.KeySlot.DPAD_DOWN, stringResource(R.string.dpad_down_key), dpadActions, true)
+            keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), keyActions, true)
+            keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), keyActions, true)
 
-            if (phoneMode) {
-                SettingsTitle(text = stringResource(R.string.call_screen_section), fontSize = titleFontSize)
-                val matchLabels = listOf(
-                    stringResource(R.string.call_match_number),
-                    stringResource(R.string.call_match_t9)
-                )
-                SettingsSelect(
-                    title = stringResource(R.string.call_contact_match),
-                    option = matchLabels.getOrElse(uiState.callContactMatchMode) { matchLabels[1] },
-                    description = stringResource(R.string.desc_call_contact_match),
-                    fontSize = titleFontSize,
-                    onClick = { viewModel.setCallContactMatchMode((uiState.callContactMatchMode + 1) % 2) }
-                )
-            }
             Spacer(modifier = Modifier.height(24.dp))
         }
     }

@@ -680,18 +680,21 @@ class HomeFragmentCompose : Fragment() {
                             adjustPageBy(1, viewModel.homeUiState.value.homePagesNum)
                             return true
                         }
-                        KeyMapperHelper.HomeKeyAction.OpenQuickMenu -> {
-                            showQuickMenuWithAuth()
-                            return true
-                        }
                         is KeyMapperHelper.HomeKeyAction.RunSlot -> {
-                            GestureHelper.executeAction(
-                                requireContext(),
-                                this@HomeFragmentCompose,
-                                viewModel,
-                                prefs.getKeyAction(mapped.slot),
-                                prefs.getKeyApp(mapped.slot)
-                            )
+                            val slotAction = prefs.getKeyAction(mapped.slot)
+                            // The quick menu needs the fragment's auth flow, so it cannot go
+                            // through the shared executeAction.
+                            if (slotAction == Action.OpenQuickMenu) {
+                                showQuickMenuWithAuth()
+                            } else {
+                                GestureHelper.executeAction(
+                                    requireContext(),
+                                    this@HomeFragmentCompose,
+                                    viewModel,
+                                    slotAction,
+                                    prefs.getKeyApp(mapped.slot)
+                                )
+                            }
                             return true
                         }
                     }

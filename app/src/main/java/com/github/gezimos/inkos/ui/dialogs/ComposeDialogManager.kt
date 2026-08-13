@@ -200,6 +200,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
+    fun showNumberKeysHelpSheet() {
+        sheetHost.show {
+            NumberKeysHelpSheet(onDismiss = sheetHost::dismiss)
+        }
+    }
+
     fun showPrivacyPolicySheet() {
         sheetHost.show {
             PrivacyPolicySheet(onDismiss = sheetHost::dismiss)

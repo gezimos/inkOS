@@ -181,13 +181,13 @@ object GestureHelper {
             Action.PreviousPage -> {
                 viewModel?.previousPage()
             }
+            Action.OpenQuickMenu -> {
+                // Needs the home fragment's auth flow, so HomeFragment handles this one directly.
+            }
             Action.OpenCall -> {
                 try {
                     fragment?.findNavController()?.navigate(R.id.callFragment)
                 } catch (_: Exception) {}
-            }
-            Action.NavigateUp, Action.NavigateDown -> {
-                // Handled by the key layer, which owns the list selection state.
             }
         }
     }

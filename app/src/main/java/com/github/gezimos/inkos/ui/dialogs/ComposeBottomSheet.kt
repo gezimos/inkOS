@@ -2113,6 +2113,33 @@ fun GestureVsPageConflictSheet(onDismiss: () -> Unit) {
 }
 
 @Composable
+fun NumberKeysHelpSheet(onDismiss: () -> Unit) {
+    SheetTitle(stringResource(R.string.keys_help_title))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.keys_help_hold),
+            style = SettingsTheme.typography.item,
+            color = Theme.colors.text
+        )
+        Text(
+            text = stringResource(R.string.keys_help_tap),
+            style = SettingsTheme.typography.item,
+            color = Theme.colors.text
+        )
+        Text(
+            text = stringResource(R.string.keys_help_defaults),
+            style = SettingsTheme.typography.item,
+            color = Theme.colors.text
+        )
+    }
+}
+
+@Composable
 fun ErrorSheet(title: String, message: String, onDismiss: () -> Unit) {
     SheetTitle(title)
     Text(text = message, style = SettingsTheme.typography.item, color = Theme.colors.text, modifier = Modifier.padding(vertical = 8.dp))

@@ -133,8 +133,14 @@ class CallFragment : Fragment() {
                     }
                 }
 
-                val matches = remember(state.searchQuery.text, allContacts, homeUi.callContactMatchMode) {
-                    matchContacts(allContacts, state.searchQuery.text, homeUi.callContactMatchMode)
+                val matches = remember(state.searchQuery.text, allContacts) {
+                    matchContacts(allContacts, state.searchQuery.text)
+                }
+                // AppsDrawerLayout lays its list out with SpaceBetween, so a short list has to be
+                // padded to a full page or the few real rows get flung to the screen corners.
+                val paddedMatches = remember(matches, state.appsPerPage) {
+                    val slots = state.appsPerPage.coerceAtLeast(matches.size)
+                    List(slots) { i -> matches.getOrNull(i) }
                 }
                 // Typing changes the list under the selection, so drop back to the number.
                 LaunchedEffect(state.searchQuery.text) { state.selectedItemIndex = -1 }
@@ -222,7 +228,7 @@ class CallFragment : Fragment() {
                                 state = state,
                                 uiState = drawerUi,
                                 displayApps = matches,
-                                paddedDisplayApps = matches,
+                                paddedDisplayApps = paddedMatches,
                                 isCalculated = true,
                                 searchFocusRequester = searchFocusRequester,
                                 onAppClick = { openContact(it) },
@@ -288,14 +294,14 @@ class CallFragment : Fragment() {
             customLabel = "",
             shortcutId = null
         ),
-        normalizedName = SearchHelper.normalizeString(contact.name),
+        normalizedName = T9Helper.normalizeName(contact.name),
         number = contact.phoneNumber.orEmpty()
     )
 
+    // Number and T9 name matching both always apply; the best of the two wins.
     private fun matchContacts(
         contacts: List<ContactRecord>,
-        query: String,
-        matchMode: Int
+        query: String
     ): List<AppListItem> {
         val digits = query.filter { it.isDigit() }
         if (digits.isEmpty()) return emptyList()
@@ -306,10 +312,8 @@ class CallFragment : Fragment() {
             if (T9Helper.matchesNumber(c.number, digits)) {
                 score = if (T9Helper.stripNumber(c.number).startsWith(digits)) 100 else 80
             }
-            if (matchMode == 1) {
-                val t9 = T9Helper.score(c.normalizedName, digits, 95)
-                if (t9 > score) score = t9
-            }
+            val t9 = T9Helper.score(c.normalizedName, digits, 95)
+            if (t9 > score) score = t9
             if (score > 0) scored.add(c to score)
         }
         scored.sortWith(

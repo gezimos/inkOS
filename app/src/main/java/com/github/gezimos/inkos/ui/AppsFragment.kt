@@ -481,8 +481,9 @@ class AppsFragment : Fragment() {
                                 val ctx = requireContext()
                                 val scored = ArrayList<Pair<AppListItem, Int>>()
 
-                                val t9Active = appsDrawer.t9SearchActive &&
-                                    com.github.gezimos.inkos.helper.T9Helper.isT9Query(normalizedQuery)
+                                // A digits-only query means the keypad sent numbers rather than
+                                // letters, so score it as T9. No toggle: it only ever adds matches.
+                                val t9Active = com.github.gezimos.inkos.helper.T9Helper.isT9Query(normalizedQuery)
 
                                 fun scoreApp(app: AppListItem): Int {
                                     val aliasScore = SearchHelper.scorePreNormalized(app.normalizedLabel, normalizedQuery, 100, app.label)
@@ -700,15 +701,18 @@ class AppsFragment : Fragment() {
                 LaunchedEffect(appsDrawer.appDrawerAutoShowKeyboard, appsDrawer.appDrawerSearchEnabled, state.searchEnabled) {
                     try {
                         if ((appsDrawer.appDrawerAutoShowKeyboard || searchMode >= 0) && state.searchEnabled) {
-                            // the window where space-as-home-button can fire.
+                            // Keep trying rather than firing once. A single attempt loses the race
+                            // when the field is not composed yet on a slow device, and a soft
+                            // keyboard asked for while a hardware key is still held (opening this
+                            // screen from a long-pressed key) is ignored outright. Stops as soon as
+                            // the field reports focus, so the touch path is unaffected.
                             delay(if (searchMode >= 0) 10L else 50L)
-                            try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
-                            try {
-                                try {
-                                    keyboardController?.show()
-                                } catch (_: Exception) {}
-
-                            } catch (_: Exception) {}
+                            repeat(20) {
+                                if (state.searchFocused) return@LaunchedEffect
+                                try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
+                                try { keyboardController?.show() } catch (_: Exception) {}
+                                delay(50)
+                            }
                         }
                     } catch (_: Exception) {}
                 }
@@ -1046,14 +1050,12 @@ class AppsFragment : Fragment() {
                                                         state.searchQuery = SearchHelper.appendCharToSearch(state.searchQuery, char)
                                                         return@onPreviewKeyEvent true
                                                     }
-                                                    // T9 search needs the number keys to reach the
-                                                    // search field once the drawer is open.
-                                                    if (appsDrawer.t9SearchActive) {
-                                                        val digit = SearchHelper.keyToDigit(keyEvent.key)
-                                                        if (digit != null) {
-                                                            state.searchQuery = SearchHelper.appendCharToSearch(state.searchQuery, digit)
-                                                            return@onPreviewKeyEvent true
-                                                        }
+                                                    // Number keys must reach the search field too,
+                                                    // otherwise a keypad can only start a search.
+                                                    val digit = SearchHelper.keyToDigit(keyEvent.key)
+                                                    if (digit != null) {
+                                                        state.searchQuery = SearchHelper.appendCharToSearch(state.searchQuery, digit)
+                                                        return@onPreviewKeyEvent true
                                                     }
                                                 }
                                             }

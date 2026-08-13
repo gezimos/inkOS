@@ -270,12 +270,10 @@ object Constants {
         const val POUND = "POUND"
         const val DPAD_LEFT = "DPAD_LEFT"
         const val DPAD_RIGHT = "DPAD_RIGHT"
-        const val DPAD_UP = "DPAD_UP"
-        const val DPAD_DOWN = "DPAD_DOWN"
 
         val DIGITS: List<String> = (0..9).map { it.toString() }
         val NUMBER_KEYS: List<String> = DIGITS + listOf(STAR, POUND)
-        val DPAD_KEYS: List<String> = listOf(DPAD_LEFT, DPAD_RIGHT, DPAD_UP, DPAD_DOWN)
+        val DPAD_KEYS: List<String> = listOf(DPAD_LEFT, DPAD_RIGHT)
 
         fun label(slot: String): String = when (slot) {
             STAR -> "*"
@@ -307,19 +305,15 @@ object Constants {
     NextPage,
     PreviousPage,
     OpenCall,
-    NavigateUp,
-    NavigateDown;
+    OpenQuickMenu;
 
         companion object {
             /** inkOS-related actions for gesture picker Tab 2 */
             val INKOS_ACTIONS = listOf(
                 OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen,
                 OpenSimpleTray, OpenHub, OpenSettings, Search, EinkRefresh, Brightness,
-                PreviousPage, NextPage, OpenCall
+                PreviousPage, NextPage, OpenCall, OpenQuickMenu
             )
-
-            /** List navigation, only offered on the D-pad & Keypad page */
-            val NAVIGATION_ACTIONS = listOf(NavigateUp, NavigateDown)
             /** System actions for gesture picker Tab 3 */
             val SYSTEM_ACTIONS = listOf(
                 LockScreen, ShowRecents, OpenQuickSettings, OpenPowerDialog,
@@ -350,8 +344,7 @@ object Constants {
                 NextPage -> context.getString(R.string.next_page)
                 PreviousPage -> context.getString(R.string.previous_page)
                 OpenCall -> context.getString(R.string.call_screen_title)
-                NavigateUp -> context.getString(R.string.navigate_up)
-                NavigateDown -> context.getString(R.string.navigate_down)
+                OpenQuickMenu -> context.getString(R.string.action_quick_menu)
                 Disabled -> context.getString(R.string.disabled)
             }
         }
@@ -380,8 +373,7 @@ object Constants {
                 NextPage -> stringResource(R.string.next_page)
                 PreviousPage -> stringResource(R.string.previous_page)
                 OpenCall -> stringResource(R.string.call_screen_title)
-                NavigateUp -> stringResource(R.string.navigate_up)
-                NavigateDown -> stringResource(R.string.navigate_down)
+                OpenQuickMenu -> stringResource(R.string.action_quick_menu)
                 Disabled -> stringResource(R.string.disabled)
             }
         }

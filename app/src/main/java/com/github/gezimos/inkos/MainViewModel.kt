@@ -173,8 +173,6 @@ data class HomeUiState(
     // Bumped whenever an app is assigned to a gesture or key slot. The settings pages read those
     // app labels straight from prefs, so without this the state would dedupe and never recompose.
     val gestureAppsRevision: Int = 0,
-    val numberKeysMode: Int = 0,
-    val callContactMatchMode: Int = 1,
 
     // Drawer Settings
     val appDrawerSize: Int = Constants.DEFAULT_APP_DRAWER_SIZE,
@@ -260,7 +258,6 @@ data class AppsDrawerUiState(
     val appDrawerSearchMusicEnabled: Boolean = false,
     val appDrawerSearchFilesEnabled: Boolean = false,
     val appDrawerSearchHiddenAppsEnabled: Boolean = false,
-    val t9SearchActive: Boolean = false,
     val extendHomeAppsArea: Boolean = false,
     val textIslandsShape: Int = 0,
     val highlightStyle: Int = 0,
@@ -538,8 +535,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         quoteAction = prefs.quoteAction,
         // D-pad & Keypad Settings
         keyActions = readKeyActions(prefs),
-        numberKeysMode = prefs.numberKeysMode,
-        callContactMatchMode = prefs.callContactMatchMode,
         // Events widget
         eventsList = emptyList(),
         eventsIndex = 0,
@@ -868,7 +863,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appDrawerSearchMusicEnabled = prefs.appDrawerSearchMusicEnabled,
         appDrawerSearchFilesEnabled = prefs.appDrawerSearchFilesEnabled,
         appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled,
-        t9SearchActive = prefs.numberKeysMode == 1,
         extendHomeAppsArea = prefs.extendHomeAppsArea,
         textIslandsShape = prefs.textIslandsShape,
         highlightStyle = prefs.highlightStyle,
@@ -2371,17 +2365,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 gestureAppsRevision = _homeUiState.value.gestureAppsRevision + 1
             )
         } catch (_: Exception) {}
-    }
-
-    fun setNumberKeysMode(mode: Int) {
-        prefs.numberKeysMode = mode
-        _homeUiState.value = _homeUiState.value.copy(numberKeysMode = mode)
-        _appsDrawerUiState.value = _appsDrawerUiState.value.copy(t9SearchActive = mode == 1)
-    }
-
-    fun setCallContactMatchMode(mode: Int) {
-        prefs.callContactMatchMode = mode
-        _homeUiState.value = _homeUiState.value.copy(callContactMatchMode = mode)
     }
 
     fun setDoubleTapAction(action: Constants.Action) {

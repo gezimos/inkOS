@@ -19,17 +19,26 @@ object T9Helper {
     fun isT9Query(query: String): Boolean =
         query.isNotEmpty() && query.all { it.isDigit() }
 
-    // Expects an already normalized (lowercase, accent-stripped) label.
-    fun toDigits(normalizedLabel: String): String {
-        val sb = StringBuilder(normalizedLabel.length)
-        for (c in normalizedLabel) {
+    // Case-insensitive on purpose: SearchHelper.normalizeString returns UPPERCASE, so a
+    // lowercase-keyed lookup would miss every letter and produce an empty digit string.
+    fun toDigits(label: String): String {
+        val sb = StringBuilder(label.length)
+        for (c in label) {
             when {
                 c.isDigit() -> sb.append(c)
-                else -> LETTER_TO_DIGIT[c]?.let { sb.append(it) }
+                c.isWhitespace() -> sb.append('0')
+                else -> LETTER_TO_DIGIT[c.lowercaseChar()]?.let { sb.append(it) }
             }
         }
         return sb.toString()
     }
+
+    // normalizeString also strips spaces, which would collapse "Margarita Osmani" into one word and
+    // make surname matching impossible. Normalize per word and keep the boundaries.
+    fun normalizeName(rawName: String): String =
+        rawName.trim().split(Regex("\\s+"))
+            .filter { it.isNotEmpty() }
+            .joinToString(" ") { SearchHelper.normalizeString(it) }
 
     // Mirrors SearchHelper.scorePreNormalized: full prefix beats word start beats contains.
     fun score(normalizedLabel: String, digits: String, topScore: Int): Int {
@@ -52,17 +61,28 @@ object T9Helper {
             wordStart = candidate
         }
 
-        if (labelDigits.contains(digits)) return topScore - 25
         return 0
     }
 
     // Digits only, for comparing a typed number against a stored phone number.
     fun stripNumber(raw: String): String = raw.filter { it.isDigit() }
 
+    // Prefix only. Matching anywhere inside the number means two digits pull in half the
+    // phonebook, and the minimum length keeps very short queries from doing the same.
+    const val MIN_NUMBER_MATCH = 3
+
     fun matchesNumber(phoneNumber: String?, digits: String): Boolean {
-        if (phoneNumber.isNullOrEmpty() || digits.isEmpty()) return false
+        if (phoneNumber.isNullOrEmpty() || digits.length < MIN_NUMBER_MATCH) return false
         val stripped = stripNumber(phoneNumber)
         if (stripped.isEmpty()) return false
-        return stripped.startsWith(digits) || stripped.contains(digits)
+        if (stripped.startsWith(digits)) return true
+        // Stored international, dialled local: let 44... match +38344...
+        val international = phoneNumber.trimStart().startsWith("+") || stripped.startsWith("00")
+        if (international) {
+            for (skip in 1..4) {
+                if (stripped.length > skip && stripped.startsWith(digits, skip)) return true
+            }
+        }
+        return false
     }
 }

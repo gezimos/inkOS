@@ -23,6 +23,7 @@ class Migration(val context: Context) {
         }
         prefs.migrateGestureSplitIfNeeded()
         prefs.migrateKeypadBindingsIfNeeded()
+        prefs.migrateDefaultKeysIfNeeded()
         try {
             val stored = prefs.brightnessLevel
             if (stored == 20) {

@@ -52,10 +52,9 @@ private const val GESTURE_SPLIT_MIGRATED = "GESTURE_SPLIT_MIGRATED"
 private const val GESTURE_SPLIT_NOTICE = "GESTURE_SPLIT_NOTICE"
 private const val KEY_ACTION_PREFIX = "KEY_ACTION_"
 private const val KEY_APP_PREFIX = "KEY_"
-private const val NUMBER_KEYS_MODE = "NUMBER_KEYS_MODE"
-private const val CALL_CONTACT_MATCH_MODE = "CALL_CONTACT_MATCH_MODE"
 private const val KEYPAD_MIGRATED = "KEYPAD_MIGRATED_3"
 private const val KEYPAD_NOTICE = "KEYPAD_NOTICE"
+private const val DEFAULT_KEYS_MIGRATED = "DEFAULT_KEYS_MIGRATED_2"
 private const val SHORT_SWIPE_THRESHOLD_RATIO = "SHORT_SWIPE_THRESHOLD_RATIO"
 private const val LONG_SWIPE_THRESHOLD_RATIO = "LONG_SWIPE_THRESHOLD_RATIO"
 private const val DOUBLE_TAP_ACTION = "DOUBLE_TAP_ACTION"
@@ -1324,16 +1323,6 @@ class Prefs(val context: Context) {
 
     fun setKeyApp(slot: String, app: AppListItem) = storeApp(KEY_APP_PREFIX + slot, app)
 
-    // 0 = keys run their assigned action, 1 = T9 app drawer search, 2 = phone number entry
-    var numberKeysMode: Int
-        get() = prefs.getInt(NUMBER_KEYS_MODE, 0)
-        set(value) = prefs.edit { putInt(NUMBER_KEYS_MODE, value) }
-
-    // 0 = match contacts by number only, 1 = also match names by T9
-    var callContactMatchMode: Int
-        get() = prefs.getInt(CALL_CONTACT_MATCH_MODE, 1)
-        set(value) = prefs.edit { putInt(CALL_CONTACT_MATCH_MODE, value) }
-
     var keypadMigrated: Boolean
         get() = prefs.getBoolean(KEYPAD_MIGRATED, false)
         set(value) = prefs.edit { putBoolean(KEYPAD_MIGRATED, value) }
@@ -1413,11 +1402,27 @@ class Prefs(val context: Context) {
         copy(Constants.KeySlot.DPAD_LEFT, longSwipeRightAction, appLongSwipeRight, null)
         copy(Constants.KeySlot.DPAD_RIGHT, longSwipeLeftAction, appLongSwipeLeft, null)
 
-        setKeyAction(Constants.KeySlot.DPAD_UP, Constants.Action.NavigateUp)
-        setKeyAction(Constants.KeySlot.DPAD_DOWN, Constants.Action.NavigateDown)
-
         if (hadSettings) keypadNoticePending = true
         keypadMigrated = true
+    }
+
+    // Holding 9 used to be hardwired to the quick menu. Now that every key runs its action on a
+    // long press, 9 just carries that action like any other and stays rebindable. 0 gets Search,
+    // which is how you search now that the number keys type a phone number instead.
+    fun migrateDefaultKeysIfNeeded() {
+        if (prefs.getBoolean(DEFAULT_KEYS_MIGRATED, false)) return
+        if (getKeyAction("9") == Constants.Action.Disabled) {
+            setKeyAction("9", Constants.Action.OpenQuickMenu)
+        }
+        // Search moved off 0 onto 1. Move it rather than leaving it on both keys, but only if 0
+        // still holds the old default, so a deliberate choice is never overwritten.
+        if (getKeyAction("0") == Constants.Action.Search) {
+            setKeyAction("0", Constants.Action.Disabled)
+        }
+        if (getKeyAction("1") == Constants.Action.Disabled) {
+            setKeyAction("1", Constants.Action.Search)
+        }
+        prefs.edit { putBoolean(DEFAULT_KEYS_MIGRATED, true) }
     }
 
     var shortSwipeThresholdRatio: Float

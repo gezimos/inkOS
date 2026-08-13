@@ -315,7 +315,8 @@ swipe down opens the Simple Tray.
 - Toggle Work Profile (if available)
 - Next Page / Previous Page (swipe gestures and key slots only)
 - Call Screen
-- Navigate Up / Navigate Down (D-pad slots only)
+- Quick Menu
+- Search
 - Disabled
 
 ### Swipe Threshold Ratios
@@ -333,23 +334,24 @@ Enables edge swipe back gesture functionality.
 
 ## ⌨️ D-pad & Keypad
 
-Every number key and D-pad direction has its own action slot, independent of the touch gestures.
-Each slot takes the same actions as a swipe gesture, chosen from the same three-tab picker
+Number keys do two separate things, so you never have to choose between shortcuts and dialling:
+
+- **Hold** a number key to run the action assigned to it.
+- **Tap** a number key to start typing a phone number.
+
+Each key takes the same actions as a swipe gesture, from the same three-tab picker
 (Open App / inkOS / System).
 
 ### Number Keys
 
-**Number keys: Actions or Numbers**
-- **Actions** (default): each key runs the action assigned to it below.
-- **Numbers**: the number keys type a phone number on the home screen and open the Call screen. The
-  assignment rows are greyed out while this is on.
+**Hold 0-9, \* and #**
+Assign any action to any key. A key with nothing assigned does nothing when held.
 
-**Keys 0-9, \* and #**
-Assign any action to any key. On upgrade the existing behaviour is carried over, so key 2 keeps the
-double tap action, 6 the clock action, 7 the date action and 8 the quote action. Keys 0, 4, 5, \*
-and # start out unassigned.
+By default **hold 1** opens Search and **hold 9** opens the Quick Menu. Both are ordinary actions,
+so you can move them to any key. On upgrade the existing behaviour is carried over, so key 2 keeps
+the double tap action, 6 the clock action, 7 the date action and 8 the quote action.
 
-Holding **9** always opens the Quick Menu, whatever key 9 is assigned to.
+Because a tap and a hold have to be told apart, the tap action fires when you release the key.
 
 ### D-pad
 
@@ -357,28 +359,38 @@ Holding **9** always opens the Quick Menu, whatever key 9 is assigned to.
 Assign any action. On upgrade these keep what they did before: D-pad left runs the long swipe
 **right** action, and D-pad right runs the long swipe **left** action, matching page-turn direction.
 
-**D-pad Up / Down**
-Default to **Navigate Up** and **Navigate Down**, which move the selection through the clock, date,
-home apps and bottom widgets. Assign anything else and that key stops navigating the list.
+**D-pad Up / Down** are navigation only and cannot be assigned. They move the selection through the
+clock, date, home apps and bottom widgets. They no longer fall back to a swipe action at the top or
+bottom of the list; assign that action to a number key or D-pad left/right instead.
 
-Up and down no longer fall back to a swipe action when you reach the top or bottom of the list. If
-you relied on that, assign the action to the D-pad Up or D-pad Down slot directly.
-
-While a bottom widget is focused (Shortcuts, Media or Events), left and right still move within the
+While a bottom widget is focused (Shortcuts, Media or Events), left and right move within the
 widget rather than running the assigned action.
+
+**VolumeKey Navigation**
+Use the volume keys to turn home pages.
 
 ### Call Screen
 
-Type a number and inkOS hands it to your system dialer. inkOS never places the call itself and asks
-for no calling permission; it only opens the dialer with the number filled in.
+Tapping a number key opens this screen with what you typed. inkOS hands the number to your system
+dialer; it never places the call itself and asks for no calling permission.
 
-Contacts matching what you type are listed below the field, and a "Call \<number\>" row is always
-offered so an unknown number can still be dialled. Reachable by typing a digit on the home screen in
-Numbers mode, or by assigning **Call Screen** to any key or gesture.
+Matching contacts are listed by name as you type. Matching is by phone number **and** by keypad
+letters at the same time, so 5646 finds John, and 6994 finds a number starting with those digits.
+Number matching starts once you have typed three digits and matches from the start of the number,
+so a partial dial does not pull in half the phonebook.
 
-**Contact matching**
-- **Number**: match contacts whose phone number matches the digits.
-- **Number + T9** (default): also match names typed on the keypad, so 5646 finds John.
+If nothing matches, the list stays empty and the call button dials exactly what you typed.
+
+Also reachable by assigning **Call Screen** to any key or gesture.
+
+### Supported devices
+
+The D-pad tooltip and keypad behaviour are enabled whenever Android reports a D-pad
+(`Configuration.NAVIGATION_DPAD`), which covers most keypad phones automatically. A name list
+covers devices that misreport their hardware: Mudita Kompakt, Duoqin/Qin, CAT S22 Flip, Doov, TCL
+Flip, Dumber, Sonim, Kyocera, AGM, Punkt, Energizer, Schok, RugGear, Sunbeam, Maxcom, Ulefone
+Armor Mini, TTfone, Ruio, Sharp Keitai, and Korean folder phones (Alt, Mive, Style Folder, Samsung
+Galaxy Folder, LG Folder).
 
 ---
 
@@ -538,10 +550,8 @@ Automatically launches the first search result when typing in the app drawer sea
 **Search Hidden Apps**
 Include hidden apps in search results.
 
-**T9 Search**
-Match results by number keys as well as letters, so 5646 finds John. While this is on, the number
-keys type into the drawer's search field. This applies inside the app drawer; on the home screen the
-number keys still follow the Number keys setting under D-pad & Keypad.
+**T9 matching** is always on in search: a digits-only query is also matched by keypad letters, so
+5646 finds John. The number keys type into the search field once the drawer is open.
 
 **Search Contacts**
 Include contacts in search results. Requires contacts permission. When multiple contact accounts exist, you can choose which accounts to include.

@@ -337,6 +337,23 @@ fun HomeUI(
                     alignment = Alignment.Center
                 )
             }
+
+            // Keypad devices have no way to discover that the number keys do anything, so tell
+            // them once. Android reports the D-pad itself on these phones.
+            if (tooltipStep == 0 && !prefs.keypadNoticePending &&
+                com.github.gezimos.inkos.helper.device.DeviceHelper.isDpadDevice(LocalContext.current)
+            ) {
+                OneTimeTooltip(
+                    key = "tooltip_dpad_keys",
+                    title = stringResource(R.string.dpad_keys_tip_title),
+                    lines = listOf(
+                        stringResource(R.string.dpad_keys_tip_body),
+                        stringResource(R.string.dpad_keys_tip_body2)
+                    ),
+                    icon = Icons.Rounded.Dialpad,
+                    alignment = Alignment.Center
+                )
+            }
         }
 
         val headerAlign = when (state.clockAlignment) {

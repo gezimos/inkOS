@@ -50,6 +50,9 @@ class MainActivity : AppCompatActivity() {
     var allowEdgeSwipeBack: Boolean = true
     private var backGesture: com.github.gezimos.inkos.helper.BackGesture? = null
 
+    // Set when a number key's long press fired, so its key-up does not also run the short press
+    private var digitLongPressKeyCode: Int? = null
+
     // --- Activity Result Launchers ---
 
     val defaultHomeLauncher: ActivityResultLauncher<Intent> =
@@ -277,6 +280,35 @@ class MainActivity : AppCompatActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (isOnboarding()) return super.dispatchKeyEvent(event)
 
+        // A number key's long press has already run its action. Keep swallowing that key until it
+        // is released, otherwise the auto-repeat lands in whatever screen the action just opened
+        // and types the digit over and over. Scoped to the one held keycode, so ordinary typing
+        // and key repeat on every other key are untouched.
+        // --- Number keys: hold is recognised on press, but acted on at release ---
+        val isDigitKey = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event) != null
+        if (isDigitKey) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                // repeatCount, not isLongPress: the latter is only set when something called
+                // startTracking() on the key, which is not guaranteed here.
+                if (event.repeatCount > 0 || event.isLongPress) {
+                    digitLongPressKeyCode = event.keyCode
+                    return true
+                }
+                // Fresh press: clear any flag left behind by a release we never saw.
+                if (digitLongPressKeyCode == event.keyCode) digitLongPressKeyCode = null
+            } else if (event.action == KeyEvent.ACTION_UP &&
+                digitLongPressKeyCode == event.keyCode
+            ) {
+                digitLongPressKeyCode = null
+                // Key is up now, so the action opens its screen with nothing held, exactly like a
+                // tap on the clock does.
+                try {
+                    fragmentKeyHandler?.handleKeyEvent(event.keyCode, event)
+                } catch (_: Exception) {}
+                return true
+            }
+        }
+
         // --- Fragment key handler ---
         val fragHandler = fragmentKeyHandler
         if (event.action == KeyEvent.ACTION_DOWN && fragHandler != null) {
@@ -335,35 +367,25 @@ class MainActivity : AppCompatActivity() {
         val superHandled = super.dispatchKeyEvent(event)
         if (superHandled) return true
 
-        // --- Forward unhandled number keys: 1 = T9 drawer search, 2 = call screen ---
+        // --- Number keys: a tap types a phone number, a hold already ran the assigned action ---
+        // Acting on key-up is what lets a tap be told apart from a hold. The long press has
+        // already been handled by fragmentKeyHandler on an earlier ACTION_DOWN.
         try {
-            val numberMode = prefs.numberKeysMode
-            if (event.action == KeyEvent.ACTION_DOWN && !suppressKeyForwarding && numberMode != 0) {
+            if (event.action == KeyEvent.ACTION_UP && !suppressKeyForwarding) {
                 val digit = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event)
                 if (digit != null) {
                     val onHome = ::navController.isInitialized &&
                             navController.currentDestination?.id == R.id.mainFragment
-                    if (numberMode == 1) {
-                        try { viewModel.emitTypedChar(digit) } catch (_: Exception) {}
-                        try {
-                            if (onHome) {
-                                navController.navigate(
-                                    R.id.action_mainFragment_to_appListFragment,
-                                    androidx.core.os.bundleOf("searchMode" to 0)
-                                )
-                            }
-                        } catch (_: Exception) {}
-                    } else {
-                        try { viewModel.emitTypedDigit(digit) } catch (_: Exception) {}
-                        try {
-                            if (onHome) {
-                                navController.navigate(
-                                    R.id.callFragment,
-                                    androidx.core.os.bundleOf("fromKeypad" to true)
-                                )
-                            }
-                        } catch (_: Exception) {}
-                    }
+                    // Only claim digits on home. Swallowing them elsewhere would queue them into
+                    // the replay buffer and pre-fill the next screen that opens with stale input.
+                    if (!onHome) return false
+                    try { viewModel.emitTypedDigit(digit) } catch (_: Exception) {}
+                    try {
+                        navController.navigate(
+                            R.id.callFragment,
+                            androidx.core.os.bundleOf("fromKeypad" to true)
+                        )
+                    } catch (_: Exception) {}
                     return true
                 }
             }
