@@ -13,7 +13,7 @@ v0.7
 - App drawer search now exits in one back press (clears query, hides keyboard, unfocuses); a second back closes the drawer
 - New D-pad & Keypad settings page: hold a number key to run an action, tap it to dial (existing setups migrated)
 - Quick Menu and Search are now assignable actions; hold 9 and hold 1 by default
-- D-pad left/right are assignable; up/down stay navigation only and no longer fire a swipe action at the list ends
+- D-pad left/right are assignable; up/down stay navigation only, still firing the opposite long swipe action past the list ends
 - New Call screen: type a number on home to look up contacts and hand off to the system dialer (inkOS never places the call)
 - App drawer search now matches by keypad letters when you type digits
 - Enabling Search Files now opens the folder picker sheet instead of the bare system picker

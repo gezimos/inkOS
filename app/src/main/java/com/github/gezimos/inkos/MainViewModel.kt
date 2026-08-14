@@ -1238,6 +1238,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _typedDigitEvents = MutableSharedFlow<Char>(replay = 4, extraBufferCapacity = 32)
     val typedDigitEvents = _typedDigitEvents.asSharedFlow()
 
+    // No replay: a stale poke would raise the keyboard on a later drawer open
+    private val _keyboardPokeEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+    val keyboardPokeEvents = _keyboardPokeEvents.asSharedFlow()
+
+    fun emitKeyboardPoke() {
+        viewModelScope.launch { try { _keyboardPokeEvents.emit(Unit) } catch (e: Exception) { android.util.Log.w("MainViewModel", "emitKeyboardPoke failed", e) } }
+    }
+
     fun emitTypedDigit(ch: Char) {
         viewModelScope.launch { try { _typedDigitEvents.emit(ch) } catch (e: Exception) { android.util.Log.w("MainViewModel", "emitTypedDigit failed", e) } }
     }

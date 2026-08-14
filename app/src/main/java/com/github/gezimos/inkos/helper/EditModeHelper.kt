@@ -407,10 +407,23 @@ object EditModeHelper {
                             )
                         }
 
-                        SettingRow(label = stringResource(R.string.gestures_settings_title), value = "") {
+                        SettingRow(label = stringResource(R.string.edit_all_gestures), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(R.id.settingsFragment)
+                                fragment.findNavController().navigate(
+                                    R.id.settingsFragment,
+                                    bundleOf("initialRoute" to "Gestures")
+                                )
+                            } catch (_: Exception) {}
+                        }
+
+                        SettingRow(label = stringResource(R.string.dpad_keypad_settings_title), value = "") {
+                            currentSheet?.dismiss()
+                            try {
+                                fragment.findNavController().navigate(
+                                    R.id.settingsFragment,
+                                    bundleOf("initialRoute" to "DpadKeypad")
+                                )
                             } catch (_: Exception) {}
                         }
                     }
@@ -555,10 +568,23 @@ object EditModeHelper {
                             )
                         }
 
-                        SettingRow(label = stringResource(R.string.gestures_settings_title), value = "") {
+                        SettingRow(label = stringResource(R.string.edit_all_gestures), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(R.id.settingsFragment)
+                                fragment.findNavController().navigate(
+                                    R.id.settingsFragment,
+                                    bundleOf("initialRoute" to "Gestures")
+                                )
+                            } catch (_: Exception) {}
+                        }
+
+                        SettingRow(label = stringResource(R.string.dpad_keypad_settings_title), value = "") {
+                            currentSheet?.dismiss()
+                            try {
+                                fragment.findNavController().navigate(
+                                    R.id.settingsFragment,
+                                    bundleOf("initialRoute" to "DpadKeypad")
+                                )
                             } catch (_: Exception) {}
                         }
                     }
@@ -959,9 +985,14 @@ object EditModeHelper {
                             }
                             else -> {}
                         }
-                        SettingRow(label = stringResource(R.string.gestures_settings_title), value = "") {
+                        SettingRow(label = stringResource(R.string.edit_all_gestures), value = "") {
                             currentSheet?.dismiss()
-                            try { fragment.findNavController().navigate(R.id.settingsFragment) } catch (_: Exception) {}
+                            try { fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Gestures")) } catch (_: Exception) {}
+                        }
+
+                        SettingRow(label = stringResource(R.string.dpad_keypad_settings_title), value = "") {
+                            currentSheet?.dismiss()
+                            try { fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "DpadKeypad")) } catch (_: Exception) {}
                         }
                     }
                 }
@@ -1219,10 +1250,23 @@ object EditModeHelper {
                             )
                         }
 
-                        SettingRow(label = stringResource(R.string.gestures_settings_title), value = "") {
+                        SettingRow(label = stringResource(R.string.edit_all_gestures), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(R.id.settingsFragment)
+                                fragment.findNavController().navigate(
+                                    R.id.settingsFragment,
+                                    bundleOf("initialRoute" to "Gestures")
+                                )
+                            } catch (_: Exception) {}
+                        }
+
+                        SettingRow(label = stringResource(R.string.dpad_keypad_settings_title), value = "") {
+                            currentSheet?.dismiss()
+                            try {
+                                fragment.findNavController().navigate(
+                                    R.id.settingsFragment,
+                                    bundleOf("initialRoute" to "DpadKeypad")
+                                )
                             } catch (_: Exception) {}
                         }
                     }

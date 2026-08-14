@@ -322,6 +322,7 @@
     <string name="use_volume_keys_for_pages">VolumeKey Navigation</string>
 
     <!-- D-pad &amp; Keypad -->
+    <string name="edit_all_gestures">Edit All Gestures</string>
     <string name="dpad_keypad_settings_title">D-pad &amp; Keypad</string>
     <string name="desc_dpad_keypad_settings">Assign actions to number and D-pad keys</string>
     <string name="number_keys_section">Number Keys</string>

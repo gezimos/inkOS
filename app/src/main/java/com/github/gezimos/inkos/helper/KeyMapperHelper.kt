@@ -30,17 +30,6 @@ object KeyMapperHelper {
                 keyCode == KeyEvent.KEYCODE_NUMPAD_MULTIPLY
 
     fun mapHomeKey(prefs: Prefs, keyCode: Int, event: KeyEvent): HomeKeyAction {
-        // A number key's action runs on RELEASE, once the hold has been recognised. Running it
-        // mid-hold means the screen it opens comes up with a key still physically down, and a soft
-        // keyboard requested in that state is ignored. Releasing first makes it behave exactly
-        // like a tap on the clock.
-        if (event.action == KeyEvent.ACTION_UP) {
-            val slot = slotForKeyCode(keyCode) ?: return HomeKeyAction.None
-            return when (prefs.getKeyAction(slot)) {
-                Action.Disabled -> HomeKeyAction.None
-                else -> HomeKeyAction.RunSlot(slot)
-            }
-        }
         if (event.action != KeyEvent.ACTION_DOWN) return HomeKeyAction.None
 
         when (keyCode) {
@@ -52,12 +41,10 @@ object KeyMapperHelper {
 
         val slot = slotForKeyCode(keyCode) ?: return HomeKeyAction.None
 
-        // A number key runs its action on a LONG press only. A short press types a phone number
-        // and is handled on key-up in MainActivity, so a hold and a tap can be told apart.
-        // Returning None here also leaves the key tracked, which is what makes the system report
-        // isLongPress at all.
-        // Number keys never act on press; both the hold action and the tap are resolved on release.
-        if (isNumberKey(keyCode)) return HomeKeyAction.None
+        // Number keys act on a hold, mid-press. A tap types a phone number, handled in MainActivity
+        if (isNumberKey(keyCode) && !event.isLongPress && event.repeatCount == 0) {
+            return HomeKeyAction.None
+        }
 
         // Unbound keys do nothing. Assign Search to a key to open the drawer search from it.
         return when (prefs.getKeyAction(slot)) {

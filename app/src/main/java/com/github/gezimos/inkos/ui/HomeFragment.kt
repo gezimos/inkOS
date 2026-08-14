@@ -435,7 +435,18 @@ class HomeFragmentCompose : Fragment() {
                                         }
                                         handleMediaAction(action)
                                     },
-                                    onQuoteClick = { handleBottomWidgetClick() }
+                                    onQuoteClick = { handleBottomWidgetClick() },
+                                    // Crossed on purpose, as in v0.6: up past the top swipes down
+                                    onPastTop = if (prefs.longSwipeDownAction != Action.Disabled) {
+                                        {
+                                            try { GestureHelper.handleSwipeDown(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
+                                        }
+                                    } else null,
+                                    onPastBottom = if (prefs.longSwipeUpAction != Action.Disabled) {
+                                        {
+                                            try { GestureHelper.handleSwipeUp(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
+                                        }
+                                    } else null
                                 )
 
                                 return@onPreviewKeyEvent handled

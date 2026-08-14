@@ -36,7 +36,10 @@ class AppsDrawerState(
     var azFilterSelectedIndex by mutableStateOf(0)
     var privateSpaceFilter by mutableStateOf(false)
     var searchFocused by mutableStateOf(false)
-    
+
+    // Real field focus, unlike searchFocused, which is D-pad row selection
+    var searchFieldHasFocus by mutableStateOf(false)
+
     val isHiddenAppsMode = flag == Constants.AppDrawerFlag.HiddenApps
     val isEditFavoritesMode = flag == Constants.AppDrawerFlag.EditFavorites
     val isEditHiddenMode = flag == Constants.AppDrawerFlag.EditHiddenApps

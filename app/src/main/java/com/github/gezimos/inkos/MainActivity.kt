@@ -51,7 +51,11 @@ class MainActivity : AppCompatActivity() {
     private var backGesture: com.github.gezimos.inkos.helper.BackGesture? = null
 
     // Set when a number key's long press fired, so its key-up does not also run the short press
+    @Volatile
     private var digitLongPressKeyCode: Int? = null
+
+    // Don't focus a text field while this is true: the IME would multi-tap the held key
+    val isNumberKeyHeld: Boolean get() = digitLongPressKeyCode != null
 
     // --- Activity Result Launchers ---
 
@@ -280,31 +284,32 @@ class MainActivity : AppCompatActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (isOnboarding()) return super.dispatchKeyEvent(event)
 
-        // A number key's long press has already run its action. Keep swallowing that key until it
-        // is released, otherwise the auto-repeat lands in whatever screen the action just opened
-        // and types the digit over and over. Scoped to the one held keycode, so ordinary typing
-        // and key repeat on every other key are untouched.
-        // --- Number keys: hold is recognised on press, but acted on at release ---
+        // --- Number keys on home: hold runs the assigned action, tap types a phone number ---
         val isDigitKey = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event) != null
         if (isDigitKey) {
             if (event.action == KeyEvent.ACTION_DOWN) {
-                // repeatCount, not isLongPress: the latter is only set when something called
-                // startTracking() on the key, which is not guaranteed here.
-                if (event.repeatCount > 0 || event.isLongPress) {
+                if (event.repeatCount == 0) {
+                    // Heal a flag left behind by a release that never arrived
+                    digitLongPressKeyCode = null
+                } else if (digitLongPressKeyCode == event.keyCode) {
+                    // Already acted; eat the auto-repeat so it can't type into the new screen
+                    return true
+                } else if (::navController.isInitialized &&
+                    navController.currentDestination?.id == R.id.mainFragment
+                ) {
+                    // Home only, so digits still auto-repeat in search and the Call screen
                     digitLongPressKeyCode = event.keyCode
+                    try {
+                        fragmentKeyHandler?.handleKeyEvent(event.keyCode, event)
+                    } catch (_: Exception) {}
                     return true
                 }
-                // Fresh press: clear any flag left behind by a release we never saw.
-                if (digitLongPressKeyCode == event.keyCode) digitLongPressKeyCode = null
             } else if (event.action == KeyEvent.ACTION_UP &&
                 digitLongPressKeyCode == event.keyCode
             ) {
+                // The hold already acted, so the release must not also type the digit
                 digitLongPressKeyCode = null
-                // Key is up now, so the action opens its screen with nothing held, exactly like a
-                // tap on the clock does.
-                try {
-                    fragmentKeyHandler?.handleKeyEvent(event.keyCode, event)
-                } catch (_: Exception) {}
+                try { viewModel.emitKeyboardPoke() } catch (_: Exception) {}
                 return true
             }
         }

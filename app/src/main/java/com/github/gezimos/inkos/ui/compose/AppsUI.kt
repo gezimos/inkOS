@@ -382,7 +382,8 @@ fun AppsDrawerLayout(
                                     onClearAzFilter = {
                                         state.azFilterLetter = null
                                         state.azFilterSelectedIndex = 0
-                                    }
+                                    },
+                                    onFocusChange = { state.searchFieldHasFocus = it }
                                 )
                             }
                         }
@@ -508,7 +509,8 @@ private fun SearchField(
     onSearchAction: (() -> Unit)? = null,
     isDpadFocused: Boolean = false,
     azFilterLetter: Char? = null,
-    onClearAzFilter: (() -> Unit)? = null
+    onClearAzFilter: (() -> Unit)? = null,
+    onFocusChange: ((Boolean) -> Unit)? = null
 ) {
     val screenScale = rememberScreenScale()
     var isFocused by remember { mutableStateOf(false) }
@@ -589,7 +591,10 @@ private fun SearchField(
                     interactionSource = remember { MutableInteractionSource() }
                 )
                 .focusRequester(focusRequester)
-                .onFocusChanged { isFocused = it.isFocused },
+                .onFocusChanged {
+                    isFocused = it.isFocused
+                    onFocusChange?.invoke(it.isFocused)
+                },
             textStyle = basicTextStyle,
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Theme.colors.text),
             decorationBox = { innerTextField ->
@@ -672,7 +677,11 @@ private fun SearchField(
                 }
             },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            // Ask the IME not to capitalize rather than rewriting what it sends back
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Search,
+                capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None
+            ),
             keyboardActions = KeyboardActions(
                 onSearch = { onSearchAction?.invoke() }
             )

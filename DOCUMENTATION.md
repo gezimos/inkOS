@@ -360,8 +360,9 @@ Assign any action. On upgrade these keep what they did before: D-pad left runs t
 **right** action, and D-pad right runs the long swipe **left** action, matching page-turn direction.
 
 **D-pad Up / Down** are navigation only and cannot be assigned. They move the selection through the
-clock, date, home apps and bottom widgets. They no longer fall back to a swipe action at the top or
-bottom of the list; assign that action to a number key or D-pad left/right instead.
+clock, date, home apps and bottom widgets. Pressing up above the clock runs the long swipe **down**
+action, and pressing down below the last bottom widget runs the long swipe **up** action, matching
+the direction each swipe travels.
 
 While a bottom widget is focused (Shortcuts, Media or Events), left and right move within the
 widget rather than running the assigned action.

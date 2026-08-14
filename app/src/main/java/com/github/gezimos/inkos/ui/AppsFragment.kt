@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -396,13 +397,14 @@ class AppsFragment : Fragment() {
                 var asyncSearchDone by remember { mutableStateOf(true) }
                 val settingsSearchResults by remember {
                     derivedStateOf {
-                        val q = state.searchQuery.text
+                        val q = state.searchQuery.text.lowercase()
                         if (q.isBlank() || !appsDrawer.appDrawerSearchSettingsEnabled) emptyList()
                         else com.github.gezimos.inkos.helper.SettingsSearchHelper.search(requireContext(), q)
                     }
                 }
                 LaunchedEffect(state.searchQuery.text) {
-                    val query = state.searchQuery.text
+                    // Music, files and their caches match literally, so normalize case here
+                    val query = state.searchQuery.text.lowercase()
                     val version = searchVersion
 
                     val wantMusic = query.isNotBlank() && appsDrawer.appDrawerSearchMusicEnabled
@@ -690,10 +692,14 @@ class AppsFragment : Fragment() {
                 val searchFocusRequester = remember { FocusRequester() }
                 val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
                 val keyPressTracker = remember { com.github.gezimos.inkos.ui.compose.KeyPressTracker() }
+                val imeVisible = WindowInsets.ime.getBottom(density) > 0
+                val imeUp = rememberUpdatedState(imeVisible)
 
                 LaunchedEffect(state.searchQuery.text) {
                     if (state.searchQuery.text.isNotBlank() && state.searchEnabled) {
                         delay(300)
+                        // Refocusing mid-word restarts input and drops a composing T9 character
+                        if (state.searchFieldHasFocus) return@LaunchedEffect
                         try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
                     }
                 }
@@ -701,22 +707,32 @@ class AppsFragment : Fragment() {
                 LaunchedEffect(appsDrawer.appDrawerAutoShowKeyboard, appsDrawer.appDrawerSearchEnabled, state.searchEnabled) {
                     try {
                         if ((appsDrawer.appDrawerAutoShowKeyboard || searchMode >= 0) && state.searchEnabled) {
-                            // Keep trying rather than firing once. A single attempt loses the race
-                            // when the field is not composed yet on a slow device, and a soft
-                            // keyboard asked for while a hardware key is still held (opening this
-                            // screen from a long-pressed key) is ignored outright. Stops as soon as
-                            // the field reports focus, so the touch path is unaffected.
+                            // Keep trying, but never while a number key is still held
+                            val act = activity as? com.github.gezimos.inkos.MainActivity
                             delay(if (searchMode >= 0) 10L else 50L)
-                            repeat(20) {
-                                if (state.searchFocused) return@LaunchedEffect
-                                try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
-                                try { keyboardController?.show() } catch (_: Exception) {}
-                                delay(50)
+                            repeat(40) {
+                                // Stop on real focus; retrying past it restarts input while typing
+                                if (state.searchFieldHasFocus || imeUp.value) return@LaunchedEffect
+                                if (act?.isNumberKeyHeld != true) {
+                                    try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
+                                    try { keyboardController?.show() } catch (_: Exception) {}
+                                }
+                                delay(75)
                             }
                         }
                     } catch (_: Exception) {}
                 }
-                
+
+                // MainActivity fires this when a held number key is released
+                LaunchedEffect(viewModel) {
+                    viewModel.keyboardPokeEvents.collect {
+                        if (!state.searchEnabled || state.searchFieldHasFocus) return@collect
+                        try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
+                        try { keyboardController?.show() } catch (_: Exception) {}
+                    }
+                }
+
+
                 LaunchedEffect(state.showRenameOverlay) {
                     keyPressTracker.reset()
                 }
@@ -729,13 +745,14 @@ class AppsFragment : Fragment() {
                     }
                 }
 
-                val imeVisible = WindowInsets.ime.getBottom(density) > 0
                 val imeWasVisible = remember { mutableStateOf(false) }
                 LaunchedEffect(imeVisible) {
                     if (imeVisible) {
                         imeWasVisible.value = true
                     } else if (imeWasVisible.value) {
                         imeWasVisible.value = false
+                        // Still focused means the IME stood aside for the keypad, not an exit
+                        if (state.searchFieldHasFocus) return@LaunchedEffect
                         if (state.searchEnabled && !state.showRenameOverlay) {
                             if (state.searchQuery.text.isNotEmpty()) {
                                 state.searchQuery = androidx.compose.ui.text.input.TextFieldValue("")
@@ -1034,7 +1051,8 @@ class AppsFragment : Fragment() {
                                         return@onPreviewKeyEvent true
                                     }
 
-                                    if (keyEvent.type == KeyEventType.KeyDown) {
+                                    // Only type by hand in D-pad mode; once focused the IME owns the text
+                                    if (keyEvent.type == KeyEventType.KeyDown && !state.searchFieldHasFocus) {
                                         when (keyEvent.key) {
                                             Key.Backspace, Key.Delete -> {
                                                 if (state.searchEnabled && state.searchQuery.text.isNotEmpty()) {
@@ -1195,13 +1213,9 @@ class AppsFragment : Fragment() {
                                     }
                                 },
                                 onSearchQueryChange = { newQuery ->
-                                    val lower = newQuery.text.lowercase()
-                                    val sel = newQuery.selection
-                                    val newSel = androidx.compose.ui.text.TextRange(
-                                        sel.min.coerceAtMost(lower.length),
-                                        sel.max.coerceAtMost(lower.length)
-                                    )
-                                    state.searchQuery = newQuery.copy(text = lower, selection = newSel)
+                                    // Verbatim: rewriting the IME's text resyncs it and kills T9
+                                    // multi-tap. Matching normalizes case instead.
+                                    state.searchQuery = newQuery
                                 },
                                 onSearchAction = {
                                     try {

@@ -121,9 +121,28 @@ class CallFragment : Fragment() {
 
                 LaunchedEffect(Unit) {
                     try {
-                        if (fromKeypad) listFocusRequester.requestFocus()
-                        else searchFocusRequester.requestFocus()
+                        if (fromKeypad) {
+                            listFocusRequester.requestFocus()
+                        } else {
+                            // Focusing hands a still-held key to the IME, so wait it out
+                            val act = activity as? com.github.gezimos.inkos.MainActivity
+                            var waited = 0
+                            while (act?.isNumberKeyHeld == true && waited < 40) {
+                                kotlinx.coroutines.delay(75)
+                                waited++
+                            }
+                            searchFocusRequester.requestFocus()
+                        }
                     } catch (_: Exception) {}
+                }
+
+                // MainActivity fires this when a held number key is released
+                LaunchedEffect(viewModel) {
+                    viewModel.keyboardPokeEvents.collect {
+                        if (fromKeypad || state.searchFieldHasFocus) return@collect
+                        try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
+                        try { keyboardController?.show() } catch (_: Exception) {}
+                    }
                 }
 
                 LaunchedEffect(viewModel) {
@@ -175,16 +194,28 @@ class CallFragment : Fragment() {
                                         return@onPreviewKeyEvent false
                                     }
                                     when (keyEvent.key) {
-                                        Key.Back, Key.Escape -> {
-                                            if (state.searchQuery.text.isNotEmpty()) {
-                                                state.searchQuery = TextFieldValue("")
+                                        Key.Back -> {
+                                            if (state.searchQuery.text.isEmpty()) {
+                                                try { keyboardController?.hide() } catch (_: Exception) {}
+                                                findNavController().popBackStack()
                                                 return@onPreviewKeyEvent true
                                             }
+                                            // Keypad dialer behaviour: tap deletes a digit, hold clears
+                                            state.searchQuery = if (keyEvent.nativeKeyEvent.repeatCount > 0) {
+                                                TextFieldValue("")
+                                            } else {
+                                                SearchHelper.backspaceSearch(state.searchQuery)
+                                            }
+                                            return@onPreviewKeyEvent true
+                                        }
+                                        Key.Escape -> {
                                             try { keyboardController?.hide() } catch (_: Exception) {}
                                             findNavController().popBackStack()
                                             return@onPreviewKeyEvent true
                                         }
                                         Key.Backspace, Key.Delete -> {
+                                            // While focused the IME deletes; doing it here too eats two
+                                            if (state.searchFieldHasFocus) return@onPreviewKeyEvent false
                                             if (state.searchQuery.text.isNotEmpty()) {
                                                 state.searchQuery =
                                                     SearchHelper.backspaceSearch(state.searchQuery)

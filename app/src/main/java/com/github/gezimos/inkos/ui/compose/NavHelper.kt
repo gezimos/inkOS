@@ -111,7 +111,10 @@ object NavHelper {
         onClockClick: (() -> Unit)? = null,
         onDateClick: (() -> Unit)? = null,
         onMediaAction: ((Int) -> Unit)? = null,
-        onQuoteClick: (() -> Unit)? = null
+        onQuoteClick: (() -> Unit)? = null,
+        // Up or down pressed past the ends of the list; the caller picks the action
+        onPastTop: (() -> Unit)? = null,
+        onPastBottom: (() -> Unit)? = null
     ): Boolean {
         val wasDpadMode = dpadMode.value
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
@@ -192,6 +195,8 @@ object NavHelper {
                                         selectedMediaButton?.value = 0
                                     } else if (showQuote) {
                                         focusZone.value = FocusZone.QUOTE
+                                    } else {
+                                        onPastBottom?.invoke()
                                     }
                                 }
                             }
@@ -200,10 +205,13 @@ object NavHelper {
                             // Buttons are navigated with left/right; down exits the widget
                             if (showQuote) {
                                 focusZone.value = FocusZone.QUOTE
+                            } else {
+                                onPastBottom?.invoke()
                             }
                         }
                         FocusZone.QUOTE -> {
-                            // Bottom boundary; D-pad Down owns any action from here
+                            // Bottom boundary
+                            onPastBottom?.invoke()
                         }
                     }
                 } else {
@@ -224,10 +232,12 @@ object NavHelper {
                 if (focusZone != null) {
                     when (focusZone.value) {
                         FocusZone.CLOCK -> {
-                            // Top boundary; D-pad Up owns any action from here
+                            // Top boundary
+                            onPastTop?.invoke()
                         }
                         FocusZone.DATE -> {
                             if (showClock) focusZone.value = FocusZone.CLOCK
+                            else onPastTop?.invoke()
                         }
                         FocusZone.APPS -> {
                             if (appsOnPageSize > 0) {
@@ -241,6 +251,8 @@ object NavHelper {
                                         focusZone.value = FocusZone.DATE
                                     } else if (showClock) {
                                         focusZone.value = FocusZone.CLOCK
+                                    } else {
+                                        onPastTop?.invoke()
                                     }
                                 }
                             }
