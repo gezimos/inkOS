@@ -280,8 +280,7 @@ data class AppsDrawerUiState(
 )
 
 private fun readKeyActions(prefs: Prefs): Map<String, Constants.Action> {
-    val slots = Constants.KeySlot.NUMBER_KEYS + Constants.KeySlot.DPAD_KEYS
-    return slots.associateWith { prefs.getKeyAction(it) }
+    return Constants.KeySlot.ALL.associateWith { prefs.getKeyAction(it) }
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {

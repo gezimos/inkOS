@@ -11,7 +11,8 @@ v0.7
 - App drawer/home list: first D-pad down now selects the first item, not the second
 - App drawer: center opens the highlighted app instead of the first one on screen
 - App drawer search now exits in one back press (clears query, hides keyboard, unfocuses); a second back closes the drawer
-- New D-pad & Keypad settings page: hold a number key to run an action, tap it to dial (existing setups migrated)
+- New Key Mapper settings page: hold a number key to run an action, tap it to dial (existing setups migrated)
+- Volume keys are assignable actions now, defaulting to page turning if you had VolumeKey Navigation on
 - Quick Menu and Search are now assignable actions; hold 9 and hold 1 by default
 - D-pad left/right are assignable; up/down stay navigation only, still firing the opposite long swipe action past the list ends
 - New Call screen: type a number on home to look up contacts and hand off to the system dialer (inkOS never places the call)

@@ -11,13 +11,13 @@
 - **Center opens the selected app.** When navigating the app drawer by D-pad with the keyboard showing, pressing center now opens the highlighted app instead of the first one on screen.
 - **Exit app drawer search in one back press.** Leaving search used to take several back presses (dismiss keyboard, clear query, unfocus, then close). Now a single back press fully exits search (clears the query, hides the keyboard, and removes focus), and a second back press closes the drawer.
 
-### D-pad & Keypad Page
-- **Hold a number key to run an action, tap it to dial.** New Settings > D-pad & Keypad page. Number keys 0-9, `*` and `#` each get their own action slot on a long press, chosen from the same picker as the swipe gestures (Open App / inkOS / System). A short press starts typing a phone number instead, so shortcuts and dialling no longer compete for the same key. Previously these keys were invisible aliases onto the tap and swipe settings, and 0, 4, 5, `*` and `#` did nothing at all.
+### Key Mapper Page
+- **Hold a number key to run an action, tap it to dial.** New Settings > Key Mapper page. Number keys 0-9, `*` and `#` each get their own action slot on a long press, chosen from the same picker as the swipe gestures (Open App / inkOS / System). A short press starts typing a phone number instead, so shortcuts and dialling no longer compete for the same key. Previously these keys were invisible aliases onto the tap and swipe settings, and 0, 4, 5, `*` and `#` did nothing at all.
 - **Nothing changes on upgrade.** Existing behaviour is copied into the new slots: key 2 keeps the double tap action, 6 the clock action, 7 the date action, 8 the quote action, and D-pad left/right keep their swipe actions.
 - **Quick Menu and Search are ordinary actions now.** Holding 9 still opens the Quick Menu and holding 1 opens Search, but both are assignable, so you can move them to any key. The Quick Menu was previously hardwired to key 9.
 - **D-pad left/right are assignable**; up/down stay navigation only, and still run a long swipe action past the ends of the list: up above the clock runs long swipe down, down below the last widget runs long swipe up. Bottom widgets keep left/right while focused.
 - **Keypad devices are detected automatically** using the D-pad Android reports, with a name list covering phones that misreport it (Qin, Doov, Sonim, Kyocera, TTfone, Sharp Keitai, Korean folder phones and more). A one-time home tip explains the number keys.
-- **VolumeKey Navigation moved** from Extras to this page, where the other hardware keys live.
+- **Volume keys are assignable too.** The old VolumeKey Navigation switch is now two ordinary slots. If you had it on, volume up and down become Previous Page and Next Page and can be changed to anything else. If you had it off they stay as volume. Page turning is the one binding that also works off the home screen, and a bound volume key still yields to media playback.
 - **Key hints removed from the Gestures page.** The `(2)`, `(6)`, `(7)`, `(8)` and chevron suffixes are gone, since those keys are no longer tied to those gestures.
 
 ### Call Screen

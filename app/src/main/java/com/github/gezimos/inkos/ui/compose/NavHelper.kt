@@ -350,8 +350,12 @@ object NavHelper {
             android.view.KeyEvent.KEYCODE_PAGE_DOWN -> NotificationKeyAction.PageDown
 
             // Volume keys for page navigation (if enabled)
-            android.view.KeyEvent.KEYCODE_VOLUME_UP -> if (prefs.useVolumeKeysForPages) NotificationKeyAction.PageUp else NotificationKeyAction.None
-            android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> if (prefs.useVolumeKeysForPages) NotificationKeyAction.PageDown else NotificationKeyAction.None
+            android.view.KeyEvent.KEYCODE_VOLUME_UP, android.view.KeyEvent.KEYCODE_VOLUME_DOWN ->
+                when (com.github.gezimos.inkos.helper.KeyMapperHelper.volumePageDelta(prefs, keyCode)) {
+                    -1 -> NotificationKeyAction.PageUp
+                    1 -> NotificationKeyAction.PageDown
+                    else -> NotificationKeyAction.None
+                }
 
             android.view.KeyEvent.KEYCODE_DEL, android.view.KeyEvent.KEYCODE_MENU, android.view.KeyEvent.KEYCODE_1 -> NotificationKeyAction.Dismiss
             android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_3 -> NotificationKeyAction.Open
@@ -387,8 +391,12 @@ object NavHelper {
             }
 
             // Volume keys for page navigation (if enabled)
-            android.view.KeyEvent.KEYCODE_VOLUME_UP -> if (prefs.useVolumeKeysForPages) AppDrawerKeyAction.PageUp else AppDrawerKeyAction.None
-            android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> if (prefs.useVolumeKeysForPages) AppDrawerKeyAction.PageDown else AppDrawerKeyAction.None
+            android.view.KeyEvent.KEYCODE_VOLUME_UP, android.view.KeyEvent.KEYCODE_VOLUME_DOWN ->
+                when (com.github.gezimos.inkos.helper.KeyMapperHelper.volumePageDelta(prefs, keyCode)) {
+                    -1 -> AppDrawerKeyAction.PageUp
+                    1 -> AppDrawerKeyAction.PageDown
+                    else -> AppDrawerKeyAction.None
+                }
 
             else -> AppDrawerKeyAction.None
         }

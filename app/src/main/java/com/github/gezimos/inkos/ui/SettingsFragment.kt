@@ -2225,6 +2225,12 @@ class SettingsFragment : Fragment() {
         }
 
         Column(modifier = Modifier.fillMaxSize()) {
+            SettingsTitle(text = stringResource(R.string.dpad_section), fontSize = titleFontSize)
+            keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), keyActions, true)
+            keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), keyActions, true)
+            keyRow(Constants.KeySlot.VOLUME_UP, stringResource(R.string.volume_up_key), keyActions, true)
+            keyRow(Constants.KeySlot.VOLUME_DOWN, stringResource(R.string.volume_down_key), keyActions, true)
+
             SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
             SettingsSelect(
                 title = stringResource(R.string.keys_help_title),
@@ -2241,16 +2247,6 @@ class SettingsFragment : Fragment() {
                     description = null
                 )
             }
-
-            SettingsTitle(text = stringResource(R.string.dpad_section), fontSize = titleFontSize)
-            SettingsSwitch(
-                text = stringResource(R.string.use_volume_keys_for_pages), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_volume_keys),
-                defaultState = uiState.useVolumeKeysForPages,
-                onCheckedChange = { viewModel.setUseVolumeKeysForPages(it) }
-            )
-            keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), keyActions, true)
-            keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), keyActions, true)
 
             Spacer(modifier = Modifier.height(24.dp))
         }

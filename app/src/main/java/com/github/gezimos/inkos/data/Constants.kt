@@ -270,10 +270,14 @@ object Constants {
         const val POUND = "POUND"
         const val DPAD_LEFT = "DPAD_LEFT"
         const val DPAD_RIGHT = "DPAD_RIGHT"
+        const val VOLUME_UP = "VOLUME_UP"
+        const val VOLUME_DOWN = "VOLUME_DOWN"
 
         val DIGITS: List<String> = (0..9).map { it.toString() }
         val NUMBER_KEYS: List<String> = DIGITS + listOf(STAR, POUND)
         val DPAD_KEYS: List<String> = listOf(DPAD_LEFT, DPAD_RIGHT)
+        val VOLUME_KEYS: List<String> = listOf(VOLUME_UP, VOLUME_DOWN)
+        val ALL: List<String> = NUMBER_KEYS + DPAD_KEYS + VOLUME_KEYS
 
         fun label(slot: String): String = when (slot) {
             STAR -> "*"

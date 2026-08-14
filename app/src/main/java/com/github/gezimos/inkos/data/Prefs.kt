@@ -55,6 +55,7 @@ private const val KEY_APP_PREFIX = "KEY_"
 private const val KEYPAD_MIGRATED = "KEYPAD_MIGRATED_3"
 private const val KEYPAD_NOTICE = "KEYPAD_NOTICE"
 private const val DEFAULT_KEYS_MIGRATED = "DEFAULT_KEYS_MIGRATED_2"
+private const val VOLUME_KEYS_MIGRATED = "VOLUME_KEYS_MIGRATED"
 private const val SHORT_SWIPE_THRESHOLD_RATIO = "SHORT_SWIPE_THRESHOLD_RATIO"
 private const val LONG_SWIPE_THRESHOLD_RATIO = "LONG_SWIPE_THRESHOLD_RATIO"
 private const val DOUBLE_TAP_ACTION = "DOUBLE_TAP_ACTION"
@@ -1423,6 +1424,17 @@ class Prefs(val context: Context) {
             setKeyAction("1", Constants.Action.Search)
         }
         prefs.edit { putBoolean(DEFAULT_KEYS_MIGRATED, true) }
+    }
+
+    // Volume keys used to be one on/off toggle for page turning. They are ordinary slots now, so
+    // anyone who had the toggle on keeps page turning as their binding and can change it.
+    fun migrateVolumeKeysIfNeeded() {
+        if (prefs.getBoolean(VOLUME_KEYS_MIGRATED, false)) return
+        if (useVolumeKeysForPages) {
+            setKeyAction(Constants.KeySlot.VOLUME_UP, Constants.Action.PreviousPage)
+            setKeyAction(Constants.KeySlot.VOLUME_DOWN, Constants.Action.NextPage)
+        }
+        prefs.edit { putBoolean(VOLUME_KEYS_MIGRATED, true) }
     }
 
     var shortSwipeThresholdRatio: Float

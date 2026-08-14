@@ -1033,6 +1033,10 @@ private fun FontPickerRow(
     }
 }
 
+private const val TAB_INKOS = "inkos"
+private const val TAB_APPS = "apps"
+private const val TAB_SYSTEM = "system"
+
 @Composable
 fun GestureActionPickerSheet(
     title: String,
@@ -1071,20 +1075,31 @@ fun GestureActionPickerSheet(
         )
     }
 
-    val gestureTabTitle = when (selectedTabIndex.intValue) {
-        0 -> if (showOpenAppTab) context.getString(R.string.open_app) else context.getString(R.string.gesture_tab_inkos)
-        1 -> if (showOpenAppTab) context.getString(R.string.gesture_tab_inkos) else context.getString(R.string.wallpaper_android)
-        2 -> context.getString(R.string.wallpaper_android)
+    // inkOS first, apps in the middle, system last. Tracked by identity rather than index
+    // arithmetic so the order can change without every branch below having to agree on offsets.
+    val tabKinds = buildList {
+        add(TAB_INKOS)
+        if (showOpenAppTab) add(TAB_APPS)
+        add(TAB_SYSTEM)
+    }
+    val gestureTabTitle = when (tabKinds.getOrNull(selectedTabIndex.intValue)) {
+        TAB_INKOS -> context.getString(R.string.gesture_tab_inkos)
+        TAB_APPS -> context.getString(R.string.open_app)
+        TAB_SYSTEM -> context.getString(R.string.wallpaper_android)
         else -> title
     }
     SheetTitle(gestureTabTitle)
     Column(modifier = Modifier.fillMaxWidth()) {
         SheetTabRow(
             selectedIndex = selectedTabIndex.intValue,
-            tabs = buildList {
-                if (showOpenAppTab) add(@Composable { Text(context.getString(R.string.open_app), style = SettingsTheme.typography.item, color = LocalContentColor.current) })
-                add(@Composable { Icon(painter = painterResource(R.drawable.ic_foreground), contentDescription = context.getString(R.string.gesture_tab_inkos), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) })
-                add(@Composable { Icon(painter = painterResource(R.drawable.ic_system_shortcut), contentDescription = context.getString(R.string.gesture_tab_system), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) })
+            tabs = buildList<@Composable () -> Unit> {
+                tabKinds.forEach { kind ->
+                    when (kind) {
+                        TAB_APPS -> add { Text(context.getString(R.string.open_app), style = SettingsTheme.typography.item, color = LocalContentColor.current) }
+                        TAB_INKOS -> add { Icon(painter = painterResource(R.drawable.ic_foreground), contentDescription = context.getString(R.string.gesture_tab_inkos), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
+                        else -> add { Icon(painter = painterResource(R.drawable.ic_system_shortcut), contentDescription = context.getString(R.string.gesture_tab_system), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
+                    }
+                }
             },
             onTabSelected = { selectedTabIndex.intValue = it }
         )
@@ -1096,8 +1111,8 @@ fun GestureActionPickerSheet(
                 .fillMaxWidth()
                 .height(280.dp)
         ) {
-            when {
-                showOpenAppTab && currentTab == 0 -> {
+            when (tabKinds.getOrNull(currentTab)) {
+                TAB_APPS -> {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         if (Action.Disabled in allowedActions) {
                             item {
@@ -1122,7 +1137,7 @@ fun GestureActionPickerSheet(
                         }
                     }
                 }
-                (showOpenAppTab && currentTab == 1) || (!showOpenAppTab && currentTab == 0) -> {
+                TAB_INKOS -> {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         items(inkosActions) { action ->
                             val label = if (action == Action.OpenAppDrawer) {

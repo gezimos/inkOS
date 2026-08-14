@@ -271,7 +271,7 @@ Option to show/hide the navigation bar for fullscreen look.
 ### Tap & Click Actions
 
 These are touch gestures only. The number keys that used to double as shortcuts for them now have
-their own page, see D-pad & Keypad below.
+their own page, see Key Mapper below.
 
 **Double Tap**
 Customize double tap to open an app or perform an action.
@@ -332,7 +332,7 @@ Enables edge swipe back gesture functionality.
 
 ---
 
-## ⌨️ D-pad & Keypad
+## ⌨️ Key Mapper
 
 Number keys do two separate things, so you never have to choose between shortcuts and dialling:
 
@@ -367,8 +367,11 @@ the direction each swipe travels.
 While a bottom widget is focused (Shortcuts, Media or Events), left and right move within the
 widget rather than running the assigned action.
 
-**VolumeKey Navigation**
-Use the volume keys to turn home pages.
+**Volume Up / Volume Down** are assignable slots like the rest. They default to Previous Page and
+Next Page for anyone who had VolumeKey Navigation switched on, and to nothing otherwise, in which
+case they keep adjusting the volume. Page turning is the only binding that also works outside the
+home screen, so the drawer, Recents and the notification screens still page with them. A bound
+volume key always yields to media playback, so volume stays adjustable while something is playing.
 
 ### Call Screen
 

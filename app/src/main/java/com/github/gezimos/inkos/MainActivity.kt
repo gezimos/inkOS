@@ -325,32 +325,20 @@ class MainActivity : AppCompatActivity() {
         val handler = pageNavigationHandler
         if (handler != null) {
             // --- Volume keys for page navigation ---
-            if (prefs.useVolumeKeysForPages) {
-                val audioWidgetHelper = AudioWidgetHelper.getInstance(this)
-                val currentMediaPlayer = audioWidgetHelper.getCurrentMediaPlayer()
-                val isAudioPlaying = currentMediaPlayer?.isPlaying == true
-                
-                when (event.keyCode) {
-                    KeyEvent.KEYCODE_VOLUME_UP -> {
-                        if (event.action == KeyEvent.ACTION_DOWN) {
-                            if (!isAudioPlaying) {
-                                handler.pageUp()
-                            } else {
-                                return super.dispatchKeyEvent(event)
-                            }
-                        }
-                        return true
+            // Only the page actions carry off the home screen. Any other binding is a home slot and
+            // is left to HomeFragment, so a volume key bound to Search does not hijack this list.
+            val volumeSlot = com.github.gezimos.inkos.helper.KeyMapperHelper.slotForKeyCode(event.keyCode)
+            if (volumeSlot != null && com.github.gezimos.inkos.helper.KeyMapperHelper.isVolumeKey(event.keyCode)) {
+                val action = prefs.getKeyAction(volumeSlot)
+                if (action == Constants.Action.NextPage || action == Constants.Action.PreviousPage) {
+                    val audioWidgetHelper = AudioWidgetHelper.getInstance(this)
+                    val currentMediaPlayer = audioWidgetHelper.getCurrentMediaPlayer()
+                    val isAudioPlaying = currentMediaPlayer?.isPlaying == true
+                    if (isAudioPlaying) return super.dispatchKeyEvent(event)
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        if (action == Constants.Action.PreviousPage) handler.pageUp() else handler.pageDown()
                     }
-                    KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                        if (event.action == KeyEvent.ACTION_DOWN) {
-                            if (!isAudioPlaying) {
-                                handler.pageDown()
-                            } else {
-                                return super.dispatchKeyEvent(event)
-                            }
-                        }
-                        return true
-                    }
+                    return true
                 }
             }
 

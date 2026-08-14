@@ -120,6 +120,9 @@ class HomeFragmentCompose : Fragment() {
     private val audioWidgetHelper: AudioWidgetHelper by lazy {
         AudioWidgetHelper.getInstance(requireContext())
     }
+    private fun isAudioPlaying(): Boolean = try {
+        audioWidgetHelper.getCurrentMediaPlayer()?.isPlaying == true
+    } catch (_: Exception) { false }
     private val appWidgetHelper: AppWidgetHelper by lazy {
         AppWidgetHelper.getInstance(requireContext())
     }
@@ -681,16 +684,10 @@ class HomeFragmentCompose : Fragment() {
                     ) {
                         return false
                     }
+                    // A bound volume key still yields to playback, so volume stays adjustable
+                    if (KeyMapperHelper.isVolumeKey(keyCode) && isAudioPlaying()) return false
                     when (val mapped = KeyMapperHelper.mapHomeKey(prefs, keyCode, event)) {
                         KeyMapperHelper.HomeKeyAction.None -> return false
-                        KeyMapperHelper.HomeKeyAction.PageUp -> {
-                            adjustPageBy(-1, viewModel.homeUiState.value.homePagesNum)
-                            return true
-                        }
-                        KeyMapperHelper.HomeKeyAction.PageDown -> {
-                            adjustPageBy(1, viewModel.homeUiState.value.homePagesNum)
-                            return true
-                        }
                         is KeyMapperHelper.HomeKeyAction.RunSlot -> {
                             val slotAction = prefs.getKeyAction(mapped.slot)
                             // The quick menu needs the fragment's auth flow, so it cannot go

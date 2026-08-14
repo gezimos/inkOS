@@ -323,10 +323,12 @@
 
     <!-- D-pad &amp; Keypad -->
     <string name="edit_all_gestures">Edit All Gestures</string>
-    <string name="dpad_keypad_settings_title">D-pad &amp; Keypad</string>
-    <string name="desc_dpad_keypad_settings">Assign actions to number and D-pad keys</string>
+    <string name="dpad_keypad_settings_title">Key Mapper</string>
+    <string name="desc_dpad_keypad_settings">Assign actions to number, D-pad and volume keys</string>
     <string name="number_keys_section">Number Keys</string>
-    <string name="dpad_section">D-pad</string>
+    <string name="dpad_section">D-pad &amp; Volume</string>
+    <string name="volume_up_key">Volume up</string>
+    <string name="volume_down_key">Volume down</string>
     <string name="keys_help_title">How keys work</string>
     <string name="keys_help_hold">Hold a number key to run the action assigned to it below. A key with nothing assigned does nothing when held.</string>
     <string name="keys_help_tap">Tap a number key to start typing a phone number. Contacts are matched as you type, by number and by keypad letters at once, so 5646 finds John.</string>
