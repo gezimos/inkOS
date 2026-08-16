@@ -383,7 +383,8 @@ fun AppsDrawerLayout(
                                         state.azFilterLetter = null
                                         state.azFilterSelectedIndex = 0
                                     },
-                                    onFocusChange = { state.searchFieldHasFocus = it }
+                                    onFocusChange = { state.searchFieldHasFocus = it },
+                                    iconHeight = iconHeight
                                 )
                             }
                         }
@@ -489,7 +490,13 @@ fun AppsDrawerLayout(
                                     modifier = sepMod
                                 )
                             } else {
-                                AppPlaceholderItem(uiState = uiState, appFontFamily = appFontFamily, isLastItem = index == paddedDisplayApps.lastIndex)
+                                AppPlaceholderItem(
+                                    uiState = uiState,
+                                    appFontFamily = appFontFamily,
+                                    isLastItem = index == paddedDisplayApps.lastIndex,
+                                    iconHeight = iconHeight,
+                                    isSelectionMode = state.isEditFavoritesMode || state.isEditHiddenMode
+                                )
                             }
                         }
                     }
@@ -510,7 +517,8 @@ private fun SearchField(
     isDpadFocused: Boolean = false,
     azFilterLetter: Char? = null,
     onClearAzFilter: (() -> Unit)? = null,
-    onFocusChange: ((Boolean) -> Unit)? = null
+    onFocusChange: ((Boolean) -> Unit)? = null,
+    iconHeight: Dp = 0.dp
 ) {
     val screenScale = rememberScreenScale()
     var isFocused by remember { mutableStateOf(false) }
@@ -540,7 +548,9 @@ private fun SearchField(
                 }
             )
             .padding(bottom = uiState.appDrawerGap.dp)
-            ,
+            // The A-Z letter and the text field are different subtrees, so pin the row or the
+            // list arrangement redistributes the difference into every gap below it
+            .then(if (iconHeight > 0.dp) Modifier.height(iconHeight) else Modifier),
         contentAlignment = boxAlignment
     ) {
         if (isAzMode) {
@@ -1492,7 +1502,7 @@ fun AppContextMenuSheet(
     }
 }
 @Composable
-fun AppPlaceholderItem(uiState: AppsDrawerUiState, appFontFamily: FontFamily = FontFamily.Default, isLastItem: Boolean = false) {
+fun AppPlaceholderItem(uiState: AppsDrawerUiState, appFontFamily: FontFamily = FontFamily.Default, isLastItem: Boolean = false, iconHeight: Dp = 0.dp, isSelectionMode: Boolean = false) {
     val screenScale = rememberScreenScale()
     val boxAlignment = when (uiState.appDrawerAlignment) {
         1 -> Alignment.Center
@@ -1504,14 +1514,18 @@ fun AppPlaceholderItem(uiState: AppsDrawerUiState, appFontFamily: FontFamily = F
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (uiState.appDrawerAzFilter) {
+                // Same condition as AppItem, so placeholders line up with real rows
+                if (uiState.appDrawerAzFilter && !isSelectionMode) {
                     if (uiState.appDrawerAlignment == 2) Modifier.padding(start = azSidebarWidth.scaled(rememberScreenScale()))
                     else Modifier.padding(end = azSidebarWidth.scaled(rememberScreenScale()))
                 } else {
                     Modifier
                 }
             )
-            .padding(top = uiState.appDrawerGap.dp, bottom = uiState.appDrawerGap.dp),
+            .padding(top = uiState.appDrawerGap.dp, bottom = uiState.appDrawerGap.dp)
+            // Same lock as AppItem. Without it the list arrangement spreads the height
+            // difference across every gap, so a part-empty page spaces differently
+            .then(if (iconHeight > 0.dp) Modifier.height(iconHeight) else Modifier),
         contentAlignment = boxAlignment
     ) {
         Text(
