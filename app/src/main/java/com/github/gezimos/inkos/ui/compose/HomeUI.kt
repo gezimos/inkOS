@@ -161,7 +161,9 @@ import java.text.DateFormatSymbols
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeUI(
@@ -3442,6 +3444,12 @@ private fun HomeAndroidWidget(
                         com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(context)
                     }
                     val widgetView by appWidgetHelper.widgetViewState.collectAsState()
+
+                    val widgetWidthDp = widgetW.value.roundToInt()
+                    LaunchedEffect(widgetView, widgetWidthDp, widgetHeight) {
+                        delay(150)
+                        appWidgetHelper.updateWidgetSize(widgetWidthDp, widgetHeight)
+                    }
 
                     widgetView?.let { view ->
                         key(view) {

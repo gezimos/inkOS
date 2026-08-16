@@ -13,6 +13,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.util.SizeF
 import android.view.LayoutInflater
 import android.view.View
 import com.github.gezimos.inkos.data.Constants
@@ -43,6 +44,8 @@ class AppWidgetHelper private constructor(private val context: Context) {
     val widgetViewState: StateFlow<AppWidgetHostView?> = _widgetView
 
     private var isListening = false
+    private var lastReportedSize: Triple<Int, Int, Int>? = null
+
     fun startListening() {
         if (!isListening) {
             try {
@@ -108,10 +111,35 @@ class AppWidgetHelper private constructor(private val context: Context) {
             appWidgetHost.createView(context, widgetId, info).also {
                 it.setAppWidget(widgetId, info)
                 it.setPadding(0, 0, 0, 0)
+                applyWidgetSize(it, prefs.androidWidgetWidthDp, prefs.androidWidgetHeight)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to create widget view for ID $widgetId", e)
             null
+        }
+    }
+    fun updateWidgetSize(widthDp: Int, heightDp: Int) {
+        val view = _widgetView.value ?: return
+        applyWidgetSize(view, widthDp, heightDp)
+        if (widthDp > 0) prefs.androidWidgetWidthDp = widthDp
+    }
+    private fun applyWidgetSize(view: AppWidgetHostView, widthDp: Int, heightDp: Int) {
+        if (widthDp <= 0 || heightDp <= 0) return
+        val size = Triple(view.appWidgetId, widthDp, heightDp)
+        if (size == lastReportedSize) return
+        lastReportedSize = size
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                view.updateAppWidgetSize(
+                    Bundle(),
+                    listOf(SizeF(widthDp.toFloat(), heightDp.toFloat()))
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                view.updateAppWidgetSize(Bundle(), widthDp, heightDp, widthDp, heightDp)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to report widget size for ID ${view.appWidgetId}", e)
         }
     }
     fun onWidgetPicked(widgetId: Int) {
@@ -125,6 +153,7 @@ class AppWidgetHelper private constructor(private val context: Context) {
             deallocateWidgetId(currentId)
             prefs.androidWidgetId = -1
         }
+        lastReportedSize = null
         _widgetView.value = null
     }
     fun getConfigureIntent(widgetId: Int): Intent? {

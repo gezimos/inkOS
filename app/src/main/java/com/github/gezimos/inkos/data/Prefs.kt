@@ -1004,6 +1004,10 @@ class Prefs(val context: Context) {
         get() = prefs.getInt("ANDROID_WIDGET_HEIGHT", Constants.DEFAULT_ANDROID_WIDGET_HEIGHT)
         set(value) = prefs.edit { putInt("ANDROID_WIDGET_HEIGHT", value.coerceIn(Constants.MIN_ANDROID_WIDGET_HEIGHT, Constants.MAX_ANDROID_WIDGET_HEIGHT)) }
 
+    var androidWidgetWidthDp: Int
+        get() = prefs.getInt("ANDROID_WIDGET_WIDTH_DP", 0)
+        set(value) = prefs.edit { putInt("ANDROID_WIDGET_WIDTH_DP", value) }
+
     var androidWidgetMarginStart: Int
         get() = prefs.getInt("ANDROID_WIDGET_MARGIN_START", Constants.DEFAULT_ANDROID_WIDGET_MARGIN)
         set(value) = prefs.edit { putInt("ANDROID_WIDGET_MARGIN_START", value.coerceIn(0, Constants.MAX_ANDROID_WIDGET_MARGIN)) }
