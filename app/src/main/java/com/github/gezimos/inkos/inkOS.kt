@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.util.Log
 import com.github.gezimos.common.CrashHandler
 import com.github.gezimos.inkos.data.Prefs
+import com.github.gezimos.inkos.helper.LanguageHelper
 
 class inkOS : Application() {
     private lateinit var prefs: Prefs
@@ -17,6 +18,8 @@ class inkOS : Application() {
 
         // Initialize prefs here
         prefs = Prefs(applicationContext)
+
+        LanguageHelper.restore(prefs)
 
         setCustomFont(applicationContext)
 

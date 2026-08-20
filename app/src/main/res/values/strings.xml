@@ -3,9 +3,9 @@
 
     <!-- Static shortcut labels -->
     <string name="shortcut_app_drawer_short">App Drawer</string>
-    <string name="shortcut_letters_short">Letters</string>
-    <string name="shortcut_simple_tray_short">Simple Tray</string>
-    <string name="shortcut_hub_short">Hub</string>
+    <string name="shortcut_letters_short" translatable="false">Letters</string>
+    <string name="shortcut_simple_tray_short" translatable="false">SimpleTray</string>
+    <string name="shortcut_hub_short" translatable="false">Hub</string>
     <string name="shortcut_recents_short">Recents</string>
     <string name="shortcut_settings_short">inkOS Settings</string>
     <string name="shortcut_tab_apps">Apps</string>
@@ -107,6 +107,9 @@
     <string name="desc_about">Credits &amp; support</string>
     <string name="tooltip_pinch_settings">Pinch in empty areas to open Settings</string>
     <string name="extra_features">Extras</string>
+    <string name="app_language">Language</string>
+    <string name="desc_app_language">Language used in inkOS</string>
+    <string name="language_system">System</string>
     <string name="icons_buttons">Icons &amp; Buttons</string>
     <string name="text_islands_section">Text Islands</string>
     <string name="system_section">System</string>
@@ -209,8 +212,8 @@
     <string name="enable_bottom_navigation">Enable Bottom Buttons</string>
     <string name="show_brightness_slider">Brightness Slider</string>
     <string name="no_notifications">No notifications</string>
-    <string name="letters_screen_title">Letters</string>
-    <string name="simple_tray_title">Simple Tray</string>
+    <string name="letters_screen_title" translatable="false">Letters</string>
+    <string name="simple_tray_title" translatable="false">SimpleTray</string>
     <string name="simple_tray_allowlist">Simple Tray Allowlist</string>
     <string name="simple_tray_apps">Simple Tray Apps</string>
     <string name="hub_allowlist">Hub Allowlist</string>
@@ -240,7 +243,7 @@
 
     <!-- Fonts -->
     <string name="settings_font_section">Settings Font</string>
-    <string name="settings_font_hoog">Hoog</string>
+    <string name="settings_font_hoog" translatable="false">Hoog</string>
     <string name="apps_font">Apps Font</string>
     <string name="clock_font">Clock Font</string>
     <string name="date_font">Date Font</string>
@@ -317,9 +320,8 @@
     <string name="swipe_threshold_ratios">Swipe threshold ratios</string>
     <string name="short_swipe_ratio">Short swipe ratio</string>
     <string name="long_swipe_ratio">Long swipe ratio</string>
-    <string name="swipe_ratio_display_format">%1$.2fx</string>
+    <string name="swipe_ratio_display_format" translatable="false">%1$.2fx</string>
     <string name="edge_swipe_back">Edge swipe back</string>
-    <string name="use_volume_keys_for_pages">VolumeKey Navigation</string>
 
     <!-- D-pad &amp; Keypad -->
     <string name="edit_all_gestures">Edit All Gestures</string>
@@ -350,7 +352,7 @@
 
     <!-- Gesture actions -->
     <string name="open_app">Apps</string>
-    <string name="gesture_tab_inkos">inkOS</string>
+    <string name="gesture_tab_inkos" translatable="false">inkOS</string>
     <string name="gesture_tab_system">System</string>
     <string name="private_space">Private Spaces</string>
     <string name="eink_auto_mode">E-ink Mode</string>
@@ -409,7 +411,7 @@
     <!-- Format strings (edit mode sliders) -->
     <string name="hidden_count_fmt">%1$d hidden</string>
     <string name="favorites_count_fmt">%1$d/%2$d apps</string>
-    <string name="clone_label_fmt">%1$s^</string>
+    <string name="clone_label_fmt" translatable="false">%1$s^</string>
     <string name="icon_code_music">Mu</string>
     <string name="icon_code_files">Do</string>
 
@@ -434,9 +436,9 @@
     <string name="option_date_format_3">Mar 5</string>
     <string name="option_date_format_4">5 Mar</string>
     <string name="option_date_format_5">Wednesday</string>
-    <string name="option_simple_tray">SimpleTray</string>
-    <string name="option_letters">Letters</string>
-    <string name="option_hub">Hub</string>
+    <string name="option_simple_tray" translatable="false">SimpleTray</string>
+    <string name="option_letters" translatable="false">Letters</string>
+    <string name="option_hub" translatable="false">Hub</string>
     <string name="option_pill">Pill</string>
     <string name="option_rounded">Rounded</string>
     <string name="option_square">Square</string>
@@ -460,7 +462,7 @@
     <string name="icon_style">Icon Style</string>
     <string name="icon_shape">Icon Shape</string>
     <string name="icon_none">None</string>
-    <string name="icon_letters">Letters</string>
+    <string name="icon_letters" translatable="false">Letters</string>
     <string name="icon_inkos">Tinted</string>
     <string name="icon_minimal">Glyph</string>
     <string name="icon_filled">Filled</string>
@@ -487,14 +489,14 @@
     <string name="wallpaper_visibility">Wallpaper Visibility</string>
     <string name="wallpaper_set">APPLY</string>
     <string name="set_wallpaper_for">Set wallpaper for</string>
-    <string name="wallpaper_inkos">inkOS</string>
+    <string name="wallpaper_inkos" translatable="false">inkOS</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Home Screen</string>
     <string name="wallpaper_lock_screen">Lock Screen</string>
     <string name="wallpaper_both">Both</string>
     <string name="about_inkos_wallpaper">About inkOS Wallpaper</string>
     <string name="what_is_inkos_wallpaper">What is inkOS Wallpaper?</string>
-    <string name="inkos_wallpaper_explanation">inkOS wallpaper is a \"faux\" wallpaper, it\'s an image that appears over the actual android wallpaper layer.\n\nIt\'s function it\'s meant to circumvent Android cropping and zooming in your wallpaper which might break the the 1:1 pixel scaling which can cause defect to your image especially if you\'re using an e-ink device.\n\nMake sure to use correct aspect ratio, or have the exact resolution as your display.\n\nSetting an Android wallpaper will automatically clear the inkOS wallpaper.</string>
+    <string name="inkos_wallpaper_explanation">inkOS wallpaper is a \"faux\" wallpaper, it\'s an image that appears over the actual android wallpaper layer.\n\nIt\'s function it\'s meant to circumvent Android cropping and zooming in your wallpaper which might break the 1:1 pixel scaling which can cause defect to your image especially if you\'re using an e-ink device.\n\nMake sure to use correct aspect ratio, or have the exact resolution as your display.\n\nSetting an Android wallpaper will automatically clear the inkOS wallpaper.</string>
 
     <!-- Theme config -->
     <string name="theme_config_hint">Disable the settings you want not to be overridden. Enabled ones will replace your existing settings.</string>
@@ -677,7 +679,6 @@
     <string name="desc_eink_auto_refresh">Reduce e-ink ghosting</string>
     <string name="desc_eink_home_only">Auto refresh home only</string>
     <string name="desc_eink_interval">Interval between refreshes</string>
-    <string name="desc_volume_keys">Use volume keys for pages</string>
     <string name="desc_lock_home_apps">Prevent rearranging apps</string>
     <string name="desc_longpress_app_info">Long-press for app info</string>
     <string name="desc_lock_settings">Biometric lock for settings</string>
@@ -701,7 +702,7 @@
     <string name="desc_clock_alignment">Align clock</string>
     <string name="desc_show_date">Show date on home</string>
     <string name="desc_date_format">Date display format</string>
-    <string name="desc_show_battery">Battery % next to date</string>
+    <string name="desc_show_battery">Battery level next to date</string>
     <string name="desc_notification_count">Unread notification count</string>
     <string name="notification_count_origin">Notification Count Origin</string>
     <string name="desc_notification_style">Which screen the count reflects and opens: SimpleTray, Letters, or Hub</string>
@@ -863,7 +864,7 @@
     <string name="contact_action_chooser_title">Contact Action</string>
     <string name="toast_no_music_player_found">No music player found</string>
     <string name="toast_no_app_to_open_file">No app found to open this file</string>
-    <string name="toast_unable_to_open_app_info">Unable to to open app info</string>
+    <string name="toast_unable_to_open_app_info">Unable to open app info</string>
     <string name="toast_requires_android_p">This action requires Android P (9) or higher</string>
     <string name="toast_brightness_enable_write_settings">Please enable \'Modify system settings\' for inkOS to use brightness gesture. This is a feature for Mudita Kompakt.</string>
     <string name="toast_brightness_not_available">Brightness control not available</string>
@@ -933,11 +934,11 @@
     <string name="guide_subtitle_home_notifications">HOME NOTIFICATIONS</string>
     <string name="guide_subtitle_home_widgets">HOME WIDGETS</string>
     <string name="guide_subtitle_home_screen">HOME SCREEN</string>
-    <string name="guide_subtitle_letters">LETTERS</string>
+    <string name="guide_subtitle_letters" translatable="false">LETTERS</string>
     <string name="guide_subtitle_qwerty">QWERTY</string>
     <string name="guide_subtitle_search">SEARCH</string>
     <string name="page_indicator_format">1/1</string>
-    <string name="page_indicator_current">%1$d/%2$d</string>
+    <string name="page_indicator_current" translatable="false">%1$d/%2$d</string>
     <string name="btn_home_upper">HOME</string>
     <string name="tooltip_home_pages_title">Home Pages</string>
     <string name="tooltip_swipe_pages">Swipe up/down to move between pages</string>
@@ -1009,7 +1010,7 @@
     <string name="desc_gesture_vs_page_conflict">How swipe length picks the action</string>
     <string name="label_notification_apps_title">Label Notification Apps</string>
     <string name="search_web_for">Search web for \"%1$s\"</string>
-    <string name="music_search_label">%1$s - %2$s</string>
+    <string name="music_search_label" translatable="false">%1$s - %2$s</string>
     <string name="contact_account_google">Google</string>
     <string name="contact_account_google_named">Google (%1$s)</string>
     <string name="contact_account_sim">SIM</string>
@@ -1173,26 +1174,26 @@
     <string name="wallpaper_preset_plus">Plus</string>
     <string name="wallpaper_preset_binary">Binary</string>
     <!-- Theme preset names -->
-    <string name="theme_preset_classic">Classic</string>
-    <string name="theme_preset_haze">Haze</string>
-    <string name="theme_preset_lite">Lite</string>
-    <string name="theme_preset_terminal">Terminal</string>
-    <string name="theme_preset_indigo">Indigo</string>
-    <string name="theme_preset_journal">Journal</string>
-    <string name="theme_preset_bold">Bold</string>
-    <string name="theme_preset_coast">Coast</string>
-    <string name="theme_preset_graphite">Graphite</string>
-    <string name="theme_preset_plum">Plum</string>
-    <string name="theme_preset_neon">Neon</string>
-    <string name="theme_preset_typer">Typer</string>
-    <string name="theme_preset_woods">Woods</string>
+    <string name="theme_preset_classic" translatable="false">Classic</string>
+    <string name="theme_preset_haze" translatable="false">Haze</string>
+    <string name="theme_preset_lite" translatable="false">Lite</string>
+    <string name="theme_preset_terminal" translatable="false">Terminal</string>
+    <string name="theme_preset_indigo" translatable="false">Indigo</string>
+    <string name="theme_preset_journal" translatable="false">Journal</string>
+    <string name="theme_preset_bold" translatable="false">Bold</string>
+    <string name="theme_preset_coast" translatable="false">Coast</string>
+    <string name="theme_preset_graphite" translatable="false">Graphite</string>
+    <string name="theme_preset_plum" translatable="false">Plum</string>
+    <string name="theme_preset_neon" translatable="false">Neon</string>
+    <string name="theme_preset_typer" translatable="false">Typer</string>
+    <string name="theme_preset_woods" translatable="false">Woods</string>
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Keep it simple.</string>
-    <string name="theme_preset_quote_terminal">$ sudo reboot</string>
+    <string name="theme_preset_quote_terminal" translatable="false">$ sudo reboot</string>
     <string name="theme_preset_quote_journal">write your story</string>
     <string name="theme_preset_quote_leaf">breathe deep</string>
     <string name="theme_preset_quote_coast">write that down.</string>
-    <string name="theme_preset_quote_typer">I ❤ NYC</string>
+    <string name="theme_preset_quote_typer" translatable="false">I ❤ NYC</string>
     <string name="ui_scale_tiny">Tiny</string>
     <string name="ui_scale_small">Small</string>
     <string name="ui_scale_medium">Medium</string>
@@ -1206,7 +1207,7 @@
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">Contrast</string>
     <string name="eink_mode_reading">Reading</string>
-    <string name="bullet_item">• %1$s</string>
+    <string name="bullet_item" translatable="false">• %1$s</string>
     <string name="shortcut_icon_phone">Phone</string>
     <string name="shortcut_icon_messages">Messages</string>
     <string name="shortcut_icon_camera">Camera</string>
@@ -1224,6 +1225,6 @@
     <string name="time_days_ago">%1$dd ago</string>
     <string name="notification_received_fallback">Notification received</string>
     <string name="calendar_display_name_fallback">Calendar %1$d</string>
-    <string name="widget_dimensions_dp">%1$d×%2$d dp</string>
-    <string name="version_format">v%1$s</string>
+    <string name="widget_dimensions_dp" translatable="false">%1$d×%2$d dp</string>
+    <string name="version_format" translatable="false">v%1$s</string>
 </resources>

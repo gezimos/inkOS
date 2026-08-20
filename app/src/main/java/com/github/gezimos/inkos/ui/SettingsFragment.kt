@@ -102,6 +102,7 @@ import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.CalendarEventsHelper
 import com.github.gezimos.inkos.helper.IconPackUtility
 import com.github.gezimos.inkos.helper.IconUtility
+import com.github.gezimos.inkos.helper.LanguageHelper
 import com.github.gezimos.inkos.helper.ShapeHelper
 import com.github.gezimos.inkos.helper.getHexForOpacity
 import com.github.gezimos.inkos.helper.getTrueSystemFont
@@ -840,6 +841,28 @@ class SettingsFragment : Fragment() {
         }
         val uiState by viewModel.homeUiState.collectAsState()
         Column(modifier = Modifier.fillMaxWidth()) {
+            val languageTags = LanguageHelper.TAGS
+            val languageLabels = languageTags.map { LanguageHelper.displayName(requireContext(), it) }
+            val currentLanguageIndex = languageTags.indexOf(prefs.appLanguage).coerceAtLeast(0)
+            SettingsSelect(
+                title = stringResource(R.string.app_language),
+                option = languageLabels[currentLanguageIndex],
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_app_language),
+                onClick = {
+                    dialogBuilder.showSingleChoiceDialog(
+                        context = requireContext(), options = languageLabels.toTypedArray(),
+                        titleResId = R.string.app_language, selectedIndex = currentLanguageIndex,
+                        onItemSelected = { selectedLabel ->
+                            val idx = languageLabels.indexOf(selectedLabel)
+                            if (idx >= 0 && languageTags[idx] != prefs.appLanguage) {
+                                prefs.appLanguage = languageTags[idx]
+                                LanguageHelper.apply(languageTags[idx])
+                            }
+                        }
+                    )
+                }
+            )
             SettingsSwitch(
                 text = stringResource(R.string.lock_home_apps), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_lock_home_apps),

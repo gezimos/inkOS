@@ -1793,6 +1793,11 @@ class Prefs(val context: Context) {
             invalidateAppsPerPageCache()
         }
 
+    // BCP-47 tag, or empty to follow the system language
+    var appLanguage: String
+        get() = prefs.getString("APP_LANGUAGE", "") ?: ""
+        set(value) = prefs.edit { putString("APP_LANGUAGE", value) }
+
     var cachedAppsPerPage: Int
         get() = prefs.getInt(APP_DRAWER_APPS_PER_PAGE_CACHE, -1)
         set(value) = prefs.edit { putInt(APP_DRAWER_APPS_PER_PAGE_CACHE, value) }
