@@ -245,9 +245,6 @@ object SettingsComposable {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = horizontalPadding)
-                .padding(vertical = verticalPadding)
-                .pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = focusVerticalPadding)
                 .clickable(
                     onClick = {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
@@ -255,7 +252,10 @@ object SettingsComposable {
                     },
                     interactionSource = interactionSource,
                     indication = null
-                ),
+                )
+                .padding(horizontal = horizontalPadding)
+                .padding(vertical = verticalPadding)
+                .pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = focusVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             val iconBoxSize = 24.dp.scaled(screenScale)
@@ -463,9 +463,6 @@ object SettingsComposable {
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = horizontalPadding)
-                .padding(vertical = verticalPadding)
-                .pillHighlight(isHighlighted, 6.dp, prefTextColor)
                 .clickable(
                     enabled = enabled,
                     onClick = {
@@ -475,6 +472,9 @@ object SettingsComposable {
                     interactionSource = interactionSource,
                     indication = null
                 )
+                .padding(horizontal = horizontalPadding)
+                .padding(vertical = verticalPadding)
+                .pillHighlight(isHighlighted, 6.dp, prefTextColor)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -529,9 +529,6 @@ object SettingsComposable {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = horizontalPadding)
-                .padding(vertical = verticalPadding)
-                .pillHighlight(isHighlighted, 6.dp, prefTextColor)
                 .clickable(
                     enabled = enabled,
                     onClick = {
@@ -541,6 +538,9 @@ object SettingsComposable {
                     interactionSource = interactionSource,
                     indication = null
                 )
+                .padding(horizontal = horizontalPadding)
+                .padding(vertical = verticalPadding)
+                .pillHighlight(isHighlighted, 6.dp, prefTextColor)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -602,9 +602,6 @@ object SettingsComposable {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = horizontalPadding)
-                .padding(vertical = verticalPadding)
-                .pillHighlight(isHighlighted, 6.dp, prefTextColor)
                 .clickable(
                     enabled = enabled,
                     onClick = {
@@ -614,6 +611,9 @@ object SettingsComposable {
                     interactionSource = interactionSource,
                     indication = null
                 )
+                .padding(horizontal = horizontalPadding)
+                .padding(vertical = verticalPadding)
+                .pillHighlight(isHighlighted, 6.dp, prefTextColor)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

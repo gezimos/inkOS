@@ -2461,10 +2461,6 @@ object EditModeHelper {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor)
-                })
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -2472,7 +2468,11 @@ object EditModeHelper {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         onClick()
                     }
-                ),
+                )
+                .padding(vertical = 8.dp)
+                .then(with(SettingsComposable) {
+                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = 14.dp)
+                }),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -2502,10 +2502,6 @@ object EditModeHelper {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor)
-                })
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -2513,7 +2509,11 @@ object EditModeHelper {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         onClick()
                     }
-                ),
+                )
+                .padding(vertical = 8.dp)
+                .then(with(SettingsComposable) {
+                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = 14.dp)
+                }),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -2556,11 +2556,6 @@ object EditModeHelper {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .alpha(if (enabled) 1f else 0.5f)
-                .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor)
-                })
                 .clickable(
                     enabled = enabled,
                     interactionSource = interactionSource,
@@ -2570,7 +2565,12 @@ object EditModeHelper {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         onToggle(!isChecked)
                     }
-                ),
+                )
+                .padding(vertical = 8.dp)
+                .alpha(if (enabled) 1f else 0.5f)
+                .then(with(SettingsComposable) {
+                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = 14.dp)
+                }),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -2606,10 +2606,6 @@ object EditModeHelper {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor)
-                })
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -2618,7 +2614,11 @@ object EditModeHelper {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         onCycle(idx)
                     }
-                ),
+                )
+                .padding(vertical = 8.dp)
+                .then(with(SettingsComposable) {
+                    Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = 14.dp)
+                }),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -2693,10 +2693,6 @@ internal fun WidgetAppListContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor)
-                    })
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null,
@@ -2704,7 +2700,11 @@ internal fun WidgetAppListContent(
                             try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                             onAppSelected(app)
                         }
-                    ),
+                    )
+                    .padding(vertical = 6.dp)
+                    .then(with(SettingsComposable) {
+                        Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = 12.dp)
+                    }),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (icon != null) {
@@ -2783,9 +2783,6 @@ internal fun WidgetListContent(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(isHighlighted, 8.dp, prefTextColor)
-                    })
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null,
@@ -2795,6 +2792,9 @@ internal fun WidgetListContent(
                         }
                     )
                     .padding(vertical = 8.dp)
+                    .then(with(SettingsComposable) {
+                        Modifier.pillHighlight(isHighlighted, 8.dp, prefTextColor)
+                    })
             ) {
                 Text(
                     text = label,

@@ -114,6 +114,9 @@
                         <li><strong>"Search settings" toggle now respected in the app drawer.</strong> With the Search settings option turned off, system settings entries (e.g. "wifi") no longer appear in app drawer search results.</li>
                         <li><strong>HiBreak brightness slider (experimental).</strong> On HiBreak e-ink phones the brightness slider did nothing, because those panels light the screen with a separate two-channel frontlight that Android's brightness setting does not control. inkOS now sends brightness to the HiBreak frontlight directly. Experimental: it requires the HiBreak patching service and is untested on hardware. All other devices are unaffected.</li>
                         <li><strong>SimpleTray brightness slider no longer sticks at zero on D-pad.</strong> Lowering brightness to zero with the D-pad left the slider unable to raise it again, because each step rounded back down to zero. The slider now always moves at least one step in the pressed direction.</li>
+                        <li><strong>Underline highlight no longer cut off on the bottom row.</strong> D-pad focus on the last visible row in settings pages and bottom sheets left no room for the line beneath it.</li>
+                        <li><strong>Even highlight padding in bottom sheets.</strong> The app allowlist had none at all, and the font list clipped the highlight on its first row.</li>
+                        <li><strong>Android widgets are told their size.</strong> The home-screen widget host never reported its dimensions, so widgets that lay themselves out responsively rendered at a fixed default and ignored resizing. The host now reports the widget's size when it is placed and whenever you resize it, matching standard launcher behaviour.</li>
                     </ul>
                 </div>
             </div>

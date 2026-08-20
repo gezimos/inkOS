@@ -324,7 +324,7 @@
     <!-- D-pad &amp; Keypad -->
     <string name="edit_all_gestures">Edit All Gestures</string>
     <string name="dpad_keypad_settings_title">Key Mapper</string>
-    <string name="desc_dpad_keypad_settings">Assign actions to number, D-pad and volume keys</string>
+    <string name="desc_dpad_keypad_settings">Number, D-pad &amp; volume keys</string>
     <string name="number_keys_section">Number Keys</string>
     <string name="dpad_section">D-pad &amp; Volume</string>
     <string name="volume_up_key">Volume up</string>

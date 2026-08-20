@@ -34,3 +34,6 @@ v0.7
 - Fixed crash tapping Browse on the wallpaper screen when no gallery app is installed (falls back to the file picker)
 - (Experimental) HiBreak brightness slider now drives the e-ink frontlight (needs the HiBreak patching service)
 - Fixed the SimpleTray brightness slider getting stuck at zero on D-pad devices
+- Fixed the Underline highlight being cut off on the bottom row in settings pages and bottom sheets
+- Evened out selection highlight padding in bottom sheets
+- Android widgets are now told their size, so responsive widgets lay out correctly and react to resizing

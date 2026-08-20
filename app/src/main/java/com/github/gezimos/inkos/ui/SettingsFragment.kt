@@ -1629,10 +1629,6 @@ class SettingsFragment : Fragment() {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 8.dp)
-                                        .then(with(SettingsComposable) {
-                                            Modifier.pillHighlight(isFocused, 6.dp, prefTextColor)
-                                        })
                                         .clickable(
                                             interactionSource = interactionSource,
                                             indication = null
@@ -1655,7 +1651,11 @@ class SettingsFragment : Fragment() {
                                             viewModel.setTopWidgetMargin((32 * s).toInt())
                                             viewModel.setBottomWidgetMargin((32 * s).toInt())
                                             requireActivity().recreate()
-                                        },
+                                        }
+                                        .padding(vertical = 8.dp)
+                                        .then(with(SettingsComposable) {
+                                            Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
+                                        }),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     val optionColor = SettingsComposable.highlightContentColor(isFocused, prefTextColor, prefBgColor)

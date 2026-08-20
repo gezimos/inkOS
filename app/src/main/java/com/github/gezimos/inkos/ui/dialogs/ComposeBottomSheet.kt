@@ -645,10 +645,6 @@ fun <T> SingleChoiceSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor)
-                    })
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null,
@@ -661,7 +657,11 @@ fun <T> SingleChoiceSheet(
                                 onDismiss()
                             }
                         }
-                    ),
+                    )
+                    .padding(vertical = 8.dp)
+                    .then(with(SettingsComposable) {
+                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
+                    }),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
@@ -812,15 +812,15 @@ fun TabbedFontPickerSheet(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 8.dp)
-                                    .then(with(SettingsComposable) {
-                                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor)
-                                    })
                                     .clickable(
                                         interactionSource = interactionSource,
                                         indication = null,
                                         onClick = { onAddCustomFont() }
-                                    ),
+                                    )
+                                    .padding(vertical = 8.dp)
+                                    .then(with(SettingsComposable) {
+                                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
+                                    }),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 // Match RadioButton sizing for alignment
@@ -900,21 +900,21 @@ private fun FontPickerRow(
 
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
             modifier = Modifier
                 .weight(1f)
-                .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isFocused, 6.dp, prefTextColor)
-                })
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
                     onClick = onClick
-                ),
+                )
+                .padding(vertical = 8.dp)
+                .then(with(SettingsComposable) {
+                    Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
+                }),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(
@@ -1193,13 +1193,13 @@ private fun GesturePickerRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, prefTextColor) })
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick
-            ),
+            )
+            .padding(vertical = 8.dp)
+            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp) }),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(
@@ -1338,14 +1338,14 @@ private fun MultiChoiceRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 6.dp) })
             .clickable(
                 interactionSource = interactionSource,
                 indication = null
             ) {
                 onToggle(!checked)
-            },
+            }
+            .padding(vertical = 8.dp)
+            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 14.dp) }),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -1495,15 +1495,15 @@ private fun GroupHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) {
-                Modifier.pillHighlight(isFocused, 6.dp, textColor)
-            })
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick
-            ),
+            )
+            .padding(vertical = 8.dp)
+            .then(with(SettingsComposable) {
+                Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 14.dp)
+            }),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -1549,15 +1549,15 @@ private fun ShortcutItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) {
-                Modifier.pillHighlight(isFocused, 6.dp, textColor)
-            })
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onToggle
-            ),
+            )
+            .padding(vertical = 8.dp)
+            .then(with(SettingsComposable) {
+                Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 14.dp)
+            }),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
