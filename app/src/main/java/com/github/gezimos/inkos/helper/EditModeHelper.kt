@@ -2147,7 +2147,7 @@ object EditModeHelper {
                                         title = context.getString(R.string.letters_allowlist),
                                         items = appLabels.toTypedArray(),
                                         initialChecked = checkedItems,
-                                        maxHeightRatio = 0.60f,
+                                       
                                         onConfirm = { selectedIndices ->
                                             val selectedPkgs = selectedIndices.map { idx ->
                                                 val pkg = appPackages[idx]
@@ -2232,7 +2232,7 @@ object EditModeHelper {
                                 title = context.getString(R.string.simple_tray_apps),
                                 items = appLabels.toTypedArray(),
                                 initialChecked = checkedItems,
-                                maxHeightRatio = 0.60f,
+                               
                                 onConfirm = { selectedIndices ->
                                     val selectedPkgs = selectedIndices.map { idx ->
                                         val pkg = appPackages[idx]
@@ -2305,7 +2305,7 @@ object EditModeHelper {
                                 title = context.getString(R.string.hub_apps),
                                 items = appLabels.toTypedArray(),
                                 initialChecked = checkedItems,
-                                maxHeightRatio = 0.60f,
+                               
                                 onConfirm = { selectedIndices ->
                                     val selectedPkgs = selectedIndices.map { idx ->
                                         val pkg = appPackages[idx]

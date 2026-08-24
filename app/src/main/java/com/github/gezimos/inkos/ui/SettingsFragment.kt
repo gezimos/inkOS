@@ -2734,7 +2734,7 @@ class SettingsFragment : Fragment() {
                 }.toBooleanArray()
                 dialogBuilder.showMultiChoiceDialog(
                     context = requireContext(), title = title,
-                    items = appLabels.toTypedArray(), initialChecked = checkedItems, maxHeightRatio = 0.60f,
+                    items = appLabels.toTypedArray(), initialChecked = checkedItems,
                     showSelectAll = true,
                     onConfirm = { selectedIndices ->
                         val selectedPkgs = selectedIndices.map { idx ->

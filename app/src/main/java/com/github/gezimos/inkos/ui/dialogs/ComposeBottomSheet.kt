@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -80,6 +81,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -295,10 +297,13 @@ class ComposeBottomSheetHost(private val activity: Activity) {
                             ) {
                                 val sheetOpenTime = remember { System.currentTimeMillis() }
 
+                                // Long lists would otherwise grow into the status bar
+                                val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.75f).dp
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .wrapContentHeight()
+                                        .heightIn(max = maxSheetHeight)
                                         .onPreviewKeyEvent { keyEvent ->
                                             if (keyEvent.type == KeyEventType.KeyUp &&
                                                 (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) &&

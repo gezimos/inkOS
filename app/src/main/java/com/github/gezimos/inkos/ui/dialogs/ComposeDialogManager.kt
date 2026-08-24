@@ -132,8 +132,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onInfoClick: (() -> Unit)? = null,
         nonSelectable: ((T) -> Boolean)? = null,
         onItemSelected: (T) -> Unit,
-        onItemDeleted: ((T, () -> Unit) -> Unit)? = null,
-        maxHeightRatio: Float = 0.30f
+        onItemDeleted: ((T, () -> Unit) -> Unit)? = null
     ) {
         sheetHost.show {
             SingleChoiceSheet(
@@ -242,7 +241,6 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         items: Array<String>,
         initialChecked: BooleanArray,
         onConfirm: (selectedIndices: List<Int>) -> Unit,
-        maxHeightRatio: Float = 0.60f,
         showSelectAll: Boolean = false
     ) {
         sheetHost.show {
