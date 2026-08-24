@@ -1275,6 +1275,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val backgroundColor = try { resolveThemeColors(context).second } catch (_: Exception) { android.graphics.Color.WHITE }
         val appFont = prefs.getFontForContext("apps")
             .getFont(context, prefs.getCustomFontPathForContext("apps"))
+        // The stored label is frozen at whatever locale was active when the app was assigned, so
+        // prefer the live one off the installed list and keep the stored string as the fallback.
+        val installedLabels = appsRepository.appList.value.associateBy(
+            { "${it.activityPackage}|${it.activityClass}|${it.shortcutId}" }, { it.activityLabel }
+        )
         val homeApps = (0 until prefs.homeAppsNum).map { i ->
             val appModel = prefs.getHomeAppModel(i)
             val aliasKey = if (appModel.shortcutId != null) {
@@ -1283,8 +1288,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "app_alias_${appModel.activityPackage}"
             }
             val customLabel = prefs.getAppAlias(aliasKey)
+            val liveLabel = installedLabels[
+                "${appModel.activityPackage}|${appModel.activityClass}|${appModel.shortcutId}"
+            ] ?: appModel.activityLabel
             val label = if (Constants.isSeparator(appModel.activityPackage)) appModel.activityLabel
-                        else if (customLabel.isNotEmpty()) customLabel else appModel.activityLabel
+                        else if (customLabel.isNotEmpty()) customLabel else liveLabel
             val notificationInfo = notifications[appModel.activityPackage]
             HomeAppUiState(
                 id = i,

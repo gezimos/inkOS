@@ -7,8 +7,10 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.LauncherApps.ShortcutQuery
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Typeface
 import android.os.Build
+import android.os.LocaleList
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
@@ -38,6 +40,26 @@ import java.util.Locale
 import kotlin.math.pow
 import kotlin.math.sqrt
 
+private var labelContext: Context? = null
+private var labelContextLocales: LocaleList? = null
+
+// App names come from each app's own resources, resolved with the calling context's locale. This
+// pins them to the phone's language so the inkOS language setting cannot rename them.
+fun systemLocaleContext(context: Context): Context {
+    val locales = try { Resources.getSystem().configuration.locales } catch (_: Exception) { return context }
+    labelContext?.let { if (labelContextLocales == locales) return it }
+    val ctx = try {
+        val config = Configuration(context.resources.configuration)
+        config.setLocales(locales)
+        context.createConfigurationContext(config)
+    } catch (_: Exception) {
+        context
+    }
+    labelContext = ctx
+    labelContextLocales = locales
+    return ctx
+}
+
 suspend fun getAppsList(
     context: Context,
     includeRegularApps: Boolean = true,
@@ -53,8 +75,8 @@ suspend fun getAppsList(
             val prefs = Prefs(context)
             val hiddenApps = prefs.hiddenApps
             val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
-            val launcherApps =
-                context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
+            val launcherApps = systemLocaleContext(context)
+                .getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
 
             for (profile in userManager.userProfiles) {
                 for (launcherActivityInfo in launcherApps.getActivityList(null, profile)) {

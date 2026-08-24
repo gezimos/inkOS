@@ -20,19 +20,19 @@ object LanguageHelper {
     fun displayName(context: Context, tag: String): String = when (tag) {
         "" -> context.getString(R.string.language_system)
         "en" -> "English"
-        "de" -> "Deutsch"
-        "es" -> "Español"
-        "fr" -> "Français"
-        "it" -> "Italiano"
-        "pl" -> "Polski"
-        "pt-BR" -> "Português (Brasil)"
-        "ru" -> "Русский"
-        "uk" -> "Українська"
-        "ar" -> "العربية"
-        "he" -> "עברית"
-        "zh-CN" -> "简体中文"
-        "ja" -> "日本語"
-        "ko" -> "한국어"
+        "de" -> "Deutsch (German)"
+        "es" -> "Español (Spanish)"
+        "fr" -> "Français (French)"
+        "it" -> "Italiano (Italian)"
+        "pl" -> "Polski (Polish)"
+        "pt-BR" -> "Português (Brazilian Portuguese)"
+        "ru" -> "Русский (Russian)"
+        "uk" -> "Українська (Ukrainian)"
+        "ar" -> "العربية (Arabic)"
+        "he" -> "עברית (Hebrew)"
+        "zh-CN" -> "简体中文 (Simplified Chinese)"
+        "ja" -> "日本語 (Japanese)"
+        "ko" -> "한국어 (Korean)"
         else -> tag
     }
 
