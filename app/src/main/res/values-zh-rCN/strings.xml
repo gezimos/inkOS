@@ -1,0 +1,1198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Static shortcut labels -->
+    <string name="shortcut_app_drawer_short">应用列表</string>
+    <string name="shortcut_recents_short">最近</string>
+    <string name="shortcut_settings_short">inkOS 设置</string>
+    <string name="shortcut_tab_apps">应用</string>
+    <string name="shortcut_tab_pinned">已固定</string>
+
+    <!-- Common labels -->
+    <string name="cancel">取消</string>
+    <string name="open">打开</string>
+    <string name="browse">浏览</string>
+    <string name="hide">隐藏</string>
+    <string name="unhide">取消隐藏</string>
+    <string name="lock">锁定</string>
+    <string name="unlock">解锁</string>
+    <string name="rename">重命名</string>
+    <string name="okay">好</string>
+    <string name="enabled">已开启</string>
+    <string name="disabled">已关闭</string>
+    <string name="reset">重置</string>
+    <string name="done">完成</string>
+    <string name="search">搜索</string>
+    <string name="left">左侧</string>
+    <string name="center">居中</string>
+    <string name="right">右侧</string>
+    <string name="dark">深色</string>
+    <string name="light">浅色</string>
+    <string name="system_default">系统</string>
+    <string name="select_app">选择应用</string>
+    <string name="brightness">亮度</string>
+    <string name="customizations">个性化</string>
+
+    <!-- Buttons -->
+    <string name="btn_save">保存</string>
+    <string name="btn_ok">确定</string>
+    <string name="btn_copy">复制</string>
+    <string name="select_all">全选</string>
+    <string name="deselect_all">全不选</string>
+    <string name="btn_paste">粘贴</string>
+    <string name="btn_back">返回</string>
+    <string name="btn_back_arrow">← 返回</string>
+    <string name="btn_back_upper">返回</string>
+    <string name="btn_skip">跳过</string>
+    <string name="btn_select">选择</string>
+    <string name="btn_next">下一步</string>
+    <string name="btn_finish">完成</string>
+    <string name="choose_app">选择应用</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_charging">充电中</string>
+    <string name="cd_notifications">通知</string>
+    <string name="cd_previous_event">上一个日程</string>
+    <string name="cd_next_event">下一个日程</string>
+    <string name="cd_left_shortcut">左侧快捷方式</string>
+    <string name="cd_right_shortcut">右侧快捷方式</string>
+    <string name="cd_edit_widget">编辑小部件</string>
+    <string name="cd_decrease">减少</string>
+    <string name="cd_increase">增加</string>
+    <string name="cd_delete_font">删除字体</string>
+    <string name="cd_font_license">字体许可</string>
+    <string name="cd_remove">移除</string>
+    <string name="cd_add">添加</string>
+    <string name="cd_dismiss">关闭</string>
+
+    <!-- Tab labels -->
+    <string name="tab_style">样式</string>
+    <string name="tab_function">功能</string>
+    <string name="tab_gestures">手势</string>
+    <string name="tab_theme">主题</string>
+    <string name="tab_alignment">对齐</string>
+    <string name="tab_islands_corners">色块/圆角</string>
+    <string name="tab_icons">图标</string>
+    <string name="tab_filtering">筛选</string>
+    <string name="tab_fonts">字体</string>
+    <string name="tab_custom">自定义</string>
+
+    <!-- Settings navigation -->
+    <string name="settings_name">设置</string>
+    <string name="settings_home_title">主屏幕</string>
+    <string name="settings_look_feel_title">外观</string>
+    <string name="settings_gestures_title">手势</string>
+    <string name="settings_hidden_apps_title">已隐藏应用</string>
+    <string name="settings_advanced_title">高级</string>
+    <string name="settings_exit_inkos_title">退出 inkOS</string>
+    <string name="fonts_settings_title">字体排版</string>
+    <string name="look_feel_settings_title">外观</string>
+    <string name="gestures_settings_title">手势</string>
+    <string name="notification_section">通知</string>
+    <string name="notification_home">主屏幕通知</string>
+
+    <!-- Settings section titles -->
+    <string name="clock_section">时钟</string>
+    <string name="date_row_section">日期行</string>
+    <string name="bottom_widgets">底部小部件</string>
+    <string name="layout_positioning">布局与位置</string>
+    <string name="visibility_display">显示与可见性</string>
+    <string name="element_colors">颜色</string>
+    <string name="donate">捐赠</string>
+    <string name="community">社区</string>
+    <string name="about">关于</string>
+    <string name="desc_about">致谢与支持</string>
+    <string name="tooltip_pinch_settings">在空白处双指捏合可打开设置</string>
+    <string name="extra_features">附加功能</string>
+    <string name="icons_buttons">图标与按钮</string>
+    <string name="text_islands_section">文字色块</string>
+    <string name="system_section">系统</string>
+    <string name="other_functions">其他功能</string>
+
+    <!-- Edit mode -->
+    <string name="edit_mode">编辑模式</string>
+    <string name="exit_edit_mode">退出编辑模式</string>
+
+    <!-- Home settings -->
+    <string name="home_apps">主屏应用</string>
+    <string name="apps_on_home_screen">应用数量</string>
+    <string name="pages_on_home_screen">页面数量</string>
+    <string name="enable_home_pager">页面指示点</string>
+    <string name="home_page_reset">总是回到第一页</string>
+    <string name="bottom_swipe_deadzone">底部滑动盲区</string>
+    <string name="lock_home_apps">锁定主屏应用</string>
+    <string name="lock_settings">锁定设置</string>
+    <string name="longpress_app_info">长按查看应用信息</string>
+    <string name="extend_home_apps_area">扩大点击区域</string>
+    <string name="home_apps_alignment">主屏应用对齐</string>
+    <string name="home_clock_alignment">时钟对齐</string>
+    <string name="home_date_alignment">日期对齐</string>
+    <string name="home_quote_alignment">小部件对齐</string>
+    <string name="app_size_gap">大小/间距</string>
+    <string name="nr_apps_pages">应用/页面数量</string>
+    <string name="margin_offset">边距/偏移</string>
+
+    <!-- Clock -->
+    <string name="show_clock">显示时钟</string>
+    <string name="clock_format">时间格式</string>
+    <string name="clock_style">时钟样式</string>
+    <string name="show_am_pm">显示上午/下午</string>
+    <string name="show_clock_seconds">显示秒数</string>
+    <string name="dual_clocks">双时钟</string>
+    <string name="second_clock_offset">第二时钟时差</string>
+
+    <!-- Date row -->
+    <string name="date_format">日期格式</string>
+    <string name="show_date">日期</string>
+    <string name="show_battery">显示电量</string>
+    <string name="show_notification_count">显示通知数</string>
+
+    <!-- Bottom widgets -->
+    <string name="bottom_widget">底部小部件</string>
+    <string name="bottom_widget_disabled">关闭</string>
+    <string name="bottom_widget_quote">引言</string>
+    <string name="bottom_widget_events">日程</string>
+    <string name="bottom_widget_android">Android 小部件</string>
+    <string name="bottom_widget_shortcuts">快捷方式</string>
+    <string name="bottom_widget_total_usage">使用时长</string>
+    <string name="bottom_widget_page_dots">页面圆点</string>
+    <string name="show_audio_widget">音频小部件</string>
+    <string name="quote_text">引言文字</string>
+    <string name="shortcut_left_icon">左侧图标</string>
+    <string name="shortcut_left_action">左侧动作</string>
+    <string name="shortcut_right_icon">右侧图标</string>
+    <string name="shortcut_right_action">右侧动作</string>
+    <string name="hide_outline">隐藏边框</string>
+
+    <!-- Android widget -->
+    <string name="android_widget_height">小部件高度</string>
+    <string name="android_widget_margin_start">左边距</string>
+    <string name="android_widget_margin_end">右边距</string>
+    <string name="choose_android_widget">选择小部件</string>
+    <string name="remove_android_widget">移除小部件</string>
+    <string name="loading_widget">正在加载小部件…</string>
+
+    <!-- Calendar events -->
+    <string name="events_grant_permission">授予权限</string>
+    <string name="events_grant_permission_subtitle">以便读取日历日程</string>
+    <string name="events_choose_calendar">选择日历</string>
+    <string name="events_all_calendars">全部日历</string>
+    <string name="events_no_calendar">未选择日历</string>
+    <string name="events_no_events">没有即将到来的日程</string>
+    <string name="events_filter">筛选</string>
+    <string name="events_filter_24h">24 小时</string>
+    <string name="events_filter_1week">1 周</string>
+    <string name="events_filter_2weeks">2 周</string>
+    <string name="events_filter_1month">1 个月</string>
+    <string name="events_today_time">今天 %1$s</string>
+
+    <!-- Notifications -->
+    <string name="show_notification_badge">星号提示</string>
+    <string name="label_notifications">通知标签</string>
+    <string name="badge_indicator">提示符号</string>
+    <string name="badge_character_limit">字符上限</string>
+    <string name="show_media_playing_indicator">播放时显示星号</string>
+    <string name="show_media_playing_name">显示播放名称</string>
+    <string name="show_sender_name">发件人名称</string>
+    <string name="show_conversation_group_name">群组名称</string>
+    <string name="show_message">消息内容</string>
+    <string name="clear_conversation_on_app_open">打开应用时清除</string>
+    <string name="letters_window">Letters 窗口</string>
+    <string name="letters_allowlist">Letters 应用</string>
+    <string name="push_notifications">开启通知</string>
+    <string name="chat_notifications_section">聊天通知</string>
+    <string name="home_notifications_allowlist">主屏通知应用</string>
+    <string name="notifications_per_page">每页通知数</string>
+    <string name="enable_bottom_navigation">底部按钮</string>
+    <string name="show_brightness_slider">亮度滑块</string>
+    <string name="no_notifications">没有通知</string>
+    <string name="simple_tray_allowlist">SimpleTray 应用</string>
+    <string name="simple_tray_apps">SimpleTray 应用</string>
+    <string name="hub_allowlist">Hub 应用</string>
+    <string name="hub_apps">Hub 应用</string>
+
+    <!-- App drawer -->
+    <string name="app_drawer">应用列表</string>
+    <string name="app_drawer_alignment">对齐</string>
+    <string name="az_filter">A-Z 筛选</string>
+    <string name="filtring">筛选</string>
+    <string name="show_icons">显示图标</string>
+    <string name="sort_order">排序方式</string>
+    <string name="hide_home_apps">隐藏主屏应用</string>
+    <string name="search_hidden_apps">搜索已隐藏应用</string>
+
+    <!-- Search -->
+    <string name="search_contacts">搜索联系人</string>
+    <string name="search_web">搜索网页</string>
+    <string name="search_settings">搜索设置</string>
+    <string name="search_music">搜索音乐</string>
+    <string name="search_files">搜索文件</string>
+    <string name="search_folders">搜索文件夹</string>
+    <string name="auto_show_keyboard">自动弹出键盘</string>
+    <string name="auto_launch_result">自动打开结果</string>
+    <string name="contacts_to_show">联系人数量</string>
+    <string name="no_folders_selected">未选择文件夹</string>
+
+    <!-- Fonts -->
+    <string name="settings_font_section">设置字体</string>
+    <string name="apps_font">应用字体</string>
+    <string name="clock_font">时钟字体</string>
+    <string name="date_font">日期字体</string>
+    <string name="quote_font">小部件字体</string>
+    <string name="letters_font">Letters 字体</string>
+    <string name="universal_custom_font">统一字体</string>
+    <string name="app_notification_font">通知角标字体</string>
+    <string name="label_notifications_font">通知标签字体</string>
+    <string name="label_notifications_size">通知标签大小</string>
+    <string name="title_label">标题</string>
+    <string name="title_font">标题字体</string>
+    <string name="title_size">标题大小</string>
+    <string name="body_font">正文字体</string>
+    <string name="body_text_size">正文大小</string>
+    <string name="home_fonts">主屏字体</string>
+    <string name="reset_all">全部重置</string>
+    <string name="add_custom_font">添加字体…</string>
+    <string name="custom_fonts">自定义字体</string>
+    <string name="no_custom_fonts">没有自定义字体</string>
+
+    <!-- Sizes -->
+    <string name="app_text_size">应用大小</string>
+    <string name="clock_text_size">时钟大小</string>
+    <string name="date_text_size">日期大小</string>
+    <string name="quote_text_size">小部件大小</string>
+    <string name="settings_text_size">设置文字大小</string>
+    <string name="app_drawer_size">应用列表大小</string>
+    <string name="app_padding_size">应用间距</string>
+    <string name="icon_size">图标大小</string>
+    <string name="home_apps_y_offset">垂直偏移</string>
+    <string name="top_widget_margin">顶部边距</string>
+    <string name="bottom_widget_margin">底部边距</string>
+
+    <!-- App name display -->
+    <string name="app_name_mode">名称大小写</string>
+    <string name="app_name_mode_normal">正常</string>
+    <string name="app_name_mode_all_caps">全部大写</string>
+    <string name="small_caps_apps">全部小写</string>
+
+    <!-- Look &amp; Feel -->
+    <string name="themes">预设</string>
+    <string name="custom_theme">自定义</string>
+    <string name="theme_mode">主题模式</string>
+    <string name="background_color">背景</string>
+    <string name="text_color">文字颜色</string>
+    <string name="button_corners">按钮与色块圆角</string>
+    <string name="text_islands">开启文字色块</string>
+    <string name="invert_islands">反转色块</string>
+    <string name="show_status_bar">显示状态栏</string>
+    <string name="show_navigation_bar">显示导航栏</string>
+    <string name="vibration_feedback">振动反馈</string>
+    <string name="vibration_strength">振动强度</string>
+
+    <!-- Gestures -->
+    <string name="tap_click_actions">点按</string>
+    <string name="double_tap">双击</string>
+    <string name="clock_click_app">点击时钟</string>
+    <string name="date_click_app">点击日期</string>
+    <string name="quote_click_app">点击引言</string>
+    <string name="swipe_movement">滑动</string>
+    <string name="short_swipes_section">短滑动</string>
+    <string name="long_swipes_section">长滑动</string>
+    <string name="gesture_split_notice_title">滑动手势已更改</string>
+    <string name="gesture_split_notice_body">短滑动和长滑动现在是两个独立手势。</string>
+    <string name="gesture_split_notice_body2">原来的滑动动作已移到长滑动。可在设置、手势中调整。</string>
+    <string name="short_swipe_left_app">向左短滑</string>
+    <string name="short_swipe_right_app">向右短滑</string>
+    <string name="short_swipe_up_app">向上短滑</string>
+    <string name="short_swipe_down_app">向下短滑</string>
+    <string name="swipe_left_app">向左长滑</string>
+    <string name="swipe_right_app">向右长滑</string>
+    <string name="swipe_up_app">向上长滑</string>
+    <string name="swipe_down_app">向下长滑</string>
+    <string name="swipe_threshold_ratios">滑动阈值</string>
+    <string name="short_swipe_ratio">短滑动</string>
+    <string name="long_swipe_ratio">长滑动</string>
+    <string name="edge_swipe_back">边缘滑动返回</string>
+
+    <!-- D-pad &amp; Keypad -->
+    <string name="edit_all_gestures">编辑全部手势</string>
+    <string name="dpad_keypad_settings_title">按键映射</string>
+    <string name="desc_dpad_keypad_settings">数字键、方向键与音量键</string>
+    <string name="number_keys_section">数字键</string>
+    <string name="dpad_section">方向键与音量键</string>
+    <string name="volume_up_key">音量加</string>
+    <string name="volume_down_key">音量减</string>
+    <string name="keys_help_title">按键说明</string>
+    <string name="keys_help_hold">长按数字键可执行下方为其指定的动作。未指定动作时长按无效。</string>
+    <string name="keys_help_tap">轻按数字键即可输入电话号码。联系人会同时按号码和按键字母匹配，因此输入 5646 就能找到 John。</string>
+    <string name="keys_help_defaults">长按 1 搜索，长按 9 打开快捷菜单。两者都是普通动作，可以移到任意按键。</string>
+    <string name="key_slot_title">长按 %1$s</string>
+    <string name="dpad_left_key">方向键左</string>
+    <string name="dpad_right_key">方向键右</string>
+    <string name="dpad_keys_tip_title">数字键</string>
+    <string name="dpad_keys_tip_body">长按数字键执行其动作。1 搜索，9 快捷菜单。</string>
+    <string name="dpad_keys_tip_body2">轻按数字即可拨号。全部可在设置、按键映射中修改。</string>
+    <string name="keypad_notice_title">按键可自定义</string>
+    <string name="keypad_notice_body">数字键和方向键现在有了独立的设置页面。</string>
+    <string name="keypad_notice_body2">你的按键设置未改变。可在设置、按键映射中修改。</string>
+
+    <!-- Call screen -->
+    <string name="call_screen_title">拨号</string>
+    <string name="call_number_hint">号码</string>
+    <string name="call_dial_number">拨打 %1$s</string>
+
+    <!-- Gesture actions -->
+    <string name="open_app">应用</string>
+    <string name="gesture_tab_system">系统</string>
+    <string name="private_space">私密空间</string>
+    <string name="eink_auto_mode">墨水屏模式</string>
+    <string name="next_page">下一页</string>
+    <string name="previous_page">上一页</string>
+    <string name="eink_refresh">刷新墨水屏</string>
+    <string name="lock_screen">锁定屏幕</string>
+    <string name="show_recents">最近任务</string>
+    <string name="notification_shade">通知栏</string>
+    <string name="quick_settings">快捷设置</string>
+    <string name="power_dialog">电源菜单</string>
+
+    <!-- Advanced settings -->
+    <string name="advanced_settings_title">高级</string>
+    <string name="app_version">应用版本</string>
+    <string name="advanced_settings_set_as_default_launcher">设为默认启动器</string>
+    <string name="advanced_settings_change_default_launcher">更换默认启动器</string>
+    <string name="advanced_settings_restart_title">重启启动器</string>
+    <string name="restart_launcher">重启启动器</string>
+    <string name="advanced_settings_backup_restore_title">备份与恢复</string>
+    <string name="backup_all_data">备份全部数据</string>
+    <string name="auto_eink_refresh">自动刷新</string>
+    <string name="auto_refresh_home_only">仅在主屏刷新</string>
+    <string name="eink_refresh_delay">刷新延迟</string>
+    <string name="ui_scale">界面缩放</string>
+    <string name="onboarding">初次设置</string>
+    <string name="guide">使用指南</string>
+    <string name="buy_me_a_coffee">Buy Me a Coffee</string>
+    <string name="github_sponsors">GitHub Sponsors</string>
+    <string name="report_issues">反馈问题</string>
+    <string name="reddit_inkos">Reddit — r/inkos</string>
+    <string name="font_license_ofl">字体许可 (OFL)</string>
+    <string name="credits">致谢</string>
+    <string name="app_language">语言</string>
+    <string name="desc_app_language">inkOS 使用的语言</string>
+    <string name="language_system">跟随系统</string>
+
+    <!-- App shortcuts -->
+    <string name="app_shortcuts">应用快捷方式</string>
+    <string name="no_app_shortcuts">没有可用的快捷方式</string>
+    <string name="no_inkos_shortcuts">没有 inkOS 快捷方式</string>
+    <string name="no_pinned_shortcuts">没有已固定的快捷方式。可从浏览器（Chrome、Firefox、Brave）或 Activity Launcher 等应用创建。</string>
+    <string name="system_shortcuts_search_hint">系统快捷方式现在通过搜索使用。请在应用列表 / 搜索中开启设置搜索。</string>
+    <string name="shortcut_icon">图标</string>
+
+    <!-- Favorites -->
+    <string name="edit_favorites">编辑收藏</string>
+    <string name="max_favorites_reached">已达上限：%d 个收藏</string>
+
+    <!-- Separators -->
+    <string name="separator_empty">空白</string>
+    <string name="separator_em_dash">破折号 —</string>
+    <string name="separator_dots">圆点 ···</string>
+
+    <!-- Context menu -->
+    <string name="unpin_shortcut">取消固定</string>
+    <string name="uninstall">卸载</string>
+    <string name="app_info">应用信息</string>
+
+    <!-- Format strings (edit mode sliders) -->
+    <string name="hidden_count_fmt">已隐藏 %1$d 个</string>
+    <string name="favorites_count_fmt">%1$d/%2$d 个应用</string>
+    <string name="icon_code_music">音乐</string>
+    <string name="icon_code_files">文件</string>
+
+    <!-- Option values -->
+    <string name="option_default">默认</string>
+    <string name="option_box_solid">实心方框</string>
+    <string name="option_box_outline">线框</string>
+    <string name="option_flip">翻页</string>
+    <string name="option_round">圆形</string>
+    <string name="option_analog">指针</string>
+    <string name="option_split">分离</string>
+    <string name="option_horizontal">横排</string>
+    <string name="option_stacked">竖排</string>
+    <string name="option_digital">数字</string>
+    <string name="option_matrix">点阵</string>
+    <string name="option_system">系统</string>
+    <string name="option_24_hour">24 小时制</string>
+    <string name="option_12_hour">12 小时制</string>
+    <string name="option_12_hour_alt">12 小时制（另）</string>
+    <string name="option_date_format_1">周四 3月5日</string>
+    <string name="option_date_format_2">周四 3月5日</string>
+    <string name="option_date_format_3">3月5日</string>
+    <string name="option_date_format_4">5日 3月</string>
+    <string name="option_date_format_5">星期三</string>
+    <string name="option_pill">胶囊</string>
+    <string name="option_rounded">圆角</string>
+    <string name="option_square">直角</string>
+    <string name="option_filled">填充</string>
+    <string name="option_underline">下划线</string>
+    <string name="option_az">A-Z</string>
+    <string name="option_most_used">最常用</string>
+    <string name="option_last_used">最近使用</string>
+    <string name="option_recents">最近</string>
+    <string name="option_today">今天</string>
+    <string name="option_this_week">本周</string>
+    <string name="option_this_month">本月</string>
+    <string name="option_all_time">全部时间</string>
+    <string name="option_time">时间</string>
+    <string name="option_money">金额</string>
+    <string name="option_coffee">咖啡</string>
+    <string name="option_none_widget">无</string>
+    <string name="option_all">全部</string>
+
+    <!-- Icon style -->
+    <string name="icon_style">图标样式</string>
+    <string name="icon_shape">图标形状</string>
+    <string name="icon_none">无</string>
+    <string name="icon_inkos">着色</string>
+    <string name="icon_minimal">字形</string>
+    <string name="icon_filled">填充</string>
+    <string name="icon_tint_contrast">着色对比度</string>
+    <string name="desc_icon_tint_contrast">着色图标的对比度（0.0× 柔和，1.0× 正常，3.0× 强烈）</string>
+    <string name="icon_system">系统</string>
+    <string name="icon_preview_text">Ab</string>
+
+    <!-- Recents -->
+    <string name="default_view">默认视图</string>
+    <string name="usage_period">统计周期</string>
+    <string name="most_used_unit">显示单位</string>
+    <string name="currency_symbol">货币符号</string>
+    <string name="hourly_rate">时薪</string>
+    <string name="hourly_rate_hint">时薪（整数）</string>
+    <string name="unit_emoji">单位表情</string>
+    <string name="coffee_price">咖啡单价</string>
+    <string name="coffee_price_hint">每杯咖啡价格（整数）</string>
+    <string name="usage_permission">使用情况权限</string>
+    <string name="no_recent_apps">没有最近使用的应用</string>
+
+    <!-- Wallpaper -->
+    <string name="wallpaper">壁纸</string>
+    <string name="wallpaper_visibility">壁纸可见度</string>
+    <string name="wallpaper_set">应用</string>
+    <string name="set_wallpaper_for">设置壁纸用于</string>
+    <string name="wallpaper_android">Android</string>
+    <string name="wallpaper_home_screen">主屏幕</string>
+    <string name="wallpaper_lock_screen">锁屏</string>
+    <string name="wallpaper_both">两者</string>
+    <string name="about_inkos_wallpaper">关于 inkOS 壁纸</string>
+    <string name="what_is_inkos_wallpaper">什么是 inkOS 壁纸？</string>
+    <string name="inkos_wallpaper_explanation">inkOS 壁纸是一种“伪”壁纸：显示在 Android 真实壁纸图层之上的图片。\n\n它用来绕过 Android 的裁剪和缩放，这些处理会破坏 1:1 像素比例，损伤画质，在墨水屏设备上尤其明显。\n\n请使用正确的宽高比，或与屏幕分辨率完全一致的图片。\n\n设置 Android 壁纸会自动清除 inkOS 壁纸。</string>
+
+    <!-- Theme config -->
+    <string name="theme_config_hint">关闭你不想被覆盖的项目。开启的项目会替换你现有的设置。</string>
+    <string name="config_colors">颜色</string>
+    <string name="config_font">字体</string>
+    <string name="config_icons">图标</string>
+    <string name="config_layout">布局</string>
+    <string name="config_wallpaper">壁纸</string>
+    <string name="theme_exported">主题已导出</string>
+    <string name="theme_imported">主题已导入</string>
+
+    <!-- Backup / Restore -->
+    <string name="backup_restore_title">备份 / 恢复</string>
+    <string name="restore_data">恢复数据</string>
+    <string name="export_theme">导出主题</string>
+    <string name="import_theme">导入主题</string>
+    <string name="clear_all_data">清除全部数据</string>
+    <string name="theme_export_import">主题</string>
+    <string name="desc_backup_restore">备份、恢复或清除数据</string>
+    <string name="desc_theme_export_import">导出或导入主题设置</string>
+    <string name="clear_all_data_confirm_title">清除全部数据</string>
+    <string name="clear_all_data_confirm_description">这将删除所有设置、自定义字体、壁纸和缓存数据，且无法撤销。</string>
+
+    <!-- Quick Menu -->
+    <string name="quick_menu">快捷菜单</string>
+    <string name="action_quick_menu">快捷菜单</string>
+    <string name="inkos_settings">inkOS 设置</string>
+
+    <!-- Media player -->
+    <string name="open_music_app">打开音乐应用</string>
+    <string name="previous_track">上一曲</string>
+    <string name="play_or_pause">播放或暂停</string>
+    <string name="next_track">下一曲</string>
+    <string name="stop_playback">停止播放</string>
+
+    <!-- Private Space -->
+    <string name="alert_requires_android_v">此功能需要 Android 15 或更高版本。</string>
+    <string name="toast_private_space_default_home_screen">inkOS 需设为默认启动器才能访问私密空间。</string>
+    <string name="toast_private_space_locked">私密空间已锁定</string>
+    <string name="toast_private_space_unlocked">私密空间已解锁</string>
+    <string name="toast_private_space_not_available">私密空间不可用</string>
+
+    <!-- Work Profile -->
+    <string name="work_profile">工作资料</string>
+    <string name="toast_work_profile_paused">工作资料已暂停</string>
+    <string name="toast_work_profile_resumed">工作资料已恢复</string>
+    <string name="toast_work_profile_not_available">工作资料不可用</string>
+    <string name="toast_work_profile_default_home_screen">inkOS 需设为默认启动器才能切换工作资料。</string>
+
+    <!-- Hub -->
+    <string name="hub_all">全部</string>
+    <string name="hub_messages">消息</string>
+    <string name="hub_calls">通话</string>
+    <string name="hub_email">邮件</string>
+    <string name="hub_events">日程</string>
+    <string name="hub_other">其他</string>
+    <string name="hub_action">动作</string>
+    <string name="hub_open">打开</string>
+    <string name="hub_clear_all">全部清除</string>
+    <string name="hub_clear">清除</string>
+
+    <!-- Privacy Policy -->
+    <string name="privacy_policy">隐私政策</string>
+    <string name="privacy_updated">最后更新：2025 年 12 月</string>
+    <string name="privacy_no_data_title">不收集任何数据</string>
+    <string name="privacy_no_data_body">inkOS 不会追踪你。我们无法收集、存储或分享你的数据，因为 inkOS 根本没有访问或传输个人信息的能力。</string>
+    <string name="privacy_no_server_title">不连接服务器</string>
+    <string name="privacy_no_server_body">inkOS 不连接任何服务器。所有功能完全在你的设备上运行，没有网络通信，也没有外部连接。</string>
+    <string name="privacy_local_title">仅使用本地数据</string>
+    <string name="privacy_local_body">inkOS 只展示你手机上已有的数据。应用信息、通知和设置都在本地处理，没有任何内容离开你的设备。</string>
+    <string name="privacy_open_source_title">开放源代码</string>
+    <string name="privacy_open_source_body">inkOS 是开源软件。你可以在 GitHub 上查看源代码，自行核实以上说明。</string>
+    <string name="ofl_title">Open Font License 1.1</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome">欢迎</string>
+    <string name="onboarding_privacy">隐私</string>
+    <string name="onboarding_notifications">通知</string>
+    <string name="onboarding_default_launcher">默认启动器</string>
+    <string name="onboarding_settings">设置</string>
+    <string name="onboarding_theme">主题</string>
+    <string name="onboarding_home_apps">主屏应用</string>
+    <string name="onboarding_app_version">应用版本</string>
+    <string name="onboarding_read_policy">阅读完整政策</string>
+    <string name="onboarding_agree_policy">我同意隐私政策</string>
+    <string name="onboarding_choose_preset">选择预设</string>
+    <string name="onboarding_edit_favorites">编辑收藏</string>
+    <string name="onboarding_permission_granted">已授予权限</string>
+    <string name="onboarding_grant_permission">授予权限</string>
+    <string name="onboarding_default_set">已设为默认</string>
+    <string name="onboarding_set_default">设为默认启动器</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_service_name">inkOS 动作服务</string>
+    <string name="accessibility_service_description">inkOS 使用此无障碍服务，仅用于执行你为手势指定的系统动作：锁定屏幕、打开最近任务、打开通知栏、打开快捷设置和打开电源菜单。此服务不会读取、收集、存储或分享任何屏幕内容、个人数据或用户信息，没有任何数据离开你的设备。</string>
+    <string name="can_not_delete_system_apps">无法删除系统应用</string>
+    <string name="drawer_list_empty_hint">未找到应用</string>
+    <string name="long_press_to_select_app">长按以选择应用</string>
+
+    <!-- Biometric -->
+    <string name="text_authentication_cancel">验证已取消。</string>
+    <string name="text_authentication_error">验证出错：%1$s（代码 %2$d）</string>
+    <string name="text_authentication_failed">验证失败。</string>
+    <string name="text_biometric_login">使用生物识别进入 inkOS 设置</string>
+    <string name="text_biometric_login_app">使用生物识别打开 %1$s</string>
+    <string name="text_biometric_login_sub">请使用生物识别信息登录。</string>
+
+    <!-- Crash reporting -->
+    <string name="acra_crash">崩溃</string>
+    <string name="acra_dialog_text">很抱歉，%1$s 遇到意外问题，需要关闭。请发送崩溃报告，帮助我们改进。\n\n%1$s 尊重你的隐私，所收集的数据仅用于提升应用稳定性，不会收集任何个人信息。感谢你的支持！</string>
+    <string name="acra_send_report">发送报告</string>
+    <string name="acra_dont_send">不发送</string>
+
+    <!-- Errors -->
+    <string name="error_invalid_file_title">文件类型无效</string>
+    <string name="error_invalid_file_message">请使用你导出的 .json 备份文件</string>
+    <string name="error_no_file_picker_title">未找到文件选择器</string>
+    <string name="error_no_file_picker_message">未安装兼容的文件管理器。请先安装一个，才能恢复备份。</string>
+
+    <!-- Toast messages -->
+    <string name="toast_copied">已复制</string>
+    <string name="toast_pasted">已粘贴</string>
+    <string name="toast_permission_failed">权限请求失败，请重试。</string>
+    <string name="toast_bluetooth_permission">切换蓝牙需要蓝牙权限</string>
+    <string name="toast_phone_permission">需要电话状态权限</string>
+    <string name="toast_camera_permission">使用手电筒需要相机权限</string>
+    <string name="toast_please_wait">请稍候…</string>
+    <string name="toast_all_dismissed">已清除全部通知</string>
+    <string name="toast_no_flashlight">没有可用的手电筒</string>
+    <string name="toast_allow_bluetooth">请允许蓝牙权限以进行切换</string>
+    <string name="toast_allow_camera">请允许相机权限以使用手电筒</string>
+    <string name="toast_android15_bluetooth">Android 15 及以上需手动切换蓝牙</string>
+    <string name="toast_no_widgets_available">没有可用的小部件</string>
+    <string name="toast_widget_config_unavailable">小部件配置不可用</string>
+    <string name="toast_shortcut_unpinned">已取消固定快捷方式</string>
+    <string name="toast_unpin_failed">取消固定失败</string>
+    <string name="toast_shortcut_removed">已从列表移除快捷方式</string>
+    <string name="toast_biometric_unavailable">生物识别验证不可用</string>
+
+    <!-- Permission dialogs -->
+    <string name="perm_bluetooth_title">蓝牙权限</string>
+    <string name="perm_bluetooth_body">应用需要蓝牙权限，才能从快捷设置面板开关蓝牙。</string>
+    <string name="perm_phone_title">电话状态权限</string>
+    <string name="perm_phone_body">应用需要电话状态权限，才能从快捷设置面板读取和控制移动数据。</string>
+    <string name="perm_camera_title">相机权限</string>
+    <string name="perm_camera_body">应用需要相机权限，才能从快捷设置面板使用手电筒。</string>
+    <string name="perm_write_settings_title">修改系统设置权限</string>
+    <string name="perm_write_settings_body">应用需要修改系统设置的权限来控制屏幕亮度。我们将带你前往 Android 设置授予该权限。</string>
+    <string name="perm_notification_title">通知使用权</string>
+    <string name="perm_notification_body">inkOS 需要通知使用权，才能在此显示你的通知。我们将带你前往 Android 设置授予该权限。</string>
+    <string name="perm_mudita_badge_title">未接来电与短信</string>
+    <string name="perm_mudita_badge_body">Mudita 的电话和短信应用不会发送通知，因此 inkOS 直接读取通话记录和短信，以显示未接来电和未读消息角标。系统会请求通话记录、短信和联系人权限（联系人权限用于显示姓名而非号码）。</string>
+
+    <!-- Widgets (Android home/lock screen) -->
+    <string name="quote_widget_label">引言</string>
+    <string name="quote_widget_description">在主屏幕显示引言</string>
+    <string name="quote_widget_loading">加载中…</string>
+    <string name="notification_widget_label">锁屏通知</string>
+    <string name="notification_widget_description">显示最近应用的通知数</string>
+
+    <!-- Settings item descriptions -->
+    <string name="desc_home_settings">小部件、时钟与状态栏</string>
+    <string name="desc_drawer_settings">样式、排序与搜索</string>
+    <string name="desc_fonts_settings">字体排版与文字大小</string>
+    <string name="desc_look_feel_settings">主题、颜色与壁纸</string>
+    <string name="desc_gestures_settings">滑动与点按动作</string>
+    <string name="desc_notifications_settings">角标与通知圆点</string>
+    <string name="desc_private_space">管理私密空间</string>
+    <string name="desc_work_profile">切换工作应用</string>
+    <string name="desc_advanced_settings">启动器与工具</string>
+    <string name="desc_extras_settings">附加功能与工具</string>
+    <string name="desc_buy_coffee">请作者喝杯咖啡</string>
+    <string name="desc_github_sponsor">成为 GitHub 赞助者</string>
+    <string name="desc_report_bugs">反馈问题或建议</string>
+    <string name="desc_reddit_community">加入 Reddit 社区</string>
+    <string name="desc_app_version">点击查看应用信息</string>
+    <string name="desc_font_license">Open Font License</string>
+    <string name="desc_open_source">原始分支项目</string>
+    <string name="desc_eink_mode">清晰 &gt; 对比 &gt; 阅读</string>
+    <string name="desc_eink_auto_refresh">减少墨水屏残影</string>
+    <string name="desc_eink_home_only">仅在主屏自动刷新</string>
+    <string name="desc_eink_interval">两次刷新的间隔</string>
+    <string name="desc_lock_home_apps">防止重新排列应用</string>
+    <string name="desc_longpress_app_info">长按查看应用信息</string>
+    <string name="desc_lock_settings">用生物识别锁定设置</string>
+    <string name="desc_app_padding">主屏应用之间的间距</string>
+    <string name="desc_home_y_offset">应用的垂直位置</string>
+    <string name="desc_top_widget_margin">时钟/日期上方留白</string>
+    <string name="desc_bottom_widget_margin">底部小部件下方留白</string>
+    <string name="desc_home_apps_num">主屏收藏应用数量</string>
+    <string name="desc_home_pages_num">主屏页面数量</string>
+    <string name="desc_page_indicator">显示页面指示圆点</string>
+    <string name="desc_page_reset">始终返回第一页</string>
+    <string name="desc_bottom_swipe_deadzone">忽略靠近底部的翻页滑动</string>
+    <string name="desc_home_alignment">主屏应用对齐方式</string>
+    <string name="desc_show_clock">在主屏显示时钟</string>
+    <string name="desc_clock_format">12 小时、24 小时或系统</string>
+    <string name="desc_clock_style">时钟的视觉样式</string>
+    <string name="desc_show_am_pm">在时钟上显示上午/下午</string>
+    <string name="desc_show_clock_seconds">显示秒数（默认、方框、横排样式）</string>
+    <string name="desc_dual_clocks">带时区的第二时钟</string>
+    <string name="desc_second_clock_offset">设置时区差</string>
+    <string name="desc_clock_alignment">时钟对齐方式</string>
+    <string name="desc_show_date">在主屏显示日期</string>
+    <string name="desc_date_format">日期显示格式</string>
+    <string name="desc_show_battery">在日期旁显示电量</string>
+    <string name="desc_notification_count">未读通知数量</string>
+    <string name="notification_count_origin">通知数来源</string>
+    <string name="desc_notification_style">计数与打开的界面：SimpleTray、Letters 或 Hub</string>
+    <string name="desc_date_alignment">日期行对齐方式</string>
+    <string name="desc_audio_widget">播放时显示媒体控制</string>
+    <string name="desc_bottom_widget">选择底部小部件</string>
+    <string name="desc_events_calendar">日程使用的日历</string>
+    <string name="desc_events_filter">按时间范围筛选日程</string>
+    <string name="desc_quote_text">自定义引言文字</string>
+    <string name="desc_quote_alignment">底部小部件对齐</string>
+    <string name="desc_choose_widget">选择一个 Android 小部件</string>
+    <string name="desc_widget_height">Android 小部件高度</string>
+    <string name="desc_widget_margin_start">小部件左边距</string>
+    <string name="desc_widget_margin_end">小部件右边距</string>
+    <string name="desc_remove_widget">移除当前小部件</string>
+    <string name="desc_extend_area">主屏应用占满宽度</string>
+    <string name="desc_all_apps">浏览全部已安装应用</string>
+    <string name="desc_hidden_apps">管理已隐藏的应用</string>
+    <string name="desc_app_shortcuts">管理应用快捷方式</string>
+    <string name="desc_drawer_font_size">应用列表字体大小</string>
+    <string name="desc_drawer_gap">列表中应用的间距</string>
+    <string name="desc_drawer_alignment">应用列表对齐方式</string>
+    <string name="desc_drawer_icons">在列表中显示图标</string>
+    <string name="desc_az_filter">A-Z 快速导航</string>
+    <string name="desc_drawer_sort">列表中的排序方式</string>
+    <string name="desc_hide_home_apps">在列表中隐藏主屏应用</string>
+    <string name="desc_show_search_bar">显示搜索栏</string>
+    <string name="desc_auto_keyboard">自动弹出键盘</string>
+    <string name="desc_auto_open_result">仅一个结果时自动打开</string>
+    <string name="desc_search_hidden">同时搜索已隐藏应用</string>
+    <string name="desc_search_contacts">同时搜索联系人</string>
+    <string name="desc_contact_lists">选择联系人列表</string>
+    <string name="desc_search_web">包含网页结果</string>
+    <string name="desc_search_settings">包含设置结果</string>
+    <string name="desc_search_music">包含音乐结果</string>
+    <string name="desc_search_files">在文件夹中搜索文件</string>
+    <string name="desc_search_folders">管理要搜索的文件夹</string>
+    <string name="desc_theme_preset">选择预设主题</string>
+    <string name="desc_theme_mode">浅色、深色或跟随系统</string>
+    <string name="desc_element_colors">编辑背景与文字颜色</string>
+    <string name="desc_wallpaper">选择壁纸</string>
+    <string name="desc_wallpaper_opacity">设置壁纸不透明度</string>
+    <string name="desc_show_icons">在名称旁显示图标</string>
+    <string name="desc_icon_pack">选择图标包</string>
+    <string name="desc_icon_shape">图标遮罩的形状</string>
+    <string name="desc_button_corners">界面按钮的圆角样式</string>
+    <string name="highlight_style">高亮样式</string>
+    <string name="desc_highlight_style">菜单和列表中的焦点标记</string>
+    <string name="desc_text_islands">文字背后的色块</string>
+    <string name="desc_invert_islands">交换色块的文字与背景色</string>
+    <string name="desc_vibration">触摸时振动</string>
+    <string name="desc_vibration_strength">调整所有振动的强度</string>
+    <string name="desc_status_bar">显示系统状态栏</string>
+    <string name="desc_navigation_bar">显示系统导航栏</string>
+    <string name="desc_double_tap">双击动作</string>
+    <string name="desc_clock_tap">点击时钟的动作</string>
+    <string name="desc_date_tap">点击日期的动作</string>
+    <string name="desc_quote_tap">点击引言的动作</string>
+    <string name="desc_short_swipe_left">向左短滑动作</string>
+    <string name="desc_short_swipe_right">向右短滑动作</string>
+    <string name="desc_short_swipe_up">向上短滑动作</string>
+    <string name="desc_short_swipe_down">向下短滑动作</string>
+    <string name="desc_swipe_left">向左长滑动作</string>
+    <string name="desc_swipe_right">向右长滑动作</string>
+    <string name="desc_swipe_up">向上长滑动作</string>
+    <string name="desc_swipe_down">向下长滑动作</string>
+    <string name="desc_short_swipe">短滑动灵敏度</string>
+    <string name="desc_long_swipe">长滑动灵敏度</string>
+    <string name="desc_edge_swipe">从边缘滑动返回</string>
+    <string name="desc_universal_font">所有位置使用同一字体</string>
+    <string name="desc_universal_font_select">选择统一字体</string>
+    <string name="desc_settings_font">设置界面字体</string>
+    <string name="desc_settings_size">设置界面文字大小</string>
+    <string name="desc_apps_font">应用名称字体</string>
+    <string name="desc_apps_size">应用名称文字大小</string>
+    <string name="desc_app_name_mode">名称大小写样式</string>
+    <string name="desc_clock_font">时钟小部件字体</string>
+    <string name="desc_clock_size">时钟文字大小</string>
+    <string name="desc_date_font">日期显示字体</string>
+    <string name="desc_date_size">日期文字大小</string>
+    <string name="desc_quote_font">引言小部件字体</string>
+    <string name="desc_quote_size">引言文字大小</string>
+    <string name="desc_noti_label_font">通知标签字体</string>
+    <string name="desc_noti_label_size">通知标签大小</string>
+    <string name="desc_letters_title">Letters 窗口标题</string>
+    <string name="desc_letters_title_font">Letters 标题字体</string>
+    <string name="desc_letters_title_size">Letters 标题大小</string>
+    <string name="desc_noti_body_font">通知正文字体</string>
+    <string name="desc_noti_body_size">通知正文大小</string>
+    <string name="desc_noti_access">通知读取权限</string>
+    <string name="desc_noti_dots">应用上的通知圆点</string>
+    <string name="desc_noti_text_home">主屏上的通知文字</string>
+    <string name="desc_media_indicator">媒体播放指示</string>
+    <string name="desc_media_track_name">显示正在播放的曲目</string>
+    <string name="desc_noti_app_filter">通知应用筛选</string>
+    <string name="desc_sender_name">显示消息发件人姓名</string>
+    <string name="desc_group_name">显示群聊名称</string>
+    <string name="desc_message_preview">消息预览文字</string>
+    <string name="desc_noti_char_limit">通知字符上限</string>
+    <string name="desc_enable_letters">启用 Letters 窗口</string>
+    <string name="desc_clear_on_open">打开应用时清除</string>
+    <string name="desc_letters_filter">Letters 应用筛选</string>
+    <string name="desc_noti_per_page">每页通知数量</string>
+    <string name="desc_bottom_nav">底部按钮</string>
+    <string name="desc_brightness_slider">在 SimpleTray 显示亮度滑块</string>
+    <string name="desc_simple_tray_filter">SimpleTray 应用筛选</string>
+    <string name="accessibility_permission_title">需要无障碍权限</string>
+    <string name="accessibility_permission_message">inkOS 需要无障碍服务权限才能执行此手势动作（锁定屏幕、最近任务、通知栏、快捷设置或电源菜单）。\n\n此服务只执行你指定的系统动作，不会读取屏幕内容、收集个人数据或传输任何信息，所有处理都留在你的设备上。\n\n我们将带你前往无障碍设置，开启 inkOS 动作服务。</string>
+    <string name="btn_deny">拒绝</string>
+    <string name="btn_allow">允许</string>
+    <string name="write_settings_permission_title">修改系统设置</string>
+    <string name="write_settings_permission_message">控制亮度需要修改系统设置的权限。我们将带你前往设置授予该权限。</string>
+
+    <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
+    <string name="battery_manager_unavailable">此设备不支持电池管理设置。</string>
+    <string name="default_quote_text">保持热爱</string>
+    <string name="events_hide_controls">隐藏箭头与图标</string>
+    <string name="quote_size">引言大小</string>
+    <string name="quote_font_2">引言字体</string>
+    <string name="text_size">文字大小</string>
+    <string name="widget_height_label">"小部件高度："</string>
+    <string name="left_margin_label">"左边距："</string>
+    <string name="right_margin_label">"右边距："</string>
+    <string name="click_quote_action">点击引言动作</string>
+    <string name="theme_mode_2">主题模式</string>
+    <string name="chosen_theme">已选主题</string>
+    <string name="set">设置</string>
+    <string name="home_apps_alignment_2">应用对齐</string>
+    <string name="top_widget_margin_label">"顶部小部件边距："</string>
+    <string name="bottom_widget_margin_label">"底部小部件边距："</string>
+    <string name="home_apps_y_offset_label">"主屏应用垂直偏移："</string>
+    <string name="corners">圆角</string>
+    <string name="double_tap_action">双击动作</string>
+    <string name="app_text_size_label">"应用文字大小："</string>
+    <string name="app_gap_label">"应用间距："</string>
+    <string name="number_of_home_apps_label">"主屏应用数量："</string>
+    <string name="number_of_pages_label">"页面数量："</string>
+    <string name="page_indicators">页面指示器</string>
+    <string name="notification_badge">通知角标</string>
+    <string name="media_playing_badge">播放角标</string>
+    <string name="enable_audio_widget">启用音频小部件</string>
+    <string name="all_notification_settings">全部通知设置 &gt;</string>
+    <string name="app_size_label">"应用大小："</string>
+    <string name="enable_icons">启用图标</string>
+    <string name="enable_search">启用搜索</string>
+    <string name="search_contacts_2">搜索联系人</string>
+    <string name="search_web_2">搜索网页</string>
+    <string name="search_settings_2">搜索设置</string>
+    <string name="search_music_2">搜索音乐</string>
+    <string name="search_files_2">搜索文件</string>
+    <string name="count_hidden_suffix">" 个已隐藏"</string>
+    <string name="count_selected_suffix">" 个已选择"</string>
+    <string name="clear_conversation_on_app_open_2">打开应用时清除会话</string>
+    <string name="all_notification_settings_2">全部通知设置 &gt;</string>
+    <string name="close">关闭</string>
+    <string name="contact_account_phone">电话</string>
+    <string name="contact_action_chooser_title">联系人操作</string>
+    <string name="toast_no_music_player_found">未找到音乐播放器</string>
+    <string name="toast_no_app_to_open_file">没有应用可打开此文件</string>
+    <string name="toast_unable_to_open_app_info">无法打开应用信息</string>
+    <string name="toast_requires_android_p">此操作需要 Android P (9) 或更高版本</string>
+    <string name="toast_brightness_enable_write_settings">请为 inkOS 开启“修改系统设置”，才能使用亮度手势。此功能面向 Mudita Kompakt。</string>
+    <string name="toast_brightness_not_available">亮度控制不可用</string>
+    <string name="toast_brightness_permission_required">控制亮度需要权限</string>
+    <string name="toast_brightness_restored">亮度已恢复至 %1$d</string>
+    <string name="toast_brightness_dimmed">亮度已调暗（已保存：%1$d）</string>
+    <string name="error_import_failed_title">导入失败</string>
+    <string name="error_unknown">未知错误</string>
+    <string name="error_export_failed_title">导出失败</string>
+    <string name="error_cannot_read_file">无法读取文件</string>
+    <string name="app_not_found">未找到应用</string>
+    <string name="unable_to_launch_shortcut">无法打开快捷方式</string>
+    <string name="shortcut_no_longer_available">快捷方式已失效</string>
+    <string name="unable_to_launch_app">无法打开应用</string>
+    <string name="toast_shortcut_pin_failed">固定快捷方式失败</string>
+    <string name="toast_widget_pin_unsupported">不支持固定小部件</string>
+    <string name="toast_shortcut_pin_error">固定快捷方式出错</string>
+    <string name="default_shortcut_name">快捷方式</string>
+    <string name="toast_shortcut_exists">快捷方式已存在</string>
+    <string name="toast_shortcut_create_error">创建快捷方式出错</string>
+    <string name="toast_shortcut_pinned">已固定快捷方式：%1$s</string>
+    <string name="toast_shortcut_added">已添加快捷方式：%1$s</string>
+    <string name="toast_shortcut_installed">已安装快捷方式：%1$s</string>
+    <string name="notif_missed_call">未接来电</string>
+    <string name="notif_new_message">新消息</string>
+    <string name="notif_new_email">新邮件</string>
+    <string name="notif_alarm">闹钟</string>
+    <string name="notif_reminder">提醒</string>
+    <string name="notif_event">日程</string>
+    <string name="notif_promotion">推广</string>
+    <string name="notif_media_playing">正在播放</string>
+    <string name="notif_system">系统通知</string>
+    <string name="notif_service">服务通知</string>
+    <string name="notif_error">错误</string>
+    <string name="notif_progress">进度更新</string>
+    <string name="notif_social">社交动态</string>
+    <string name="notif_status">状态更新</string>
+    <string name="notif_recommendation">推荐</string>
+    <string name="biometric_authenticate_to_unlock">验证身份以解锁</string>
+    <string name="biometric_authenticate_to_lock">验证身份以锁定</string>
+    <string name="biometric_authenticate">验证身份</string>
+    <string name="biometric_authenticate_to_open">验证身份以打开 %1$s</string>
+    <string name="tooltip_edit_favorites_numbers">点击顶部的数字可更改应用和页面的数量。</string>
+    <string name="tooltip_edit_favorites_reorder">拖动 = 图标可重新排序。</string>
+    <string name="tooltip_hidden_apps_multiselect">点击标题可多选应用来隐藏或取消隐藏。</string>
+    <string name="tooltip_hide_apps_title">隐藏应用</string>
+    <string name="tooltip_hide_apps_instructions">点击应用以隐藏或取消隐藏，然后点击“完成”。</string>
+    <string name="apps_calculating">正在计算…</string>
+    <string name="apps_no_apps_available">没有可用的应用</string>
+    <string name="apps_header_select_app">选择应用</string>
+    <string name="apps_header_hidden_apps">已隐藏应用</string>
+    <string name="cd_edit_hidden_apps">编辑已隐藏应用</string>
+    <string name="cd_drag_to_reorder">拖动以重新排序</string>
+    <string name="cd_selected">已选择</string>
+    <string name="cd_not_selected">未选择</string>
+    <string name="cd_newly_installed">新安装</string>
+    <string name="cd_private_space">私密空间</string>
+    <string name="cd_az_star">星标</string>
+    <string name="label_light_theme">浅色主题</string>
+    <string name="preview_sample_camera">相机</string>
+    <string name="preview_sample_time">12:20</string>
+    <string name="label_dark_theme">深色主题</string>
+    <string name="guide_title">使用指南</string>
+    <string name="guide_pick_input_method">选择操作方式</string>
+    <string name="guide_subtitle_home_interactions">主屏操作</string>
+    <string name="guide_subtitle_home_gestures">主屏手势</string>
+    <string name="guide_subtitle_home_notifications">主屏通知</string>
+    <string name="guide_subtitle_home_widgets">主屏小部件</string>
+    <string name="guide_subtitle_home_screen">主屏幕</string>
+    <string name="guide_subtitle_qwerty">全键盘</string>
+    <string name="guide_subtitle_search">搜索</string>
+    <string name="page_indicator_format">1/1</string>
+    <string name="btn_home_upper">主屏</string>
+    <string name="tooltip_home_pages_title">主屏页面</string>
+    <string name="tooltip_swipe_pages">上下滑动可切换页面</string>
+    <string name="tooltip_long_swipe_drawer">向上长滑可打开应用列表</string>
+    <string name="next">下一步</string>
+    <string name="tap_to_choose_widget">点击以选择小部件</string>
+    <string name="label_mono">等宽</string>
+    <string name="onboarding_welcome_body">一个专注无干扰的界面。为墨水屏设备、全键盘和 T9 手机优化。</string>
+    <string name="onboarding_privacy_body">inkOS 不收集、不存储、不分享任何数据。没有服务器连接，也没有追踪，一切都留在你的设备上。</string>
+    <string name="onboarding_notifications_body">为了充分使用 inkOS，请授予通知权限，这样它才能在主屏、Letters 或 SimpleTray 中转发 Android 通知。</string>
+    <string name="onboarding_default_launcher_body">将 inkOS 设为默认启动器，让它成为你的新主屏。之后可在设置中更改。</string>
+    <string name="onboarding_settings_body">在主屏空白处双指捏合即可打开快捷菜单，从那里可进入全部设置或开启编辑模式。</string>
+    <string name="onboarding_theme_body">为启动器选择一个配色预设，或跳过以保留当前主题。</string>
+    <string name="onboarding_home_apps_body">通过“编辑收藏”选择并排列主屏快捷方式。你仍可长按主屏上的单个应用来替换它。</string>
+    <string name="onboarding_confirm_read">我确认已阅读</string>
+    <string name="toast_agree_privacy_required">需要同意隐私政策才能继续</string>
+    <string name="toast_confirm_settings_read">请确认你已阅读设置说明</string>
+    <string name="tooltip_recents_body">点击标题可在“最近”和“最常用”之间切换</string>
+    <string name="cd_recents_settings">最近使用设置</string>
+    <string name="time_just_now">刚刚</string>
+    <string name="toast_theme_applied">已应用主题</string>
+    <string name="cd_previous_theme">上一个主题</string>
+    <string name="cd_next_theme">下一个主题</string>
+    <string name="btn_config">配置</string>
+    <string name="cd_previous">上一个</string>
+    <string name="gesture_vs_page_conflict_title">短滑与长滑</string>
+    <string name="gesture_conflict_body_multiple_pages">每个滑动方向都有两个位置：短滑和长滑，可以设置不同的动作。</string>
+    <string name="gesture_conflict_body_single_page">默认情况下，上下短滑用于翻页，上下长滑用于打开应用列表和通知面板。</string>
+    <string name="gesture_conflict_body_thresholds">你可以在下方调整每种滑动所需的距离。</string>
+    <string name="icon_style_header">图标样式</string>
+    <string name="add_folder">+ 添加文件夹</string>
+    <string name="theme_config_header">主题配置</string>
+    <string name="error_invalid_font_title">字体文件无效</string>
+    <string name="error_invalid_font_message">所选文件无法作为字体加载，请选择有效的字体文件。</string>
+    <string name="error_file_copy_title">文件错误</string>
+    <string name="error_file_copy_message">无法复制所选文件，请重试。</string>
+    <string name="tooltip_edit_cue_bars_title">调节条</string>
+    <string name="tooltip_edit_background_line">点击背景（空白处）可编辑主题、对齐等</string>
+    <string name="tooltip_edit_clock_line">点击时钟可编辑时钟小部件、字号、时间格式等</string>
+    <string name="tooltip_edit_date_line">点击日期可编辑日期行的大小、字体、格式等</string>
+    <string name="tooltip_edit_bottom_widget_line">点击底部小部件可编辑其大小、类型及其他设置</string>
+    <string name="tooltip_edit_cue_bars_line">拖动调节条可调整主屏元素的位置</string>
+    <string name="toast_widget_picker_unavailable">小部件选择器不可用</string>
+    <string name="toast_dismiss_keys">清除：Del、C、#1 | 长按清除全部</string>
+    <string name="toast_open_keys">打开：Enter、方向键中键、#3</string>
+    <string name="tooltip_letters_swipe">上下滑动可在通知之间切换。</string>
+    <string name="tooltip_letters_dismiss_all">长按“清除”可清除全部通知。</string>
+    <string name="cd_notification_settings">通知设置</string>
+    <string name="media_pause">暂停</string>
+    <string name="media_play">播放</string>
+    <string name="usage_stats_permission_title">使用情况访问权限</string>
+    <string name="usage_stats_permission_message">应用需要使用情况访问权限，才能显示你最近使用的应用。我们将带你前往 Android 设置授予该权限。</string>
+    <string name="toast_unable_to_open_settings">无法打开设置</string>
+    <string name="toast_wallpaper_unavailable">壁纸设置不可用</string>
+    <string name="settings_support_title">支持</string>
+    <string name="work_profile_paused_suffix">"（已暂停）"</string>
+    <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
+    <string name="desc_change_default_launcher">选择用作主屏的启动器</string>
+    <string name="desc_onboarding">再看一遍设置向导</string>
+    <string name="desc_guide">了解手势与操作方式</string>
+    <string name="desc_restart_inkos">无需重启设备即可重启 inkOS</string>
+    <string name="desc_exit_inkos">切换到其他启动器</string>
+    <string name="chooser_choose_launcher">选择你的启动器</string>
+    <string name="option_apps_count_suffix">" 个应用"</string>
+    <string name="label_auto_suffix">"（自动）"</string>
+    <string name="desc_ui_scale">统一调整界面缩放</string>
+    <string name="icon_pack">图标包</string>
+    <string name="option_read_more">了解更多</string>
+    <string name="desc_gesture_vs_page_conflict">滑动距离决定执行哪个动作</string>
+    <string name="label_notification_apps_title">添加通知标签的应用</string>
+    <string name="search_web_for">在网页中搜索“%1$s”</string>
+    <string name="contact_account_google">Google</string>
+    <string name="contact_account_google_named">Google (%1$s)</string>
+    <string name="contact_account_sim">SIM 卡</string>
+    <string name="contact_account_sim_2">SIM 卡 2</string>
+    <string name="contact_account_sdn">SDN</string>
+    <string name="contact_account_exchange">Exchange</string>
+    <string name="contact_account_exchange_named">Exchange (%1$s)</string>
+    <string name="settings_entry_wifi">Wi-Fi</string>
+    <string name="settings_entry_bluetooth">蓝牙</string>
+    <string name="settings_entry_airplane_mode">飞行模式</string>
+    <string name="settings_entry_mobile_data">移动数据</string>
+    <string name="settings_entry_vpn">VPN</string>
+    <string name="settings_entry_nfc">NFC</string>
+    <string name="settings_entry_hotspot_tethering">热点与共享</string>
+    <string name="settings_entry_cast">投屏</string>
+    <string name="settings_entry_display">显示</string>
+    <string name="settings_entry_display_size_dpi">显示尺寸与 DPI</string>
+    <string name="settings_entry_font_size">字体大小</string>
+    <string name="settings_entry_wallpaper">壁纸</string>
+    <string name="settings_entry_dark_mode">深色模式</string>
+    <string name="settings_entry_auto_rotate">自动旋转</string>
+    <string name="settings_entry_sound">声音</string>
+    <string name="settings_entry_do_not_disturb">勿扰模式</string>
+    <string name="settings_entry_battery">电池</string>
+    <string name="settings_entry_storage">存储</string>
+    <string name="settings_entry_location">位置信息</string>
+    <string name="settings_entry_security">安全</string>
+    <string name="settings_entry_privacy">隐私</string>
+    <string name="settings_entry_accessibility">无障碍</string>
+    <string name="settings_entry_language_input">语言与输入法</string>
+    <string name="settings_entry_date_time">日期与时间</string>
+    <string name="settings_entry_developer_options">开发者选项</string>
+    <string name="settings_entry_connected_devices">已连接的设备</string>
+    <string name="settings_entry_apps">应用</string>
+    <string name="settings_entry_app_notifications">应用通知</string>
+    <string name="settings_entry_default_apps">默认应用</string>
+    <string name="settings_entry_accounts">账号</string>
+    <string name="settings_entry_backup_reset">备份与重置</string>
+    <string name="settings_entry_about_phone">关于手机</string>
+    <string name="settings_entry_system_update">系统更新</string>
+    <string name="settings_entry_memory_usage">内存使用情况</string>
+    <string name="settings_entry_notification_log">通知记录</string>
+    <string name="settings_entry_sim_lock">SIM 卡锁</string>
+    <string name="settings_entry_battery_optimization">电池优化</string>
+    <string name="settings_entry_data_usage">流量使用情况</string>
+    <string name="settings_entry_mobile_network">移动网络</string>
+    <string name="settings_entry_storage_manager">存储管理器</string>
+    <string name="settings_entry_brightness_dialog">亮度调节</string>
+    <string name="settings_entry_vision_settings">视觉辅助设置</string>
+    <string name="settings_entry_settings_search">设置搜索</string>
+    <string name="settings_entry_settings">设置</string>
+    <string name="btn_done">完成</string>
+    <string name="guide_home_pinch_title">双指捏合</string>
+    <string name="guide_home_pinch_desc">在空白处打开快捷菜单</string>
+    <string name="guide_home_longpress_app_title">长按应用</string>
+    <string name="guide_home_longpress_app_desc">选择或替换快捷方式</string>
+    <string name="guide_home_tap_clock_title">点击时钟/日期/引言</string>
+    <string name="guide_home_tap_clock_desc">进入其他快捷方式</string>
+    <string name="guide_home_short_swipes_title">短滑动</string>
+    <string name="guide_home_short_swipes_desc">在主屏页面之间切换</string>
+    <string name="guide_gestures_swipe_up_title">向上滑动</string>
+    <string name="guide_gestures_swipe_up_desc">应用列表 — 你的全部应用</string>
+    <string name="guide_gestures_swipe_down_title">向下滑动</string>
+    <string name="guide_gestures_swipe_down_desc">SimpleTray — Android 风格的通知</string>
+    <string name="guide_gestures_swipe_left_title">向左滑动</string>
+    <string name="guide_gestures_swipe_left_desc">Letters — 已缓存的长通知</string>
+    <string name="guide_gestures_swipe_right_title">向右滑动</string>
+    <string name="guide_gestures_swipe_right_desc">最近 — 最近使用的应用</string>
+    <string name="guide_notif_signal_star_title">Signal*</string>
+    <string name="guide_notif_signal_star_desc">星号或圆点表示有通知</string>
+    <string name="guide_notif_signal_title">Signal</string>
+    <string name="guide_notif_signal_desc">通知文字显示在应用名称下方</string>
+    <string name="guide_notif_spotify_title">Spotify</string>
+    <string name="guide_notif_spotify_desc">正在播放的信息显示在应用下方</string>
+    <string name="guide_notif_allow_list_title">白名单</string>
+    <string name="guide_notif_allow_list_desc">设置 / 通知 / 主屏通知应用</string>
+    <string name="guide_widgets_quote_title">引言</string>
+    <string name="guide_widgets_quote_desc">在主屏底部显示自定义文字</string>
+    <string name="guide_widgets_events_title">日程</string>
+    <string name="guide_widgets_events_desc">显示设备日历中即将到来的日程</string>
+    <string name="guide_widgets_android_widget_title">Android 小部件</string>
+    <string name="guide_widgets_android_widget_desc">在主屏嵌入任意 Android 小部件</string>
+    <string name="guide_widgets_total_usage_title">使用时长</string>
+    <string name="guide_widgets_total_usage_desc">一眼看到每天的屏幕使用时间</string>
+    <string name="guide_menu_touch_title">触摸</string>
+    <string name="guide_menu_touch_desc">以点按为主的操作</string>
+    <string name="guide_menu_dpad_t9_title">方向键 / T9</string>
+    <string name="guide_menu_dpad_t9_desc">实体按键与拨号键盘</string>
+    <string name="guide_menu_qwerty_title">全键盘</string>
+    <string name="guide_menu_qwerty_desc">输入与导航模式</string>
+    <string name="guide_menu_search_title">搜索</string>
+    <string name="guide_menu_search_desc">应用、联系人、文件、网页等</string>
+    <string name="guide_dpad_longpress_9_title">长按 9</string>
+    <string name="guide_dpad_longpress_9_desc">打开快捷菜单</string>
+    <string name="guide_dpad_longpress_center_title">长按方向键中键</string>
+    <string name="guide_dpad_longpress_center_desc">选择或替换快捷方式</string>
+    <string name="guide_dpad_up_down_title">方向键 上 / 下</string>
+    <string name="guide_dpad_up_down_desc">在应用和主屏页面间移动，或执行它们的动作</string>
+    <string name="guide_dpad_left_right_title">方向键 左 / 右</string>
+    <string name="guide_dpad_left_right_desc">执行指定的动作</string>
+    <string name="guide_dpad_number_keys_title">数字键</string>
+    <string name="guide_dpad_number_keys_desc">可在设置、按键映射中为 0-9、* 和 # 指定任意动作，或改为输入号码</string>
+    <string name="guide_letters_open_title">方向键中键 / Enter / 3</string>
+    <string name="guide_letters_open_desc">打开当前选中的通知</string>
+    <string name="guide_letters_dismiss_title">退格 / 菜单 / 1</string>
+    <string name="guide_letters_dismiss_desc">清除当前选中的通知</string>
+    <string name="guide_letters_dismiss_all_title">长按（仅触摸）</string>
+    <string name="guide_letters_dismiss_all_desc">清除全部通知</string>
+    <string name="guide_letters_up_down_title">方向键 上 / 下</string>
+    <string name="guide_letters_up_down_desc">在通知之间切换</string>
+    <string name="guide_qwerty_search_home_title">从主屏搜索</string>
+    <string name="guide_qwerty_search_home_desc">在主屏直接开始打字即可</string>
+    <string name="guide_qwerty_navigate_title">用方向键导航</string>
+    <string name="guide_qwerty_navigate_desc">配合 Pastiera 导航模式等键盘使用。</string>
+    <string name="guide_search_apps_title">应用</string>
+    <string name="guide_search_apps_desc">查找已安装的应用</string>
+    <string name="guide_search_shortcuts_title">快捷方式</string>
+    <string name="guide_search_shortcuts_desc">查找应用快捷方式</string>
+    <string name="guide_search_contacts_title">联系人</string>
+    <string name="guide_search_contacts_desc">查找要拨打或发消息的联系人</string>
+    <string name="guide_search_files_title">文件</string>
+    <string name="guide_search_files_desc">查找设备上的文件</string>
+    <string name="guide_search_music_title">音乐</string>
+    <string name="guide_search_music_desc">在音乐库中查找歌曲</string>
+    <string name="guide_search_web_title">网页</string>
+    <string name="guide_search_web_desc">在网上搜索</string>
+    <string name="guide_search_url_title">网址</string>
+    <string name="guide_search_url_desc">直接打开网址</string>
+
+    <!-- Notification badge indicator styles -->
+    <string name="indicator_asterisk">星号</string>
+    <string name="indicator_filled_circle">实心圆</string>
+    <string name="indicator_outline_circle">空心圆</string>
+    <string name="indicator_filled_diamond">实心菱形</string>
+    <string name="indicator_filled_square">实心方块</string>
+
+    <!-- Font picker -->
+    <string name="settings_font_custom">自定义字体</string>
+
+    <!-- Wallpaper presets -->
+    <string name="wallpaper_preset_white">白色</string>
+    <string name="wallpaper_preset_black">黑色</string>
+    <string name="wallpaper_preset_japan">日本</string>
+    <string name="wallpaper_preset_japan_2">日本 2</string>
+    <string name="wallpaper_preset_nyc">纽约</string>
+    <string name="wallpaper_preset_sf">旧金山</string>
+    <string name="wallpaper_preset_trees">树木</string>
+    <string name="wallpaper_preset_bamboo">竹子</string>
+    <string name="wallpaper_preset_blossom">花朵</string>
+    <string name="wallpaper_preset_building">建筑</string>
+    <string name="wallpaper_preset_forrest">森林</string>
+    <string name="wallpaper_preset_leaf">叶子</string>
+    <string name="wallpaper_preset_liberty">自由女神</string>
+    <string name="wallpaper_preset_urban">城市</string>
+    <string name="wallpaper_preset_halfdots">半点纹</string>
+    <string name="wallpaper_preset_halfdots_two">半点纹 2</string>
+    <string name="wallpaper_preset_dots">圆点</string>
+    <string name="wallpaper_preset_lines">线条</string>
+    <string name="wallpaper_preset_grid">网格</string>
+    <string name="wallpaper_preset_diagonal">斜线</string>
+    <string name="wallpaper_preset_circles">圆圈</string>
+    <string name="wallpaper_preset_crosshatch">交叉线</string>
+    <string name="wallpaper_preset_waves">波浪</string>
+    <string name="wallpaper_preset_plus">十字</string>
+    <string name="wallpaper_preset_binary">二进制</string>
+
+    <!-- Theme preset default quotes -->
+    <string name="theme_preset_quote_classic">保持简单。</string>
+    <string name="theme_preset_quote_journal">写下你的故事</string>
+    <string name="theme_preset_quote_leaf">深呼吸</string>
+    <string name="theme_preset_quote_coast">记下来。</string>
+    <string name="ui_scale_tiny">极小</string>
+    <string name="ui_scale_small">小</string>
+    <string name="ui_scale_medium">中等</string>
+    <string name="ui_scale_normal">标准</string>
+    <string name="ui_scale_big">大</string>
+    <string name="ui_scale_large">很大</string>
+    <string name="ui_scale_extra_large">超大</string>
+    <string name="usage_hours_minutes">%1$d 小时 %2$d 分</string>
+    <string name="usage_hours">%1$d 小时</string>
+    <string name="usage_minutes">%1$d 分钟</string>
+    <string name="battery_level_percent">%1$d%%</string>
+    <string name="eink_mode_contrast">对比</string>
+    <string name="eink_mode_reading">阅读</string>
+    <string name="shortcut_icon_phone">电话</string>
+    <string name="shortcut_icon_messages">信息</string>
+    <string name="shortcut_icon_camera">相机</string>
+    <string name="shortcut_icon_notes">笔记</string>
+    <string name="shortcut_icon_bubble">气泡</string>
+    <string name="shortcut_icon_music">音乐</string>
+    <string name="shortcut_icon_light">灯光</string>
+    <string name="shortcut_icon_star">星星</string>
+    <string name="shortcut_icon_clock">时钟</string>
+    <string name="usage_minutes_short">%1$d分</string>
+    <string name="usage_hours_short">%1$d时</string>
+    <string name="usage_days_short">%1$d天</string>
+    <string name="time_minutes_ago">%1$d 分钟前</string>
+    <string name="time_hours_ago">%1$d 小时前</string>
+    <string name="time_days_ago">%1$d 天前</string>
+    <string name="notification_received_fallback">收到通知</string>
+    <string name="calendar_display_name_fallback">日历 %1$d</string>
+
+</resources>

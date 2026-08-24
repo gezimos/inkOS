@@ -1889,7 +1889,8 @@ class SettingsFragment : Fragment() {
     private fun checkGesturePermission(action: Action) {
         val ctx = context ?: return
         when (action) {
-            Action.LockScreen, Action.ShowRecents, Action.OpenQuickSettings, Action.OpenPowerDialog -> {
+            Action.LockScreen, Action.ShowRecents, Action.OpenNotificationShade,
+            Action.OpenQuickSettings, Action.OpenPowerDialog -> {
                 if (ActionService.instance() == null) {
                     showGesturePermissionSheet(
                         title = getString(R.string.accessibility_permission_title),
@@ -2458,7 +2459,8 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showFontSelectionDialogWithCustoms(titleResId: Int, contextKey: String, onFontSelected: (Constants.FontFamily, String?) -> Unit) {
-        val fontFamilyEntries = Constants.FontFamily.entries.filter { it != Constants.FontFamily.Custom }
+        val fontFamilyEntries = com.github.gezimos.inkos.helper.FontCoverage.selectable()
+            .filter { it != Constants.FontFamily.Custom }
         val context = requireContext()
         val prefs = Prefs(context)
         val builtInFontOptions = fontFamilyEntries.map { it.getString(context) }

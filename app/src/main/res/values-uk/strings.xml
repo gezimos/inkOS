@@ -1,0 +1,1198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Static shortcut labels -->
+    <string name="shortcut_app_drawer_short">Усі застосунки</string>
+    <string name="shortcut_recents_short">Нещодавні</string>
+    <string name="shortcut_settings_short">Налаштування inkOS</string>
+    <string name="shortcut_tab_apps">Застосунки</string>
+    <string name="shortcut_tab_pinned">Закріплені</string>
+
+    <!-- Common labels -->
+    <string name="cancel">Скасувати</string>
+    <string name="open">Відкрити</string>
+    <string name="browse">Огляд</string>
+    <string name="hide">Приховати</string>
+    <string name="unhide">Показати</string>
+    <string name="lock">Заблокувати</string>
+    <string name="unlock">Розблокувати</string>
+    <string name="rename">Перейменувати</string>
+    <string name="okay">Гаразд</string>
+    <string name="enabled">Увімкнено</string>
+    <string name="disabled">Вимкнено</string>
+    <string name="reset">Скинути</string>
+    <string name="done">Готово</string>
+    <string name="search">Пошук</string>
+    <string name="left">Ліворуч</string>
+    <string name="center">По центру</string>
+    <string name="right">Праворуч</string>
+    <string name="dark">Темна</string>
+    <string name="light">Світла</string>
+    <string name="system_default">Системна</string>
+    <string name="select_app">Вибрати застосунок</string>
+    <string name="brightness">Яскравість</string>
+    <string name="customizations">Налаштування вигляду</string>
+
+    <!-- Buttons -->
+    <string name="btn_save">Зберегти</string>
+    <string name="btn_ok">ОК</string>
+    <string name="btn_copy">Копіювати</string>
+    <string name="select_all">Вибрати все</string>
+    <string name="deselect_all">Зняти вибір</string>
+    <string name="btn_paste">Вставити</string>
+    <string name="btn_back">Назад</string>
+    <string name="btn_back_arrow">← Назад</string>
+    <string name="btn_back_upper">НАЗАД</string>
+    <string name="btn_skip">ПРОПУСТИТИ</string>
+    <string name="btn_select">ВИБРАТИ</string>
+    <string name="btn_next">ДАЛІ</string>
+    <string name="btn_finish">ГОТОВО</string>
+    <string name="choose_app">ВИБРАТИ ЗАСТОСУНОК</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_charging">Заряджається</string>
+    <string name="cd_notifications">Сповіщення</string>
+    <string name="cd_previous_event">Попередня подія</string>
+    <string name="cd_next_event">Наступна подія</string>
+    <string name="cd_left_shortcut">Лівий ярлик</string>
+    <string name="cd_right_shortcut">Правий ярлик</string>
+    <string name="cd_edit_widget">Редагувати віджет</string>
+    <string name="cd_decrease">Зменшити</string>
+    <string name="cd_increase">Збільшити</string>
+    <string name="cd_delete_font">Видалити шрифт</string>
+    <string name="cd_font_license">Ліцензія шрифту</string>
+    <string name="cd_remove">Прибрати</string>
+    <string name="cd_add">Додати</string>
+    <string name="cd_dismiss">Закрити</string>
+
+    <!-- Tab labels -->
+    <string name="tab_style">Стиль</string>
+    <string name="tab_function">Функція</string>
+    <string name="tab_gestures">Жести</string>
+    <string name="tab_theme">Тема</string>
+    <string name="tab_alignment">Вирівнювання</string>
+    <string name="tab_islands_corners">Острівці/кути</string>
+    <string name="tab_icons">Значки</string>
+    <string name="tab_filtering">Фільтри</string>
+    <string name="tab_fonts">Шрифти</string>
+    <string name="tab_custom">Власні</string>
+
+    <!-- Settings navigation -->
+    <string name="settings_name">Налаштування</string>
+    <string name="settings_home_title">Головний екран</string>
+    <string name="settings_look_feel_title">Вигляд</string>
+    <string name="settings_gestures_title">Жести</string>
+    <string name="settings_hidden_apps_title">Приховані застосунки</string>
+    <string name="settings_advanced_title">Додатково</string>
+    <string name="settings_exit_inkos_title">Вийти з inkOS</string>
+    <string name="fonts_settings_title">Типографіка</string>
+    <string name="look_feel_settings_title">Вигляд</string>
+    <string name="gestures_settings_title">Жести</string>
+    <string name="notification_section">Сповіщення</string>
+    <string name="notification_home">На головному екрані</string>
+
+    <!-- Settings section titles -->
+    <string name="clock_section">Годинник</string>
+    <string name="date_row_section">Рядок дати</string>
+    <string name="bottom_widgets">Нижні віджети</string>
+    <string name="layout_positioning">Розташування</string>
+    <string name="visibility_display">Видимість і показ</string>
+    <string name="element_colors">Кольори</string>
+    <string name="donate">Підтримати</string>
+    <string name="community">Спільнота</string>
+    <string name="about">Про застосунок</string>
+    <string name="desc_about">Подяки та підтримка</string>
+    <string name="tooltip_pinch_settings">Зведіть пальці на порожньому місці, щоб відкрити налаштування</string>
+    <string name="extra_features">Додатки</string>
+    <string name="icons_buttons">Значки та кнопки</string>
+    <string name="text_islands_section">Текстові острівці</string>
+    <string name="system_section">Система</string>
+    <string name="other_functions">Інші функції</string>
+
+    <!-- Edit mode -->
+    <string name="edit_mode">Режим редагування</string>
+    <string name="exit_edit_mode">Вийти з редагування</string>
+
+    <!-- Home settings -->
+    <string name="home_apps">Застосунки на головному</string>
+    <string name="apps_on_home_screen">Кількість застосунків</string>
+    <string name="pages_on_home_screen">Кількість сторінок</string>
+    <string name="enable_home_pager">Індикатор сторінок</string>
+    <string name="home_page_reset">Повернення на 1-шу сторінку</string>
+    <string name="bottom_swipe_deadzone">Мертва зона знизу</string>
+    <string name="lock_home_apps">Заблокувати застосунки</string>
+    <string name="lock_settings">Заблокувати налаштування</string>
+    <string name="longpress_app_info">Довгий натиск: про застосунок</string>
+    <string name="extend_home_apps_area">Розширити область натиску</string>
+    <string name="home_apps_alignment">Вирівнювання застосунків</string>
+    <string name="home_clock_alignment">Вирівнювання годинника</string>
+    <string name="home_date_alignment">Вирівнювання дати</string>
+    <string name="home_quote_alignment">Вирівнювання віджета</string>
+    <string name="app_size_gap">Розмір/відступ</string>
+    <string name="nr_apps_pages">Застосунків/сторінок</string>
+    <string name="margin_offset">Поля/зсув</string>
+
+    <!-- Clock -->
+    <string name="show_clock">Показувати годинник</string>
+    <string name="clock_format">Формат часу</string>
+    <string name="clock_style">Стиль годинника</string>
+    <string name="show_am_pm">Показувати AM/PM</string>
+    <string name="show_clock_seconds">Показувати секунди</string>
+    <string name="dual_clocks">Два годинники</string>
+    <string name="second_clock_offset">Зсув другого годинника</string>
+
+    <!-- Date row -->
+    <string name="date_format">Формат дати</string>
+    <string name="show_date">Дата</string>
+    <string name="show_battery">Показувати заряд</string>
+    <string name="show_notification_count">Показувати лічильник</string>
+
+    <!-- Bottom widgets -->
+    <string name="bottom_widget">Нижній віджет</string>
+    <string name="bottom_widget_disabled">Вимкнено</string>
+    <string name="bottom_widget_quote">Цитата</string>
+    <string name="bottom_widget_events">Події</string>
+    <string name="bottom_widget_android">Віджет Android</string>
+    <string name="bottom_widget_shortcuts">Ярлики</string>
+    <string name="bottom_widget_total_usage">Час використання</string>
+    <string name="bottom_widget_page_dots">Точки сторінок</string>
+    <string name="show_audio_widget">Аудіовіджет</string>
+    <string name="quote_text">Текст цитати</string>
+    <string name="shortcut_left_icon">Лівий значок</string>
+    <string name="shortcut_left_action">Ліва дія</string>
+    <string name="shortcut_right_icon">Правий значок</string>
+    <string name="shortcut_right_action">Права дія</string>
+    <string name="hide_outline">Приховати контур</string>
+
+    <!-- Android widget -->
+    <string name="android_widget_height">Висота віджета</string>
+    <string name="android_widget_margin_start">Відступ ліворуч</string>
+    <string name="android_widget_margin_end">Відступ праворуч</string>
+    <string name="choose_android_widget">Вибрати віджет</string>
+    <string name="remove_android_widget">Прибрати віджет</string>
+    <string name="loading_widget">Завантаження віджета…</string>
+
+    <!-- Calendar events -->
+    <string name="events_grant_permission">Надати дозвіл</string>
+    <string name="events_grant_permission_subtitle">Щоб отримати доступ до подій календаря</string>
+    <string name="events_choose_calendar">Вибрати календар</string>
+    <string name="events_all_calendars">Усі календарі</string>
+    <string name="events_no_calendar">Календар не вибрано</string>
+    <string name="events_no_events">Немає найближчих подій</string>
+    <string name="events_filter">Фільтр</string>
+    <string name="events_filter_24h">24 години</string>
+    <string name="events_filter_1week">1 тиждень</string>
+    <string name="events_filter_2weeks">2 тижні</string>
+    <string name="events_filter_1month">1 місяць</string>
+    <string name="events_today_time">Сьогодні %1$s</string>
+
+    <!-- Notifications -->
+    <string name="show_notification_badge">Зірочка</string>
+    <string name="label_notifications">Підписи</string>
+    <string name="badge_indicator">Індикатор</string>
+    <string name="badge_character_limit">Ліміт символів</string>
+    <string name="show_media_playing_indicator">Зірочка під час відтворення</string>
+    <string name="show_media_playing_name">Назва треку</string>
+    <string name="show_sender_name">Ім\'я відправника</string>
+    <string name="show_conversation_group_name">Назва групи</string>
+    <string name="show_message">Повідомлення</string>
+    <string name="clear_conversation_on_app_open">Очищати при відкритті</string>
+    <string name="letters_window">Вікно Letters</string>
+    <string name="letters_allowlist">Застосунки Letters</string>
+    <string name="push_notifications">Увімкнути сповіщення</string>
+    <string name="chat_notifications_section">Повідомлення</string>
+    <string name="home_notifications_allowlist">Застосунки на головному</string>
+    <string name="notifications_per_page">На сторінку</string>
+    <string name="enable_bottom_navigation">Нижні кнопки</string>
+    <string name="show_brightness_slider">Повзунок яскравості</string>
+    <string name="no_notifications">Немає сповіщень</string>
+    <string name="simple_tray_allowlist">Застосунки SimpleTray</string>
+    <string name="simple_tray_apps">Застосунки SimpleTray</string>
+    <string name="hub_allowlist">Застосунки Hub</string>
+    <string name="hub_apps">Застосунки Hub</string>
+
+    <!-- App drawer -->
+    <string name="app_drawer">Список застосунків</string>
+    <string name="app_drawer_alignment">Вирівнювання</string>
+    <string name="az_filter">Фільтр А-Я</string>
+    <string name="filtring">Фільтрація</string>
+    <string name="show_icons">Показувати значки</string>
+    <string name="sort_order">Сортування</string>
+    <string name="hide_home_apps">Приховати застосунки головного</string>
+    <string name="search_hidden_apps">Шукати приховані</string>
+
+    <!-- Search -->
+    <string name="search_contacts">Шукати контакти</string>
+    <string name="search_web">Шукати в інтернеті</string>
+    <string name="search_settings">Шукати в налаштуваннях</string>
+    <string name="search_music">Шукати музику</string>
+    <string name="search_files">Шукати файли</string>
+    <string name="search_folders">Теки для пошуку</string>
+    <string name="auto_show_keyboard">Показувати клавіатуру</string>
+    <string name="auto_launch_result">Відкривати результат</string>
+    <string name="contacts_to_show">Кількість контактів</string>
+    <string name="no_folders_selected">Теки не вибрано</string>
+
+    <!-- Fonts -->
+    <string name="settings_font_section">Шрифт налаштувань</string>
+    <string name="apps_font">Шрифт застосунків</string>
+    <string name="clock_font">Шрифт годинника</string>
+    <string name="date_font">Шрифт дати</string>
+    <string name="quote_font">Шрифт віджета</string>
+    <string name="letters_font">Шрифт Letters</string>
+    <string name="universal_custom_font">Єдиний шрифт</string>
+    <string name="app_notification_font">Шрифт значків</string>
+    <string name="label_notifications_font">Шрифт підписів</string>
+    <string name="label_notifications_size">Розмір підписів</string>
+    <string name="title_label">Заголовок</string>
+    <string name="title_font">Шрифт заголовка</string>
+    <string name="title_size">Розмір заголовка</string>
+    <string name="body_font">Шрифт тексту</string>
+    <string name="body_text_size">Розмір тексту</string>
+    <string name="home_fonts">Шрифти головного</string>
+    <string name="reset_all">Скинути все</string>
+    <string name="add_custom_font">Додати шрифт…</string>
+    <string name="custom_fonts">Власні шрифти</string>
+    <string name="no_custom_fonts">Немає власних шрифтів</string>
+
+    <!-- Sizes -->
+    <string name="app_text_size">Розмір застосунків</string>
+    <string name="clock_text_size">Розмір годинника</string>
+    <string name="date_text_size">Розмір дати</string>
+    <string name="quote_text_size">Розмір віджета</string>
+    <string name="settings_text_size">Розмір тексту налаштувань</string>
+    <string name="app_drawer_size">Розмір списку</string>
+    <string name="app_padding_size">Відступ між застосунками</string>
+    <string name="icon_size">Розмір значків</string>
+    <string name="home_apps_y_offset">Зсув по вертикалі</string>
+    <string name="top_widget_margin">Відступ зверху</string>
+    <string name="bottom_widget_margin">Відступ знизу</string>
+
+    <!-- App name display -->
+    <string name="app_name_mode">Регістр назв</string>
+    <string name="app_name_mode_normal">Звичайний</string>
+    <string name="app_name_mode_all_caps">ВЕЛИКІ ЛІТЕРИ</string>
+    <string name="small_caps_apps">малі літери</string>
+
+    <!-- Look &amp; Feel -->
+    <string name="themes">Пресети</string>
+    <string name="custom_theme">Власна</string>
+    <string name="theme_mode">Режим теми</string>
+    <string name="background_color">Тло</string>
+    <string name="text_color">Колір тексту</string>
+    <string name="button_corners">Кути кнопок та острівців</string>
+    <string name="text_islands">Увімкнути острівці</string>
+    <string name="invert_islands">Інвертувати острівці</string>
+    <string name="show_status_bar">Рядок стану</string>
+    <string name="show_navigation_bar">Панель навігації</string>
+    <string name="vibration_feedback">Вібрація</string>
+    <string name="vibration_strength">Сила вібрації</string>
+
+    <!-- Gestures -->
+    <string name="tap_click_actions">Натиск</string>
+    <string name="double_tap">Подвійний натиск</string>
+    <string name="clock_click_app">Натиск на годинник</string>
+    <string name="date_click_app">Натиск на дату</string>
+    <string name="quote_click_app">Натиск на цитату</string>
+    <string name="swipe_movement">Свайпи</string>
+    <string name="short_swipes_section">Короткі свайпи</string>
+    <string name="long_swipes_section">Довгі свайпи</string>
+    <string name="gesture_split_notice_title">Жести змінилися</string>
+    <string name="gesture_split_notice_body">Короткі й довгі свайпи тепер окремі жести.</string>
+    <string name="gesture_split_notice_body2">Попередні дії перейшли на довгі свайпи. Налаштуйте їх у розділі Налаштування, Жести.</string>
+    <string name="short_swipe_left_app">Короткий ліворуч</string>
+    <string name="short_swipe_right_app">Короткий праворуч</string>
+    <string name="short_swipe_up_app">Короткий вгору</string>
+    <string name="short_swipe_down_app">Короткий вниз</string>
+    <string name="swipe_left_app">Довгий ліворуч</string>
+    <string name="swipe_right_app">Довгий праворуч</string>
+    <string name="swipe_up_app">Довгий вгору</string>
+    <string name="swipe_down_app">Довгий вниз</string>
+    <string name="swipe_threshold_ratios">Пороги свайпів</string>
+    <string name="short_swipe_ratio">Короткий свайп</string>
+    <string name="long_swipe_ratio">Довгий свайп</string>
+    <string name="edge_swipe_back">Назад свайпом від краю</string>
+
+    <!-- D-pad &amp; Keypad -->
+    <string name="edit_all_gestures">Редагувати всі жести</string>
+    <string name="dpad_keypad_settings_title">Клавіші</string>
+    <string name="desc_dpad_keypad_settings">Цифри, D-pad і гучність</string>
+    <string name="number_keys_section">Цифрові клавіші</string>
+    <string name="dpad_section">D-pad і гучність</string>
+    <string name="volume_up_key">Гучність +</string>
+    <string name="volume_down_key">Гучність −</string>
+    <string name="keys_help_title">Як працюють клавіші</string>
+    <string name="keys_help_hold">Утримуйте цифрову клавішу, щоб виконати призначену нижче дію. Без призначення нічого не станеться.</string>
+    <string name="keys_help_tap">Коротко натисніть цифру, щоб набрати номер. Контакти шукаються одночасно за номером і за літерами на клавішах, тож 5646 знаходить John.</string>
+    <string name="keys_help_defaults">Утримання 1 відкриває пошук, 9 — швидке меню. Це звичайні дії, їх можна призначити на будь-яку клавішу.</string>
+    <string name="key_slot_title">Утримання %1$s</string>
+    <string name="dpad_left_key">D-pad ліворуч</string>
+    <string name="dpad_right_key">D-pad праворуч</string>
+    <string name="dpad_keys_tip_title">Цифрові клавіші</string>
+    <string name="dpad_keys_tip_body">Утримуйте цифру для її дії. 1 — пошук, 9 — швидке меню.</string>
+    <string name="dpad_keys_tip_body2">Натисніть цифру, щоб набрати номер. Усе змінюється в розділі Налаштування, Клавіші.</string>
+    <string name="keypad_notice_title">Клавіші налаштовуються</string>
+    <string name="keypad_notice_body">Цифрові клавіші та D-pad тепер мають власну сторінку налаштувань.</string>
+    <string name="keypad_notice_body2">Ваші клавіші не змінилися. Змініть їх у розділі Налаштування, Клавіші.</string>
+
+    <!-- Call screen -->
+    <string name="call_screen_title">Дзвінок</string>
+    <string name="call_number_hint">Номер</string>
+    <string name="call_dial_number">Подзвонити %1$s</string>
+
+    <!-- Gesture actions -->
+    <string name="open_app">Застосунки</string>
+    <string name="gesture_tab_system">Система</string>
+    <string name="private_space">Приватний простір</string>
+    <string name="eink_auto_mode">Режим e-ink</string>
+    <string name="next_page">Наступна сторінка</string>
+    <string name="previous_page">Попередня сторінка</string>
+    <string name="eink_refresh">Оновити e-ink</string>
+    <string name="lock_screen">Заблокувати екран</string>
+    <string name="show_recents">Нещодавні застосунки</string>
+    <string name="notification_shade">Панель сповіщень</string>
+    <string name="quick_settings">Швидкі налаштування</string>
+    <string name="power_dialog">Меню живлення</string>
+
+    <!-- Advanced settings -->
+    <string name="advanced_settings_title">Додатково</string>
+    <string name="app_version">Версія застосунку</string>
+    <string name="advanced_settings_set_as_default_launcher">Зробити основним</string>
+    <string name="advanced_settings_change_default_launcher">Змінити лаунчер</string>
+    <string name="advanced_settings_restart_title">Перезапустити лаунчер</string>
+    <string name="restart_launcher">Перезапустити лаунчер</string>
+    <string name="advanced_settings_backup_restore_title">Резервна копія</string>
+    <string name="backup_all_data">Зберегти всі дані</string>
+    <string name="auto_eink_refresh">Автооновлення</string>
+    <string name="auto_refresh_home_only">Лише на головному</string>
+    <string name="eink_refresh_delay">Затримка</string>
+    <string name="ui_scale">Масштаб інтерфейсу</string>
+    <string name="onboarding">Перший запуск</string>
+    <string name="guide">Посібник</string>
+    <string name="buy_me_a_coffee">Buy Me a Coffee</string>
+    <string name="github_sponsors">GitHub Sponsors</string>
+    <string name="report_issues">Повідомити про помилку</string>
+    <string name="reddit_inkos">Reddit — r/inkos</string>
+    <string name="font_license_ofl">Ліцензія шрифту (OFL)</string>
+    <string name="credits">Подяки</string>
+    <string name="app_language">Мова</string>
+    <string name="desc_app_language">Мова інтерфейсу inkOS</string>
+    <string name="language_system">Системна</string>
+
+    <!-- App shortcuts -->
+    <string name="app_shortcuts">Ярлики застосунків</string>
+    <string name="no_app_shortcuts">Немає доступних ярликів</string>
+    <string name="no_inkos_shortcuts">Немає ярликів inkOS</string>
+    <string name="no_pinned_shortcuts">Немає закріплених ярликів. Їх можна створити з браузерів (Chrome, Firefox, Brave) або із застосунків на кшталт Activity Launcher.</string>
+    <string name="system_shortcuts_search_hint">Системні ярлики тепер доступні через пошук. Увімкніть пошук у налаштуваннях у розділі Список застосунків / Пошук.</string>
+    <string name="shortcut_icon">Значок</string>
+
+    <!-- Favorites -->
+    <string name="edit_favorites">Редагувати обране</string>
+    <string name="max_favorites_reached">Досягнуто межі: %d обраних</string>
+
+    <!-- Separators -->
+    <string name="separator_empty">Порожнє місце</string>
+    <string name="separator_em_dash">Тире —</string>
+    <string name="separator_dots">Крапки ···</string>
+
+    <!-- Context menu -->
+    <string name="unpin_shortcut">Відкріпити ярлик</string>
+    <string name="uninstall">Видалити</string>
+    <string name="app_info">Про застосунок</string>
+
+    <!-- Format strings (edit mode sliders) -->
+    <string name="hidden_count_fmt">Приховано: %1$d</string>
+    <string name="favorites_count_fmt">%1$d/%2$d застосунків</string>
+    <string name="icon_code_music">Му</string>
+    <string name="icon_code_files">Фа</string>
+
+    <!-- Option values -->
+    <string name="option_default">За замовчуванням</string>
+    <string name="option_box_solid">Заливка</string>
+    <string name="option_box_outline">Контур</string>
+    <string name="option_flip">Перекидні</string>
+    <string name="option_round">Круглі</string>
+    <string name="option_analog">Аналогові</string>
+    <string name="option_split">Роздільні</string>
+    <string name="option_horizontal">Горизонтальні</string>
+    <string name="option_stacked">У стовпчик</string>
+    <string name="option_digital">Цифрові</string>
+    <string name="option_matrix">Матриця</string>
+    <string name="option_system">Системні</string>
+    <string name="option_24_hour">24 години</string>
+    <string name="option_12_hour">12 годин</string>
+    <string name="option_12_hour_alt">12 годин альт.</string>
+    <string name="option_date_format_1">чт, 5 бер</string>
+    <string name="option_date_format_2">чт, бер 5</string>
+    <string name="option_date_format_3">бер 5</string>
+    <string name="option_date_format_4">5 бер</string>
+    <string name="option_date_format_5">Середа</string>
+    <string name="option_pill">Капсула</string>
+    <string name="option_rounded">Заокруглені</string>
+    <string name="option_square">Прямі</string>
+    <string name="option_filled">Заливка</string>
+    <string name="option_underline">Підкреслення</string>
+    <string name="option_az">А-Я</string>
+    <string name="option_most_used">Найчастіші</string>
+    <string name="option_last_used">Останні</string>
+    <string name="option_recents">Нещодавні</string>
+    <string name="option_today">Сьогодні</string>
+    <string name="option_this_week">Цей тиждень</string>
+    <string name="option_this_month">Цей місяць</string>
+    <string name="option_all_time">За весь час</string>
+    <string name="option_time">Час</string>
+    <string name="option_money">Гроші</string>
+    <string name="option_coffee">Кава</string>
+    <string name="option_none_widget">Немає</string>
+    <string name="option_all">Усі</string>
+
+    <!-- Icon style -->
+    <string name="icon_style">Стиль значків</string>
+    <string name="icon_shape">Форма значків</string>
+    <string name="icon_none">Немає</string>
+    <string name="icon_inkos">Тоновані</string>
+    <string name="icon_minimal">Гліф</string>
+    <string name="icon_filled">Залиті</string>
+    <string name="icon_tint_contrast">Контраст тонування</string>
+    <string name="desc_icon_tint_contrast">Контраст тонованих значків (0,0× м\'яко, 1,0× звичайно, 3,0× сильно)</string>
+    <string name="icon_system">Системні</string>
+    <string name="icon_preview_text">Аб</string>
+
+    <!-- Recents -->
+    <string name="default_view">Вигляд за замовчуванням</string>
+    <string name="usage_period">Період</string>
+    <string name="most_used_unit">Одиниця</string>
+    <string name="currency_symbol">Символ валюти</string>
+    <string name="hourly_rate">Ставка за годину</string>
+    <string name="hourly_rate_hint">Ставка за годину (ціле число)</string>
+    <string name="unit_emoji">Емодзі одиниці</string>
+    <string name="coffee_price">Ціна кави</string>
+    <string name="coffee_price_hint">Ціна за каву (ціле число)</string>
+    <string name="usage_permission">Доступ до статистики</string>
+    <string name="no_recent_apps">Немає нещодавніх застосунків</string>
+
+    <!-- Wallpaper -->
+    <string name="wallpaper">Шпалери</string>
+    <string name="wallpaper_visibility">Видимість шпалер</string>
+    <string name="wallpaper_set">ЗАСТОСУВАТИ</string>
+    <string name="set_wallpaper_for">Установити шпалери для</string>
+    <string name="wallpaper_android">Android</string>
+    <string name="wallpaper_home_screen">Головний екран</string>
+    <string name="wallpaper_lock_screen">Екран блокування</string>
+    <string name="wallpaper_both">Обидва</string>
+    <string name="about_inkos_wallpaper">Про шпалери inkOS</string>
+    <string name="what_is_inkos_wallpaper">Що таке шпалери inkOS?</string>
+    <string name="inkos_wallpaper_explanation">Шпалери inkOS — це \"несправжні\" шпалери: зображення поверх справжнього шару шпалер Android.\n\nВони потрібні, щоб обійти обрізання та наближення з боку Android, які ламають попіксельний масштаб 1:1 і псують зображення, особливо на пристроях з e-ink.\n\nВикористовуйте правильне співвідношення сторін або точну роздільну здатність вашого екрана.\n\nВстановлення шпалер Android автоматично очищає шпалери inkOS.</string>
+
+    <!-- Theme config -->
+    <string name="theme_config_hint">Вимкніть те, що не потрібно перезаписувати. Увімкнене замінить ваші поточні налаштування.</string>
+    <string name="config_colors">Кольори</string>
+    <string name="config_font">Шрифт</string>
+    <string name="config_icons">Значки</string>
+    <string name="config_layout">Розташування</string>
+    <string name="config_wallpaper">Шпалери</string>
+    <string name="theme_exported">Тему експортовано</string>
+    <string name="theme_imported">Тему імпортовано</string>
+
+    <!-- Backup / Restore -->
+    <string name="backup_restore_title">КОПІЯ / ВІДНОВЛЕННЯ</string>
+    <string name="restore_data">Відновити дані</string>
+    <string name="export_theme">Експорт теми</string>
+    <string name="import_theme">Імпорт теми</string>
+    <string name="clear_all_data">Стерти всі дані</string>
+    <string name="theme_export_import">Тема</string>
+    <string name="desc_backup_restore">Копія, відновлення, очищення</string>
+    <string name="desc_theme_export_import">Експорт або імпорт теми</string>
+    <string name="clear_all_data_confirm_title">Стерти всі дані</string>
+    <string name="clear_all_data_confirm_description">Буде видалено всі налаштування, власні шрифти, шпалери та кеш. Скасувати це неможливо.</string>
+
+    <!-- Quick Menu -->
+    <string name="quick_menu">ШВИДКЕ МЕНЮ</string>
+    <string name="action_quick_menu">Швидке меню</string>
+    <string name="inkos_settings">Налаштування inkOS</string>
+
+    <!-- Media player -->
+    <string name="open_music_app">Відкрити музику</string>
+    <string name="previous_track">Попередній трек</string>
+    <string name="play_or_pause">Відтворити чи пауза</string>
+    <string name="next_track">Наступний трек</string>
+    <string name="stop_playback">Зупинити</string>
+
+    <!-- Private Space -->
+    <string name="alert_requires_android_v">Для цієї функції потрібен Android 15 або новіший.</string>
+    <string name="toast_private_space_default_home_screen">inkOS має бути основним лаунчером для доступу до приватного простору.</string>
+    <string name="toast_private_space_locked">Приватний простір заблоковано</string>
+    <string name="toast_private_space_unlocked">Приватний простір розблоковано</string>
+    <string name="toast_private_space_not_available">Приватний простір недоступний</string>
+
+    <!-- Work Profile -->
+    <string name="work_profile">Робочий профіль</string>
+    <string name="toast_work_profile_paused">Робочий профіль призупинено</string>
+    <string name="toast_work_profile_resumed">Робочий профіль відновлено</string>
+    <string name="toast_work_profile_not_available">Робочий профіль недоступний</string>
+    <string name="toast_work_profile_default_home_screen">inkOS має бути основним лаунчером, щоб перемикати робочий профіль.</string>
+
+    <!-- Hub -->
+    <string name="hub_all">Усі</string>
+    <string name="hub_messages">Повідомлення</string>
+    <string name="hub_calls">Дзвінки</string>
+    <string name="hub_email">Пошта</string>
+    <string name="hub_events">Події</string>
+    <string name="hub_other">Інше</string>
+    <string name="hub_action">Дія</string>
+    <string name="hub_open">Відкрити</string>
+    <string name="hub_clear_all">Очистити все</string>
+    <string name="hub_clear">Очистити</string>
+
+    <!-- Privacy Policy -->
+    <string name="privacy_policy">Конфіденційність</string>
+    <string name="privacy_updated">Останнє оновлення: грудень 2025</string>
+    <string name="privacy_no_data_title">Дані не збираються</string>
+    <string name="privacy_no_data_body">inkOS за вами не стежить. Ми не можемо збирати, зберігати чи передавати ваші дані, бо inkOS не має можливості отримати доступ до вашої особистої інформації чи передати її.</string>
+    <string name="privacy_no_server_title">Немає зв\'язку із серверами</string>
+    <string name="privacy_no_server_body">inkOS не підключається до жодного сервера. Усе працює повністю на вашому пристрої. Немає ні мережевого обміну, ні зовнішніх з\'єднань.</string>
+    <string name="privacy_local_title">Лише локальні дані</string>
+    <string name="privacy_local_body">inkOS лише показує дані, які вже є на вашому телефоні. Застосунки, сповіщення й налаштування обробляються локально. Нічого не покидає пристрій.</string>
+    <string name="privacy_open_source_title">Відкритий код</string>
+    <string name="privacy_open_source_body">inkOS має відкритий код. Ви можете переглянути джерела на GitHub і перевірити все самостійно.</string>
+    <string name="ofl_title">Open Font License 1.1</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome">ВІТАЄМО</string>
+    <string name="onboarding_privacy">КОНФІДЕНЦІЙНІСТЬ</string>
+    <string name="onboarding_notifications">СПОВІЩЕННЯ</string>
+    <string name="onboarding_default_launcher">ОСНОВНИЙ ЛАУНЧЕР</string>
+    <string name="onboarding_settings">НАЛАШТУВАННЯ</string>
+    <string name="onboarding_theme">ТЕМА</string>
+    <string name="onboarding_home_apps">ЗАСТОСУНКИ</string>
+    <string name="onboarding_app_version">ВЕРСІЯ</string>
+    <string name="onboarding_read_policy">ЧИТАТИ ПОВНІСТЮ</string>
+    <string name="onboarding_agree_policy">Я приймаю політику конфіденційності</string>
+    <string name="onboarding_choose_preset">ВИБРАТИ ПРЕСЕТ</string>
+    <string name="onboarding_edit_favorites">РЕДАГУВАТИ ОБРАНЕ</string>
+    <string name="onboarding_permission_granted">ДОЗВІЛ НАДАНО</string>
+    <string name="onboarding_grant_permission">НАДАТИ ДОЗВІЛ</string>
+    <string name="onboarding_default_set">ЛАУНЧЕР ВСТАНОВЛЕНО</string>
+    <string name="onboarding_set_default">ЗРОБИТИ ОСНОВНИМ</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_service_name">Служба дій inkOS</string>
+    <string name="accessibility_service_description">inkOS використовує цю службу спеціальних можливостей винятково для системних дій, які ви призначаєте жестам: заблокувати екран, відкрити нещодавні застосунки, відкрити панель сповіщень, відкрити швидкі налаштування та відкрити меню живлення. Служба не читає, не збирає, не зберігає й не передає вміст екрана, особисті дані чи відомості про користувача. Нічого не покидає ваш пристрій.</string>
+    <string name="can_not_delete_system_apps">Системні застосунки видалити не можна</string>
+    <string name="drawer_list_empty_hint">Застосунків не знайдено</string>
+    <string name="long_press_to_select_app">Довгий натиск, щоб вибрати застосунок</string>
+
+    <!-- Biometric -->
+    <string name="text_authentication_cancel">Автентифікацію скасовано.</string>
+    <string name="text_authentication_error">Помилка автентифікації: %1$s (код %2$d)</string>
+    <string name="text_authentication_failed">Автентифікація не вдалася.</string>
+    <string name="text_biometric_login">Біометричний вхід у налаштування inkOS</string>
+    <string name="text_biometric_login_app">Біометричний вхід для %1$s</string>
+    <string name="text_biometric_login_sub">Увійдіть за допомогою біометрії.</string>
+
+    <!-- Crash reporting -->
+    <string name="acra_crash">Збій</string>
+    <string name="acra_dialog_text">На жаль, у %1$s сталася неочікувана помилка, і застосунок буде закрито. Допоможіть нам стати кращими — надішліть звіт про збій.\n\n%1$s поважає вашу приватність: зібрані дані використовуються лише для підвищення стабільності. Особиста інформація не збирається. Дякуємо за підтримку!</string>
+    <string name="acra_send_report">Надіслати звіт</string>
+    <string name="acra_dont_send">Не надсилати</string>
+
+    <!-- Errors -->
+    <string name="error_invalid_file_title">Невірний тип файлу</string>
+    <string name="error_invalid_file_message">Використайте експортований файл .json</string>
+    <string name="error_no_file_picker_title">Немає вибору файлів</string>
+    <string name="error_no_file_picker_message">Не встановлено відповідного файлового менеджера. Встановіть його, щоб відновлювати копії.</string>
+
+    <!-- Toast messages -->
+    <string name="toast_copied">Скопійовано</string>
+    <string name="toast_pasted">Вставлено</string>
+    <string name="toast_permission_failed">Не вдалося запитати дозвіл. Спробуйте ще раз.</string>
+    <string name="toast_bluetooth_permission">Потрібен доступ до Bluetooth</string>
+    <string name="toast_phone_permission">Потрібен доступ до стану телефона</string>
+    <string name="toast_camera_permission">Потрібен доступ до камери для ліхтарика</string>
+    <string name="toast_please_wait">Зачекайте…</string>
+    <string name="toast_all_dismissed">Усі сповіщення прибрано</string>
+    <string name="toast_no_flashlight">Ліхтарик недоступний</string>
+    <string name="toast_allow_bluetooth">Дозвольте доступ до Bluetooth</string>
+    <string name="toast_allow_camera">Дозвольте камеру для ліхтарика</string>
+    <string name="toast_android15_bluetooth">В Android 15+ Bluetooth перемикається вручну</string>
+    <string name="toast_no_widgets_available">Немає доступних віджетів</string>
+    <string name="toast_widget_config_unavailable">Налаштування віджета недоступне</string>
+    <string name="toast_shortcut_unpinned">Ярлик відкріплено</string>
+    <string name="toast_unpin_failed">Не вдалося відкріпити ярлик</string>
+    <string name="toast_shortcut_removed">Ярлик прибрано зі списку</string>
+    <string name="toast_biometric_unavailable">Біометрія недоступна</string>
+
+    <!-- Permission dialogs -->
+    <string name="perm_bluetooth_title">Доступ до Bluetooth</string>
+    <string name="perm_bluetooth_body">Застосунку потрібен доступ до Bluetooth, щоб вмикати та вимикати його зі швидких налаштувань.</string>
+    <string name="perm_phone_title">Доступ до стану телефона</string>
+    <string name="perm_phone_body">Застосунку потрібен доступ до стану телефона, щоб читати й змінювати мобільні дані зі швидких налаштувань.</string>
+    <string name="perm_camera_title">Доступ до камери</string>
+    <string name="perm_camera_body">Застосунку потрібен доступ до камери, щоб вмикати ліхтарик зі швидких налаштувань.</string>
+    <string name="perm_write_settings_title">Зміна системних налаштувань</string>
+    <string name="perm_write_settings_body">Застосунку потрібен дозвіл змінювати системні налаштування, щоб керувати яскравістю. Ми відкриємо налаштування Android для його надання.</string>
+    <string name="perm_notification_title">Доступ до сповіщень</string>
+    <string name="perm_notification_body">inkOS потрібен доступ до сповіщень, щоб показувати їх тут. Ми відкриємо налаштування Android для його надання.</string>
+    <string name="perm_mudita_badge_title">Пропущені дзвінки та SMS</string>
+    <string name="perm_mudita_badge_body">Застосунки Телефон і SMS від Mudita не надсилають сповіщень, тому inkOS читає журнал дзвінків і повідомлення напряму, щоб показувати пропущені дзвінки та непрочитані повідомлення. У вас запитають доступ до журналу дзвінків, SMS і контактів (контакти потрібні, щоб показувати імена замість номерів).</string>
+
+    <!-- Widgets (Android home/lock screen) -->
+    <string name="quote_widget_label">Цитата</string>
+    <string name="quote_widget_description">Показувати цитату на головному</string>
+    <string name="quote_widget_loading">Завантаження…</string>
+    <string name="notification_widget_label">Сповіщ. на блокуванні</string>
+    <string name="notification_widget_description">Лічильник для нещодавніх застосунків</string>
+
+    <!-- Settings item descriptions -->
+    <string name="desc_home_settings">Віджети, годинник і рядок стану</string>
+    <string name="desc_drawer_settings">Стиль, сортування та пошук</string>
+    <string name="desc_fonts_settings">Типографіка й розміри</string>
+    <string name="desc_look_feel_settings">Тема, кольори та шпалери</string>
+    <string name="desc_gestures_settings">Свайпи й натиски</string>
+    <string name="desc_notifications_settings">Значки та крапки</string>
+    <string name="desc_private_space">Приватний простір</string>
+    <string name="desc_work_profile">Робочі застосунки</string>
+    <string name="desc_advanced_settings">Лаунчер та утиліти</string>
+    <string name="desc_extras_settings">Додатки та інструменти</string>
+    <string name="desc_buy_coffee">Підтримати кавою</string>
+    <string name="desc_github_sponsor">Стати спонсором GitHub</string>
+    <string name="desc_report_bugs">Повідомити про помилку</string>
+    <string name="desc_reddit_community">Приєднатися до спільноти</string>
+    <string name="desc_app_version">Натисніть для відомостей</string>
+    <string name="desc_font_license">Open Font License</string>
+    <string name="desc_open_source">Вихідні форки</string>
+    <string name="desc_eink_mode">Чітко &gt; Контраст &gt; Читання</string>
+    <string name="desc_eink_auto_refresh">Зменшити шлейфи</string>
+    <string name="desc_eink_home_only">Лише на головному</string>
+    <string name="desc_eink_interval">Інтервал оновлення</string>
+    <string name="desc_lock_home_apps">Заборонити перестановку</string>
+    <string name="desc_longpress_app_info">Довгий натиск: відомості</string>
+    <string name="desc_lock_settings">Біометричний захист</string>
+    <string name="desc_app_padding">Відступ між застосунками</string>
+    <string name="desc_home_y_offset">Положення по вертикалі</string>
+    <string name="desc_top_widget_margin">Місце над годинником</string>
+    <string name="desc_bottom_widget_margin">Місце під віджетом</string>
+    <string name="desc_home_apps_num">Обраних на головному</string>
+    <string name="desc_home_pages_num">Сторінок на головному</string>
+    <string name="desc_page_indicator">Показувати точки сторінок</string>
+    <string name="desc_page_reset">Завжди на 1-шу сторінку</string>
+    <string name="desc_bottom_swipe_deadzone">Ігнорувати свайпи знизу</string>
+    <string name="desc_home_alignment">Вирівняти застосунки</string>
+    <string name="desc_show_clock">Годинник на головному</string>
+    <string name="desc_clock_format">12 год, 24 год або система</string>
+    <string name="desc_clock_style">Зовнішній вигляд годинника</string>
+    <string name="desc_show_am_pm">Показувати AM/PM</string>
+    <string name="desc_show_clock_seconds">Секунди (Звичайний, Рамка, Гориз.)</string>
+    <string name="desc_dual_clocks">Другий годинник із поясом</string>
+    <string name="desc_second_clock_offset">Різниця в часі</string>
+    <string name="desc_clock_alignment">Вирівняти годинник</string>
+    <string name="desc_show_date">Дата на головному</string>
+    <string name="desc_date_format">Формат показу дати</string>
+    <string name="desc_show_battery">Заряд поруч із датою</string>
+    <string name="desc_notification_count">Кількість непрочитаних</string>
+    <string name="notification_count_origin">Джерело лічильника</string>
+    <string name="desc_notification_style">Який екран рахує й відкриває: SimpleTray, Letters або Hub</string>
+    <string name="desc_date_alignment">Вирівняти рядок дати</string>
+    <string name="desc_audio_widget">Керування під час відтворення</string>
+    <string name="desc_bottom_widget">Вибрати нижній віджет</string>
+    <string name="desc_events_calendar">Календар для подій</string>
+    <string name="desc_events_filter">Фільтр за періодом</string>
+    <string name="desc_quote_text">Власний текст цитати</string>
+    <string name="desc_quote_alignment">Вирівняти нижній віджет</string>
+    <string name="desc_choose_widget">Вибрати віджет Android</string>
+    <string name="desc_widget_height">Висота віджета</string>
+    <string name="desc_widget_margin_start">Відступ ліворуч</string>
+    <string name="desc_widget_margin_end">Відступ праворуч</string>
+    <string name="desc_remove_widget">Прибрати поточний віджет</string>
+    <string name="desc_extend_area">Уся ширина для застосунків</string>
+    <string name="desc_all_apps">Усі встановлені застосунки</string>
+    <string name="desc_hidden_apps">Керування прихованими</string>
+    <string name="desc_app_shortcuts">Керування ярликами</string>
+    <string name="desc_drawer_font_size">Розмір шрифту в списку</string>
+    <string name="desc_drawer_gap">Відступ у списку</string>
+    <string name="desc_drawer_alignment">Вирівняти список</string>
+    <string name="desc_drawer_icons">Значки в списку</string>
+    <string name="desc_az_filter">Швидкий перехід А-Я</string>
+    <string name="desc_drawer_sort">Порядок сортування</string>
+    <string name="desc_hide_home_apps">Приховати застосунки головного</string>
+    <string name="desc_show_search_bar">Показувати рядок пошуку</string>
+    <string name="desc_auto_keyboard">Відкривати клавіатуру</string>
+    <string name="desc_auto_open_result">Відкривати єдиний результат</string>
+    <string name="desc_search_hidden">Шукати й приховані</string>
+    <string name="desc_search_contacts">Шукати й контакти</string>
+    <string name="desc_contact_lists">Вибрати списки контактів</string>
+    <string name="desc_search_web">Включити інтернет</string>
+    <string name="desc_search_settings">Включити налаштування</string>
+    <string name="desc_search_music">Включити музику</string>
+    <string name="desc_search_files">Шукати файли в теках</string>
+    <string name="desc_search_folders">Керування теками</string>
+    <string name="desc_theme_preset">Вибрати готову тему</string>
+    <string name="desc_theme_mode">Світла, темна, системна</string>
+    <string name="desc_element_colors">Змінити тло й текст</string>
+    <string name="desc_wallpaper">Вибрати шпалери</string>
+    <string name="desc_wallpaper_opacity">Прозорість шпалер</string>
+    <string name="desc_show_icons">Значки поруч із назвами</string>
+    <string name="desc_icon_pack">Вибрати набір значків</string>
+    <string name="desc_icon_shape">Форма масок значків</string>
+    <string name="desc_button_corners">Стиль кутів кнопок</string>
+    <string name="highlight_style">Стиль виділення</string>
+    <string name="desc_highlight_style">Індикатор фокуса в меню та списках</string>
+    <string name="desc_text_islands">Фігури за текстом</string>
+    <string name="desc_invert_islands">Поміняти текст і тло</string>
+    <string name="desc_vibration">Вібрація при натиску</string>
+    <string name="desc_vibration_strength">Сила всіх вібрацій</string>
+    <string name="desc_status_bar">Системний рядок стану</string>
+    <string name="desc_navigation_bar">Системна панель навігації</string>
+    <string name="desc_double_tap">Дія подвійного натиску</string>
+    <string name="desc_clock_tap">Дія натиску на годинник</string>
+    <string name="desc_date_tap">Дія натиску на дату</string>
+    <string name="desc_quote_tap">Дія натиску на цитату</string>
+    <string name="desc_short_swipe_left">Короткий ліворуч</string>
+    <string name="desc_short_swipe_right">Короткий праворуч</string>
+    <string name="desc_short_swipe_up">Короткий вгору</string>
+    <string name="desc_short_swipe_down">Короткий вниз</string>
+    <string name="desc_swipe_left">Довгий ліворуч</string>
+    <string name="desc_swipe_right">Довгий праворуч</string>
+    <string name="desc_swipe_up">Довгий вгору</string>
+    <string name="desc_swipe_down">Довгий вниз</string>
+    <string name="desc_short_swipe">Чутливість короткого</string>
+    <string name="desc_long_swipe">Чутливість довгого</string>
+    <string name="desc_edge_swipe">Свайп від краю для повернення</string>
+    <string name="desc_universal_font">Один шрифт для всього</string>
+    <string name="desc_universal_font_select">Вибрати єдиний шрифт</string>
+    <string name="desc_settings_font">Шрифт налаштувань</string>
+    <string name="desc_settings_size">Розмір тексту налаштувань</string>
+    <string name="desc_apps_font">Шрифт назв застосунків</string>
+    <string name="desc_apps_size">Розмір назв</string>
+    <string name="desc_app_name_mode">Стиль регістру</string>
+    <string name="desc_clock_font">Шрифт годинника</string>
+    <string name="desc_clock_size">Розмір годинника</string>
+    <string name="desc_date_font">Шрифт дати</string>
+    <string name="desc_date_size">Розмір дати</string>
+    <string name="desc_quote_font">Шрифт цитат</string>
+    <string name="desc_quote_size">Розмір цитат</string>
+    <string name="desc_noti_label_font">Шрифт підписів</string>
+    <string name="desc_noti_label_size">Розмір підписів</string>
+    <string name="desc_letters_title">Заголовок вікна Letters</string>
+    <string name="desc_letters_title_font">Шрифт заголовка Letters</string>
+    <string name="desc_letters_title_size">Розмір заголовка Letters</string>
+    <string name="desc_noti_body_font">Шрифт тексту сповіщень</string>
+    <string name="desc_noti_body_size">Розмір тексту сповіщень</string>
+    <string name="desc_noti_access">Доступ до читання сповіщень</string>
+    <string name="desc_noti_dots">Крапки на застосунках</string>
+    <string name="desc_noti_text_home">Текст сповіщень на головному</string>
+    <string name="desc_media_indicator">Індикатор відтворення</string>
+    <string name="desc_media_track_name">Показувати назву треку</string>
+    <string name="desc_noti_app_filter">Фільтр застосунків</string>
+    <string name="desc_sender_name">Ім\'я відправника</string>
+    <string name="desc_group_name">Назва групового чату</string>
+    <string name="desc_message_preview">Текст повідомлення</string>
+    <string name="desc_noti_char_limit">Ліміт символів</string>
+    <string name="desc_enable_letters">Увімкнути вікно Letters</string>
+    <string name="desc_clear_on_open">Очищати при відкритті</string>
+    <string name="desc_letters_filter">Фільтр застосунків Letters</string>
+    <string name="desc_noti_per_page">Сповіщень на сторінку</string>
+    <string name="desc_bottom_nav">Нижні кнопки</string>
+    <string name="desc_brightness_slider">Повзунок яскравості в SimpleTray</string>
+    <string name="desc_simple_tray_filter">Фільтр застосунків SimpleTray</string>
+    <string name="accessibility_permission_title">Потрібні спец. можливості</string>
+    <string name="accessibility_permission_message">inkOS потрібен доступ до служби спеціальних можливостей, щоб виконати цей жест (блокування екрана, нещодавні застосунки, панель сповіщень, швидкі налаштування чи меню живлення).\n\nСлужба виконує лише призначену вами системну дію. Вона не читає вміст екрана, не збирає особисті дані й нічого не передає. Усе залишається на вашому пристрої.\n\nМи відкриємо налаштування спеціальних можливостей, щоб увімкнути службу дій inkOS.</string>
+    <string name="btn_deny">Відхилити</string>
+    <string name="btn_allow">Дозволити</string>
+    <string name="write_settings_permission_title">Зміна системних налаштувань</string>
+    <string name="write_settings_permission_message">Для керування яскравістю потрібен дозвіл змінювати системні налаштування. Ми відкриємо налаштування.</string>
+
+    <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
+    <string name="battery_manager_unavailable">Керування батареєю недоступне на цьому пристрої.</string>
+    <string name="default_quote_text">Залишайтеся натхненними</string>
+    <string name="events_hide_controls">Приховати стрілки та значок</string>
+    <string name="quote_size">Розмір цитати</string>
+    <string name="quote_font_2">Шрифт цитати</string>
+    <string name="text_size">Розмір тексту</string>
+    <string name="widget_height_label">"Висота віджета: "</string>
+    <string name="left_margin_label">"Відступ ліворуч: "</string>
+    <string name="right_margin_label">"Відступ праворуч: "</string>
+    <string name="click_quote_action">Дія натиску на цитату</string>
+    <string name="theme_mode_2">Режим теми</string>
+    <string name="chosen_theme">Вибрана тема</string>
+    <string name="set">Задати</string>
+    <string name="home_apps_alignment_2">Вирівнювання застосунків</string>
+    <string name="top_widget_margin_label">"Відступ зверху: "</string>
+    <string name="bottom_widget_margin_label">"Відступ знизу: "</string>
+    <string name="home_apps_y_offset_label">"Зсув по вертикалі: "</string>
+    <string name="corners">Кути</string>
+    <string name="double_tap_action">Дія подвійного натиску</string>
+    <string name="app_text_size_label">"Розмір тексту: "</string>
+    <string name="app_gap_label">"Відступ між застосунками: "</string>
+    <string name="number_of_home_apps_label">"Кількість застосунків: "</string>
+    <string name="number_of_pages_label">"Кількість сторінок: "</string>
+    <string name="page_indicators">Індикатори сторінок</string>
+    <string name="notification_badge">Значок сповіщення</string>
+    <string name="media_playing_badge">Значок відтворення</string>
+    <string name="enable_audio_widget">Увімкнути аудіовіджет</string>
+    <string name="all_notification_settings">Усі налаштування сповіщень &gt;</string>
+    <string name="app_size_label">"Розмір застосунків: "</string>
+    <string name="enable_icons">Увімкнути значки</string>
+    <string name="enable_search">Увімкнути пошук</string>
+    <string name="search_contacts_2">Шукати контакти</string>
+    <string name="search_web_2">Шукати в інтернеті</string>
+    <string name="search_settings_2">Шукати в налаштуваннях</string>
+    <string name="search_music_2">Шукати музику</string>
+    <string name="search_files_2">Шукати файли</string>
+    <string name="count_hidden_suffix">" приховано"</string>
+    <string name="count_selected_suffix">" вибрано"</string>
+    <string name="clear_conversation_on_app_open_2">Очищати листування при відкритті</string>
+    <string name="all_notification_settings_2">Усі налаштування сповіщень &gt;</string>
+    <string name="close">Закрити</string>
+    <string name="contact_account_phone">Телефон</string>
+    <string name="contact_action_chooser_title">Дія з контактом</string>
+    <string name="toast_no_music_player_found">Музичний плеєр не знайдено</string>
+    <string name="toast_no_app_to_open_file">Немає застосунку для цього файлу</string>
+    <string name="toast_unable_to_open_app_info">Не вдалося відкрити відомості</string>
+    <string name="toast_requires_android_p">Потрібен Android P (9) або новіший</string>
+    <string name="toast_brightness_enable_write_settings">Увімкніть \'Зміну системних налаштувань\' для inkOS, щоб працював жест яскравості. Функція для Mudita Kompakt.</string>
+    <string name="toast_brightness_not_available">Керування яскравістю недоступне</string>
+    <string name="toast_brightness_permission_required">Потрібен дозвіл для яскравості</string>
+    <string name="toast_brightness_restored">Яскравість відновлено до %1$d</string>
+    <string name="toast_brightness_dimmed">Яскравість знижено (збережено: %1$d)</string>
+    <string name="error_import_failed_title">Імпорт не вдався</string>
+    <string name="error_unknown">Невідома помилка</string>
+    <string name="error_export_failed_title">Експорт не вдався</string>
+    <string name="error_cannot_read_file">Не вдалося прочитати файл</string>
+    <string name="app_not_found">Застосунок не знайдено</string>
+    <string name="unable_to_launch_shortcut">Не вдалося відкрити ярлик</string>
+    <string name="shortcut_no_longer_available">Ярлик більше недоступний</string>
+    <string name="unable_to_launch_app">Не вдалося відкрити застосунок</string>
+    <string name="toast_shortcut_pin_failed">Не вдалося закріпити ярлик</string>
+    <string name="toast_widget_pin_unsupported">Закріплення віджетів не підтримується</string>
+    <string name="toast_shortcut_pin_error">Помилка закріплення ярлика</string>
+    <string name="default_shortcut_name">Ярлик</string>
+    <string name="toast_shortcut_exists">Такий ярлик уже є</string>
+    <string name="toast_shortcut_create_error">Помилка створення ярлика</string>
+    <string name="toast_shortcut_pinned">Ярлик закріплено: %1$s</string>
+    <string name="toast_shortcut_added">Ярлик додано: %1$s</string>
+    <string name="toast_shortcut_installed">Ярлик установлено: %1$s</string>
+    <string name="notif_missed_call">Пропущений дзвінок</string>
+    <string name="notif_new_message">Нове повідомлення</string>
+    <string name="notif_new_email">Новий лист</string>
+    <string name="notif_alarm">Будильник</string>
+    <string name="notif_reminder">Нагадування</string>
+    <string name="notif_event">Подія</string>
+    <string name="notif_promotion">Реклама</string>
+    <string name="notif_media_playing">Триває відтворення</string>
+    <string name="notif_system">Системне сповіщення</string>
+    <string name="notif_service">Сповіщення служби</string>
+    <string name="notif_error">Помилка</string>
+    <string name="notif_progress">Перебіг виконання</string>
+    <string name="notif_social">Новини соцмереж</string>
+    <string name="notif_status">Оновлення статусу</string>
+    <string name="notif_recommendation">Рекомендація</string>
+    <string name="biometric_authenticate_to_unlock">Підтвердьте, щоб розблокувати</string>
+    <string name="biometric_authenticate_to_lock">Підтвердьте, щоб заблокувати</string>
+    <string name="biometric_authenticate">Підтвердити</string>
+    <string name="biometric_authenticate_to_open">Підтвердьте, щоб відкрити %1$s</string>
+    <string name="tooltip_edit_favorites_numbers">Натисніть на числа зверху, щоб змінити кількість застосунків і сторінок.</string>
+    <string name="tooltip_edit_favorites_reorder">Перетягніть значок =, щоб змінити порядок.</string>
+    <string name="tooltip_hidden_apps_multiselect">Натисніть на заголовок, щоб приховати чи показати кілька застосунків.</string>
+    <string name="tooltip_hide_apps_title">Приховати застосунки</string>
+    <string name="tooltip_hide_apps_instructions">Натискайте застосунки, щоб приховати чи показати їх, потім натисніть Готово.</string>
+    <string name="apps_calculating">Обчислення…</string>
+    <string name="apps_no_apps_available">Немає доступних застосунків</string>
+    <string name="apps_header_select_app">ВИБРАТИ ЗАСТОСУНОК</string>
+    <string name="apps_header_hidden_apps">ПРИХОВАНІ ЗАСТОСУНКИ</string>
+    <string name="cd_edit_hidden_apps">Редагувати приховані застосунки</string>
+    <string name="cd_drag_to_reorder">Перетягніть для порядку</string>
+    <string name="cd_selected">Вибрано</string>
+    <string name="cd_not_selected">Не вибрано</string>
+    <string name="cd_newly_installed">Нещодавно встановлено</string>
+    <string name="cd_private_space">приватний простір</string>
+    <string name="cd_az_star">зірка</string>
+    <string name="label_light_theme">Світла тема</string>
+    <string name="preview_sample_camera">Камера</string>
+    <string name="preview_sample_time">12:20</string>
+    <string name="label_dark_theme">Темна тема</string>
+    <string name="guide_title">ПОСІБНИК</string>
+    <string name="guide_pick_input_method">ВИБЕРІТЬ КЕРУВАННЯ</string>
+    <string name="guide_subtitle_home_interactions">КЕРУВАННЯ ГОЛОВНИМ ЕКРАНОМ</string>
+    <string name="guide_subtitle_home_gestures">ЖЕСТИ ГОЛОВНОГО ЕКРАНА</string>
+    <string name="guide_subtitle_home_notifications">СПОВІЩЕННЯ НА ГОЛОВНОМУ</string>
+    <string name="guide_subtitle_home_widgets">ВІДЖЕТИ ГОЛОВНОГО</string>
+    <string name="guide_subtitle_home_screen">ГОЛОВНИЙ ЕКРАН</string>
+    <string name="guide_subtitle_qwerty">QWERTY</string>
+    <string name="guide_subtitle_search">ПОШУК</string>
+    <string name="page_indicator_format">1/1</string>
+    <string name="btn_home_upper">ГОЛОВНА</string>
+    <string name="tooltip_home_pages_title">Сторінки головного</string>
+    <string name="tooltip_swipe_pages">Свайп вгору/вниз для зміни сторінок</string>
+    <string name="tooltip_long_swipe_drawer">Довгий свайп вгору відкриває список застосунків</string>
+    <string name="next">Далі</string>
+    <string name="tap_to_choose_widget">Натисніть, щоб вибрати віджет</string>
+    <string name="label_mono">Моно</string>
+    <string name="onboarding_welcome_body">Інтерфейс без відволікань, заради ясності та зосередженості. Оптимізований для e-ink пристроїв, QWERTY та T9 телефонів.</string>
+    <string name="onboarding_privacy_body">inkOS не збирає, не зберігає й не передає дані. Немає підключень до серверів і стеження. Усе залишається на вашому пристрої.</string>
+    <string name="onboarding_notifications_body">Щоб inkOS показував сповіщення Android на головному, у Letters чи SimpleTray, надайте доступ до сповіщень.</string>
+    <string name="onboarding_default_launcher_body">Зробіть inkOS основним лаунчером, щоб він став вашим новим домом для застосунків. Це можна змінити згодом у налаштуваннях.</string>
+    <string name="onboarding_settings_body">Зведіть пальці на порожньому місці головного екрана, щоб відкрити швидке меню. Звідти доступні всі налаштування та режим редагування.</string>
+    <string name="onboarding_theme_body">Виберіть кольоровий пресет для лаунчера або пропустіть, щоб залишити поточну тему.</string>
+    <string name="onboarding_home_apps_body">Виберіть ярлики для головного й розставте їх через Редагувати обране. Довгий натиск на застосунок і далі замінює його.</string>
+    <string name="onboarding_confirm_read">ПІДТВЕРДЖУЮ, ЩО ПРОЧИТАВ</string>
+    <string name="toast_agree_privacy_required">Щоб продовжити, прийміть політику конфіденційності</string>
+    <string name="toast_confirm_settings_read">Підтвердьте, що прочитали інструкції</string>
+    <string name="tooltip_recents_body">Натисніть заголовок, щоб перемикатися між Нещодавніми та Найчастішими</string>
+    <string name="cd_recents_settings">Налаштування нещодавніх</string>
+    <string name="time_just_now">Щойно</string>
+    <string name="toast_theme_applied">Тему застосовано</string>
+    <string name="cd_previous_theme">Попередня тема</string>
+    <string name="cd_next_theme">Наступна тема</string>
+    <string name="btn_config">НАЛАШТУВАННЯ</string>
+    <string name="cd_previous">Назад</string>
+    <string name="gesture_vs_page_conflict_title">Короткі й довгі свайпи</string>
+    <string name="gesture_conflict_body_multiple_pages">У кожного напрямку два слоти: короткий і довгий свайп. Їм можна задати різні дії.</string>
+    <string name="gesture_conflict_body_single_page">За замовчуванням короткий свайп вгору/вниз гортає сторінки, а довгий відкриває список застосунків і панель.</string>
+    <string name="gesture_conflict_body_thresholds">Нижче можна задати, наскільки далеко треба провести пальцем для кожного.</string>
+    <string name="icon_style_header">СТИЛЬ ЗНАЧКІВ</string>
+    <string name="add_folder">+ Додати теку</string>
+    <string name="theme_config_header">НАЛАШТУВАННЯ ТЕМИ</string>
+    <string name="error_invalid_font_title">Невірний файл шрифту</string>
+    <string name="error_invalid_font_message">Вибраний файл не вдалося завантажити як шрифт. Виберіть правильний файл.</string>
+    <string name="error_file_copy_title">Помилка файлу</string>
+    <string name="error_file_copy_message">Не вдалося скопіювати вибраний файл. Спробуйте ще раз.</string>
+    <string name="tooltip_edit_cue_bars_title">Смуги-маніпулятори</string>
+    <string name="tooltip_edit_background_line">Натисніть на тло (порожнє місце), щоб змінити тему, вирівнювання тощо</string>
+    <string name="tooltip_edit_clock_line">Натисніть на годинник, щоб змінити віджет, розмір шрифту, формат тощо</string>
+    <string name="tooltip_edit_date_line">Натисніть на дату, щоб змінити розмір, шрифт, формат тощо</string>
+    <string name="tooltip_edit_bottom_widget_line">Натисніть на нижній віджет, щоб змінити його розмір, тип та інші налаштування</string>
+    <string name="tooltip_edit_cue_bars_line">Перетягуйте смуги, щоб змінювати положення елементів</string>
+    <string name="toast_widget_picker_unavailable">Вибір віджетів недоступний</string>
+    <string name="toast_dismiss_keys">Прибрати: Del, C, #1 | Довгий натиск прибирає всі</string>
+    <string name="toast_open_keys">Відкрити: Enter, центр D-pad, #3</string>
+    <string name="tooltip_letters_swipe">Свайпайте вгору та вниз, щоб переходити між сповіщеннями.</string>
+    <string name="tooltip_letters_dismiss_all">Довгий натиск на «прибрати» прибирає всі сповіщення.</string>
+    <string name="cd_notification_settings">Налаштування сповіщень</string>
+    <string name="media_pause">Пауза</string>
+    <string name="media_play">Відтворити</string>
+    <string name="usage_stats_permission_title">Доступ до статистики</string>
+    <string name="usage_stats_permission_message">Застосунку потрібен доступ до статистики використання, щоб показувати нещодавні застосунки. Ми відкриємо налаштування Android.</string>
+    <string name="toast_unable_to_open_settings">Не вдалося відкрити налаштування</string>
+    <string name="toast_wallpaper_unavailable">Налаштування шпалер недоступні</string>
+    <string name="settings_support_title">Підтримка</string>
+    <string name="work_profile_paused_suffix">" (призупинено)"</string>
+    <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
+    <string name="desc_change_default_launcher">Виберіть лаунчер для головного екрана</string>
+    <string name="desc_onboarding">Пройти налаштування знову</string>
+    <string name="desc_guide">Вивчити жести й керування</string>
+    <string name="desc_restart_inkos">Перезапустити inkOS без перезавантаження</string>
+    <string name="desc_exit_inkos">Перейти до іншого лаунчера</string>
+    <string name="chooser_choose_launcher">Виберіть лаунчер</string>
+    <string name="option_apps_count_suffix">" застосунків"</string>
+    <string name="label_auto_suffix">" (авто)"</string>
+    <string name="desc_ui_scale">Загальний масштаб інтерфейсу</string>
+    <string name="icon_pack">Набір значків</string>
+    <string name="option_read_more">Докладніше</string>
+    <string name="desc_gesture_vs_page_conflict">Довжина свайпу вибирає дію</string>
+    <string name="label_notification_apps_title">Застосунки з підписами</string>
+    <string name="search_web_for">Шукати \"%1$s\" в інтернеті</string>
+    <string name="contact_account_google">Google</string>
+    <string name="contact_account_google_named">Google (%1$s)</string>
+    <string name="contact_account_sim">SIM</string>
+    <string name="contact_account_sim_2">SIM 2</string>
+    <string name="contact_account_sdn">SDN</string>
+    <string name="contact_account_exchange">Exchange</string>
+    <string name="contact_account_exchange_named">Exchange (%1$s)</string>
+    <string name="settings_entry_wifi">Wi-Fi</string>
+    <string name="settings_entry_bluetooth">Bluetooth</string>
+    <string name="settings_entry_airplane_mode">Режим польоту</string>
+    <string name="settings_entry_mobile_data">Мобільні дані</string>
+    <string name="settings_entry_vpn">VPN</string>
+    <string name="settings_entry_nfc">NFC</string>
+    <string name="settings_entry_hotspot_tethering">Точка доступу й модем</string>
+    <string name="settings_entry_cast">Трансляція</string>
+    <string name="settings_entry_display">Екран</string>
+    <string name="settings_entry_display_size_dpi">Розмір екрана й DPI</string>
+    <string name="settings_entry_font_size">Розмір шрифту</string>
+    <string name="settings_entry_wallpaper">Шпалери</string>
+    <string name="settings_entry_dark_mode">Темна тема</string>
+    <string name="settings_entry_auto_rotate">Автообертання</string>
+    <string name="settings_entry_sound">Звук</string>
+    <string name="settings_entry_do_not_disturb">Не турбувати</string>
+    <string name="settings_entry_battery">Батарея</string>
+    <string name="settings_entry_storage">Пам\'ять</string>
+    <string name="settings_entry_location">Геолокація</string>
+    <string name="settings_entry_security">Безпека</string>
+    <string name="settings_entry_privacy">Конфіденційність</string>
+    <string name="settings_entry_accessibility">Спец. можливості</string>
+    <string name="settings_entry_language_input">Мова та введення</string>
+    <string name="settings_entry_date_time">Дата й час</string>
+    <string name="settings_entry_developer_options">Для розробників</string>
+    <string name="settings_entry_connected_devices">Підключені пристрої</string>
+    <string name="settings_entry_apps">Застосунки</string>
+    <string name="settings_entry_app_notifications">Сповіщення застосунків</string>
+    <string name="settings_entry_default_apps">Застосунки за замовчуванням</string>
+    <string name="settings_entry_accounts">Облікові записи</string>
+    <string name="settings_entry_backup_reset">Копія та скидання</string>
+    <string name="settings_entry_about_phone">Про телефон</string>
+    <string name="settings_entry_system_update">Оновлення системи</string>
+    <string name="settings_entry_memory_usage">Використання пам\'яті</string>
+    <string name="settings_entry_notification_log">Журнал сповіщень</string>
+    <string name="settings_entry_sim_lock">Блокування SIM</string>
+    <string name="settings_entry_battery_optimization">Оптимізація батареї</string>
+    <string name="settings_entry_data_usage">Витрата трафіку</string>
+    <string name="settings_entry_mobile_network">Мобільна мережа</string>
+    <string name="settings_entry_storage_manager">Диспетчер пам\'яті</string>
+    <string name="settings_entry_brightness_dialog">Регулятор яскравості</string>
+    <string name="settings_entry_vision_settings">Налаштування зору</string>
+    <string name="settings_entry_settings_search">Пошук у налаштуваннях</string>
+    <string name="settings_entry_settings">Налаштування</string>
+    <string name="btn_done">ГОТОВО</string>
+    <string name="guide_home_pinch_title">Звести пальці</string>
+    <string name="guide_home_pinch_desc">На порожньому місці відкриває швидке меню</string>
+    <string name="guide_home_longpress_app_title">Довгий натиск на застосунок</string>
+    <string name="guide_home_longpress_app_desc">Вибрати або замінити ярлик</string>
+    <string name="guide_home_tap_clock_title">Натиск на годинник/дату/цитату</string>
+    <string name="guide_home_tap_clock_desc">Для інших ярликів</string>
+    <string name="guide_home_short_swipes_title">Короткі свайпи</string>
+    <string name="guide_home_short_swipes_desc">Перехід між сторінками головного</string>
+    <string name="guide_gestures_swipe_up_title">Свайп вгору</string>
+    <string name="guide_gestures_swipe_up_desc">Список застосунків — усі ваші застосунки</string>
+    <string name="guide_gestures_swipe_down_title">Свайп вниз</string>
+    <string name="guide_gestures_swipe_down_desc">SimpleTray — сповіщення у стилі Android</string>
+    <string name="guide_gestures_swipe_left_title">Свайп ліворуч</string>
+    <string name="guide_gestures_swipe_left_desc">Letters — збережені довгі сповіщення</string>
+    <string name="guide_gestures_swipe_right_title">Свайп праворуч</string>
+    <string name="guide_gestures_swipe_right_desc">Нещодавні — недавно відкриті застосунки</string>
+    <string name="guide_notif_signal_star_title">Signal*</string>
+    <string name="guide_notif_signal_star_desc">Зірочка чи крапка означає сповіщення</string>
+    <string name="guide_notif_signal_title">Signal</string>
+    <string name="guide_notif_signal_desc">Текст сповіщення з\'являється під назвою</string>
+    <string name="guide_notif_spotify_title">Spotify</string>
+    <string name="guide_notif_spotify_desc">Що грає — показано під застосунком</string>
+    <string name="guide_notif_allow_list_title">Список дозволених</string>
+    <string name="guide_notif_allow_list_desc">Налаштування / Сповіщення / Застосунки на головному</string>
+    <string name="guide_widgets_quote_title">Цитата</string>
+    <string name="guide_widgets_quote_desc">Показувати власний текст унизу головного екрана</string>
+    <string name="guide_widgets_events_title">Події</string>
+    <string name="guide_widgets_events_desc">Показувати найближчі події календаря</string>
+    <string name="guide_widgets_android_widget_title">Віджет Android</string>
+    <string name="guide_widgets_android_widget_desc">Вбудувати будь-який віджет Android на головний екран</string>
+    <string name="guide_widgets_total_usage_title">Час використання</string>
+    <string name="guide_widgets_total_usage_desc">Бачити екранний час за день одним поглядом</string>
+    <string name="guide_menu_touch_title">Дотики</string>
+    <string name="guide_menu_touch_desc">Керування натисками</string>
+    <string name="guide_menu_dpad_t9_title">D-pad / T9</string>
+    <string name="guide_menu_dpad_t9_desc">Апаратні клавіші та набір</string>
+    <string name="guide_menu_qwerty_title">Qwerty</string>
+    <string name="guide_menu_qwerty_desc">Введення й навігація</string>
+    <string name="guide_menu_search_title">Пошук</string>
+    <string name="guide_menu_search_desc">Застосунки, контакти, файли, інтернет тощо</string>
+    <string name="guide_dpad_longpress_9_title">Утримання 9</string>
+    <string name="guide_dpad_longpress_9_desc">Відкриває швидке меню</string>
+    <string name="guide_dpad_longpress_center_title">Утримання центру D-pad</string>
+    <string name="guide_dpad_longpress_center_desc">Вибрати або замінити ярлик</string>
+    <string name="guide_dpad_up_down_title">D-pad вгору / вниз</string>
+    <string name="guide_dpad_up_down_desc">Перехід між застосунками й сторінками або запуск їхніх дій</string>
+    <string name="guide_dpad_left_right_title">D-pad ліворуч / праворуч</string>
+    <string name="guide_dpad_left_right_desc">Виконує призначені дії</string>
+    <string name="guide_dpad_number_keys_title">Цифрові клавіші</string>
+    <string name="guide_dpad_number_keys_desc">Призначте будь-яку дію на 0-9, * і #, або переведіть їх у набір номера в розділі Налаштування, Клавіші</string>
+    <string name="guide_letters_open_title">Центр D-pad / Enter / 3</string>
+    <string name="guide_letters_open_desc">Відкрити вибране сповіщення</string>
+    <string name="guide_letters_dismiss_title">Backspace / Меню / 1</string>
+    <string name="guide_letters_dismiss_desc">Прибрати вибране сповіщення</string>
+    <string name="guide_letters_dismiss_all_title">Довгий натиск (лише дотик)</string>
+    <string name="guide_letters_dismiss_all_desc">Прибрати всі сповіщення</string>
+    <string name="guide_letters_up_down_title">D-pad вгору / вниз</string>
+    <string name="guide_letters_up_down_desc">Перехід між сповіщеннями</string>
+    <string name="guide_qwerty_search_home_title">Пошук із головного</string>
+    <string name="guide_qwerty_search_home_desc">Просто почніть друкувати на головному екрані</string>
+    <string name="guide_qwerty_navigate_title">Навігація D-pad</string>
+    <string name="guide_qwerty_navigate_desc">З клавіатурами на кшталт navmode у Pastiera.</string>
+    <string name="guide_search_apps_title">Застосунки</string>
+    <string name="guide_search_apps_desc">Знайти встановлені застосунки</string>
+    <string name="guide_search_shortcuts_title">Ярлики</string>
+    <string name="guide_search_shortcuts_desc">Знайти ярлики застосунків</string>
+    <string name="guide_search_contacts_title">Контакти</string>
+    <string name="guide_search_contacts_desc">Знайти контакт для дзвінка чи повідомлення</string>
+    <string name="guide_search_files_title">Файли</string>
+    <string name="guide_search_files_desc">Знайти файли на пристрої</string>
+    <string name="guide_search_music_title">Музика</string>
+    <string name="guide_search_music_desc">Знайти музику у вашій бібліотеці</string>
+    <string name="guide_search_web_title">Інтернет</string>
+    <string name="guide_search_web_desc">Шукати в інтернеті</string>
+    <string name="guide_search_url_title">URL</string>
+    <string name="guide_search_url_desc">Відкрити адресу напряму</string>
+
+    <!-- Notification badge indicator styles -->
+    <string name="indicator_asterisk">Зірочка</string>
+    <string name="indicator_filled_circle">Коло із заливкою</string>
+    <string name="indicator_outline_circle">Коло контуром</string>
+    <string name="indicator_filled_diamond">Ромб із заливкою</string>
+    <string name="indicator_filled_square">Квадрат із заливкою</string>
+
+    <!-- Font picker -->
+    <string name="settings_font_custom">Власний шрифт</string>
+
+    <!-- Wallpaper presets -->
+    <string name="wallpaper_preset_white">Білий</string>
+    <string name="wallpaper_preset_black">Чорний</string>
+    <string name="wallpaper_preset_japan">Японія</string>
+    <string name="wallpaper_preset_japan_2">Японія 2</string>
+    <string name="wallpaper_preset_nyc">NYC</string>
+    <string name="wallpaper_preset_sf">SF</string>
+    <string name="wallpaper_preset_trees">Дерева</string>
+    <string name="wallpaper_preset_bamboo">Бамбук</string>
+    <string name="wallpaper_preset_blossom">Цвіт</string>
+    <string name="wallpaper_preset_building">Будівля</string>
+    <string name="wallpaper_preset_forrest">Ліс</string>
+    <string name="wallpaper_preset_leaf">Листок</string>
+    <string name="wallpaper_preset_liberty">Liberty</string>
+    <string name="wallpaper_preset_urban">Місто</string>
+    <string name="wallpaper_preset_halfdots">Півкрапки</string>
+    <string name="wallpaper_preset_halfdots_two">Півкрапки 2</string>
+    <string name="wallpaper_preset_dots">Крапки</string>
+    <string name="wallpaper_preset_lines">Лінії</string>
+    <string name="wallpaper_preset_grid">Сітка</string>
+    <string name="wallpaper_preset_diagonal">Діагональ</string>
+    <string name="wallpaper_preset_circles">Кола</string>
+    <string name="wallpaper_preset_crosshatch">Штрихування</string>
+    <string name="wallpaper_preset_waves">Хвилі</string>
+    <string name="wallpaper_preset_plus">Плюс</string>
+    <string name="wallpaper_preset_binary">Двійковий</string>
+
+    <!-- Theme preset default quotes -->
+    <string name="theme_preset_quote_classic">Простіше — краще.</string>
+    <string name="theme_preset_quote_journal">пиши свою історію</string>
+    <string name="theme_preset_quote_leaf">дихай глибше</string>
+    <string name="theme_preset_quote_coast">запиши це.</string>
+    <string name="ui_scale_tiny">Крихітний</string>
+    <string name="ui_scale_small">Малий</string>
+    <string name="ui_scale_medium">Середній</string>
+    <string name="ui_scale_normal">Звичайний</string>
+    <string name="ui_scale_big">Великий</string>
+    <string name="ui_scale_large">Дуже великий</string>
+    <string name="ui_scale_extra_large">Величезний</string>
+    <string name="usage_hours_minutes">%1$d год %2$d хв</string>
+    <string name="usage_hours">%1$d год</string>
+    <string name="usage_minutes">%1$d хв</string>
+    <string name="battery_level_percent">%1$d%%</string>
+    <string name="eink_mode_contrast">Контраст</string>
+    <string name="eink_mode_reading">Читання</string>
+    <string name="shortcut_icon_phone">Телефон</string>
+    <string name="shortcut_icon_messages">Повідомлення</string>
+    <string name="shortcut_icon_camera">Камера</string>
+    <string name="shortcut_icon_notes">Нотатки</string>
+    <string name="shortcut_icon_bubble">Бульбашка</string>
+    <string name="shortcut_icon_music">Музика</string>
+    <string name="shortcut_icon_light">Світло</string>
+    <string name="shortcut_icon_star">Зірка</string>
+    <string name="shortcut_icon_clock">Годинник</string>
+    <string name="usage_minutes_short">%1$dхв</string>
+    <string name="usage_hours_short">%1$dг</string>
+    <string name="usage_days_short">%1$dд</string>
+    <string name="time_minutes_ago">%1$dхв тому</string>
+    <string name="time_hours_ago">%1$dг тому</string>
+    <string name="time_days_ago">%1$dд тому</string>
+    <string name="notification_received_fallback">Отримано сповіщення</string>
+    <string name="calendar_display_name_fallback">Календар %1$d</string>
+
+</resources>

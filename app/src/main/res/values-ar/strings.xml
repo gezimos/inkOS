@@ -1,0 +1,1198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Static shortcut labels -->
+    <string name="shortcut_app_drawer_short">التطبيقات</string>
+    <string name="shortcut_recents_short">الأخيرة</string>
+    <string name="shortcut_settings_short">إعدادات inkOS</string>
+    <string name="shortcut_tab_apps">التطبيقات</string>
+    <string name="shortcut_tab_pinned">المثبّتة</string>
+
+    <!-- Common labels -->
+    <string name="cancel">إلغاء</string>
+    <string name="open">فتح</string>
+    <string name="browse">تصفّح</string>
+    <string name="hide">إخفاء</string>
+    <string name="unhide">إظهار</string>
+    <string name="lock">قفل</string>
+    <string name="unlock">إلغاء القفل</string>
+    <string name="rename">إعادة تسمية</string>
+    <string name="okay">حسنًا</string>
+    <string name="enabled">مفعّل</string>
+    <string name="disabled">معطّل</string>
+    <string name="reset">إعادة تعيين</string>
+    <string name="done">تم</string>
+    <string name="search">بحث</string>
+    <string name="left">يسار</string>
+    <string name="center">وسط</string>
+    <string name="right">يمين</string>
+    <string name="dark">داكن</string>
+    <string name="light">فاتح</string>
+    <string name="system_default">النظام</string>
+    <string name="select_app">اختيار تطبيق</string>
+    <string name="brightness">السطوع</string>
+    <string name="customizations">التخصيص</string>
+
+    <!-- Buttons -->
+    <string name="btn_save">حفظ</string>
+    <string name="btn_ok">موافق</string>
+    <string name="btn_copy">نسخ</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="deselect_all">إلغاء التحديد</string>
+    <string name="btn_paste">لصق</string>
+    <string name="btn_back">رجوع</string>
+    <string name="btn_back_arrow">← رجوع</string>
+    <string name="btn_back_upper">رجوع</string>
+    <string name="btn_skip">تخطّي</string>
+    <string name="btn_select">اختيار</string>
+    <string name="btn_next">التالي</string>
+    <string name="btn_finish">إنهاء</string>
+    <string name="choose_app">اختيار تطبيق</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_charging">قيد الشحن</string>
+    <string name="cd_notifications">الإشعارات</string>
+    <string name="cd_previous_event">الحدث السابق</string>
+    <string name="cd_next_event">الحدث التالي</string>
+    <string name="cd_left_shortcut">الاختصار الأيسر</string>
+    <string name="cd_right_shortcut">الاختصار الأيمن</string>
+    <string name="cd_edit_widget">تعديل الأداة</string>
+    <string name="cd_decrease">إنقاص</string>
+    <string name="cd_increase">زيادة</string>
+    <string name="cd_delete_font">حذف الخط</string>
+    <string name="cd_font_license">ترخيص الخط</string>
+    <string name="cd_remove">إزالة</string>
+    <string name="cd_add">إضافة</string>
+    <string name="cd_dismiss">إغلاق</string>
+
+    <!-- Tab labels -->
+    <string name="tab_style">المظهر</string>
+    <string name="tab_function">الوظيفة</string>
+    <string name="tab_gestures">الإيماءات</string>
+    <string name="tab_theme">السمة</string>
+    <string name="tab_alignment">المحاذاة</string>
+    <string name="tab_islands_corners">الكتل/الزوايا</string>
+    <string name="tab_icons">الأيقونات</string>
+    <string name="tab_filtering">التصفية</string>
+    <string name="tab_fonts">الخطوط</string>
+    <string name="tab_custom">مخصّص</string>
+
+    <!-- Settings navigation -->
+    <string name="settings_name">الإعدادات</string>
+    <string name="settings_home_title">الشاشة الرئيسية</string>
+    <string name="settings_look_feel_title">المظهر</string>
+    <string name="settings_gestures_title">الإيماءات</string>
+    <string name="settings_hidden_apps_title">التطبيقات المخفية</string>
+    <string name="settings_advanced_title">متقدّم</string>
+    <string name="settings_exit_inkos_title">الخروج من inkOS</string>
+    <string name="fonts_settings_title">الخطوط</string>
+    <string name="look_feel_settings_title">المظهر</string>
+    <string name="gestures_settings_title">الإيماءات</string>
+    <string name="notification_section">الإشعارات</string>
+    <string name="notification_home">على الشاشة الرئيسية</string>
+
+    <!-- Settings section titles -->
+    <string name="clock_section">الساعة</string>
+    <string name="date_row_section">صف التاريخ</string>
+    <string name="bottom_widgets">الأدوات السفلية</string>
+    <string name="layout_positioning">التخطيط والموضع</string>
+    <string name="visibility_display">الظهور والعرض</string>
+    <string name="element_colors">الألوان</string>
+    <string name="donate">تبرّع</string>
+    <string name="community">المجتمع</string>
+    <string name="about">حول</string>
+    <string name="desc_about">شكر ودعم</string>
+    <string name="tooltip_pinch_settings">اقرص منطقة فارغة لفتح الإعدادات</string>
+    <string name="extra_features">إضافات</string>
+    <string name="icons_buttons">الأيقونات والأزرار</string>
+    <string name="text_islands_section">كتل النص</string>
+    <string name="system_section">النظام</string>
+    <string name="other_functions">وظائف أخرى</string>
+
+    <!-- Edit mode -->
+    <string name="edit_mode">وضع التعديل</string>
+    <string name="exit_edit_mode">إنهاء وضع التعديل</string>
+
+    <!-- Home settings -->
+    <string name="home_apps">تطبيقات الرئيسية</string>
+    <string name="apps_on_home_screen">عدد التطبيقات</string>
+    <string name="pages_on_home_screen">عدد الصفحات</string>
+    <string name="enable_home_pager">مؤشّر الصفحات</string>
+    <string name="home_page_reset">العودة للصفحة الأولى</string>
+    <string name="bottom_swipe_deadzone">منطقة سحب سفلية معطّلة</string>
+    <string name="lock_home_apps">قفل تطبيقات الرئيسية</string>
+    <string name="lock_settings">قفل الإعدادات</string>
+    <string name="longpress_app_info">ضغطة مطوّلة لمعلومات التطبيق</string>
+    <string name="extend_home_apps_area">توسيع منطقة الضغط</string>
+    <string name="home_apps_alignment">محاذاة التطبيقات</string>
+    <string name="home_clock_alignment">محاذاة الساعة</string>
+    <string name="home_date_alignment">محاذاة التاريخ</string>
+    <string name="home_quote_alignment">محاذاة الأداة</string>
+    <string name="app_size_gap">الحجم/التباعد</string>
+    <string name="nr_apps_pages">عدد التطبيقات/الصفحات</string>
+    <string name="margin_offset">الهامش/الإزاحة</string>
+
+    <!-- Clock -->
+    <string name="show_clock">إظهار الساعة</string>
+    <string name="clock_format">صيغة الوقت</string>
+    <string name="clock_style">شكل الساعة</string>
+    <string name="show_am_pm">إظهار ص/م</string>
+    <string name="show_clock_seconds">إظهار الثواني</string>
+    <string name="dual_clocks">ساعتان</string>
+    <string name="second_clock_offset">فارق الساعة الثانية</string>
+
+    <!-- Date row -->
+    <string name="date_format">صيغة التاريخ</string>
+    <string name="show_date">التاريخ</string>
+    <string name="show_battery">إظهار البطارية</string>
+    <string name="show_notification_count">إظهار عدد الإشعارات</string>
+
+    <!-- Bottom widgets -->
+    <string name="bottom_widget">الأداة السفلية</string>
+    <string name="bottom_widget_disabled">معطّلة</string>
+    <string name="bottom_widget_quote">اقتباس</string>
+    <string name="bottom_widget_events">الأحداث</string>
+    <string name="bottom_widget_android">أداة أندرويد</string>
+    <string name="bottom_widget_shortcuts">الاختصارات</string>
+    <string name="bottom_widget_total_usage">مدة الاستخدام</string>
+    <string name="bottom_widget_page_dots">نقاط الصفحات</string>
+    <string name="show_audio_widget">أداة الصوت</string>
+    <string name="quote_text">نص الاقتباس</string>
+    <string name="shortcut_left_icon">الأيقونة اليسرى</string>
+    <string name="shortcut_left_action">الإجراء الأيسر</string>
+    <string name="shortcut_right_icon">الأيقونة اليمنى</string>
+    <string name="shortcut_right_action">الإجراء الأيمن</string>
+    <string name="hide_outline">إخفاء الإطار</string>
+
+    <!-- Android widget -->
+    <string name="android_widget_height">ارتفاع الأداة</string>
+    <string name="android_widget_margin_start">الهامش الأيسر</string>
+    <string name="android_widget_margin_end">الهامش الأيمن</string>
+    <string name="choose_android_widget">اختيار أداة</string>
+    <string name="remove_android_widget">إزالة الأداة</string>
+    <string name="loading_widget">جارٍ تحميل الأداة…</string>
+
+    <!-- Calendar events -->
+    <string name="events_grant_permission">منح الإذن</string>
+    <string name="events_grant_permission_subtitle">للوصول إلى أحداث التقويم</string>
+    <string name="events_choose_calendar">اختيار تقويم</string>
+    <string name="events_all_calendars">كل التقاويم</string>
+    <string name="events_no_calendar">لم يتم اختيار تقويم</string>
+    <string name="events_no_events">لا توجد أحداث قادمة</string>
+    <string name="events_filter">تصفية</string>
+    <string name="events_filter_24h">24 ساعة</string>
+    <string name="events_filter_1week">أسبوع</string>
+    <string name="events_filter_2weeks">أسبوعان</string>
+    <string name="events_filter_1month">شهر</string>
+    <string name="events_today_time">اليوم %1$s</string>
+
+    <!-- Notifications -->
+    <string name="show_notification_badge">نجمة الإشعار</string>
+    <string name="label_notifications">تسميات الإشعارات</string>
+    <string name="badge_indicator">شكل المؤشّر</string>
+    <string name="badge_character_limit">حد الأحرف</string>
+    <string name="show_media_playing_indicator">نجمة أثناء التشغيل</string>
+    <string name="show_media_playing_name">اسم المقطع المشغّل</string>
+    <string name="show_sender_name">اسم المرسِل</string>
+    <string name="show_conversation_group_name">اسم المجموعة</string>
+    <string name="show_message">نص الرسالة</string>
+    <string name="clear_conversation_on_app_open">المسح عند فتح التطبيق</string>
+    <string name="letters_window">نافذة Letters</string>
+    <string name="letters_allowlist">تطبيقات Letters</string>
+    <string name="push_notifications">تفعيل الإشعارات</string>
+    <string name="chat_notifications_section">إشعارات المحادثات</string>
+    <string name="home_notifications_allowlist">تطبيقات الرئيسية</string>
+    <string name="notifications_per_page">لكل صفحة</string>
+    <string name="enable_bottom_navigation">الأزرار السفلية</string>
+    <string name="show_brightness_slider">شريط السطوع</string>
+    <string name="no_notifications">لا توجد إشعارات</string>
+    <string name="simple_tray_allowlist">تطبيقات SimpleTray</string>
+    <string name="simple_tray_apps">تطبيقات SimpleTray</string>
+    <string name="hub_allowlist">تطبيقات Hub</string>
+    <string name="hub_apps">تطبيقات Hub</string>
+
+    <!-- App drawer -->
+    <string name="app_drawer">قائمة التطبيقات</string>
+    <string name="app_drawer_alignment">المحاذاة</string>
+    <string name="az_filter">تصفية أ-ي</string>
+    <string name="filtring">التصفية</string>
+    <string name="show_icons">إظهار الأيقونات</string>
+    <string name="sort_order">الترتيب</string>
+    <string name="hide_home_apps">إخفاء تطبيقات الرئيسية</string>
+    <string name="search_hidden_apps">البحث في المخفية</string>
+
+    <!-- Search -->
+    <string name="search_contacts">البحث في جهات الاتصال</string>
+    <string name="search_web">البحث في الويب</string>
+    <string name="search_settings">البحث في الإعدادات</string>
+    <string name="search_music">البحث في الموسيقى</string>
+    <string name="search_files">البحث في الملفات</string>
+    <string name="search_folders">مجلدات البحث</string>
+    <string name="auto_show_keyboard">إظهار لوحة المفاتيح</string>
+    <string name="auto_launch_result">فتح النتيجة تلقائيًا</string>
+    <string name="contacts_to_show">عدد جهات الاتصال</string>
+    <string name="no_folders_selected">لم يتم اختيار مجلدات</string>
+
+    <!-- Fonts -->
+    <string name="settings_font_section">خط الإعدادات</string>
+    <string name="apps_font">خط التطبيقات</string>
+    <string name="clock_font">خط الساعة</string>
+    <string name="date_font">خط التاريخ</string>
+    <string name="quote_font">خط الأداة</string>
+    <string name="letters_font">خط Letters</string>
+    <string name="universal_custom_font">خط موحّد</string>
+    <string name="app_notification_font">خط شارة الإشعار</string>
+    <string name="label_notifications_font">خط تسميات الإشعارات</string>
+    <string name="label_notifications_size">حجم تسميات الإشعارات</string>
+    <string name="title_label">العنوان</string>
+    <string name="title_font">خط العنوان</string>
+    <string name="title_size">حجم العنوان</string>
+    <string name="body_font">خط النص</string>
+    <string name="body_text_size">حجم النص</string>
+    <string name="home_fonts">خطوط الرئيسية</string>
+    <string name="reset_all">إعادة تعيين الكل</string>
+    <string name="add_custom_font">إضافة خط…</string>
+    <string name="custom_fonts">الخطوط المخصّصة</string>
+    <string name="no_custom_fonts">لا توجد خطوط مخصّصة</string>
+
+    <!-- Sizes -->
+    <string name="app_text_size">حجم التطبيقات</string>
+    <string name="clock_text_size">حجم الساعة</string>
+    <string name="date_text_size">حجم التاريخ</string>
+    <string name="quote_text_size">حجم الأداة</string>
+    <string name="settings_text_size">حجم نص الإعدادات</string>
+    <string name="app_drawer_size">حجم قائمة التطبيقات</string>
+    <string name="app_padding_size">التباعد بين التطبيقات</string>
+    <string name="icon_size">حجم الأيقونات</string>
+    <string name="home_apps_y_offset">الإزاحة الرأسية</string>
+    <string name="top_widget_margin">الهامش العلوي</string>
+    <string name="bottom_widget_margin">الهامش السفلي</string>
+
+    <!-- App name display -->
+    <string name="app_name_mode">حالة الأحرف</string>
+    <string name="app_name_mode_normal">عادية</string>
+    <string name="app_name_mode_all_caps">أحرف كبيرة</string>
+    <string name="small_caps_apps">أحرف صغيرة</string>
+
+    <!-- Look &amp; Feel -->
+    <string name="themes">القوالب</string>
+    <string name="custom_theme">مخصّص</string>
+    <string name="theme_mode">وضع السمة</string>
+    <string name="background_color">الخلفية</string>
+    <string name="text_color">لون النص</string>
+    <string name="button_corners">زوايا الأزرار والكتل</string>
+    <string name="text_islands">تفعيل كتل النص</string>
+    <string name="invert_islands">عكس الكتل</string>
+    <string name="show_status_bar">شريط الحالة</string>
+    <string name="show_navigation_bar">شريط التنقّل</string>
+    <string name="vibration_feedback">الاهتزاز</string>
+    <string name="vibration_strength">قوة الاهتزاز</string>
+
+    <!-- Gestures -->
+    <string name="tap_click_actions">النقر</string>
+    <string name="double_tap">نقر مزدوج</string>
+    <string name="clock_click_app">النقر على الساعة</string>
+    <string name="date_click_app">النقر على التاريخ</string>
+    <string name="quote_click_app">النقر على الاقتباس</string>
+    <string name="swipe_movement">السحب</string>
+    <string name="short_swipes_section">السحب القصير</string>
+    <string name="long_swipes_section">السحب الطويل</string>
+    <string name="gesture_split_notice_title">تغيّرت إيماءات السحب</string>
+    <string name="gesture_split_notice_body">أصبح السحب القصير والطويل إيماءتين منفصلتين.</string>
+    <string name="gesture_split_notice_body2">انتقلت إجراءاتك السابقة إلى السحب الطويل. يمكنك ضبطها من الإعدادات، الإيماءات.</string>
+    <string name="short_swipe_left_app">سحب قصير لليسار</string>
+    <string name="short_swipe_right_app">سحب قصير لليمين</string>
+    <string name="short_swipe_up_app">سحب قصير للأعلى</string>
+    <string name="short_swipe_down_app">سحب قصير للأسفل</string>
+    <string name="swipe_left_app">سحب طويل لليسار</string>
+    <string name="swipe_right_app">سحب طويل لليمين</string>
+    <string name="swipe_up_app">سحب طويل للأعلى</string>
+    <string name="swipe_down_app">سحب طويل للأسفل</string>
+    <string name="swipe_threshold_ratios">عتبات السحب</string>
+    <string name="short_swipe_ratio">السحب القصير</string>
+    <string name="long_swipe_ratio">السحب الطويل</string>
+    <string name="edge_swipe_back">السحب من الحافة للرجوع</string>
+
+    <!-- D-pad &amp; Keypad -->
+    <string name="edit_all_gestures">تعديل كل الإيماءات</string>
+    <string name="dpad_keypad_settings_title">تعيين المفاتيح</string>
+    <string name="desc_dpad_keypad_settings">الأرقام ومفاتيح التنقّل والصوت</string>
+    <string name="number_keys_section">مفاتيح الأرقام</string>
+    <string name="dpad_section">مفاتيح التنقّل والصوت</string>
+    <string name="volume_up_key">رفع الصوت</string>
+    <string name="volume_down_key">خفض الصوت</string>
+    <string name="keys_help_title">كيف تعمل المفاتيح</string>
+    <string name="keys_help_hold">اضغط مطوّلًا على مفتاح رقمي لتنفيذ الإجراء المعيّن له أدناه. المفتاح غير المعيّن لا يفعل شيئًا.</string>
+    <string name="keys_help_tap">اضغط ضغطة قصيرة على مفتاح رقمي لبدء كتابة رقم هاتف. تُطابَق جهات الاتصال بالرقم وبأحرف لوحة المفاتيح معًا، فالرقم 5646 يجد John.</string>
+    <string name="keys_help_defaults">اضغط مطوّلًا على 1 للبحث وعلى 9 للقائمة السريعة. كلاهما إجراء عادي ويمكن نقله لأي مفتاح.</string>
+    <string name="key_slot_title">ضغط مطوّل على %1$s</string>
+    <string name="dpad_left_key">مفتاح التنقّل يسار</string>
+    <string name="dpad_right_key">مفتاح التنقّل يمين</string>
+    <string name="dpad_keys_tip_title">مفاتيح الأرقام</string>
+    <string name="dpad_keys_tip_body">اضغط مطوّلًا على رقم لتنفيذ إجراءه. 1 للبحث، 9 للقائمة السريعة.</string>
+    <string name="dpad_keys_tip_body2">اضغط على أي رقم لبدء الاتصال. كل ذلك قابل للتغيير من الإعدادات، تعيين المفاتيح.</string>
+    <string name="keypad_notice_title">المفاتيح قابلة للتخصيص</string>
+    <string name="keypad_notice_body">صار لمفاتيح الأرقام والتنقّل صفحة إعدادات خاصة.</string>
+    <string name="keypad_notice_body2">مفاتيحك الحالية لم تتغيّر. غيّرها من الإعدادات، تعيين المفاتيح.</string>
+
+    <!-- Call screen -->
+    <string name="call_screen_title">اتصال</string>
+    <string name="call_number_hint">الرقم</string>
+    <string name="call_dial_number">الاتصال بـ %1$s</string>
+
+    <!-- Gesture actions -->
+    <string name="open_app">التطبيقات</string>
+    <string name="gesture_tab_system">النظام</string>
+    <string name="private_space">المساحة الخاصة</string>
+    <string name="eink_auto_mode">وضع الحبر الإلكتروني</string>
+    <string name="next_page">الصفحة التالية</string>
+    <string name="previous_page">الصفحة السابقة</string>
+    <string name="eink_refresh">تحديث الشاشة</string>
+    <string name="lock_screen">قفل الشاشة</string>
+    <string name="show_recents">التطبيقات الأخيرة</string>
+    <string name="notification_shade">لوحة الإشعارات</string>
+    <string name="quick_settings">الإعدادات السريعة</string>
+    <string name="power_dialog">قائمة الطاقة</string>
+
+    <!-- Advanced settings -->
+    <string name="advanced_settings_title">متقدّم</string>
+    <string name="app_version">إصدار التطبيق</string>
+    <string name="advanced_settings_set_as_default_launcher">تعيين كمشغّل افتراضي</string>
+    <string name="advanced_settings_change_default_launcher">تغيير المشغّل الافتراضي</string>
+    <string name="advanced_settings_restart_title">إعادة تشغيل المشغّل</string>
+    <string name="restart_launcher">إعادة تشغيل المشغّل</string>
+    <string name="advanced_settings_backup_restore_title">النسخ والاستعادة</string>
+    <string name="backup_all_data">نسخ كل البيانات</string>
+    <string name="auto_eink_refresh">تحديث تلقائي</string>
+    <string name="auto_refresh_home_only">في الرئيسية فقط</string>
+    <string name="eink_refresh_delay">مدة التأخير</string>
+    <string name="ui_scale">حجم الواجهة</string>
+    <string name="onboarding">الإعداد الأولي</string>
+    <string name="guide">الدليل</string>
+    <string name="buy_me_a_coffee">Buy Me a Coffee</string>
+    <string name="github_sponsors">GitHub Sponsors</string>
+    <string name="report_issues">الإبلاغ عن مشكلة</string>
+    <string name="reddit_inkos">Reddit — r/inkos</string>
+    <string name="font_license_ofl">ترخيص الخط (OFL)</string>
+    <string name="credits">شكر وتقدير</string>
+    <string name="app_language">اللغة</string>
+    <string name="desc_app_language">لغة واجهة inkOS</string>
+    <string name="language_system">لغة النظام</string>
+
+    <!-- App shortcuts -->
+    <string name="app_shortcuts">اختصارات التطبيقات</string>
+    <string name="no_app_shortcuts">لا توجد اختصارات متاحة</string>
+    <string name="no_inkos_shortcuts">لا توجد اختصارات inkOS</string>
+    <string name="no_pinned_shortcuts">لا توجد اختصارات مثبّتة. يمكن إنشاؤها من المتصفحات (Chrome أو Firefox أو Brave) أو من تطبيقات مثل Activity Launcher.</string>
+    <string name="system_shortcuts_search_hint">صارت اختصارات النظام متاحة عبر البحث. فعّل البحث في الإعدادات من قائمة التطبيقات / البحث.</string>
+    <string name="shortcut_icon">الأيقونة</string>
+
+    <!-- Favorites -->
+    <string name="edit_favorites">تعديل المفضّلة</string>
+    <string name="max_favorites_reached">بلغت الحد الأقصى: %d مفضّلة</string>
+
+    <!-- Separators -->
+    <string name="separator_empty">مساحة فارغة</string>
+    <string name="separator_em_dash">شرطة —</string>
+    <string name="separator_dots">نقاط ···</string>
+
+    <!-- Context menu -->
+    <string name="unpin_shortcut">إلغاء تثبيت الاختصار</string>
+    <string name="uninstall">إلغاء التثبيت</string>
+    <string name="app_info">معلومات التطبيق</string>
+
+    <!-- Format strings (edit mode sliders) -->
+    <string name="hidden_count_fmt">%1$d مخفية</string>
+    <string name="favorites_count_fmt">%1$d/%2$d تطبيق</string>
+    <string name="icon_code_music">مو</string>
+    <string name="icon_code_files">مل</string>
+
+    <!-- Option values -->
+    <string name="option_default">افتراضي</string>
+    <string name="option_box_solid">مربع ممتلئ</string>
+    <string name="option_box_outline">مربع بإطار</string>
+    <string name="option_flip">قلّاب</string>
+    <string name="option_round">دائري</string>
+    <string name="option_analog">عقارب</string>
+    <string name="option_split">منفصل</string>
+    <string name="option_horizontal">أفقي</string>
+    <string name="option_stacked">متراكب</string>
+    <string name="option_digital">رقمي</string>
+    <string name="option_matrix">مصفوفة</string>
+    <string name="option_system">النظام</string>
+    <string name="option_24_hour">24 ساعة</string>
+    <string name="option_12_hour">12 ساعة</string>
+    <string name="option_12_hour_alt">12 ساعة (بديل)</string>
+    <string name="option_date_format_1">الخميس، 5 مارس</string>
+    <string name="option_date_format_2">الخميس، مارس 5</string>
+    <string name="option_date_format_3">مارس 5</string>
+    <string name="option_date_format_4">5 مارس</string>
+    <string name="option_date_format_5">الأربعاء</string>
+    <string name="option_pill">كبسولة</string>
+    <string name="option_rounded">زوايا دائرية</string>
+    <string name="option_square">زوايا قائمة</string>
+    <string name="option_filled">ممتلئ</string>
+    <string name="option_underline">خط سفلي</string>
+    <string name="option_az">أ-ي</string>
+    <string name="option_most_used">الأكثر استخدامًا</string>
+    <string name="option_last_used">آخر استخدام</string>
+    <string name="option_recents">الأخيرة</string>
+    <string name="option_today">اليوم</string>
+    <string name="option_this_week">هذا الأسبوع</string>
+    <string name="option_this_month">هذا الشهر</string>
+    <string name="option_all_time">الإجمالي</string>
+    <string name="option_time">الوقت</string>
+    <string name="option_money">المال</string>
+    <string name="option_coffee">القهوة</string>
+    <string name="option_none_widget">بدون</string>
+    <string name="option_all">الكل</string>
+
+    <!-- Icon style -->
+    <string name="icon_style">شكل الأيقونات</string>
+    <string name="icon_shape">قالب الأيقونة</string>
+    <string name="icon_none">بدون</string>
+    <string name="icon_inkos">ملوّنة</string>
+    <string name="icon_minimal">رمز</string>
+    <string name="icon_filled">ممتلئة</string>
+    <string name="icon_tint_contrast">تباين التلوين</string>
+    <string name="desc_icon_tint_contrast">تباين الأيقونات الملوّنة (0.0× خفيف، 1.0× عادي، 3.0× قوي)</string>
+    <string name="icon_system">النظام</string>
+    <string name="icon_preview_text">Ab</string>
+
+    <!-- Recents -->
+    <string name="default_view">العرض الافتراضي</string>
+    <string name="usage_period">الفترة</string>
+    <string name="most_used_unit">الوحدة</string>
+    <string name="currency_symbol">رمز العملة</string>
+    <string name="hourly_rate">الأجر بالساعة</string>
+    <string name="hourly_rate_hint">الأجر بالساعة (عدد صحيح)</string>
+    <string name="unit_emoji">رمز الوحدة</string>
+    <string name="coffee_price">سعر القهوة</string>
+    <string name="coffee_price_hint">سعر كوب القهوة (عدد صحيح)</string>
+    <string name="usage_permission">إذن الاستخدام</string>
+    <string name="no_recent_apps">لا توجد تطبيقات حديثة</string>
+
+    <!-- Wallpaper -->
+    <string name="wallpaper">الخلفية</string>
+    <string name="wallpaper_visibility">ظهور الخلفية</string>
+    <string name="wallpaper_set">تطبيق</string>
+    <string name="set_wallpaper_for">تعيين الخلفية لـ</string>
+    <string name="wallpaper_android">أندرويد</string>
+    <string name="wallpaper_home_screen">الشاشة الرئيسية</string>
+    <string name="wallpaper_lock_screen">شاشة القفل</string>
+    <string name="wallpaper_both">كلاهما</string>
+    <string name="about_inkos_wallpaper">حول خلفية inkOS</string>
+    <string name="what_is_inkos_wallpaper">ما هي خلفية inkOS؟</string>
+    <string name="inkos_wallpaper_explanation">خلفية inkOS خلفية \"غير حقيقية\": صورة تظهر فوق طبقة خلفية أندرويد الفعلية.\n\nوظيفتها تجاوز القصّ والتكبير في أندرويد، وهما قد يفسدان تطابق البكسل 1:1 ويشوّهان الصورة، خصوصًا على أجهزة الحبر الإلكتروني.\n\nاحرص على استخدام نسبة أبعاد صحيحة، أو دقة مطابقة تمامًا لشاشتك.\n\nتعيين خلفية أندرويد يمسح خلفية inkOS تلقائيًا.</string>
+
+    <!-- Theme config -->
+    <string name="theme_config_hint">عطّل ما لا تريد استبداله. العناصر المفعّلة ستحل محل إعداداتك الحالية.</string>
+    <string name="config_colors">الألوان</string>
+    <string name="config_font">الخط</string>
+    <string name="config_icons">الأيقونات</string>
+    <string name="config_layout">التخطيط</string>
+    <string name="config_wallpaper">الخلفية</string>
+    <string name="theme_exported">تم تصدير السمة</string>
+    <string name="theme_imported">تم استيراد السمة</string>
+
+    <!-- Backup / Restore -->
+    <string name="backup_restore_title">النسخ / الاستعادة</string>
+    <string name="restore_data">استعادة البيانات</string>
+    <string name="export_theme">تصدير السمة</string>
+    <string name="import_theme">استيراد سمة</string>
+    <string name="clear_all_data">مسح كل البيانات</string>
+    <string name="theme_export_import">السمة</string>
+    <string name="desc_backup_restore">النسخ أو الاستعادة أو المسح</string>
+    <string name="desc_theme_export_import">تصدير أو استيراد إعدادات السمة</string>
+    <string name="clear_all_data_confirm_title">مسح كل البيانات</string>
+    <string name="clear_all_data_confirm_description">سيؤدي هذا إلى حذف كل الإعدادات والخطوط المخصّصة والخلفية والبيانات المؤقتة. لا يمكن التراجع عن ذلك.</string>
+
+    <!-- Quick Menu -->
+    <string name="quick_menu">القائمة السريعة</string>
+    <string name="action_quick_menu">القائمة السريعة</string>
+    <string name="inkos_settings">إعدادات inkOS</string>
+
+    <!-- Media player -->
+    <string name="open_music_app">فتح تطبيق الموسيقى</string>
+    <string name="previous_track">المقطع السابق</string>
+    <string name="play_or_pause">تشغيل أو إيقاف مؤقت</string>
+    <string name="next_track">المقطع التالي</string>
+    <string name="stop_playback">إيقاف التشغيل</string>
+
+    <!-- Private Space -->
+    <string name="alert_requires_android_v">تتطلّب هذه الميزة أندرويد 15 أو أحدث.</string>
+    <string name="toast_private_space_default_home_screen">يجب أن يكون inkOS المشغّل الافتراضي للوصول إلى المساحة الخاصة.</string>
+    <string name="toast_private_space_locked">تم قفل المساحة الخاصة</string>
+    <string name="toast_private_space_unlocked">تم فتح المساحة الخاصة</string>
+    <string name="toast_private_space_not_available">المساحة الخاصة غير متاحة</string>
+
+    <!-- Work Profile -->
+    <string name="work_profile">ملف العمل</string>
+    <string name="toast_work_profile_paused">تم إيقاف ملف العمل مؤقتًا</string>
+    <string name="toast_work_profile_resumed">تم استئناف ملف العمل</string>
+    <string name="toast_work_profile_not_available">ملف العمل غير متاح</string>
+    <string name="toast_work_profile_default_home_screen">يجب أن يكون inkOS المشغّل الافتراضي لتبديل ملف العمل.</string>
+
+    <!-- Hub -->
+    <string name="hub_all">الكل</string>
+    <string name="hub_messages">الرسائل</string>
+    <string name="hub_calls">المكالمات</string>
+    <string name="hub_email">البريد</string>
+    <string name="hub_events">الأحداث</string>
+    <string name="hub_other">أخرى</string>
+    <string name="hub_action">إجراء</string>
+    <string name="hub_open">فتح</string>
+    <string name="hub_clear_all">مسح الكل</string>
+    <string name="hub_clear">مسح</string>
+
+    <!-- Privacy Policy -->
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="privacy_updated">آخر تحديث: ديسمبر 2025</string>
+    <string name="privacy_no_data_title">لا جمع للبيانات</string>
+    <string name="privacy_no_data_body">لا يتتبّعك inkOS. لا نستطيع جمع بياناتك أو تخزينها أو مشاركتها، لأن inkOS لا يملك أصلًا القدرة على الوصول إلى معلوماتك الشخصية أو نقلها.</string>
+    <string name="privacy_no_server_title">لا اتصال بالخوادم</string>
+    <string name="privacy_no_server_body">لا يتصل inkOS بأي خادم. كل شيء يعمل بالكامل على جهازك. لا يوجد اتصال بالشبكة ولا أي اتصالات خارجية.</string>
+    <string name="privacy_local_title">بيانات محلية فقط</string>
+    <string name="privacy_local_body">يعرض inkOS فقط بيانات موجودة أصلًا على هاتفك. تُعالَج معلومات التطبيقات والإشعارات والإعدادات محليًا، ولا يغادر أي شيء جهازك.</string>
+    <string name="privacy_open_source_title">مفتوح المصدر</string>
+    <string name="privacy_open_source_body">inkOS مفتوح المصدر. يمكنك مراجعة الشيفرة على GitHub للتحقق من ذلك بنفسك.</string>
+    <string name="ofl_title">Open Font License 1.1</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome">مرحبًا</string>
+    <string name="onboarding_privacy">الخصوصية</string>
+    <string name="onboarding_notifications">الإشعارات</string>
+    <string name="onboarding_default_launcher">المشغّل الافتراضي</string>
+    <string name="onboarding_settings">الإعدادات</string>
+    <string name="onboarding_theme">السمة</string>
+    <string name="onboarding_home_apps">تطبيقات الرئيسية</string>
+    <string name="onboarding_app_version">إصدار التطبيق</string>
+    <string name="onboarding_read_policy">قراءة السياسة كاملة</string>
+    <string name="onboarding_agree_policy">أوافق على سياسة الخصوصية</string>
+    <string name="onboarding_choose_preset">اختيار قالب</string>
+    <string name="onboarding_edit_favorites">تعديل المفضّلة</string>
+    <string name="onboarding_permission_granted">تم منح الإذن</string>
+    <string name="onboarding_grant_permission">منح الإذن</string>
+    <string name="onboarding_default_set">تم تعيين المشغّل</string>
+    <string name="onboarding_set_default">تعيين كمشغّل افتراضي</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_service_name">خدمة إجراءات inkOS</string>
+    <string name="accessibility_service_description">يستخدم inkOS خدمة إمكانية الوصول هذه فقط لتنفيذ إجراءات النظام التي تعيّنها للإيماءات: قفل الشاشة، وفتح التطبيقات الأخيرة، وفتح لوحة الإشعارات، وفتح الإعدادات السريعة، وفتح قائمة الطاقة. لا تقرأ هذه الخدمة أي محتوى للشاشة أو بيانات شخصية أو معلومات عن المستخدم، ولا تجمعها أو تخزّنها أو تشاركها. لا يغادر أي شيء جهازك.</string>
+    <string name="can_not_delete_system_apps">لا يمكن حذف تطبيقات النظام</string>
+    <string name="drawer_list_empty_hint">لم يتم العثور على تطبيقات</string>
+    <string name="long_press_to_select_app">اضغط مطوّلًا لاختيار تطبيق</string>
+
+    <!-- Biometric -->
+    <string name="text_authentication_cancel">تم إلغاء المصادقة.</string>
+    <string name="text_authentication_error">خطأ في المصادقة: %1$s (رمز %2$d)</string>
+    <string name="text_authentication_failed">فشلت المصادقة.</string>
+    <string name="text_biometric_login">دخول بيومتري إلى إعدادات inkOS</string>
+    <string name="text_biometric_login_app">دخول بيومتري إلى %1$s</string>
+    <string name="text_biometric_login_sub">سجّل الدخول باستخدام بياناتك البيومترية.</string>
+
+    <!-- Crash reporting -->
+    <string name="acra_crash">تعطّل</string>
+    <string name="acra_dialog_text">نعتذر، واجه %1$s مشكلة غير متوقّعة ويحتاج إلى الإغلاق. ساعدنا على التحسين بإرسال تقرير عن العطل.\n\nيحترم %1$s خصوصيتك، والبيانات المجمَّعة تُستخدم فقط لتحسين استقرار التطبيق. لا تُجمع أي معلومات شخصية. شكرًا لدعمك!</string>
+    <string name="acra_send_report">إرسال التقرير</string>
+    <string name="acra_dont_send">عدم الإرسال</string>
+
+    <!-- Errors -->
+    <string name="error_invalid_file_title">نوع ملف غير صالح</string>
+    <string name="error_invalid_file_message">استخدم ملف النسخة الاحتياطية ‎.json الذي صدّرته</string>
+    <string name="error_no_file_picker_title">لا يوجد منتقي ملفات</string>
+    <string name="error_no_file_picker_message">لا يوجد مدير ملفات متوافق مثبّت. ثبّت واحدًا لاستعادة النسخ الاحتياطية.</string>
+
+    <!-- Toast messages -->
+    <string name="toast_copied">تم النسخ</string>
+    <string name="toast_pasted">تم اللصق</string>
+    <string name="toast_permission_failed">فشل طلب الإذن. حاول مرة أخرى.</string>
+    <string name="toast_bluetooth_permission">يلزم إذن البلوتوث للتبديل</string>
+    <string name="toast_phone_permission">يلزم إذن حالة الهاتف</string>
+    <string name="toast_camera_permission">يلزم إذن الكاميرا لاستخدام المصباح</string>
+    <string name="toast_please_wait">يرجى الانتظار…</string>
+    <string name="toast_all_dismissed">تم مسح كل الإشعارات</string>
+    <string name="toast_no_flashlight">لا يوجد مصباح متاح</string>
+    <string name="toast_allow_bluetooth">اسمح بإذن البلوتوث للتبديل</string>
+    <string name="toast_allow_camera">اسمح بإذن الكاميرا لاستخدام المصباح</string>
+    <string name="toast_android15_bluetooth">أندرويد 15 فأحدث يتطلّب تبديل البلوتوث يدويًا</string>
+    <string name="toast_no_widgets_available">لا توجد أدوات متاحة</string>
+    <string name="toast_widget_config_unavailable">إعداد الأداة غير متاح</string>
+    <string name="toast_shortcut_unpinned">تم إلغاء تثبيت الاختصار</string>
+    <string name="toast_unpin_failed">تعذّر إلغاء تثبيت الاختصار</string>
+    <string name="toast_shortcut_removed">تمت إزالة الاختصار من القائمة</string>
+    <string name="toast_biometric_unavailable">المصادقة البيومترية غير متاحة</string>
+
+    <!-- Permission dialogs -->
+    <string name="perm_bluetooth_title">إذن البلوتوث</string>
+    <string name="perm_bluetooth_body">يحتاج التطبيق إلى إذن البلوتوث لتشغيله وإيقافه من لوحة الإعدادات السريعة.</string>
+    <string name="perm_phone_title">إذن حالة الهاتف</string>
+    <string name="perm_phone_body">يحتاج التطبيق إلى إذن حالة الهاتف لقراءة بيانات الجوّال والتحكم بها من لوحة الإعدادات السريعة.</string>
+    <string name="perm_camera_title">إذن الكاميرا</string>
+    <string name="perm_camera_body">يحتاج التطبيق إلى إذن الكاميرا لاستخدام المصباح من لوحة الإعدادات السريعة.</string>
+    <string name="perm_write_settings_title">تعديل إعدادات النظام</string>
+    <string name="perm_write_settings_body">يحتاج التطبيق إلى إذن تعديل إعدادات النظام للتحكم في سطوع الشاشة. سيتم نقلك إلى إعدادات أندرويد لمنح هذا الإذن.</string>
+    <string name="perm_notification_title">الوصول إلى الإشعارات</string>
+    <string name="perm_notification_body">يحتاج inkOS إلى إذن الوصول للإشعارات لعرضها هنا. سيتم نقلك إلى إعدادات أندرويد لمنح هذا الإذن.</string>
+    <string name="perm_mudita_badge_title">المكالمات الفائتة والرسائل</string>
+    <string name="perm_mudita_badge_body">لا يرسل تطبيقا الهاتف والرسائل من Mudita إشعارات، لذلك يقرأ inkOS سجل المكالمات والرسائل مباشرة لعرض شارات المكالمات الفائتة والرسائل غير المقروءة. سيُطلب منك السماح بالوصول إلى سجل المكالمات والرسائل وجهات الاتصال (جهات الاتصال لعرض الأسماء بدل الأرقام).</string>
+
+    <!-- Widgets (Android home/lock screen) -->
+    <string name="quote_widget_label">اقتباس</string>
+    <string name="quote_widget_description">عرض اقتباس على الشاشة الرئيسية</string>
+    <string name="quote_widget_loading">جارٍ التحميل…</string>
+    <string name="notification_widget_label">إشعار شاشة القفل</string>
+    <string name="notification_widget_description">عدد إشعارات التطبيقات الأخيرة</string>
+
+    <!-- Settings item descriptions -->
+    <string name="desc_home_settings">الأدوات والساعة وشريط الحالة</string>
+    <string name="desc_drawer_settings">المظهر والترتيب والبحث</string>
+    <string name="desc_fonts_settings">الخطوط وأحجام النص</string>
+    <string name="desc_look_feel_settings">السمة والألوان والخلفية</string>
+    <string name="desc_gestures_settings">إجراءات السحب والنقر</string>
+    <string name="desc_notifications_settings">الشارات ونقاط الإشعارات</string>
+    <string name="desc_private_space">إدارة المساحة الخاصة</string>
+    <string name="desc_work_profile">تبديل تطبيقات العمل</string>
+    <string name="desc_advanced_settings">المشغّل والأدوات</string>
+    <string name="desc_extras_settings">إضافات وأدوات</string>
+    <string name="desc_buy_coffee">ادعمنا بكوب قهوة</string>
+    <string name="desc_github_sponsor">كن راعيًا على GitHub</string>
+    <string name="desc_report_bugs">الإبلاغ عن مشكلة أو اقتراح</string>
+    <string name="desc_reddit_community">انضم إلى مجتمع Reddit</string>
+    <string name="desc_app_version">اضغط لعرض معلومات التطبيق</string>
+    <string name="desc_font_license">Open Font License</string>
+    <string name="desc_open_source">المشاريع الأصلية</string>
+    <string name="desc_eink_mode">وضوح &gt; تباين &gt; قراءة</string>
+    <string name="desc_eink_auto_refresh">تقليل بقايا الصورة</string>
+    <string name="desc_eink_home_only">في الرئيسية فقط</string>
+    <string name="desc_eink_interval">الفاصل بين التحديثات</string>
+    <string name="desc_lock_home_apps">منع إعادة ترتيب التطبيقات</string>
+    <string name="desc_longpress_app_info">ضغط مطوّل لمعلومات التطبيق</string>
+    <string name="desc_lock_settings">قفل بيومتري للإعدادات</string>
+    <string name="desc_app_padding">التباعد بين تطبيقات الرئيسية</string>
+    <string name="desc_home_y_offset">الموضع الرأسي للتطبيقات</string>
+    <string name="desc_top_widget_margin">المساحة فوق الساعة والتاريخ</string>
+    <string name="desc_bottom_widget_margin">المساحة أسفل الأداة</string>
+    <string name="desc_home_apps_num">عدد المفضّلة في الرئيسية</string>
+    <string name="desc_home_pages_num">عدد صفحات الرئيسية</string>
+    <string name="desc_page_indicator">إظهار نقاط الصفحات</string>
+    <string name="desc_page_reset">العودة دائمًا للصفحة الأولى</string>
+    <string name="desc_bottom_swipe_deadzone">تجاهل السحب قرب الحافة السفلية</string>
+    <string name="desc_home_alignment">محاذاة تطبيقات الرئيسية</string>
+    <string name="desc_show_clock">إظهار الساعة في الرئيسية</string>
+    <string name="desc_clock_format">12 أو 24 ساعة أو النظام</string>
+    <string name="desc_clock_style">الشكل المرئي للساعة</string>
+    <string name="desc_show_am_pm">عرض ص/م على الساعة</string>
+    <string name="desc_show_clock_seconds">الثواني (الافتراضي، مربع، أفقي)</string>
+    <string name="desc_dual_clocks">ساعة ثانية بمنطقة زمنية</string>
+    <string name="desc_second_clock_offset">تحديد فارق التوقيت</string>
+    <string name="desc_clock_alignment">محاذاة الساعة</string>
+    <string name="desc_show_date">إظهار التاريخ في الرئيسية</string>
+    <string name="desc_date_format">صيغة عرض التاريخ</string>
+    <string name="desc_show_battery">مستوى البطارية بجانب التاريخ</string>
+    <string name="desc_notification_count">عدد الإشعارات غير المقروءة</string>
+    <string name="notification_count_origin">مصدر عدد الإشعارات</string>
+    <string name="desc_notification_style">الشاشة التي يعكسها العدد ويفتحها: SimpleTray أو Letters أو Hub</string>
+    <string name="desc_date_alignment">محاذاة صف التاريخ</string>
+    <string name="desc_audio_widget">أزرار التحكم أثناء التشغيل</string>
+    <string name="desc_bottom_widget">اختيار الأداة السفلية</string>
+    <string name="desc_events_calendar">التقويم المستخدم للأحداث</string>
+    <string name="desc_events_filter">تصفية الأحداث حسب المدة</string>
+    <string name="desc_quote_text">نص اقتباس مخصّص</string>
+    <string name="desc_quote_alignment">محاذاة الأداة السفلية</string>
+    <string name="desc_choose_widget">اختيار أداة أندرويد</string>
+    <string name="desc_widget_height">ارتفاع أداة أندرويد</string>
+    <string name="desc_widget_margin_start">الهامش الأيسر للأداة</string>
+    <string name="desc_widget_margin_end">الهامش الأيمن للأداة</string>
+    <string name="desc_remove_widget">إزالة الأداة الحالية</string>
+    <string name="desc_extend_area">عرض كامل لتطبيقات الرئيسية</string>
+    <string name="desc_all_apps">تصفّح كل التطبيقات المثبّتة</string>
+    <string name="desc_hidden_apps">إدارة التطبيقات المخفية</string>
+    <string name="desc_app_shortcuts">إدارة اختصارات التطبيقات</string>
+    <string name="desc_drawer_font_size">حجم خط قائمة التطبيقات</string>
+    <string name="desc_drawer_gap">التباعد في القائمة</string>
+    <string name="desc_drawer_alignment">محاذاة قائمة التطبيقات</string>
+    <string name="desc_drawer_icons">إظهار الأيقونات في القائمة</string>
+    <string name="desc_az_filter">تنقّل سريع أ-ي</string>
+    <string name="desc_drawer_sort">ترتيب التطبيقات في القائمة</string>
+    <string name="desc_hide_home_apps">إخفاء تطبيقات الرئيسية</string>
+    <string name="desc_show_search_bar">إظهار شريط البحث</string>
+    <string name="desc_auto_keyboard">فتح لوحة المفاتيح تلقائيًا</string>
+    <string name="desc_auto_open_result">فتح النتيجة الوحيدة تلقائيًا</string>
+    <string name="desc_search_hidden">البحث في المخفية أيضًا</string>
+    <string name="desc_search_contacts">البحث في جهات الاتصال أيضًا</string>
+    <string name="desc_contact_lists">اختيار قوائم جهات الاتصال</string>
+    <string name="desc_search_web">تضمين نتائج الويب</string>
+    <string name="desc_search_settings">تضمين نتائج الإعدادات</string>
+    <string name="desc_search_music">تضمين نتائج الموسيقى</string>
+    <string name="desc_search_files">البحث عن ملفات في المجلدات</string>
+    <string name="desc_search_folders">إدارة مجلدات البحث</string>
+    <string name="desc_theme_preset">اختيار سمة جاهزة</string>
+    <string name="desc_theme_mode">فاتح أو داكن أو النظام</string>
+    <string name="desc_element_colors">تعديل الخلفية والنص</string>
+    <string name="desc_wallpaper">اختيار خلفية</string>
+    <string name="desc_wallpaper_opacity">ضبط شفافية الخلفية</string>
+    <string name="desc_show_icons">أيقونات بجانب الأسماء</string>
+    <string name="desc_icon_pack">اختيار حزمة أيقونات</string>
+    <string name="desc_icon_shape">شكل قوالب الأيقونات</string>
+    <string name="desc_button_corners">شكل زوايا الأزرار</string>
+    <string name="highlight_style">شكل التحديد</string>
+    <string name="desc_highlight_style">مؤشّر التركيز في القوائم</string>
+    <string name="desc_text_islands">أشكال خلف النص</string>
+    <string name="desc_invert_islands">عكس لون النص والخلفية</string>
+    <string name="desc_vibration">اهتزاز عند اللمس</string>
+    <string name="desc_vibration_strength">ضبط قوة كل الاهتزازات</string>
+    <string name="desc_status_bar">إظهار شريط حالة النظام</string>
+    <string name="desc_navigation_bar">إظهار شريط تنقّل النظام</string>
+    <string name="desc_double_tap">إجراء النقر المزدوج</string>
+    <string name="desc_clock_tap">إجراء النقر على الساعة</string>
+    <string name="desc_date_tap">إجراء النقر على التاريخ</string>
+    <string name="desc_quote_tap">إجراء النقر على الاقتباس</string>
+    <string name="desc_short_swipe_left">سحب قصير لليسار</string>
+    <string name="desc_short_swipe_right">سحب قصير لليمين</string>
+    <string name="desc_short_swipe_up">سحب قصير للأعلى</string>
+    <string name="desc_short_swipe_down">سحب قصير للأسفل</string>
+    <string name="desc_swipe_left">سحب طويل لليسار</string>
+    <string name="desc_swipe_right">سحب طويل لليمين</string>
+    <string name="desc_swipe_up">سحب طويل للأعلى</string>
+    <string name="desc_swipe_down">سحب طويل للأسفل</string>
+    <string name="desc_short_swipe">حساسية السحب القصير</string>
+    <string name="desc_long_swipe">حساسية السحب الطويل</string>
+    <string name="desc_edge_swipe">السحب من الحافة للرجوع</string>
+    <string name="desc_universal_font">خط واحد لكل شيء</string>
+    <string name="desc_universal_font_select">اختيار الخط الموحّد</string>
+    <string name="desc_settings_font">خط الإعدادات</string>
+    <string name="desc_settings_size">حجم نص الإعدادات</string>
+    <string name="desc_apps_font">خط أسماء التطبيقات</string>
+    <string name="desc_apps_size">حجم أسماء التطبيقات</string>
+    <string name="desc_app_name_mode">نمط حالة الأحرف</string>
+    <string name="desc_clock_font">خط أداة الساعة</string>
+    <string name="desc_clock_size">حجم نص الساعة</string>
+    <string name="desc_date_font">خط عرض التاريخ</string>
+    <string name="desc_date_size">حجم نص التاريخ</string>
+    <string name="desc_quote_font">خط أداة الاقتباس</string>
+    <string name="desc_quote_size">حجم نص الاقتباس</string>
+    <string name="desc_noti_label_font">خط تسمية الإشعار</string>
+    <string name="desc_noti_label_size">حجم تسمية الإشعار</string>
+    <string name="desc_letters_title">عنوان نافذة Letters</string>
+    <string name="desc_letters_title_font">خط عنوان Letters</string>
+    <string name="desc_letters_title_size">حجم عنوان Letters</string>
+    <string name="desc_noti_body_font">خط نص الإشعار</string>
+    <string name="desc_noti_body_size">حجم نص الإشعار</string>
+    <string name="desc_noti_access">إذن قراءة الإشعارات</string>
+    <string name="desc_noti_dots">نقاط الإشعارات على التطبيقات</string>
+    <string name="desc_noti_text_home">نص الإشعار في الرئيسية</string>
+    <string name="desc_media_indicator">مؤشّر تشغيل الوسائط</string>
+    <string name="desc_media_track_name">إظهار اسم المقطع المشغّل</string>
+    <string name="desc_noti_app_filter">تصفية تطبيقات الإشعارات</string>
+    <string name="desc_sender_name">عرض اسم مرسِل الرسالة</string>
+    <string name="desc_group_name">عرض اسم المحادثة الجماعية</string>
+    <string name="desc_message_preview">نص معاينة الرسالة</string>
+    <string name="desc_noti_char_limit">حد أحرف الإشعار</string>
+    <string name="desc_enable_letters">تفعيل نافذة Letters</string>
+    <string name="desc_clear_on_open">المسح عند فتح التطبيق</string>
+    <string name="desc_letters_filter">تصفية تطبيقات Letters</string>
+    <string name="desc_noti_per_page">عدد الإشعارات لكل صفحة</string>
+    <string name="desc_bottom_nav">الأزرار السفلية</string>
+    <string name="desc_brightness_slider">إظهار شريط السطوع في SimpleTray</string>
+    <string name="desc_simple_tray_filter">تصفية تطبيقات SimpleTray</string>
+    <string name="accessibility_permission_title">يلزم إذن إمكانية الوصول</string>
+    <string name="accessibility_permission_message">يحتاج inkOS إلى خدمة إمكانية الوصول لتنفيذ هذه الإيماءة (قفل الشاشة، أو التطبيقات الأخيرة، أو لوحة الإشعارات، أو الإعدادات السريعة، أو قائمة الطاقة).\n\nتنفّذ هذه الخدمة إجراء النظام الذي عيّنته فقط. لا تقرأ محتوى الشاشة ولا تجمع بيانات شخصية ولا تنقل أي معلومات. كل شيء يبقى على جهازك.\n\nسيتم نقلك إلى إعدادات إمكانية الوصول لتفعيل خدمة إجراءات inkOS.</string>
+    <string name="btn_deny">رفض</string>
+    <string name="btn_allow">سماح</string>
+    <string name="write_settings_permission_title">تعديل إعدادات النظام</string>
+    <string name="write_settings_permission_message">يتطلّب التحكم في السطوع إذنًا بتعديل إعدادات النظام. سيتم نقلك إلى الإعدادات لمنحه.</string>
+
+    <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
+    <string name="battery_manager_unavailable">إعدادات إدارة البطارية غير متاحة على هذا الجهاز.</string>
+    <string name="default_quote_text">ابقَ ملهَمًا</string>
+    <string name="events_hide_controls">إخفاء الأسهم والأيقونة</string>
+    <string name="quote_size">حجم الاقتباس</string>
+    <string name="quote_font_2">خط الاقتباس</string>
+    <string name="text_size">حجم النص</string>
+    <string name="widget_height_label">"ارتفاع الأداة: "</string>
+    <string name="left_margin_label">"الهامش الأيسر: "</string>
+    <string name="right_margin_label">"الهامش الأيمن: "</string>
+    <string name="click_quote_action">إجراء النقر على الاقتباس</string>
+    <string name="theme_mode_2">وضع السمة</string>
+    <string name="chosen_theme">السمة المختارة</string>
+    <string name="set">تعيين</string>
+    <string name="home_apps_alignment_2">محاذاة التطبيقات</string>
+    <string name="top_widget_margin_label">"هامش الأداة العلوية: "</string>
+    <string name="bottom_widget_margin_label">"هامش الأداة السفلية: "</string>
+    <string name="home_apps_y_offset_label">"الإزاحة الرأسية: "</string>
+    <string name="corners">الزوايا</string>
+    <string name="double_tap_action">إجراء النقر المزدوج</string>
+    <string name="app_text_size_label">"حجم نص التطبيقات: "</string>
+    <string name="app_gap_label">"التباعد بين التطبيقات: "</string>
+    <string name="number_of_home_apps_label">"عدد تطبيقات الرئيسية: "</string>
+    <string name="number_of_pages_label">"عدد الصفحات: "</string>
+    <string name="page_indicators">مؤشّرات الصفحات</string>
+    <string name="notification_badge">شارة الإشعار</string>
+    <string name="media_playing_badge">شارة التشغيل</string>
+    <string name="enable_audio_widget">تفعيل أداة الصوت</string>
+    <string name="all_notification_settings">كل إعدادات الإشعارات &gt;</string>
+    <string name="app_size_label">"حجم التطبيقات: "</string>
+    <string name="enable_icons">تفعيل الأيقونات</string>
+    <string name="enable_search">تفعيل البحث</string>
+    <string name="search_contacts_2">البحث في جهات الاتصال</string>
+    <string name="search_web_2">البحث في الويب</string>
+    <string name="search_settings_2">البحث في الإعدادات</string>
+    <string name="search_music_2">البحث في الموسيقى</string>
+    <string name="search_files_2">البحث في الملفات</string>
+    <string name="count_hidden_suffix">" مخفية"</string>
+    <string name="count_selected_suffix">" محدّدة"</string>
+    <string name="clear_conversation_on_app_open_2">مسح المحادثة عند فتح التطبيق</string>
+    <string name="all_notification_settings_2">كل إعدادات الإشعارات &gt;</string>
+    <string name="close">إغلاق</string>
+    <string name="contact_account_phone">الهاتف</string>
+    <string name="contact_action_chooser_title">إجراء جهة الاتصال</string>
+    <string name="toast_no_music_player_found">لم يتم العثور على مشغّل موسيقى</string>
+    <string name="toast_no_app_to_open_file">لا يوجد تطبيق لفتح هذا الملف</string>
+    <string name="toast_unable_to_open_app_info">تعذّر فتح معلومات التطبيق</string>
+    <string name="toast_requires_android_p">يتطلّب هذا الإجراء أندرويد P (9) أو أحدث</string>
+    <string name="toast_brightness_enable_write_settings">فعّل \'تعديل إعدادات النظام\' لـ inkOS لاستخدام إيماءة السطوع. هذه ميزة لجهاز Mudita Kompakt.</string>
+    <string name="toast_brightness_not_available">التحكم في السطوع غير متاح</string>
+    <string name="toast_brightness_permission_required">يلزم إذن للتحكم في السطوع</string>
+    <string name="toast_brightness_restored">تمت استعادة السطوع إلى %1$d</string>
+    <string name="toast_brightness_dimmed">تم خفض السطوع (المحفوظ: %1$d)</string>
+    <string name="error_import_failed_title">فشل الاستيراد</string>
+    <string name="error_unknown">خطأ غير معروف</string>
+    <string name="error_export_failed_title">فشل التصدير</string>
+    <string name="error_cannot_read_file">تعذّرت قراءة الملف</string>
+    <string name="app_not_found">لم يتم العثور على التطبيق</string>
+    <string name="unable_to_launch_shortcut">تعذّر فتح الاختصار</string>
+    <string name="shortcut_no_longer_available">الاختصار لم يعد متاحًا</string>
+    <string name="unable_to_launch_app">تعذّر فتح التطبيق</string>
+    <string name="toast_shortcut_pin_failed">تعذّر تثبيت الاختصار</string>
+    <string name="toast_widget_pin_unsupported">تثبيت الأدوات غير مدعوم</string>
+    <string name="toast_shortcut_pin_error">خطأ أثناء تثبيت الاختصار</string>
+    <string name="default_shortcut_name">اختصار</string>
+    <string name="toast_shortcut_exists">الاختصار موجود بالفعل</string>
+    <string name="toast_shortcut_create_error">خطأ أثناء إنشاء الاختصار</string>
+    <string name="toast_shortcut_pinned">تم تثبيت الاختصار: %1$s</string>
+    <string name="toast_shortcut_added">تمت إضافة الاختصار: %1$s</string>
+    <string name="toast_shortcut_installed">تم تثبيت الاختصار: %1$s</string>
+    <string name="notif_missed_call">مكالمة فائتة</string>
+    <string name="notif_new_message">رسالة جديدة</string>
+    <string name="notif_new_email">بريد جديد</string>
+    <string name="notif_alarm">منبّه</string>
+    <string name="notif_reminder">تذكير</string>
+    <string name="notif_event">حدث</string>
+    <string name="notif_promotion">عرض ترويجي</string>
+    <string name="notif_media_playing">تشغيل وسائط</string>
+    <string name="notif_system">إشعار نظام</string>
+    <string name="notif_service">إشعار خدمة</string>
+    <string name="notif_error">خطأ</string>
+    <string name="notif_progress">تحديث التقدّم</string>
+    <string name="notif_social">تحديث اجتماعي</string>
+    <string name="notif_status">تحديث الحالة</string>
+    <string name="notif_recommendation">توصية</string>
+    <string name="biometric_authenticate_to_unlock">تحقّق لإلغاء القفل</string>
+    <string name="biometric_authenticate_to_lock">تحقّق للقفل</string>
+    <string name="biometric_authenticate">تحقّق</string>
+    <string name="biometric_authenticate_to_open">تحقّق لفتح %1$s</string>
+    <string name="tooltip_edit_favorites_numbers">اضغط على الأرقام في الأعلى لتغيير عدد التطبيقات والصفحات.</string>
+    <string name="tooltip_edit_favorites_reorder">اسحب أيقونة = لإعادة الترتيب.</string>
+    <string name="tooltip_hidden_apps_multiselect">اضغط على العنوان لتحديد عدة تطبيقات وإخفائها أو إظهارها.</string>
+    <string name="tooltip_hide_apps_title">إخفاء التطبيقات</string>
+    <string name="tooltip_hide_apps_instructions">اضغط على التطبيقات لإخفائها أو إظهارها، ثم اضغط تم.</string>
+    <string name="apps_calculating">جارٍ الحساب…</string>
+    <string name="apps_no_apps_available">لا توجد تطبيقات متاحة</string>
+    <string name="apps_header_select_app">اختيار تطبيق</string>
+    <string name="apps_header_hidden_apps">التطبيقات المخفية</string>
+    <string name="cd_edit_hidden_apps">تعديل التطبيقات المخفية</string>
+    <string name="cd_drag_to_reorder">اسحب لإعادة الترتيب</string>
+    <string name="cd_selected">محدّد</string>
+    <string name="cd_not_selected">غير محدّد</string>
+    <string name="cd_newly_installed">مثبّت حديثًا</string>
+    <string name="cd_private_space">المساحة الخاصة</string>
+    <string name="cd_az_star">نجمة</string>
+    <string name="label_light_theme">سمة فاتحة</string>
+    <string name="preview_sample_camera">الكاميرا</string>
+    <string name="preview_sample_time">12:20</string>
+    <string name="label_dark_theme">سمة داكنة</string>
+    <string name="guide_title">الدليل</string>
+    <string name="guide_pick_input_method">اختر طريقة الإدخال</string>
+    <string name="guide_subtitle_home_interactions">التفاعل مع الشاشة الرئيسية</string>
+    <string name="guide_subtitle_home_gestures">إيماءات الشاشة الرئيسية</string>
+    <string name="guide_subtitle_home_notifications">إشعارات الشاشة الرئيسية</string>
+    <string name="guide_subtitle_home_widgets">أدوات الشاشة الرئيسية</string>
+    <string name="guide_subtitle_home_screen">الشاشة الرئيسية</string>
+    <string name="guide_subtitle_qwerty">لوحة QWERTY</string>
+    <string name="guide_subtitle_search">البحث</string>
+    <string name="page_indicator_format">1/1</string>
+    <string name="btn_home_upper">الرئيسية</string>
+    <string name="tooltip_home_pages_title">صفحات الرئيسية</string>
+    <string name="tooltip_swipe_pages">اسحب للأعلى أو الأسفل للتنقّل بين الصفحات</string>
+    <string name="tooltip_long_swipe_drawer">سحب طويل للأعلى يفتح قائمة التطبيقات</string>
+    <string name="next">التالي</string>
+    <string name="tap_to_choose_widget">اضغط لاختيار أداة</string>
+    <string name="label_mono">أحادي المسافة</string>
+    <string name="onboarding_welcome_body">واجهة خالية من التشتّت، للوضوح والتركيز. مُحسَّنة لأجهزة الحبر الإلكتروني وهواتف QWERTY وT9.</string>
+    <string name="onboarding_privacy_body">لا يجمع inkOS أي بيانات ولا يخزّنها ولا يشاركها. لا اتصال بالخوادم ولا تتبّع. كل شيء يبقى على جهازك.</string>
+    <string name="onboarding_notifications_body">للاستفادة الكاملة من inkOS، امنح إذن الإشعارات ليتمكّن من عرض إشعارات أندرويد في الرئيسية أو Letters أو SimpleTray.</string>
+    <string name="onboarding_default_launcher_body">عيّن inkOS كمشغّل افتراضي ليصبح شاشتك الرئيسية الجديدة. يمكنك تغيير ذلك لاحقًا من الإعدادات.</string>
+    <string name="onboarding_settings_body">اقرص منطقة فارغة في الرئيسية لفتح القائمة السريعة، ومنها تصل إلى كل الإعدادات أو إلى وضع التعديل.</string>
+    <string name="onboarding_theme_body">اختر قالب ألوان للمشغّل، أو تخطَّ هذه الخطوة للإبقاء على سمتك الحالية.</string>
+    <string name="onboarding_home_apps_body">اختر اختصارات الرئيسية ورتّبها من \"تعديل المفضّلة\". ولا يزال بإمكانك الضغط مطوّلًا على تطبيق في الرئيسية لاستبداله.</string>
+    <string name="onboarding_confirm_read">أؤكّد أنني قرأت ذلك</string>
+    <string name="toast_agree_privacy_required">عليك الموافقة على سياسة الخصوصية للمتابعة</string>
+    <string name="toast_confirm_settings_read">يرجى تأكيد قراءتك للتعليمات</string>
+    <string name="tooltip_recents_body">اضغط على العنوان للتبديل بين الأخيرة والأكثر استخدامًا</string>
+    <string name="cd_recents_settings">إعدادات التطبيقات الأخيرة</string>
+    <string name="time_just_now">الآن</string>
+    <string name="toast_theme_applied">تم تطبيق السمة</string>
+    <string name="cd_previous_theme">السمة السابقة</string>
+    <string name="cd_next_theme">السمة التالية</string>
+    <string name="btn_config">إعداد</string>
+    <string name="cd_previous">السابق</string>
+    <string name="gesture_vs_page_conflict_title">السحب القصير مقابل الطويل</string>
+    <string name="gesture_conflict_body_multiple_pages">لكل اتجاه سحب موضعان: سحب قصير وسحب طويل، ويمكن تعيين إجراء مختلف لكل منهما.</string>
+    <string name="gesture_conflict_body_single_page">افتراضيًا، السحب القصير للأعلى والأسفل يقلّب الصفحات، والسحب الطويل يفتح قائمة التطبيقات ولوحة الإشعارات.</string>
+    <string name="gesture_conflict_body_thresholds">يمكنك أدناه ضبط المسافة المطلوبة لكل منهما.</string>
+    <string name="icon_style_header">شكل الأيقونات</string>
+    <string name="add_folder">+ إضافة مجلد</string>
+    <string name="theme_config_header">إعداد السمة</string>
+    <string name="error_invalid_font_title">ملف خط غير صالح</string>
+    <string name="error_invalid_font_message">تعذّر تحميل الملف المحدّد كخط. اختر ملف خط صالحًا.</string>
+    <string name="error_file_copy_title">خطأ في الملف</string>
+    <string name="error_file_copy_message">تعذّر نسخ الملف المحدّد. حاول مرة أخرى.</string>
+    <string name="tooltip_edit_cue_bars_title">أشرطة الضبط</string>
+    <string name="tooltip_edit_background_line">اضغط على الخلفية (المناطق الفارغة) لتعديل السمة والمحاذاة وغيرها</string>
+    <string name="tooltip_edit_clock_line">اضغط على الساعة لتعديل أداتها وحجم الخط وصيغة الوقت وغيرها</string>
+    <string name="tooltip_edit_date_line">اضغط على التاريخ لتعديل حجم الصف والخط والصيغة وغيرها</string>
+    <string name="tooltip_edit_bottom_widget_line">اضغط على الأداة السفلية لتعديل حجمها ونوعها وإعداداتها الأخرى</string>
+    <string name="tooltip_edit_cue_bars_line">اسحب أشرطة الضبط لتعديل موضع عناصر الشاشة الرئيسية</string>
+    <string name="toast_widget_picker_unavailable">منتقي الأدوات غير متاح</string>
+    <string name="toast_dismiss_keys">المسح: Del أو C أو ‎#1‎ | ضغط مطوّل لمسح الكل</string>
+    <string name="toast_open_keys">الفتح: Enter أو زر التنقّل الأوسط أو ‎#3‎</string>
+    <string name="tooltip_letters_swipe">اسحب للأعلى وللأسفل للتنقّل بين الإشعارات.</string>
+    <string name="tooltip_letters_dismiss_all">اضغط مطوّلًا على المسح لمسح كل الإشعارات.</string>
+    <string name="cd_notification_settings">إعدادات الإشعارات</string>
+    <string name="media_pause">إيقاف مؤقت</string>
+    <string name="media_play">تشغيل</string>
+    <string name="usage_stats_permission_title">إذن إحصاءات الاستخدام</string>
+    <string name="usage_stats_permission_message">يحتاج التطبيق إلى إذن إحصاءات الاستخدام لعرض تطبيقاتك الأخيرة. سيتم نقلك إلى إعدادات أندرويد لمنح هذا الإذن.</string>
+    <string name="toast_unable_to_open_settings">تعذّر فتح الإعدادات</string>
+    <string name="toast_wallpaper_unavailable">إعدادات الخلفية غير متاحة</string>
+    <string name="settings_support_title">الدعم</string>
+    <string name="work_profile_paused_suffix">" (موقوف مؤقتًا)"</string>
+    <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
+    <string name="desc_change_default_launcher">اختر المشغّل المستخدم كشاشة رئيسية</string>
+    <string name="desc_onboarding">عرض معالج الإعداد مرة أخرى</string>
+    <string name="desc_guide">تعلّم الإيماءات وطرق التفاعل</string>
+    <string name="desc_restart_inkos">إعادة تشغيل inkOS دون إعادة تشغيل الجهاز</string>
+    <string name="desc_exit_inkos">التبديل إلى مشغّل آخر</string>
+    <string name="chooser_choose_launcher">اختر المشغّل</string>
+    <string name="option_apps_count_suffix">" تطبيق"</string>
+    <string name="label_auto_suffix">" (تلقائي)"</string>
+    <string name="desc_ui_scale">حجم موحّد لكامل الواجهة</string>
+    <string name="icon_pack">حزمة الأيقونات</string>
+    <string name="option_read_more">اقرأ المزيد</string>
+    <string name="desc_gesture_vs_page_conflict">طول السحب يحدّد الإجراء</string>
+    <string name="label_notification_apps_title">تطبيقات تسميات الإشعارات</string>
+    <string name="search_web_for">البحث في الويب عن \"%1$s\"</string>
+    <string name="contact_account_google">Google</string>
+    <string name="contact_account_google_named">Google (%1$s)</string>
+    <string name="contact_account_sim">SIM</string>
+    <string name="contact_account_sim_2">SIM 2</string>
+    <string name="contact_account_sdn">SDN</string>
+    <string name="contact_account_exchange">Exchange</string>
+    <string name="contact_account_exchange_named">Exchange (%1$s)</string>
+    <string name="settings_entry_wifi">Wi-Fi</string>
+    <string name="settings_entry_bluetooth">بلوتوث</string>
+    <string name="settings_entry_airplane_mode">وضع الطيران</string>
+    <string name="settings_entry_mobile_data">بيانات الجوّال</string>
+    <string name="settings_entry_vpn">VPN</string>
+    <string name="settings_entry_nfc">NFC</string>
+    <string name="settings_entry_hotspot_tethering">نقطة الاتصال والتوصيل</string>
+    <string name="settings_entry_cast">البث</string>
+    <string name="settings_entry_display">الشاشة</string>
+    <string name="settings_entry_display_size_dpi">حجم الشاشة والكثافة</string>
+    <string name="settings_entry_font_size">حجم الخط</string>
+    <string name="settings_entry_wallpaper">الخلفية</string>
+    <string name="settings_entry_dark_mode">الوضع الداكن</string>
+    <string name="settings_entry_auto_rotate">التدوير التلقائي</string>
+    <string name="settings_entry_sound">الصوت</string>
+    <string name="settings_entry_do_not_disturb">عدم الإزعاج</string>
+    <string name="settings_entry_battery">البطارية</string>
+    <string name="settings_entry_storage">التخزين</string>
+    <string name="settings_entry_location">الموقع</string>
+    <string name="settings_entry_security">الأمان</string>
+    <string name="settings_entry_privacy">الخصوصية</string>
+    <string name="settings_entry_accessibility">إمكانية الوصول</string>
+    <string name="settings_entry_language_input">اللغة والإدخال</string>
+    <string name="settings_entry_date_time">التاريخ والوقت</string>
+    <string name="settings_entry_developer_options">خيارات المطوّرين</string>
+    <string name="settings_entry_connected_devices">الأجهزة المتصلة</string>
+    <string name="settings_entry_apps">التطبيقات</string>
+    <string name="settings_entry_app_notifications">إشعارات التطبيقات</string>
+    <string name="settings_entry_default_apps">التطبيقات الافتراضية</string>
+    <string name="settings_entry_accounts">الحسابات</string>
+    <string name="settings_entry_backup_reset">النسخ وإعادة الضبط</string>
+    <string name="settings_entry_about_phone">حول الهاتف</string>
+    <string name="settings_entry_system_update">تحديث النظام</string>
+    <string name="settings_entry_memory_usage">استخدام الذاكرة</string>
+    <string name="settings_entry_notification_log">سجل الإشعارات</string>
+    <string name="settings_entry_sim_lock">قفل SIM</string>
+    <string name="settings_entry_battery_optimization">تحسين البطارية</string>
+    <string name="settings_entry_data_usage">استهلاك البيانات</string>
+    <string name="settings_entry_mobile_network">شبكة الجوّال</string>
+    <string name="settings_entry_storage_manager">مدير التخزين</string>
+    <string name="settings_entry_brightness_dialog">ضبط السطوع</string>
+    <string name="settings_entry_vision_settings">إعدادات الرؤية</string>
+    <string name="settings_entry_settings_search">البحث في الإعدادات</string>
+    <string name="settings_entry_settings">الإعدادات</string>
+    <string name="btn_done">تم</string>
+    <string name="guide_home_pinch_title">القرص (تصغير)</string>
+    <string name="guide_home_pinch_desc">في المناطق الفارغة لفتح القائمة السريعة</string>
+    <string name="guide_home_longpress_app_title">ضغط مطوّل على تطبيق</string>
+    <string name="guide_home_longpress_app_desc">لاختيار الاختصارات أو استبدالها</string>
+    <string name="guide_home_tap_clock_title">النقر على الساعة/التاريخ/الاقتباس</string>
+    <string name="guide_home_tap_clock_desc">للوصول إلى اختصارات أخرى</string>
+    <string name="guide_home_short_swipes_title">السحب القصير</string>
+    <string name="guide_home_short_swipes_desc">للتنقّل بين صفحات الرئيسية</string>
+    <string name="guide_gestures_swipe_up_title">السحب للأعلى</string>
+    <string name="guide_gestures_swipe_up_desc">قائمة التطبيقات — كل تطبيقاتك</string>
+    <string name="guide_gestures_swipe_down_title">السحب للأسفل</string>
+    <string name="guide_gestures_swipe_down_desc">SimpleTray — إشعارات بأسلوب أندرويد</string>
+    <string name="guide_gestures_swipe_left_title">السحب لليسار</string>
+    <string name="guide_gestures_swipe_left_desc">Letters — إشعارات طويلة محفوظة</string>
+    <string name="guide_gestures_swipe_right_title">السحب لليمين</string>
+    <string name="guide_gestures_swipe_right_desc">الأخيرة — التطبيقات المستخدمة حديثًا</string>
+    <string name="guide_notif_signal_star_title">Signal*</string>
+    <string name="guide_notif_signal_star_desc">النجمة أو النقطة تدل على وجود إشعار</string>
+    <string name="guide_notif_signal_title">Signal</string>
+    <string name="guide_notif_signal_desc">يظهر نص الإشعار أسفل اسم التطبيق</string>
+    <string name="guide_notif_spotify_title">Spotify</string>
+    <string name="guide_notif_spotify_desc">يظهر ما يُشغَّل الآن أسفل التطبيق</string>
+    <string name="guide_notif_allow_list_title">قائمة السماح</string>
+    <string name="guide_notif_allow_list_desc">الإعدادات / الإشعارات / تطبيقات الرئيسية</string>
+    <string name="guide_widgets_quote_title">اقتباس</string>
+    <string name="guide_widgets_quote_desc">عرض نص مخصّص أسفل الشاشة الرئيسية</string>
+    <string name="guide_widgets_events_title">الأحداث</string>
+    <string name="guide_widgets_events_desc">عرض أحداث التقويم القادمة من جهازك</string>
+    <string name="guide_widgets_android_widget_title">أداة أندرويد</string>
+    <string name="guide_widgets_android_widget_desc">تضمين أي أداة أندرويد في شاشتك الرئيسية</string>
+    <string name="guide_widgets_total_usage_title">مدة الاستخدام</string>
+    <string name="guide_widgets_total_usage_desc">تابع وقت الشاشة اليومي بنظرة واحدة</string>
+    <string name="guide_menu_touch_title">اللمس</string>
+    <string name="guide_menu_touch_desc">تفاعل يعتمد على النقر</string>
+    <string name="guide_menu_dpad_t9_title">مفاتيح التنقّل / T9</string>
+    <string name="guide_menu_dpad_t9_desc">المفاتيح الفعلية ولوحة الأرقام</string>
+    <string name="guide_menu_qwerty_title">QWERTY</string>
+    <string name="guide_menu_qwerty_desc">وضع الكتابة والتنقّل</string>
+    <string name="guide_menu_search_title">البحث</string>
+    <string name="guide_menu_search_desc">التطبيقات وجهات الاتصال والملفات والويب وغيرها</string>
+    <string name="guide_dpad_longpress_9_title">ضغط مطوّل على 9</string>
+    <string name="guide_dpad_longpress_9_desc">يفتح القائمة السريعة</string>
+    <string name="guide_dpad_longpress_center_title">ضغط مطوّل على زر التنقّل الأوسط</string>
+    <string name="guide_dpad_longpress_center_desc">لاختيار الاختصارات أو استبدالها</string>
+    <string name="guide_dpad_up_down_title">التنقّل للأعلى / للأسفل</string>
+    <string name="guide_dpad_up_down_desc">التنقّل بين التطبيقات وصفحات الرئيسية، أو تنفيذ إجراءاتها</string>
+    <string name="guide_dpad_left_right_title">التنقّل يسار / يمين</string>
+    <string name="guide_dpad_left_right_desc">ينفّذ الإجراءات المعيّنة لها</string>
+    <string name="guide_dpad_number_keys_title">مفاتيح الأرقام</string>
+    <string name="guide_dpad_number_keys_desc">عيّن أي إجراء للمفاتيح 0-9 و* و#، أو حوّلها إلى إدخال أرقام، من الإعدادات، تعيين المفاتيح</string>
+    <string name="guide_letters_open_title">زر التنقّل الأوسط / Enter / 3</string>
+    <string name="guide_letters_open_desc">فتح الإشعار المحدّد</string>
+    <string name="guide_letters_dismiss_title">مسافة للخلف / القائمة / 1</string>
+    <string name="guide_letters_dismiss_desc">مسح الإشعار المحدّد</string>
+    <string name="guide_letters_dismiss_all_title">ضغط مطوّل (باللمس فقط)</string>
+    <string name="guide_letters_dismiss_all_desc">مسح كل الإشعارات</string>
+    <string name="guide_letters_up_down_title">التنقّل للأعلى / للأسفل</string>
+    <string name="guide_letters_up_down_desc">التنقّل بين الإشعارات</string>
+    <string name="guide_qwerty_search_home_title">البحث من الرئيسية</string>
+    <string name="guide_qwerty_search_home_desc">ابدأ الكتابة مباشرة من الشاشة الرئيسية</string>
+    <string name="guide_qwerty_navigate_title">التنقّل بمفاتيح الاتجاه</string>
+    <string name="guide_qwerty_navigate_desc">مع لوحات مفاتيح مثل وضع التنقّل في Pastiera.</string>
+    <string name="guide_search_apps_title">التطبيقات</string>
+    <string name="guide_search_apps_desc">العثور على التطبيقات المثبّتة</string>
+    <string name="guide_search_shortcuts_title">الاختصارات</string>
+    <string name="guide_search_shortcuts_desc">العثور على اختصارات التطبيقات</string>
+    <string name="guide_search_contacts_title">جهات الاتصال</string>
+    <string name="guide_search_contacts_desc">العثور على جهة اتصال للاتصال أو المراسلة</string>
+    <string name="guide_search_files_title">الملفات</string>
+    <string name="guide_search_files_desc">العثور على ملفات في جهازك</string>
+    <string name="guide_search_music_title">الموسيقى</string>
+    <string name="guide_search_music_desc">العثور على موسيقى في مكتبتك</string>
+    <string name="guide_search_web_title">الويب</string>
+    <string name="guide_search_web_desc">البحث في الويب</string>
+    <string name="guide_search_url_title">رابط</string>
+    <string name="guide_search_url_desc">فتح رابط مباشرة</string>
+
+    <!-- Notification badge indicator styles -->
+    <string name="indicator_asterisk">نجمة</string>
+    <string name="indicator_filled_circle">دائرة ممتلئة</string>
+    <string name="indicator_outline_circle">دائرة بإطار</string>
+    <string name="indicator_filled_diamond">معيّن ممتلئ</string>
+    <string name="indicator_filled_square">مربع ممتلئ</string>
+
+    <!-- Font picker -->
+    <string name="settings_font_custom">خط مخصّص</string>
+
+    <!-- Wallpaper presets -->
+    <string name="wallpaper_preset_white">أبيض</string>
+    <string name="wallpaper_preset_black">أسود</string>
+    <string name="wallpaper_preset_japan">اليابان</string>
+    <string name="wallpaper_preset_japan_2">اليابان 2</string>
+    <string name="wallpaper_preset_nyc">نيويورك</string>
+    <string name="wallpaper_preset_sf">سان فرانسيسكو</string>
+    <string name="wallpaper_preset_trees">أشجار</string>
+    <string name="wallpaper_preset_bamboo">خيزران</string>
+    <string name="wallpaper_preset_blossom">أزهار</string>
+    <string name="wallpaper_preset_building">مبنى</string>
+    <string name="wallpaper_preset_forrest">غابة</string>
+    <string name="wallpaper_preset_leaf">ورقة شجر</string>
+    <string name="wallpaper_preset_liberty">تمثال الحرية</string>
+    <string name="wallpaper_preset_urban">مدينة</string>
+    <string name="wallpaper_preset_halfdots">أنصاف نقاط</string>
+    <string name="wallpaper_preset_halfdots_two">أنصاف نقاط 2</string>
+    <string name="wallpaper_preset_dots">نقاط</string>
+    <string name="wallpaper_preset_lines">خطوط</string>
+    <string name="wallpaper_preset_grid">شبكة</string>
+    <string name="wallpaper_preset_diagonal">قطري</string>
+    <string name="wallpaper_preset_circles">دوائر</string>
+    <string name="wallpaper_preset_crosshatch">تظليل متقاطع</string>
+    <string name="wallpaper_preset_waves">أمواج</string>
+    <string name="wallpaper_preset_plus">علامات زائد</string>
+    <string name="wallpaper_preset_binary">ثنائي</string>
+
+    <!-- Theme preset default quotes -->
+    <string name="theme_preset_quote_classic">اجعله بسيطًا.</string>
+    <string name="theme_preset_quote_journal">اكتب حكايتك</string>
+    <string name="theme_preset_quote_leaf">تنفّس بعمق</string>
+    <string name="theme_preset_quote_coast">دوّن ذلك.</string>
+    <string name="ui_scale_tiny">ضئيل</string>
+    <string name="ui_scale_small">صغير</string>
+    <string name="ui_scale_medium">متوسط</string>
+    <string name="ui_scale_normal">عادي</string>
+    <string name="ui_scale_big">كبير</string>
+    <string name="ui_scale_large">أكبر</string>
+    <string name="ui_scale_extra_large">ضخم</string>
+    <string name="usage_hours_minutes">%1$d س %2$d د</string>
+    <string name="usage_hours">%1$d س</string>
+    <string name="usage_minutes">%1$d د</string>
+    <string name="battery_level_percent">%1$d%%</string>
+    <string name="eink_mode_contrast">تباين</string>
+    <string name="eink_mode_reading">قراءة</string>
+    <string name="shortcut_icon_phone">الهاتف</string>
+    <string name="shortcut_icon_messages">الرسائل</string>
+    <string name="shortcut_icon_camera">الكاميرا</string>
+    <string name="shortcut_icon_notes">الملاحظات</string>
+    <string name="shortcut_icon_bubble">فقاعة</string>
+    <string name="shortcut_icon_music">الموسيقى</string>
+    <string name="shortcut_icon_light">إضاءة</string>
+    <string name="shortcut_icon_star">نجمة</string>
+    <string name="shortcut_icon_clock">الساعة</string>
+    <string name="usage_minutes_short">%1$dد</string>
+    <string name="usage_hours_short">%1$dس</string>
+    <string name="usage_days_short">%1$dي</string>
+    <string name="time_minutes_ago">قبل %1$d د</string>
+    <string name="time_hours_ago">قبل %1$d س</string>
+    <string name="time_days_ago">قبل %1$d ي</string>
+    <string name="notification_received_fallback">تم استلام إشعار</string>
+    <string name="calendar_display_name_fallback">تقويم %1$d</string>
+
+</resources>

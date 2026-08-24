@@ -1,0 +1,39 @@
+v0.7
+- As notificações se recuperam sozinhas quando o sistema desconecta o serviço (por exemplo no HiBreak)
+- Notificações de chamadas e chamadas perdidas agora aparecem no Mudita Kompakt
+- Nova opção para ocultar o controle de brilho do SimpleTray (configurações de notificações e modo de edição do SimpleTray)
+- Os widgets inferiores (Atalhos, Mídia, Eventos) agora são percorridos com esquerda e direita do D-pad
+- Esquerda e direita não acionam mais gestos enquanto um widget está em foco
+- O destaque de seleção de mídia segue o formato de ícone escolhido (cápsula, arredondado ou quadrado)
+- O ícone do calendário em Eventos continua visível quando está em foco
+- Nova configuração Estilo de destaque (Configurações > Aparência e modo de edição): Preenchido ou Sublinhado
+- Corrigido: a seleção pelo D-pad em Recentes ficava presa no primeiro item
+- Gaveta de aplicativos e lista inicial: o primeiro comando para baixo seleciona o primeiro item, e não o segundo
+- Gaveta de aplicativos: o botão central abre o aplicativo destacado, e não o primeiro da tela
+- A busca na gaveta sai com um único voltar (limpa o texto, oculta o teclado, tira o foco); um segundo voltar fecha a gaveta
+- Nova página de configurações Mapeamento de teclas: segure uma tecla numérica para executar uma ação, toque para discar (as configurações existentes foram migradas)
+- As teclas de volume agora são ações atribuíveis e viram páginas por padrão se você usava a navegação por elas
+- Menu rápido e busca agora são ações atribuíveis; por padrão segurar 9 e segurar 1
+- Esquerda e direita do D-pad são atribuíveis; cima e baixo continuam sendo navegação e no fim da lista ainda acionam o deslize longo oposto
+- Nova tela de chamada: digite um número na tela inicial para buscar contatos e passar para o discador do sistema (o inkOS nunca faz a ligação)
+- A busca na gaveta reconhece as letras do teclado numérico quando você digita números
+- Ativar Buscar arquivos agora abre o seletor de pastas em vez do seletor básico do sistema
+- Deslizes curtos e longos agora são gestos separados, um por direção (as configurações existentes foram migradas)
+- Novas ações Próxima página e Página anterior, para que os deslizes (esquerda e direita, por exemplo) mudem as páginas iniciais
+- Nova opção Zona morta inferior (Configurações > Gestos) para o gesto de início do sistema não virar páginas
+- Nova opção de relógio Mostrar segundos para os estilos Padrão, Caixa e Horizontal (desativada por padrão, pensada para OLED e LCD)
+- Corrigido: falha ao alternar o perfil de trabalho quando o inkOS não é o lançador padrão
+- Corrigido: Ocultar barra de navegação era anulado pela barra de status em versões antigas do Android
+- Os textos fixos foram movidos para recursos de string para que o aplicativo possa ser traduzido
+- Corrigido: falha ao navegar pelos widgets no Android 11 e anteriores
+- Corrigido: falha ao conceder permissões (Bluetooth, câmera, alterar configurações) pela bandeja de notificações
+- Corrigido: falha dos widgets da tela inicial, principalmente em dobráveis ou ao voltar para o aplicativo
+- Corrigido: o relógio ficava atrasado em relação ao horário do sistema (agora atualiza exatamente na virada do minuto)
+- Corrigido: a opção "Buscar nas configurações" era ignorada, então as configurações não aparecem mais na busca da gaveta quando ela está desligada
+- Corrigido: falha aleatória ao sair do inkOS em aparelhos com muitos aplicativos (limite de tamanho do estado salvo)
+- Corrigido: falha ao tocar em Procurar na tela de papel de parede quando não há galeria instalada (usa o seletor de arquivos)
+- (Experimental) O controle de brilho do HiBreak agora comanda a luz frontal do e-ink (requer o serviço de patch do HiBreak)
+- Corrigido: o controle de brilho do SimpleTray ficava travado em zero em aparelhos com D-pad
+- Corrigido: o destaque Sublinhado era cortado na última linha das páginas de configurações e dos painéis
+- Espaçamento do destaque de seleção uniformizado nos painéis
+- Os widgets do Android agora recebem seu tamanho, então widgets responsivos se organizam corretamente e reagem ao redimensionamento

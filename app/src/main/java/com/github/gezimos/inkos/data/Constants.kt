@@ -309,7 +309,8 @@ object Constants {
     NextPage,
     PreviousPage,
     OpenCall,
-    OpenQuickMenu;
+    OpenQuickMenu,
+    OpenNotificationShade;
 
         companion object {
             /** inkOS-related actions for gesture picker Tab 2 */
@@ -320,7 +321,7 @@ object Constants {
             )
             /** System actions for gesture picker Tab 3 */
             val SYSTEM_ACTIONS = listOf(
-                LockScreen, ShowRecents, OpenQuickSettings, OpenPowerDialog,
+                LockScreen, ShowRecents, OpenNotificationShade, OpenQuickSettings, OpenPowerDialog,
                 RestartApp, ExitLauncher, TogglePrivateSpace, ToggleWorkProfile, Disabled
             )
         }
@@ -341,6 +342,7 @@ object Constants {
                 ExitLauncher -> context.getString(R.string.settings_exit_inkos_title)
                 LockScreen -> context.getString(R.string.lock_screen)
                 ShowRecents -> context.getString(R.string.show_recents)
+                OpenNotificationShade -> context.getString(R.string.notification_shade)
                 OpenQuickSettings -> context.getString(R.string.quick_settings)
                 OpenPowerDialog -> context.getString(R.string.power_dialog)
                 Brightness -> context.getString(R.string.brightness)
@@ -370,6 +372,7 @@ object Constants {
                 ExitLauncher -> stringResource(R.string.settings_exit_inkos_title)
                 LockScreen -> stringResource(R.string.lock_screen)
                 ShowRecents -> stringResource(R.string.show_recents)
+                OpenNotificationShade -> stringResource(R.string.notification_shade)
                 OpenQuickSettings -> stringResource(R.string.quick_settings)
                 OpenPowerDialog -> stringResource(R.string.power_dialog)
                 Brightness -> stringResource(R.string.brightness)
@@ -423,7 +426,7 @@ object Constants {
 
         fun getFont(context: Context, customPath: String? = null): Typeface? {
             val prefs = Prefs(context)
-            return when (this) {
+            return when (com.github.gezimos.inkos.helper.FontCoverage.resolve(this)) {
                 System -> getTrueSystemFont()
                 Shortstack -> ResourcesCompat.getFont(context, R.font.shortstack)
                 PublicSans -> ResourcesCompat.getFont(context, R.font.publicsans)

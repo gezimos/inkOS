@@ -1,0 +1,1 @@
+minimalistischer Launcher, textbasiert & optimiert für E-Ink und Tastenhandys

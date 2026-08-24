@@ -353,6 +353,7 @@
     <string name="eink_refresh">E-Ink-Auffrischung</string>
     <string name="lock_screen">Bildschirm sperren</string>
     <string name="show_recents">Zuletzt verwendet</string>
+    <string name="notification_shade">Benachrichtigungsleiste</string>
     <string name="quick_settings">Schnelleinstellungen</string>
     <string name="power_dialog">Ausschaltmenü</string>
 
@@ -577,7 +578,7 @@
 
     <!-- Accessibility -->
     <string name="accessibility_service_name">inkOS Aktionsdienst</string>
-    <string name="accessibility_service_description">inkOS nutzt diesen Bedienungshilfen-Dienst ausschließlich für Systemaktionen, die du Gesten zuweist: Bildschirm sperren, zuletzt verwendete Apps öffnen, Schnelleinstellungen öffnen und das Ausschaltmenü öffnen. Der Dienst liest, sammelt, speichert und teilt keine Bildschirminhalte, persönlichen Daten oder Nutzerinformationen. Es verlässt nichts dein Gerät.</string>
+    <string name="accessibility_service_description">inkOS nutzt diesen Bedienungshilfen-Dienst ausschließlich für Systemaktionen, die du Gesten zuweist: Bildschirm sperren, zuletzt verwendete Apps öffnen, Benachrichtigungsleiste öffnen, Schnelleinstellungen öffnen und das Ausschaltmenü öffnen. Der Dienst liest, sammelt, speichert und teilt keine Bildschirminhalte, persönlichen Daten oder Nutzerinformationen. Es verlässt nichts dein Gerät.</string>
     <string name="can_not_delete_system_apps">System-Apps lassen sich nicht löschen</string>
     <string name="drawer_list_empty_hint">Keine Apps gefunden</string>
     <string name="long_press_to_select_app">Lang drücken, um App zu wählen</string>
@@ -796,7 +797,7 @@
     <string name="desc_brightness_slider">Helligkeitsregler in SimpleTray</string>
     <string name="desc_simple_tray_filter">App-Filter für SimpleTray</string>
     <string name="accessibility_permission_title">Bedienungshilfen nötig</string>
-    <string name="accessibility_permission_message">inkOS braucht Zugriff auf die Bedienungshilfen, um diese Gestenaktion auszuführen (Bildschirm sperren, zuletzt verwendete Apps, Schnelleinstellungen oder Ausschaltmenü).\n\nDer Dienst führt nur die von dir zugewiesene Systemaktion aus. Er liest keine Bildschirminhalte, sammelt keine persönlichen Daten und überträgt nichts. Alles bleibt auf deinem Gerät.\n\nDu wirst zu den Bedienungshilfen weitergeleitet, um den inkOS Aktionsdienst zu aktivieren.</string>
+    <string name="accessibility_permission_message">inkOS braucht Zugriff auf die Bedienungshilfen, um diese Gestenaktion auszuführen (Bildschirm sperren, zuletzt verwendete Apps, Benachrichtigungsleiste, Schnelleinstellungen oder Ausschaltmenü).\n\nDer Dienst führt nur die von dir zugewiesene Systemaktion aus. Er liest keine Bildschirminhalte, sammelt keine persönlichen Daten und überträgt nichts. Alles bleibt auf deinem Gerät.\n\nDu wirst zu den Bedienungshilfen weitergeleitet, um den inkOS Aktionsdienst zu aktivieren.</string>
     <string name="btn_deny">Ablehnen</string>
     <string name="btn_allow">Erlauben</string>
     <string name="write_settings_permission_title">Systemeinstellungen ändern</string>

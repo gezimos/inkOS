@@ -1,0 +1,39 @@
+v0.7
+- Le notifiche si ripristinano da sole quando il sistema disconnette il servizio (per esempio su HiBreak)
+- Le notifiche di chiamata e chiamata persa ora compaiono sul Mudita Kompakt
+- Nuova opzione per nascondere il cursore della luminosità di SimpleTray (impostazioni notifiche e modalità modifica di SimpleTray)
+- I widget in basso (Scorciatoie, Media, Eventi) si esplorano con sinistra e destra del D-pad
+- Sinistra e destra non attivano più i gesti mentre un widget è a fuoco
+- L'evidenziazione dei media segue la forma dell'icona scelta (pillola, arrotondata o quadrata)
+- L'icona del calendario in Eventi resta visibile quando è a fuoco
+- Nuova impostazione Stile evidenziazione (Impostazioni > Aspetto e modalità modifica): Pieno o Sottolineato
+- Risolto: la selezione con D-pad in Recenti restava bloccata sul primo elemento
+- Elenco app e lista home: il primo comando verso il basso seleziona il primo elemento e non il secondo
+- Elenco app: il tasto centrale apre l'app evidenziata e non la prima sullo schermo
+- La ricerca nell'elenco app si chiude con un solo indietro (cancella il testo, nasconde la tastiera, toglie il fuoco); un secondo indietro chiude l'elenco
+- Nuova pagina di impostazioni Mappatura tasti: tieni premuto un tasto numerico per eseguire un'azione, premilo per comporre (le configurazioni esistenti sono state migrate)
+- I tasti del volume sono ora azioni assegnabili e cambiano pagina di default se avevi attiva la loro navigazione
+- Menu rapido e ricerca sono ora azioni assegnabili; di default tieni premuto 9 e tieni premuto 1
+- Sinistra e destra del D-pad sono assegnabili; su e giù restano navigazione e a fine elenco attivano ancora lo scorrimento lungo opposto
+- Nuova schermata Chiamata: digita un numero dalla home per cercare i contatti e passarli al telefono di sistema (inkOS non effettua mai la chiamata)
+- La ricerca nell'elenco app riconosce le lettere del tastierino quando digiti i numeri
+- Attivando Cerca file si apre il selettore di cartelle invece del selettore di sistema di base
+- Scorrimenti brevi e lunghi sono ora gesti distinti, uno per direzione (le configurazioni esistenti sono state migrate)
+- Nuove azioni Pagina successiva e Pagina precedente, così gli scorrimenti (per esempio sinistra e destra) cambiano pagina in home
+- Nuova opzione Zona morta inferiore (Impostazioni > Gesti) per evitare che il gesto home di sistema cambi pagina
+- Nuova opzione orologio Mostra secondi per gli stili Predefinito, Riquadro e Orizzontale (disattivata di default, pensata per OLED e LCD)
+- Risolto: arresto anomalo passando al profilo di lavoro quando inkOS non è il launcher predefinito
+- Risolto: Nascondi barra di navigazione veniva annullato dalla barra di stato sulle versioni meno recenti di Android
+- I testi fissi sono stati spostati nelle risorse stringa per poter tradurre l'app
+- Risolto: arresto anomalo sfogliando i widget su Android 11 e precedenti
+- Risolto: arresto anomalo concedendo i permessi (Bluetooth, fotocamera, modifica impostazioni) dal pannello notifiche
+- Risolto: arresto anomalo dei widget in home, soprattutto sui pieghevoli o al rientro nell'app
+- Risolto: l'orologio restava indietro rispetto all'ora di sistema (ora si aggiorna esattamente allo scoccare del minuto)
+- Risolto: l'opzione "Cerca nelle impostazioni" veniva ignorata, quindi le impostazioni non compaiono più nella ricerca app quando è disattivata
+- Risolto: arresto anomalo casuale uscendo da inkOS su dispositivi con molte app (limite di dimensione dello stato salvato)
+- Risolto: arresto anomalo premendo Sfoglia nella schermata sfondo quando non c'è nessuna galleria installata (usa il selettore file)
+- (Sperimentale) Il cursore della luminosità HiBreak comanda la luce frontale e-ink (richiede il servizio di patch HiBreak)
+- Risolto: il cursore della luminosità di SimpleTray restava bloccato a zero sui dispositivi con D-pad
+- Risolto: l'evidenziazione Sottolineato veniva tagliata sull'ultima riga nelle pagine impostazioni e nei pannelli
+- Uniformata la spaziatura dell'evidenziazione nei pannelli
+- I widget Android ricevono ora le proprie dimensioni, così i widget adattivi si dispongono correttamente e reagiscono al ridimensionamento

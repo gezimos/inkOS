@@ -11,12 +11,28 @@ object LanguageHelper {
     private const val TAG = "LanguageHelper"
 
     // Keep in sync with res/xml/locales_config.xml. Names stay in their own language.
-    val TAGS: List<String> = listOf("", "en", "de")
+    val TAGS: List<String> =
+        listOf(
+            "", "en", "de", "es", "fr", "it", "pl", "pt-BR",
+            "ru", "uk", "ar", "he", "zh-CN", "ja", "ko"
+        )
 
     fun displayName(context: Context, tag: String): String = when (tag) {
         "" -> context.getString(R.string.language_system)
         "en" -> "English"
         "de" -> "Deutsch"
+        "es" -> "Español"
+        "fr" -> "Français"
+        "it" -> "Italiano"
+        "pl" -> "Polski"
+        "pt-BR" -> "Português (Brasil)"
+        "ru" -> "Русский"
+        "uk" -> "Українська"
+        "ar" -> "العربية"
+        "he" -> "עברית"
+        "zh-CN" -> "简体中文"
+        "ja" -> "日本語"
+        "ko" -> "한국어"
         else -> tag
     }
 

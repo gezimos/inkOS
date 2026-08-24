@@ -152,7 +152,7 @@ object EditModeHelper {
         setFont: (Constants.FontFamily) -> Unit,
         onUpdate: () -> Unit
     ) {
-        val fontFamilyEntries = Constants.FontFamily.entries.filter { it != Constants.FontFamily.Custom }
+        val fontFamilyEntries = FontCoverage.selectable().filter { it != Constants.FontFamily.Custom }
         val builtInFontOptions = fontFamilyEntries.map { it.getString(context) }
         val builtInFonts = fontFamilyEntries.map { it.getFont(context) ?: getTrueSystemFont() }
         val oflFontOptions = fontFamilyEntries

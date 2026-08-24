@@ -361,6 +361,7 @@
     <string name="eink_refresh">E-ink Refresh</string>
     <string name="lock_screen">Lock Screen</string>
     <string name="show_recents">Show Recents</string>
+    <string name="notification_shade">Notification Shade</string>
     <string name="quick_settings">Quick Settings</string>
     <string name="power_dialog">Power Dialog</string>
 
@@ -591,7 +592,7 @@
 
     <!-- Accessibility -->
     <string name="accessibility_service_name">inkOS Actions Service</string>
-    <string name="accessibility_service_description">inkOS uses this accessibility service solely to perform system actions you assign to gestures: lock screen, open recent apps, open quick settings, and open the power dialog. This service does not read, collect, store, or share any screen content, personal data, or user information. No data leaves your device.</string>
+    <string name="accessibility_service_description">inkOS uses this accessibility service solely to perform system actions you assign to gestures: lock screen, open recent apps, open the notification shade, open quick settings, and open the power dialog. This service does not read, collect, store, or share any screen content, personal data, or user information. No data leaves your device.</string>
     <string name="can_not_delete_system_apps">Can\'t Delete System Apps</string>
     <string name="drawer_list_empty_hint">No apps found</string>
     <string name="long_press_to_select_app">Long press to select app</string>
@@ -811,7 +812,7 @@
     <string name="desc_simple_tray_filter">Simple tray app filter</string>
 
     <string name="accessibility_permission_title">Accessibility Permission Required</string>
-    <string name="accessibility_permission_message">inkOS needs accessibility service access to perform this gesture action (lock screen, recent apps, quick settings, or power dialog).\n\nThis service only performs the system action you assigned. It does not read screen content, collect personal data, or transmit any information. All processing stays on your device.\n\nYou will be taken to accessibility settings to enable the inkOS Actions Service.</string>
+    <string name="accessibility_permission_message">inkOS needs accessibility service access to perform this gesture action (lock screen, recent apps, notification shade, quick settings, or power dialog).\n\nThis service only performs the system action you assigned. It does not read screen content, collect personal data, or transmit any information. All processing stays on your device.\n\nYou will be taken to accessibility settings to enable the inkOS Actions Service.</string>
     <string name="btn_deny">Deny</string>
     <string name="btn_allow">Allow</string>
     <string name="write_settings_permission_title">Modify System Settings</string>

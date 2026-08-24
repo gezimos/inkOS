@@ -1,0 +1,39 @@
+v0.7
+- Powiadomienia same się przywracają, gdy system rozłączy usługę nasłuchującą (na przykład na HiBreak)
+- Powiadomienia o połączeniach i nieodebranych połączeniach pojawiają się teraz na Mudita Kompakt
+- Nowy przełącznik ukrywający suwak jasności SimpleTray (ustawienia powiadomień i tryb edycji SimpleTray)
+- Dolne widżety (Skróty, Multimedia, Wydarzenia) obsługuje się teraz strzałkami w lewo i w prawo
+- Lewo i prawo nie uruchamiają już gestów, gdy widżet jest zaznaczony
+- Zaznaczenie multimediów przyjmuje wybrany kształt ikony (pigułka, zaokrąglony, kwadratowy)
+- Ikona kalendarza w Wydarzeniach pozostaje widoczna po zaznaczeniu
+- Nowe ustawienie Styl zaznaczenia (Ustawienia > Wygląd i tryb edycji): Wypełnienie lub Podkreślenie
+- Naprawiono: zaznaczenie D-padem w Ostatnich blokowało się na pierwszym elemencie
+- Lista aplikacji i lista ekranu głównego: pierwsze naciśnięcie w dół wybiera pierwszy element, a nie drugi
+- Lista aplikacji: środkowy przycisk otwiera zaznaczoną aplikację, a nie pierwszą na ekranie
+- Wyszukiwanie w liście aplikacji zamyka się jednym cofnięciem (czyści tekst, chowa klawiaturę, zdejmuje zaznaczenie); drugie cofnięcie zamyka listę
+- Nowa strona ustawień Mapowanie klawiszy: przytrzymaj klawisz cyfrowy, aby wykonać akcję, naciśnij, aby wybrać numer (istniejące ustawienia zostały przeniesione)
+- Klawisze głośności są teraz przypisywalnymi akcjami i domyślnie zmieniają strony, jeśli korzystałeś z nawigacji nimi
+- Szybkie menu i wyszukiwanie są teraz przypisywalnymi akcjami; domyślnie przytrzymanie 9 i przytrzymanie 1
+- Lewo i prawo na D-padzie są przypisywalne; góra i dół pozostają nawigacją i na końcu listy nadal wywołują przeciwny długi gest
+- Nowy ekran połączeń: wpisz numer na ekranie głównym, aby wyszukać kontakt i przekazać go do dialera systemowego (inkOS nigdy nie dzwoni samodzielnie)
+- Wyszukiwanie w liście aplikacji rozpoznaje litery klawiatury numerycznej, gdy wpisujesz cyfry
+- Włączenie opcji Szukaj plików otwiera teraz wybór folderu zamiast surowego selektora systemowego
+- Krótkie i długie przesunięcia to teraz osobne gesty, po jednym na kierunek (istniejące ustawienia zostały przeniesione)
+- Nowe akcje Następna strona i Poprzednia strona, dzięki czemu przesunięcia (na przykład w lewo i w prawo) zmieniają strony ekranu głównego
+- Nowy przełącznik Dolna strefa martwa (Ustawienia > Gesty), aby systemowy gest ekranu głównego nie przewracał stron
+- Nowa opcja zegara Pokaż sekundy dla stylów Domyślny, Ramka i Poziomy (domyślnie wyłączona, z myślą o OLED i LCD)
+- Naprawiono: awarię przy przełączaniu profilu służbowego, gdy inkOS nie jest domyślnym launcherem
+- Naprawiono: opcję Ukryj pasek nawigacji nadpisywał pasek stanu na starszych wersjach Androida
+- Teksty wpisane na stałe przeniesiono do zasobów, aby aplikację dało się tłumaczyć
+- Naprawiono: awarię przy przeglądaniu widżetów na Androidzie 11 i starszym
+- Naprawiono: awarię przy przyznawaniu uprawnień (Bluetooth, aparat, zmiana ustawień) z panelu powiadomień
+- Naprawiono: awarię widżetów ekranu głównego, głównie na składanych urządzeniach lub przy powrocie do aplikacji
+- Naprawiono: zegar spóźniał się względem czasu systemowego (teraz odświeża się dokładnie o pełnej minucie)
+- Naprawiono: opcja "Szukaj w ustawieniach" była ignorowana, więc ustawienia nie pojawiają się już w wyszukiwaniu aplikacji, gdy jest wyłączona
+- Naprawiono: przypadkową awarię przy wychodzeniu z inkOS na urządzeniach z wieloma aplikacjami (limit rozmiaru zapisanego stanu)
+- Naprawiono: awarię po naciśnięciu Przeglądaj na ekranie tapety, gdy nie ma zainstalowanej galerii (przechodzi do wyboru pliku)
+- (Eksperymentalne) Suwak jasności HiBreak steruje teraz podświetleniem ekranu e-ink (wymaga usługi łatającej HiBreak)
+- Naprawiono: suwak jasności SimpleTray blokował się na zerze na urządzeniach z D-padem
+- Naprawiono: zaznaczenie Podkreślenie było ucinane w ostatnim wierszu na stronach ustawień i w panelach
+- Ujednolicono odstępy zaznaczenia w panelach
+- Widżety Androida otrzymują teraz swój rozmiar, dzięki czemu widżety responsywne układają się poprawnie i reagują na zmianę rozmiaru

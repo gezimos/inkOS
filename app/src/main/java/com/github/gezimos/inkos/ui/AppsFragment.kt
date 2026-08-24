@@ -1104,14 +1104,17 @@ class AppsFragment : Fragment() {
                                                     vibratePage()
                                                 } else if (state.currentPage == 0 && !profileSwitchedThisGesture) {
                                                     profileSwitchedThisGesture = true
-                                                    if (state.privateSpaceFilter) {
-                                                        state.privateSpaceFilter = false
-                                                    } else if (appsDrawer.hasPrivateSpace) {
-                                                        state.privateSpaceFilter = true
+                                                    val toggledProfile = when {
+                                                        state.privateSpaceFilter -> { state.privateSpaceFilter = false; true }
+                                                        appsDrawer.hasPrivateSpace -> { state.privateSpaceFilter = true; true }
+                                                        else -> false
                                                     }
+                                                    val clearedFilter = state.azFilterLetter != null
                                                     state.azFilterLetter = null
                                                     setCurrentPageSafe(0)
-                                                    try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                                                    if (toggledProfile || clearedFilter) {
+                                                        try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                                                    }
                                                 }
                                             }
                                         } catch (_: Exception) {}

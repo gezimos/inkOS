@@ -1,0 +1,39 @@
+v0.7
+- Las notificaciones se recuperan solas cuando el sistema desconecta el servicio (por ejemplo en HiBreak)
+- Las notificaciones de llamadas y llamadas perdidas ya aparecen en el Mudita Kompakt
+- Nueva opción para ocultar el control de brillo de SimpleTray (ajustes de notificaciones y modo de edición de SimpleTray)
+- Los widgets inferiores (Accesos directos, Multimedia, Eventos) ya se manejan con izquierda/derecha del D-pad
+- Izquierda y derecha ya no activan gestos mientras un widget está enfocado
+- El resaltado de selección multimedia adopta la forma de icono elegida (píldora, redondeada o cuadrada)
+- El icono del calendario de Eventos se mantiene visible al enfocarlo
+- Nuevo ajuste Estilo de resaltado (Ajustes > Aspecto y modo de edición): Relleno o Subrayado
+- Corregido: la selección del D-pad en Recientes se quedaba atascada en el primer elemento
+- Cajón de aplicaciones y lista de inicio: el primer toque hacia abajo selecciona el primer elemento, no el segundo
+- Cajón de aplicaciones: el botón central abre la aplicación resaltada y no la primera de la pantalla
+- La búsqueda del cajón se cierra con un solo atrás (borra el texto, oculta el teclado y quita el foco); un segundo atrás cierra el cajón
+- Nueva página de ajustes Asignación de teclas: mantén una tecla numérica para ejecutar una acción, púlsala para marcar (las configuraciones existentes se han migrado)
+- Las teclas de volumen ya son acciones asignables, y pasan página por defecto si tenías activada su navegación
+- El menú rápido y la búsqueda ya son acciones asignables; por defecto mantener 9 y mantener 1
+- Izquierda y derecha del D-pad son asignables; arriba y abajo siguen siendo navegación y al final de la lista activan el gesto largo contrario
+- Nueva pantalla de llamada: escribe un número en el inicio para buscar contactos y pasarlo al marcador del sistema (inkOS nunca hace la llamada)
+- La búsqueda del cajón ya reconoce las letras del teclado numérico al escribir dígitos
+- Activar Buscar archivos ahora abre el selector de carpetas en lugar del selector básico del sistema
+- Los gestos cortos y largos ya son independientes, con una acción por dirección (las configuraciones existentes se han migrado)
+- Nuevas acciones Página siguiente y Página anterior, para que los gestos (por ejemplo izquierda/derecha) cambien de página
+- Nueva opción Zona muerta inferior (Ajustes > Gestos) para que el gesto de inicio del sistema no cambie de página
+- Nueva opción de reloj Mostrar segundos para los estilos Predeterminado, Caja y Horizontal (desactivada por defecto, pensada para OLED y LCD)
+- Corregido: fallo al cambiar el perfil de trabajo cuando inkOS no es el lanzador predeterminado
+- Corregido: Ocultar barra de navegación quedaba anulado por la barra de estado en versiones antiguas de Android
+- Los textos fijos se han movido a recursos de cadena para poder traducir la aplicación
+- Corregido: fallo al explorar widgets en Android 11 y anteriores
+- Corregido: fallo al conceder permisos (Bluetooth, cámara, modificar ajustes) desde la bandeja de notificaciones
+- Corregido: fallo de los widgets de la pantalla de inicio, sobre todo en plegables o al volver a la aplicación
+- Corregido: el reloj se retrasaba respecto a la hora del sistema (ahora se actualiza justo al cambiar de minuto)
+- Corregido: la opción "Buscar en ajustes" se ignoraba, así que los ajustes ya no aparecen en la búsqueda del cajón cuando está desactivada
+- Corregido: fallo aleatorio al salir de inkOS en dispositivos con muchas aplicaciones (límite de tamaño del estado guardado)
+- Corregido: fallo al pulsar Explorar en la pantalla de fondo cuando no hay ninguna galería instalada (usa el selector de archivos)
+- (Experimental) El control de brillo de HiBreak ya regula la luz frontal de la tinta electrónica (requiere el servicio de parcheo de HiBreak)
+- Corregido: el control de brillo de SimpleTray se quedaba a cero en dispositivos con D-pad
+- Corregido: el resaltado Subrayado se cortaba en la última fila de las páginas de ajustes y de los paneles inferiores
+- Se ha igualado el espaciado del resaltado en los paneles inferiores
+- Los widgets de Android ya reciben su tamaño, así que los widgets adaptables se muestran bien y responden a los cambios de tamaño
