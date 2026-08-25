@@ -43,10 +43,22 @@ import kotlin.math.sqrt
 private var labelContext: Context? = null
 private var labelContextLocales: LocaleList? = null
 
+// The device locale, ignoring the per-app override. Resources.getSystem() is not it: the framework
+// applies the app's configuration to the system resources too, so it reports the app locale.
+private fun deviceLocales(context: Context): LocaleList? = try {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        context.getSystemService(android.app.LocaleManager::class.java)?.systemLocales
+    } else {
+        Resources.getSystem().configuration.locales
+    }
+} catch (_: Exception) {
+    null
+}
+
 // App names come from each app's own resources, resolved with the calling context's locale. This
 // pins them to the phone's language so the inkOS language setting cannot rename them.
 fun systemLocaleContext(context: Context): Context {
-    val locales = try { Resources.getSystem().configuration.locales } catch (_: Exception) { return context }
+    val locales = deviceLocales(context)?.takeIf { !it.isEmpty } ?: return context
     labelContext?.let { if (labelContextLocales == locales) return it }
     val ctx = try {
         val config = Configuration(context.resources.configuration)

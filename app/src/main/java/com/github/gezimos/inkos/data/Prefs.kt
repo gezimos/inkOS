@@ -1360,7 +1360,8 @@ class Prefs(val context: Context) {
 
     private fun resolveDefaultApp(intent: android.content.Intent): AppListItem? {
         return try {
-            val pm = context.packageManager
+            // Pinned to the device locale: this shares a process-wide label cache with the app list
+            val pm = com.github.gezimos.inkos.helper.systemLocaleContext(context).packageManager
             val info = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
                 ?: return null
             val pkg = info.activityInfo?.packageName ?: return null
