@@ -473,7 +473,8 @@ class AppsFragment : Fragment() {
                         } else if (state.azFilterLetter != null) {
                             val filterChar = state.azFilterLetter!!
                             sortedApps.filter { app ->
-                                app.normalizedFirstChar == filterChar
+                                if (filterChar == '#') app.normalizedFirstChar == null
+                                else app.normalizedFirstChar == filterChar
                             }
                         } else if (!isSearchActive) {
                             sortedApps

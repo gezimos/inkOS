@@ -296,6 +296,10 @@ class AppsRepository(application: Application) {
     fun refreshAppList(includeHiddenApps: Boolean = false, flag: AppDrawerFlag? = null) {
         coroutineScope.launch {
             try {
+                com.github.gezimos.inkos.data.AppInitials.configure(
+                    com.github.gezimos.inkos.helper.systemLocaleContext(appContext)
+                        .resources.configuration.locales.get(0) ?: java.util.Locale.ENGLISH
+                )
                 // Get regular installed apps (including shortcuts)
                 val apps = getAppsList(
                     appContext,
@@ -563,11 +567,13 @@ class AppsRepository(application: Application) {
     private fun computeAzLetters(apps: List<AppListItem>): List<Char> {
         return try {
             val present = BooleanArray(26)
+            var hasOther = false
             for (app in apps) {
-                val ch = app.normalizedFirstChar ?: continue
-                present[ch - 'A'] = true
+                val ch = app.normalizedFirstChar
+                if (ch == null) hasOther = true else present[ch - 'A'] = true
             }
             val letters = mutableListOf<Char>()
+            if (hasOther) letters.add('#')
             for (i in 0 until 26) if (present[i]) letters.add(('A' + i))
             listOf('★') + letters
         } catch (_: Exception) {
