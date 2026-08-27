@@ -4054,7 +4054,7 @@ private fun HomeAppButton(
                                 }
                                 Text(
                                     text = labelAnnotated,
-                                    modifier = Modifier.wrapContentWidth(),
+                                    modifier = Modifier.wrapContentWidth().wrapContentHeight(unbounded = true),
                                     style = TextStyle(
                                         color = labelColor,
                                         fontSize = (scaledAppTextSize * 0.85f).sp,
