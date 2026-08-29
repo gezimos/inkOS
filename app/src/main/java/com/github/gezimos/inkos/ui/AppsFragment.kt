@@ -40,6 +40,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -161,6 +163,7 @@ class AppsFragment : Fragment() {
                 
                 // Consolidated ViewModel state
                 val appsDrawer by viewModel.appsDrawerUiState.collectAsState()
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 
                 LaunchedEffect(Unit) {
                     if (appsDrawer.appList.isEmpty()) {
@@ -1039,7 +1042,9 @@ class AppsFragment : Fragment() {
                                                 app != null && targetList.any {
                                                     it.activityPackage == app.activityPackage && it.activityClass == app.activityClass
                                                 }
-                                            } } else null
+                                            } } else null,
+                                            isRtl = isRtl,
+                                            azFilterAtStart = appsDrawer.appDrawerAlignment == 2
                                         )
                                         if (handled) return@onPreviewKeyEvent true
                                     } catch (_: Exception) {}

@@ -104,6 +104,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -385,6 +387,7 @@ fun HubScreen(
     onNavigateBack: () -> Unit
 ) {
     val ctx = LocalContext.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     var hasNotifPermission by remember {
         mutableStateOf(androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName))
@@ -601,7 +604,8 @@ fun HubScreen(
                                 else hn.notif.notificationKey
                         }
                     },
-                    bottomNavEnabled = false
+                    bottomNavEnabled = false,
+                    isRtl = isRtl
                 )
             }
             .gestureHelper(onSwipeUp = {
@@ -1435,6 +1439,7 @@ fun SimpleTrayScreen(
     onBackgroundEditModeClick: () -> Unit = {}
 ) {
     val ctx = LocalContext.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val wifiPanelAction = "android.settings.panel.action.WIFI"
     val internetPanelAction = "android.settings.panel.action.INTERNET_CONNECTIVITY"
 
@@ -2038,7 +2043,8 @@ fun SimpleTrayScreen(
                         }
                     },
                     bottomNavEnabled = prefsLocal.enableBottomNav,
-                    brightnessSliderEnabled = prefsLocal.showBrightnessSlider
+                    brightnessSliderEnabled = prefsLocal.showBrightnessSlider,
+                    isRtl = isRtl
                 )
             }
             .gestureHelper(onSwipeUp = {

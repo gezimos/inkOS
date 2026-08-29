@@ -78,6 +78,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalCursorBlinkEnabled
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -805,6 +807,7 @@ fun AppItem(
         }
     }
     
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val resetLabel = stringResource(R.string.reset)
     val closeLabel = stringResource(R.string.close)
     val saveLabel = stringResource(R.string.btn_save)
@@ -896,7 +899,7 @@ fun AppItem(
                             .focusRequester(renameFocusRequester)
                             .onPreviewKeyEvent { keyEvent ->
                                 if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                when (keyEvent.key) {
+                                when (keyEvent.key.horizontal(isRtl)) {
                                     Key.DirectionRight, Key.Tab -> {
                                         // Move focus to save button
                                         saveButtonFocused = true
@@ -949,7 +952,7 @@ fun AppItem(
                             .focusable()
                             .onPreviewKeyEvent { keyEvent ->
                                 if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                when (keyEvent.key) {
+                                when (keyEvent.key.horizontal(isRtl)) {
                                     Key.DirectionLeft -> {
                                         // Move focus back to text field
                                         saveButtonFocused = false

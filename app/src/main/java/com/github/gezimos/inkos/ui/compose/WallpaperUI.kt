@@ -47,6 +47,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,6 +88,7 @@ fun WallpaperUI(
     var currentImageUri by remember { mutableStateOf<Uri?>(null) }
     val scope = rememberCoroutineScope()
 
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val presets = WallpaperUtility.PRESET_WALLPAPERS
     var selectedIndex by remember { mutableIntStateOf(0) }
     val safeIndex = selectedIndex.coerceIn(0, presets.lastIndex)
@@ -191,7 +194,7 @@ fun WallpaperUI(
                 .background(bgColor)
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
+                    when (event.key.horizontal(isRtl)) {
                         Key.DirectionLeft -> { if (selectedIndex > 0) selectedIndex--; true }
                         Key.DirectionRight -> { if (selectedIndex < presets.lastIndex) selectedIndex++; true }
                         Key.DirectionCenter, Key.Enter -> { triggerSet(selectedPreset); true }

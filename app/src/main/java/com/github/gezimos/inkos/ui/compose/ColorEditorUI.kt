@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +57,7 @@ fun ColorEditorUI(
     prefs: Prefs,
 ) {
     val context = LocalContext.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dialogManager = remember { ComposeDialogManager(context, context as? android.app.Activity ?: throw Exception("Invalid Activity")) }
     val titleFontSize = if (fontSize != androidx.compose.ui.unit.TextUnit.Unspecified) (fontSize.value * 1.5).sp else fontSize
 
@@ -128,7 +131,8 @@ fun ColorEditorUI(
                         onBackClick = onBackClick,
                         onSave = { applyColors() },
                         onTabSelect = {},
-                        onColorRowClick = { idx -> ceColorRowClickAction.value?.invoke(idx) }
+                        onColorRowClick = { idx -> ceColorRowClickAction.value?.invoke(idx) },
+                        isRtl = isRtl
                     )
                 }
         ) {

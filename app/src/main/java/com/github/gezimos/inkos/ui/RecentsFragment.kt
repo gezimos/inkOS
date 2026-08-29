@@ -42,6 +42,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -69,6 +71,7 @@ import com.github.gezimos.inkos.style.scaled
 import com.github.gezimos.inkos.helper.EditModeHelper
 import com.github.gezimos.inkos.ui.compose.EditModeOverlay
 import com.github.gezimos.inkos.ui.compose.NavHelper
+import com.github.gezimos.inkos.ui.compose.horizontal
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import com.github.gezimos.inkos.ui.compose.RecentAppItem
 import com.github.gezimos.inkos.ui.compose.RecentsLayout
@@ -160,6 +163,7 @@ class RecentsFragment : Fragment() {
             setContent {
                 val context = LocalContext.current
                 val density = LocalDensity.current
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 
                 var hasPermission by remember { mutableStateOf(hasUsageStatsPermission(context)) }
                 var hasShownDialog by remember { mutableStateOf(false) }
@@ -402,7 +406,7 @@ class RecentsFragment : Fragment() {
                                     // Header DPAD navigation
                                     if (keyEvent.type == KeyEventType.KeyDown) {
                                         if (headerFocused) {
-                                            when (keyEvent.key) {
+                                            when (keyEvent.key.horizontal(isRtl)) {
                                                 Key.DirectionDown -> {
                                                     headerFocused = false
                                                     state.isDpadMode = true
@@ -502,7 +506,8 @@ class RecentsFragment : Fragment() {
                                             azFilterSize = 0,
                                             onAzFilterActivate = {},
                                             showSearch = false,
-                                            onSearchFocus = {}
+                                            onSearchFocus = {},
+                                            isRtl = isRtl
                                         )
                                         if (handled) return@onPreviewKeyEvent true
                                     } catch (_: Exception) {}

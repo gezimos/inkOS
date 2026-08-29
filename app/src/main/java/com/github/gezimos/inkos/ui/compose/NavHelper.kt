@@ -6,6 +6,16 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+
+// Physical Left/Right to layout-relative start/end. Only for keys that move focus across a
+// container Compose already mirrors; raw-Canvas sliders and bound key slots must use the real key.
+fun Key.horizontal(isRtl: Boolean): Key =
+    if (!isRtl) this else when (this) {
+        Key.DirectionLeft -> Key.DirectionRight
+        Key.DirectionRight -> Key.DirectionLeft
+        else -> this
+    }
+
 class KeyPressTracker {
     private var keyDownTime: Long = 0L
     private var trackedKey: Key? = null
@@ -114,7 +124,8 @@ object NavHelper {
         onQuoteClick: (() -> Unit)? = null,
         // Up or down pressed past the ends of the list; the caller picks the action
         onPastTop: (() -> Unit)? = null,
-        onPastBottom: (() -> Unit)? = null
+        onPastBottom: (() -> Unit)? = null,
+        isRtl: Boolean = false
     ): Boolean {
         val wasDpadMode = dpadMode.value
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
@@ -168,7 +179,7 @@ object NavHelper {
         
         if (keyEvent.type != KeyEventType.KeyDown) return false
 
-        return when (keyEvent.key) {
+        return when (keyEvent.key.horizontal(isRtl)) {
             Key.DirectionDown -> {
                 dpadMode.value = true
                 if (focusZone != null) {
@@ -447,7 +458,10 @@ object NavHelper {
         onDpadDrop: (() -> Unit)? = null,
         onDpadMoveUp: (() -> Unit)? = null,
         onDpadMoveDown: (() -> Unit)? = null,
-        isItemChecked: ((Int) -> Boolean)? = null
+        isItemChecked: ((Int) -> Boolean)? = null,
+        isRtl: Boolean = false,
+        // The rail sits on the start edge when the drawer is end-aligned
+        azFilterAtStart: Boolean = false
     ): Boolean {
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
             if (dpadGrabbedIndex != null) {
@@ -528,7 +542,7 @@ object NavHelper {
 
         if (keyEvent.type != KeyEventType.KeyDown) return false
 
-        return when (keyEvent.key) {
+        return when (keyEvent.key.horizontal(isRtl)) {
             Key.DirectionUp -> {
                 isDpadModeSetter(true)
 
@@ -603,8 +617,10 @@ object NavHelper {
                     // Move focus back from drag handle to app label
                     onDragHandleFocusChange?.invoke(false)
                 } else if (azFilterFocused) {
-                    // Move from A-Z filter back to app list
-                    onAzFilterFocusChange?.invoke(false)
+                    // Leaving the rail only when it sits on the end edge
+                    if (!azFilterAtStart) onAzFilterFocusChange?.invoke(false)
+                } else if (azFilterAtStart && showAzFilter) {
+                    onAzFilterFocusChange?.invoke(true)
                 }
                 true
             }
@@ -620,12 +636,15 @@ object NavHelper {
                     // Move from Done to title
                     onDoneFocusChange?.invoke(false)
                     onTitleFocusChange?.invoke(true)
+                } else if (azFilterFocused) {
+                    // Leaving the rail only when it sits on the start edge
+                    if (azFilterAtStart) onAzFilterFocusChange?.invoke(false)
                 } else if (isEditFavoritesMode && allowDragReorder && !dragHandleFocused && !doneFocused) {
                     val idx = selectedIndexGetter()
                     if (isItemChecked?.invoke(idx) == true) {
                         onDragHandleFocusChange?.invoke(true)
                     }
-                } else if (!azFilterFocused && showAzFilter) {
+                } else if (!azFilterAtStart && showAzFilter) {
                     onAzFilterFocusChange?.invoke(true)
                 }
                 true
@@ -687,7 +706,8 @@ object NavHelper {
         selectedBottomNavIndex: MutableState<Int>,
         onBottomNavActivate: (index: Int) -> Unit,
         bottomNavEnabled: Boolean = true,
-        brightnessSliderEnabled: Boolean = true
+        brightnessSliderEnabled: Boolean = true,
+        isRtl: Boolean = false
     ): Boolean {
         // Handle activation keys (Enter, DPAD Center)
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
@@ -743,7 +763,10 @@ object NavHelper {
         // For other keys, only handle on KeyDown
         if (keyEvent.type != KeyEventType.KeyDown) return false
 
-        return when (keyEvent.key) {
+        // The brightness track is a raw Canvas, so it never mirrors
+        val brightnessStep = if (keyEvent.key == Key.DirectionRight) 0.05f else -0.05f
+
+        return when (keyEvent.key.horizontal(isRtl)) {
             Key.DirectionDown -> {
                 isDpadModeSetter(true)
                 when (focusZone.value) {
@@ -853,8 +876,7 @@ object NavHelper {
                         }
                     }
                     SimpleTrayFocusZone.BRIGHTNESS_SLIDER -> {
-                        // Decrease brightness
-                        onBrightnessAdjust(-0.05f)
+                        onBrightnessAdjust(brightnessStep)
                     }
                     SimpleTrayFocusZone.CLEAR_ALL, SimpleTrayFocusZone.NOTIFICATIONS, SimpleTrayFocusZone.BOTTOM_NAV -> {
                         // No action for left in these zones
@@ -871,8 +893,7 @@ object NavHelper {
                         }
                     }
                     SimpleTrayFocusZone.BRIGHTNESS_SLIDER -> {
-                        // Increase brightness
-                        onBrightnessAdjust(0.05f)
+                        onBrightnessAdjust(brightnessStep)
                     }
                     SimpleTrayFocusZone.CLEAR_ALL, SimpleTrayFocusZone.NOTIFICATIONS, SimpleTrayFocusZone.BOTTOM_NAV -> {
                         // No action for right in these zones
@@ -921,7 +942,8 @@ object NavHelper {
         onNotificationClick: (index: Int) -> Unit,
         onNotificationLongClick: (index: Int) -> Unit,
         // Bottom Nav (kept for API compat, ignored)
-        bottomNavEnabled: Boolean = false
+        bottomNavEnabled: Boolean = false,
+        isRtl: Boolean = false
     ): Boolean {
         // Handle activation keys (Enter, DPAD Center)
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
@@ -973,7 +995,7 @@ object NavHelper {
         // For other keys, only handle on KeyDown
         if (keyEvent.type != KeyEventType.KeyDown) return false
 
-        return when (keyEvent.key) {
+        return when (keyEvent.key.horizontal(isRtl)) {
             Key.DirectionDown -> {
                 isDpadModeSetter(true)
                 when (focusZone.value) {
@@ -1081,7 +1103,8 @@ object NavHelper {
         onBackClick: () -> Unit,
         onSave: () -> Unit,
         onTabSelect: (Int) -> Unit,
-        onColorRowClick: (Int) -> Unit
+        onColorRowClick: (Int) -> Unit,
+        isRtl: Boolean = false
     ): Boolean {
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
             if (keyEvent.type == KeyEventType.KeyDown) {
@@ -1107,7 +1130,7 @@ object NavHelper {
 
         if (keyEvent.type != KeyEventType.KeyDown) return false
 
-        return when (keyEvent.key) {
+        return when (keyEvent.key.horizontal(isRtl)) {
             Key.DirectionLeft -> {
                 isDpadModeSetter(true)
                 when (focusZone.value) {
@@ -1191,7 +1214,8 @@ object NavHelper {
         onSelect: () -> Unit,
         skipRowIndex: MutableState<Int>? = null,
         skipRowCount: Int = 0,
-        onSkipToggle: (Int) -> Unit = {}
+        onSkipToggle: (Int) -> Unit = {},
+        isRtl: Boolean = false
     ): Boolean {
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
             if (keyEvent.type == KeyEventType.KeyDown) {
@@ -1221,7 +1245,7 @@ object NavHelper {
 
         if (keyEvent.type != KeyEventType.KeyDown) return false
 
-        return when (keyEvent.key) {
+        return when (keyEvent.key.horizontal(isRtl)) {
             Key.DirectionLeft -> {
                 isDpadModeSetter(true)
                 when (focusZone.value) {

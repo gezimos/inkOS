@@ -45,6 +45,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.core.os.bundleOf
@@ -377,6 +379,7 @@ class HomeFragmentCompose : Fragment() {
         }
         
                     val gestureDensity = LocalDensity.current
+                    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                     val bottomDeadzonePx = if (prefs.bottomSwipeDeadzone) {
                         with(gestureDensity) { 48.dp.roundToPx() }
                     } else 0
@@ -449,7 +452,8 @@ class HomeFragmentCompose : Fragment() {
                                         {
                                             try { GestureHelper.handleSwipeUp(requireContext(), this@HomeFragmentCompose, viewModel, prefs) } catch (_: Exception) {}
                                         }
-                                    } else null
+                                    } else null,
+                                    isRtl = isRtl
                                 )
 
                                 return@onPreviewKeyEvent handled

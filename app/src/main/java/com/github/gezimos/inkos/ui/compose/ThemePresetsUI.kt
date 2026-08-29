@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -666,6 +668,7 @@ fun ThemePresetsPage(
     val applyWallpaper = remember { mutableStateOf(true) }
     // Config bottom sheet
     val context = LocalContext.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val sheetHost = remember { (context as? Activity)?.let { ComposeBottomSheetHost(it) } }
     val showConfigSheet = {
         sheetHost?.show {
@@ -727,7 +730,8 @@ fun ThemePresetsPage(
                             }
                         },
                         onModeToggle = { showConfigSheet() },
-                        onSelect = { selectAction.value?.invoke() }
+                        onSelect = { selectAction.value?.invoke() },
+                        isRtl = isRtl
                     )
                 }
         ) {
