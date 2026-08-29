@@ -192,6 +192,7 @@ class RecentsFragment : Fragment() {
                 
                 // Use consolidated State from ViewModel
                 val appsDrawer by viewModel.appsDrawerUiState.collectAsState()
+                val titleAtStart = appsDrawer.appDrawerAlignment != 2
                 
                 val isEditMode by EditModeHelper.isEditModeFlow.collectAsState()
 
@@ -414,15 +415,11 @@ class RecentsFragment : Fragment() {
                                                     return@onPreviewKeyEvent true
                                                 }
                                                 Key.DirectionLeft -> {
-                                                    if (headerSelectedIndex > 0) {
-                                                        headerSelectedIndex--
-                                                    }
+                                                    headerSelectedIndex = if (titleAtStart) 0 else 1
                                                     return@onPreviewKeyEvent true
                                                 }
                                                 Key.DirectionRight -> {
-                                                    if (headerSelectedIndex < 1) {
-                                                        headerSelectedIndex++
-                                                    }
+                                                    headerSelectedIndex = if (titleAtStart) 1 else 0
                                                     return@onPreviewKeyEvent true
                                                 }
                                                 Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> {

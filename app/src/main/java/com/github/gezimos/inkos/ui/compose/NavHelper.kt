@@ -7,8 +7,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 
-// Physical Left/Right to layout-relative start/end. Only for keys that move focus across a
-// container Compose already mirrors; raw-Canvas sliders and bound key slots must use the real key.
 fun Key.horizontal(isRtl: Boolean): Key =
     if (!isRtl) this else when (this) {
         Key.DirectionLeft -> Key.DirectionRight
@@ -460,7 +458,6 @@ object NavHelper {
         onDpadMoveDown: (() -> Unit)? = null,
         isItemChecked: ((Int) -> Boolean)? = null,
         isRtl: Boolean = false,
-        // The rail sits on the start edge when the drawer is end-aligned
         azFilterAtStart: Boolean = false
     ): Boolean {
         if (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) {
@@ -617,7 +614,6 @@ object NavHelper {
                     // Move focus back from drag handle to app label
                     onDragHandleFocusChange?.invoke(false)
                 } else if (azFilterFocused) {
-                    // Leaving the rail only when it sits on the end edge
                     if (!azFilterAtStart) onAzFilterFocusChange?.invoke(false)
                 } else if (azFilterAtStart && showAzFilter) {
                     onAzFilterFocusChange?.invoke(true)
@@ -637,7 +633,6 @@ object NavHelper {
                     onDoneFocusChange?.invoke(false)
                     onTitleFocusChange?.invoke(true)
                 } else if (azFilterFocused) {
-                    // Leaving the rail only when it sits on the start edge
                     if (azFilterAtStart) onAzFilterFocusChange?.invoke(false)
                 } else if (isEditFavoritesMode && allowDragReorder && !dragHandleFocused && !doneFocused) {
                     val idx = selectedIndexGetter()
@@ -763,7 +758,6 @@ object NavHelper {
         // For other keys, only handle on KeyDown
         if (keyEvent.type != KeyEventType.KeyDown) return false
 
-        // The brightness track is a raw Canvas, so it never mirrors
         val brightnessStep = if (keyEvent.key == Key.DirectionRight) 0.05f else -0.05f
 
         return when (keyEvent.key.horizontal(isRtl)) {

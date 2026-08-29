@@ -126,14 +126,9 @@ fun RecentsLayout(
                         val density = LocalDensity.current
                         val highlightPaddingPx = with(density) { 4.dp.toPx() }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = uiState.appDrawerGap.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Single toggleable title on the left
+                        val titleAtStart = uiState.appDrawerAlignment != 2
+
+                        val headerTitle: @Composable () -> Unit = {
                             Text(
                                 text = (if (showStats) stringResource(R.string.option_most_used) else stringResource(R.string.shortcut_recents_short)).uppercase(),
                                 color = HighlightHelper.contentColor(uiState.highlightStyle, headerFocused && headerSelectedIndex == 0, textColor, bgColor),
@@ -170,8 +165,9 @@ fun RecentsLayout(
                                         interactionSource = remember { MutableInteractionSource() }
                                     )
                             )
+                        }
 
-                            // Settings cog on the right
+                        val headerCog: @Composable () -> Unit = {
                             Box(
                                 modifier = Modifier
                                     .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() + 8.dp })
@@ -198,6 +194,22 @@ fun RecentsLayout(
                                     modifier = Modifier
                                         .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
                                 )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = uiState.appDrawerGap.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (titleAtStart) {
+                                headerTitle()
+                                headerCog()
+                            } else {
+                                headerCog()
+                                headerTitle()
                             }
                         }
                     }
