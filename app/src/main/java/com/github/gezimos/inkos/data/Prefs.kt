@@ -19,6 +19,7 @@ private const val PREFS_FILENAME = "com.github.gezimos.inkos"
 
 private const val APP_VERSION = "APP_VERSION"
 private const val FIRST_OPEN = "FIRST_OPEN"
+private const val DEFAULT_FAVORITES_SET = "DEFAULT_FAVORITES_SET"
 private const val LOCK_MODE = "LOCK_MODE"
 private const val HOME_APPS_NUM = "HOME_APPS_NUM"
 private const val HOME_PAGES_NUM = "HOME_PAGES_NUM"
@@ -1378,6 +1379,68 @@ class Prefs(val context: Context) {
         } catch (_: Exception) {
             null
         }
+    }
+
+    fun suppressInitialFavorites() {
+        prefs.edit { putBoolean(DEFAULT_FAVORITES_SET, true) }
+    }
+
+    fun populateInitialFavorites() {
+        if (prefs.getBoolean(DEFAULT_FAVORITES_SET, false)) return
+        prefs.edit { putBoolean(DEFAULT_FAVORITES_SET, true) }
+        if ((0 until homeAppsNum).any { getHomeAppModel(it).activityPackage.isNotBlank() }) return
+
+        val pm = com.github.gezimos.inkos.helper.systemLocaleContext(context).packageManager
+
+        fun category(category: String): android.content.Intent =
+            android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(category)
+
+        fun resolveAny(intent: android.content.Intent): AppListItem? {
+            resolveDefaultApp(intent)?.let { return it }
+            return try {
+                val info = pm.queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_ALL)
+                    .firstOrNull() ?: return null
+                val pkg = info.activityInfo?.packageName ?: return null
+                if (pkg.isBlank() || pkg == "android") return null
+                AppListItem(
+                    activityLabel = info.loadLabel(pm).toString(),
+                    activityPackage = pkg,
+                    activityClass = info.activityInfo?.name.orEmpty(),
+                    user = android.os.Process.myUserHandle(),
+                    customLabel = "",
+                    shortcutId = null
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        fun launchable(pkg: String): AppListItem? = try {
+            pm.getLaunchIntentForPackage(pkg)?.let { resolveAny(it) }
+        } catch (_: Exception) {
+            null
+        }
+
+        val candidates = listOfNotNull(
+            resolveAny(DIALER_INTENT),
+            resolveAny(category(android.content.Intent.CATEGORY_APP_MESSAGING)),
+            resolveAny(CAMERA_INTENT),
+            launchable("org.thoughtcrime.securesms"),
+            launchable("com.whatsapp"),
+            launchable("org.telegram.messenger"),
+            resolveAny(category(android.content.Intent.CATEGORY_APP_BROWSER)),
+            resolveAny(category(android.content.Intent.CATEGORY_APP_MAPS)),
+            resolveAny(category(android.content.Intent.CATEGORY_APP_MUSIC)),
+            resolveAny(CALENDAR_INTENT),
+            resolveAny(ALARM_INTENT),
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q)
+                resolveAny(category(android.content.Intent.CATEGORY_APP_FILES)) else null,
+            resolveAny(category(android.content.Intent.CATEGORY_APP_GALLERY))
+        )
+
+        candidates.distinctBy { it.activityPackage }
+            .take(homeAppsNum)
+            .forEachIndexed { i, app -> setHomeAppModel(i, app) }
     }
 
     fun migrateKeypadBindingsIfNeeded() {

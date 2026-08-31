@@ -607,6 +607,7 @@ class MainActivity : AppCompatActivity() {
             if (com.github.gezimos.inkos.helper.device.DeviceHelper.isEinkDevice()) {
                 prefs.appTheme = Constants.Theme.Light
             }
+            prefs.populateInitialFavorites()
             navController.navigate(R.id.onboardingFragment)
         }
 

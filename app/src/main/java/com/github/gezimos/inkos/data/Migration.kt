@@ -7,6 +7,9 @@ class Migration(val context: Context) {
     fun migratePreferencesOnVersionUpdate(prefs: Prefs) {
         val currentVersionCode = BuildConfig.VERSION_CODE
         val savedVersionCode = prefs.appVersion
+        if (savedVersionCode != -1) {
+            prefs.suppressInitialFavorites()
+        }
 
         val versionCleanupMap = mapOf<Int, List<String>>(
             101004 to listOf("HOME_BACKGROUND_IMAGE_URI", "HOME_BACKGROUND_IMAGE_OPACITY")
