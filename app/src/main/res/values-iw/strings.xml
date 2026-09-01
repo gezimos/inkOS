@@ -353,6 +353,7 @@
     <string name="notification_shade">מגירת ההתראות</string>
     <string name="quick_settings">הגדרות מהירות</string>
     <string name="power_dialog">תפריט הכיבוי</string>
+    <string name="screensaver">שומר מסך</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">מתקדם</string>

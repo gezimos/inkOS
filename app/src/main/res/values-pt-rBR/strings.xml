@@ -353,6 +353,7 @@
     <string name="notification_shade">Painel de notificações</string>
     <string name="quick_settings">Configurações rápidas</string>
     <string name="power_dialog">Menu de energia</string>
+    <string name="screensaver">Protetor de tela</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">Avançado</string>

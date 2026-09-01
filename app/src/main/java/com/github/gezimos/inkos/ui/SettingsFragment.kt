@@ -1962,7 +1962,7 @@ class SettingsFragment : Fragment() {
         }
         val pageActions = listOf(Action.NextPage, Action.PreviousPage)
         val doubleTapGestureActions = filteredActions.filter { action ->
-            action != Action.OpenApp && action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
+            action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
         }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
         val clickClockGestureActions = filteredActions.filter { action ->
             action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }

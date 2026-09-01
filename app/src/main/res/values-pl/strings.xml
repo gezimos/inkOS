@@ -353,6 +353,7 @@
     <string name="notification_shade">Panel powiadomień</string>
     <string name="quick_settings">Szybkie ustawienia</string>
     <string name="power_dialog">Menu zasilania</string>
+    <string name="screensaver">Wygaszacz ekranu</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">Zaawansowane</string>

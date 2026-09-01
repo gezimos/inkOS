@@ -353,6 +353,7 @@
     <string name="notification_shade">Pannello notifiche</string>
     <string name="quick_settings">Impostazioni rapide</string>
     <string name="power_dialog">Menu di spegnimento</string>
+    <string name="screensaver">Salvaschermo</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">Avanzate</string>

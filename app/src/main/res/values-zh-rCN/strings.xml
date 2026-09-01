@@ -353,6 +353,7 @@
     <string name="notification_shade">通知栏</string>
     <string name="quick_settings">快捷设置</string>
     <string name="power_dialog">电源菜单</string>
+    <string name="screensaver">屏幕保护</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">高级</string>

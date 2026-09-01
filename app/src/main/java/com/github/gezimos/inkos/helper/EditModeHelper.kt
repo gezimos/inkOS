@@ -1227,9 +1227,10 @@ object EditModeHelper {
                     }
                     3 -> {
                         // Gestures tab (Double tap action)
-                        val doubleTapActions = buildGestureActions(context, uiState.notificationsEnabled, includeOpenApp = false)
+                        val doubleTapActions = buildGestureActions(context, uiState.notificationsEnabled, includeOpenApp = true)
                         val appLabelDoubleTap = prefs.appDoubleTap.activityLabel
                         val doubleTapDisplay = when (uiState.doubleTapAction) {
+                            Constants.Action.OpenApp -> appLabelDoubleTap.ifEmpty { uiState.doubleTapAction.getString(context) }
                             Constants.Action.OpenAppDrawer -> context.getString(R.string.app_drawer)
                             else -> uiState.doubleTapAction.getString(context)
                         }

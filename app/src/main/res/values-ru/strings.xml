@@ -353,6 +353,7 @@
     <string name="notification_shade">Панель уведомлений</string>
     <string name="quick_settings">Быстрые настройки</string>
     <string name="power_dialog">Меню питания</string>
+    <string name="screensaver">Заставка</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">Дополнительно</string>

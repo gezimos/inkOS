@@ -133,6 +133,21 @@ object GestureHelper {
                     initActionService(context)?.openPowerDialog()
                 } catch (_: Exception) {}
             }
+            Action.StartScreensaver -> {
+                try {
+                    val probe = android.content.Intent(android.content.Intent.ACTION_MAIN)
+                        .addCategory(android.content.Intent.CATEGORY_DESK_DOCK)
+                    val info = context.packageManager.resolveActivity(probe, 0)?.activityInfo
+                    context.startActivity(
+                        android.content.Intent()
+                            .setClassName(
+                                info?.packageName ?: "com.android.systemui",
+                                info?.name ?: "com.android.systemui.Somnambulator"
+                            )
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                } catch (_: Exception) {}
+            }
             Action.RestartApp -> {
                 try {
                     AppReloader.restartApp(context)

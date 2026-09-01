@@ -353,6 +353,7 @@
     <string name="notification_shade">Volet de notifications</string>
     <string name="quick_settings">Réglages rapides</string>
     <string name="power_dialog">Menu d\'alimentation</string>
+    <string name="screensaver">Écran de veille</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">Avancé</string>

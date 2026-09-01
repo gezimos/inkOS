@@ -353,6 +353,7 @@
     <string name="notification_shade">알림 창</string>
     <string name="quick_settings">빠른 설정</string>
     <string name="power_dialog">전원 메뉴</string>
+    <string name="screensaver">화면 보호기</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">고급</string>

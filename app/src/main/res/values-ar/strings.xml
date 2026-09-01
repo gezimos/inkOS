@@ -353,6 +353,7 @@
     <string name="notification_shade">لوحة الإشعارات</string>
     <string name="quick_settings">الإعدادات السريعة</string>
     <string name="power_dialog">قائمة الطاقة</string>
+    <string name="screensaver">شاشة التوقف</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">متقدّم</string>

@@ -30,10 +30,15 @@
 - **T9 matching in search.** A digits-only query is also matched by keypad letters, so 5646 finds John. The number keys type into the search field once the drawer is open.
 - **Search Files now shows the folder picker.** Turning it on opens the Search Folders sheet so you can see and choose which folders are searched, and scrolls the new row into view. Previously it jumped straight into the bare system picker, and only when no folder was set, so the new row could appear off-screen unnoticed.
 
+### Setup
+- **Favorites are filled in on a fresh install.** Instead of an empty home screen, inkOS picks a starting set from what you have installed: phone, messages, camera, messengers, browser, maps, music, calendar, clock, files and gallery. They come pre-ticked in onboarding so they are easy to change. Never runs on upgrade.
+
 ### Gestures
 - **Short and long swipes are now separate gestures.** Each direction has two slots, so a short swipe and a long swipe can do different things. Previously swipe length only mattered vertically, and what a short swipe did depended on how many home pages you had. Existing setups are migrated: short swipe up/down turn pages, your old swipe actions move to the long swipes.
 - **Next Page / Previous Page gesture actions.** Two new actions in the gesture picker, so you can put home page turning on a swipe (e.g. swipe left and right) instead of only the vertical swipe. Available for the four swipe gestures.
 - **Bottom Swipe Deadzone.** New toggle under Settings > Gestures (off by default). On devices with gesture navigation, the system's swipe-up-from-bottom "home" gesture was also being read as a home page turn, which defeated Home Page Reset. When enabled, page-turn swipes that start within a small band at the bottom of the screen are ignored.
+- **Screensaver action.** New action in the Android tab of every gesture and key picker. It starts the screensaver you have set in Android's settings, and does nothing if that is turned off.
+- **Double tap can open an app**, the one gesture that was missing the option.
 
 ### Notifications
 - **Notifications recover after the listener is disconnected.** On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.
@@ -64,6 +69,13 @@
 
 ### Localization
 - **Translation ready.** Moved hardcoded text throughout the app into string resources, so inkOS can now be translated into other languages.
+- **13 languages added**, with a language picker in Settings: German, Spanish, French, Italian, Polish, Portuguese (Brazil), Russian, Ukrainian, Arabic, Hebrew, Simplified Chinese, Japanese and Korean.
+- **App names follow your phone, not inkOS.** Changing the inkOS language no longer translates other apps' names or leaves them stuck in the previous language.
+- **A-Z filter works in every script.** Non-Latin app names are romanized so they file under a Latin letter and sort in place, putting 카메라 under K and Настройки under N. A `#` entry collects the rest.
+- **Right-to-left D-pad navigation.** In Arabic and Hebrew, left and right now follow what you see instead of moving the opposite way.
+- **Fixed clipped Arabic text** in the app drawer, home screen and Recents.
+- **Recents header follows the app drawer alignment**, so the title sits on the same side as your app names.
+- **Language list no longer fills the screen.**
 
 ## v0.6 - June 2026
 

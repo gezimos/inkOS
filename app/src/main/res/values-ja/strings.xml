@@ -353,6 +353,7 @@
     <string name="notification_shade">通知シェード</string>
     <string name="quick_settings">クイック設定</string>
     <string name="power_dialog">電源メニュー</string>
+    <string name="screensaver">スクリーンセーバー</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">詳細設定</string>

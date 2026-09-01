@@ -299,6 +299,7 @@ object Constants {
     ShowRecents,
     OpenQuickSettings,
     OpenPowerDialog,
+    StartScreensaver,
     RestartApp,
     ExitLauncher,
     OpenHub,
@@ -322,7 +323,8 @@ object Constants {
             /** System actions for gesture picker Tab 3 */
             val SYSTEM_ACTIONS = listOf(
                 LockScreen, ShowRecents, OpenNotificationShade, OpenQuickSettings, OpenPowerDialog,
-                RestartApp, ExitLauncher, TogglePrivateSpace, ToggleWorkProfile, Disabled
+                StartScreensaver, RestartApp, ExitLauncher, TogglePrivateSpace, ToggleWorkProfile,
+                Disabled
             )
         }
 
@@ -345,6 +347,7 @@ object Constants {
                 OpenNotificationShade -> context.getString(R.string.notification_shade)
                 OpenQuickSettings -> context.getString(R.string.quick_settings)
                 OpenPowerDialog -> context.getString(R.string.power_dialog)
+                StartScreensaver -> context.getString(R.string.screensaver)
                 Brightness -> context.getString(R.string.brightness)
                 Search -> context.getString(R.string.search)
                 NextPage -> context.getString(R.string.next_page)
@@ -375,6 +378,7 @@ object Constants {
                 OpenNotificationShade -> stringResource(R.string.notification_shade)
                 OpenQuickSettings -> stringResource(R.string.quick_settings)
                 OpenPowerDialog -> stringResource(R.string.power_dialog)
+                StartScreensaver -> stringResource(R.string.screensaver)
                 Brightness -> stringResource(R.string.brightness)
                 Search -> stringResource(R.string.search)
                 NextPage -> stringResource(R.string.next_page)

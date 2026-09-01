@@ -1396,6 +1396,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             AppDrawerFlag.SetDoubleTap -> {
                 prefs.appDoubleTap = app
+                prefs.doubleTapAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(doubleTapAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetShortcutLeft -> {
                 prefs.appShortcutLeft = app

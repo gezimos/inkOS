@@ -356,6 +356,7 @@
     <string name="notification_shade">Benachrichtigungsleiste</string>
     <string name="quick_settings">Schnelleinstellungen</string>
     <string name="power_dialog">Ausschaltmenü</string>
+    <string name="screensaver">Bildschirmschoner</string>
 
     <!-- Advanced settings -->
     <string name="advanced_settings_title">Erweitert</string>
