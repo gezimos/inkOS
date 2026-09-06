@@ -1763,7 +1763,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val activityInfo = launcher.getActivityList(packageName, userHandle)
 
         if (activityInfo.isNotEmpty()) {
-            val component = ComponentName(packageName, activityInfo.first().name)
+            val stored = appListItem.activityClass
+            val activityName =
+                if (stored.isNotBlank() && activityInfo.any { it.name == stored }) stored
+                else activityInfo.first().name
+            val component = ComponentName(packageName, activityName)
             launchAppWithPermissionCheck(component, packageName, userHandle, launcher)
         } else {
             appContext.showShortToast(appContext.getString(R.string.app_not_found))
