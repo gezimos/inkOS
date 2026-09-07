@@ -4538,9 +4538,13 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             kotlin.math.ceil(preset.homeAppsNum.toDouble() / pagesNum).toInt().coerceAtLeast(1)
         }
         val previewLabels = listOf("Phone", "Messages", "Camera", "Gallery", "Contacts", "Spotify", "YouTube", "Podcasts", "Calendar", "Clock", "Maps", "Notes", "Music", "Weather", "Settings")
-        val resolved = pm.queryIntentActivities(launchIntent, PackageManager.GET_META_DATA)
-            .filter { it.activityInfo.packageName != context.packageName }
-            .take(appsPerPage)
+        val resolved = try {
+            pm.queryIntentActivities(launchIntent, PackageManager.GET_META_DATA)
+                .filter { it.activityInfo.packageName != context.packageName }
+                .take(appsPerPage)
+        } catch (_: Exception) {
+            emptyList()
+        }
         val fakeApps = resolved.mapIndexed { i, ri ->
             HomeAppUiState(
                 id = i,

@@ -70,18 +70,22 @@ class NotificationService : NotificationListenerService() {
             packageName in DirectBadgeHelper.DIRECT_PACKAGES
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        updateBadgeNotification(sbn)
+        try {
+            updateBadgeNotification(sbn)
 
-        if (shouldShowNotification(sbn.packageName)) {
-            updateConversationNotifications(sbn)
-        }
+            if (shouldShowNotification(sbn.packageName)) {
+                updateConversationNotifications(sbn)
+            }
+        } catch (e: Exception) { android.util.Log.w("NotificationService", "onNotificationPosted failed", e) }
 
         try {
             _sbnState.value = activeNotifications?.toList() ?: emptyList()
         } catch (e: Exception) { android.util.Log.w("NotificationService", "sbnState update failed", e) }
 
         // Update notification widget synchronously
-        com.github.gezimos.inkos.widget.NotificationWidget.requestUpdate(applicationContext)
+        try {
+            com.github.gezimos.inkos.widget.NotificationWidget.requestUpdate(applicationContext)
+        } catch (e: Exception) { android.util.Log.w("NotificationService", "widget update failed", e) }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {

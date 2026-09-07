@@ -168,7 +168,13 @@ class HomeFragmentCompose : Fragment() {
                     val configIntent = appWidgetHelper.getConfigureIntent(widgetId)
                     if (configIntent != null) {
                         pendingWidgetId = widgetId
-                        widgetConfigureLauncher.launch(configIntent)
+                        try {
+                            widgetConfigureLauncher.launch(configIntent)
+                        } catch (_: Exception) {
+                            appWidgetHelper.deallocateWidgetId(widgetId)
+                            pendingWidgetId = -1
+                            requireContext().showShortToast(requireContext().getString(R.string.toast_widget_config_unavailable))
+                        }
                     } else {
                         appWidgetHelper.onWidgetPicked(widgetId)
                         viewModel.setAndroidWidgetId(widgetId)
@@ -233,7 +239,13 @@ class HomeFragmentCompose : Fragment() {
                 // Binding granted — check if configure is needed
                 val configIntent = appWidgetHelper.getConfigureIntent(pendingWidgetId)
                 if (configIntent != null) {
-                    widgetConfigureLauncher.launch(configIntent)
+                    try {
+                        widgetConfigureLauncher.launch(configIntent)
+                    } catch (_: Exception) {
+                        appWidgetHelper.deallocateWidgetId(pendingWidgetId)
+                        pendingWidgetId = -1
+                        requireContext().showShortToast(requireContext().getString(R.string.toast_widget_config_unavailable))
+                    }
                 } else {
                     appWidgetHelper.onWidgetPicked(pendingWidgetId)
                     viewModel.setAndroidWidgetId(pendingWidgetId)
