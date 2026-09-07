@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">تم استلام إشعار</string>
     <string name="calendar_display_name_fallback">تقويم %1$d</string>
 
+    <string name="swap_battery_weather">تبديل البطارية بالطقس</string>
+    <string name="desc_swap_battery_weather">يستبدل مؤشر البطارية بالطقس</string>
 </resources>

@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">收到通知</string>
     <string name="calendar_display_name_fallback">日历 %1$d</string>
 
+    <string name="swap_battery_weather">用天气替换电量</string>
+    <string name="desc_swap_battery_weather">将电量显示替换为天气</string>
 </resources>

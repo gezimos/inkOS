@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">Notificación recibida</string>
     <string name="calendar_display_name_fallback">Calendario %1$d</string>
 
+    <string name="swap_battery_weather">Cambiar batería por clima</string>
+    <string name="desc_swap_battery_weather">Sustituye el indicador de batería por el clima</string>
 </resources>

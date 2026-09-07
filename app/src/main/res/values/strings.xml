@@ -1207,6 +1207,9 @@
     <string name="usage_hours">%1$dh</string>
     <string name="usage_minutes">%1$dmin</string>
     <string name="battery_level_percent">%1$d%%</string>
+    <string name="weather_temp">%1$d°%2$s</string>
+    <string name="swap_battery_weather">Swap Battery with Weather</string>
+    <string name="desc_swap_battery_weather">Replaces battery widget with Weather</string>
     <string name="eink_mode_contrast">Contrast</string>
     <string name="eink_mode_reading">Reading</string>
     <string name="bullet_item" translatable="false">• %1$s</string>

@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">Benachrichtigung erhalten</string>
     <string name="calendar_display_name_fallback">Kalender %1$d</string>
 
+    <string name="swap_battery_weather">Akku durch Wetter ersetzen</string>
+    <string name="desc_swap_battery_weather">Ersetzt die Akkuanzeige durch das Wetter</string>
 </resources>

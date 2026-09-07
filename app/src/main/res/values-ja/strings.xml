@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">通知を受信しました</string>
     <string name="calendar_display_name_fallback">カレンダー %1$d</string>
 
+    <string name="swap_battery_weather">バッテリーを天気に置き換え</string>
+    <string name="desc_swap_battery_weather">バッテリー表示を天気に置き換えます</string>
 </resources>

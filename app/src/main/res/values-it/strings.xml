@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">Notifica ricevuta</string>
     <string name="calendar_display_name_fallback">Calendario %1$d</string>
 
+    <string name="swap_battery_weather">Sostituisci batteria con meteo</string>
+    <string name="desc_swap_battery_weather">Sostituisce l\'indicatore della batteria con il meteo</string>
 </resources>

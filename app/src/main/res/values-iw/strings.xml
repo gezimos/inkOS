@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">התקבלה התראה</string>
     <string name="calendar_display_name_fallback">יומן %1$d</string>
 
+    <string name="swap_battery_weather">החלפת סוללה במזג אוויר</string>
+    <string name="desc_swap_battery_weather">מחליף את מחוון הסוללה במזג האוויר</string>
 </resources>

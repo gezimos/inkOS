@@ -40,6 +40,8 @@ data class HomeUiState(
     val showClock: Boolean = true,
     val showDate: Boolean = true,
     val showDateBatteryCombo: Boolean = false,
+    val swapBatteryWithWeather: Boolean = false,
+    val weatherText: String? = null,
     val showNotificationCount: Boolean = false,
     val notificationCountSource: Int = 0, // 0 = SimpleTray, 1 = Letters
     val showQuote: Boolean = false,
@@ -394,6 +396,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showClock = prefs.showClock,
         showDate = prefs.showDate,
         showDateBatteryCombo = prefs.showDateBatteryCombo,
+        swapBatteryWithWeather = prefs.swapBatteryWithWeather,
         showNotificationCount = prefs.showNotificationCount,
         notificationCountSource = prefs.notificationCountSource,
         showQuote = prefs.showQuote,
@@ -615,17 +618,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         
+        val weatherSwap = homeUi.swapBatteryWithWeather && homeUi.weatherText != null
+
         HomeUiRenderState(
             homeApps = homeUi.homeApps,
             clockText = clock.clockText,
             dateText = homeUi.dateText,
             amPmText = clock.amPmText,
             is24Hour = clock.is24Hour,
-            isCharging = homeUi.isCharging,
+            isCharging = if (weatherSwap) false else homeUi.isCharging,
             showClock = homeUi.showClock,
             showDate = homeUi.showDate,
             showBattery = homeUi.showDateBatteryCombo,
-            batteryText = homeUi.batteryText,
+            batteryText = if (weatherSwap) homeUi.weatherText else homeUi.batteryText,
             showNotificationCount = homeUi.showNotificationCount,
             notificationCount = notificationCount,
             showQuote = homeUi.showQuote,
@@ -1018,6 +1023,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.CLOCK_MODE -> currentState.copy(clockMode = prefs.clockMode)
             PrefKeys.CLOCK_STYLE -> currentState.copy(clockStyle = prefs.clockStyle)
             PrefKeys.SHOW_DATE_BATTERY_COMBO -> currentState.copy(showDateBatteryCombo = prefs.showDateBatteryCombo)
+            PrefKeys.SWAP_BATTERY_WITH_WEATHER -> currentState.copy(swapBatteryWithWeather = prefs.swapBatteryWithWeather)
             PrefKeys.SHOW_NOTIFICATION_COUNT -> currentState.copy(showNotificationCount = prefs.showNotificationCount)
             PrefKeys.NOTIFICATION_COUNT_SOURCE -> currentState.copy(notificationCountSource = prefs.notificationCountSource)
             PrefKeys.BACKGROUND_OPACITY -> currentState.copy(backgroundOpacity = prefs.backgroundOpacity)
@@ -1529,6 +1535,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setShowDateBatteryCombo(visibility: Boolean) {
         _homeUiState.value = _homeUiState.value.copy(showDateBatteryCombo = visibility)
         prefs.showDateBatteryCombo = visibility
+    }
+
+    fun setSwapBatteryWithWeather(enabled: Boolean) {
+        _homeUiState.value = _homeUiState.value.copy(swapBatteryWithWeather = enabled)
+        prefs.swapBatteryWithWeather = enabled
+    }
+
+    fun updateWeather(weatherText: String?) {
+        val current = _homeUiState.value
+        if (current.weatherText == weatherText) return
+        _homeUiState.value = current.copy(weatherText = weatherText)
     }
 
     fun setShowNotificationCount(visibility: Boolean) {

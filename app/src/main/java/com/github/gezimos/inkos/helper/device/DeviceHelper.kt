@@ -13,6 +13,15 @@ object DeviceHelper {
                Build.PRODUCT.equals("Kompakt", ignoreCase = true)
     }
 
+    fun hasWeatherSource(context: Context): Boolean {
+        if (isMuditaKompakt()) return true
+        return try {
+            com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(context).hasSmartspace()
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun isHiBreak(): Boolean {
         val brand = Build.BRAND.lowercase()
         val manufacturer = Build.MANUFACTURER.lowercase()

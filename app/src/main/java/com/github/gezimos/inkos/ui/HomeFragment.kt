@@ -110,6 +110,7 @@ class HomeFragmentCompose : Fragment() {
     private lateinit var prefs: Prefs
     private lateinit var viewModel: MainViewModel
     private lateinit var batteryReceiver: BatteryReceiver
+    private var weatherObserver: android.database.ContentObserver? = null
     private val timeTickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             try { viewModel.refreshClock() } catch (_: Exception) {}
@@ -645,6 +646,57 @@ class HomeFragmentCompose : Fragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+
+        startWeatherUpdates()
+    }
+
+    private fun startWeatherUpdates() {
+        if (!prefs.swapBatteryWithWeather) return
+        if (!com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())) return
+        refreshWeatherText()
+        if (!com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) return
+        if (weatherObserver != null) return
+        try {
+            val observer = object : android.database.ContentObserver(
+                android.os.Handler(android.os.Looper.getMainLooper())
+            ) {
+                override fun onChange(selfChange: Boolean) {
+                    refreshWeatherText()
+                }
+            }
+            weatherObserver = observer
+            requireContext().contentResolver.registerContentObserver(
+                com.github.gezimos.inkos.helper.WeatherHelper.WidgetUri, false, observer
+            )
+        } catch (_: Exception) {
+            weatherObserver = null
+        }
+    }
+
+    private fun stopWeatherUpdates() {
+        val observer = weatherObserver ?: return
+        weatherObserver = null
+        try {
+            requireContext().contentResolver.unregisterContentObserver(observer)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun refreshWeatherText() {
+        val appContext = context?.applicationContext ?: return
+        if (com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val weather = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    com.github.gezimos.inkos.helper.WeatherHelper.read(appContext)
+                }
+                viewModel.updateWeather(weather)
+            }
+            return
+        }
+        val texts = try { appWidgetHelper.readSmartspaceTexts() } catch (_: Exception) { emptyList() }
+        viewModel.updateWeather(
+            com.github.gezimos.inkos.helper.WeatherHelper.parseTemperature(texts)
+        )
     }
 
     override fun onStop() {
@@ -661,6 +713,7 @@ class HomeFragmentCompose : Fragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        stopWeatherUpdates()
     }
 
     override fun onResume() {
@@ -847,7 +900,12 @@ class HomeFragmentCompose : Fragment() {
             }
             return
         }
-        
+
+        if (prefs.swapBatteryWithWeather) {
+            if (com.github.gezimos.inkos.helper.WeatherHelper.openApp(requireContext())) return
+            if (appWidgetHelper.clickSmartspaceWeather()) return
+        }
+
         try {
             val intent = Intent(Intent.ACTION_POWER_USAGE_SUMMARY)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -1196,4 +1196,6 @@
     <string name="notification_received_fallback">Отримано сповіщення</string>
     <string name="calendar_display_name_fallback">Календар %1$d</string>
 
+    <string name="swap_battery_weather">Замінити батарею погодою</string>
+    <string name="desc_swap_battery_weather">Замінює індикатор батареї погодою</string>
 </resources>

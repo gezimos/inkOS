@@ -782,6 +782,9 @@ class SettingsFragment : Fragment() {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val uiState by viewModel.homeUiState.collectAsState()
         val isMuditaDevice = remember { EinkHelper.isMuditaKompakt() }
+        val hasWeatherApp = remember {
+            com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())
+        }
         Column(modifier = Modifier.fillMaxSize()) {
             if (isMuditaDevice) {
                 SettingsTitle(text = stringResource(R.string.eink_auto_mode), fontSize = titleFontSize)
@@ -798,6 +801,14 @@ class SettingsFragment : Fragment() {
                 )
             }
             SettingsTitle(text = stringResource(R.string.extra_features), fontSize = titleFontSize)
+            if (hasWeatherApp) {
+                SettingsSwitch(
+                    text = stringResource(R.string.swap_battery_weather), fontSize = titleFontSize,
+                    description = stringResource(R.string.desc_swap_battery_weather),
+                    defaultState = uiState.swapBatteryWithWeather,
+                    onCheckedChange = { viewModel.setSwapBatteryWithWeather(it) }
+                )
+            }
             SettingsSwitch(
                 text = stringResource(R.string.auto_eink_refresh), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_eink_auto_refresh),
