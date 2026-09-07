@@ -27,6 +27,16 @@ class DirectBadgeHelper private constructor(private val context: Context) {
         private const val CONV_MISSED_CALLS = "mudita_missed_calls"
         private const val CONV_UNREAD_SMS = "mudita_unread_sms"
 
+        private const val MISSED_SELECTION =
+            "((${CallLog.Calls.TYPE} IN (?, ?) AND ${CallLog.Calls.NEW} = 1) OR " +
+                "(${CallLog.Calls.TYPE} = ? AND ${CallLog.Calls.IS_READ} = 0))"
+
+        private val MISSED_ARGS = arrayOf(
+            CallLog.Calls.MISSED_TYPE.toString(),
+            CallLog.Calls.REJECTED_TYPE.toString(),
+            CallLog.Calls.MISSED_TYPE.toString()
+        )
+
         @Volatile
         private var INSTANCE: DirectBadgeHelper? = null
 
@@ -121,8 +131,8 @@ class DirectBadgeHelper private constructor(private val context: Context) {
             context.contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
                 arrayOf(CallLog.Calls.CACHED_NAME, CallLog.Calls.NUMBER, CallLog.Calls.DATE),
-                "${CallLog.Calls.TYPE} = ? AND ${CallLog.Calls.NEW} = ?",
-                arrayOf(CallLog.Calls.MISSED_TYPE.toString(), "1"),
+                MISSED_SELECTION,
+                MISSED_ARGS,
                 "${CallLog.Calls.DATE} DESC"
             )?.use { c ->
                 count = c.count
