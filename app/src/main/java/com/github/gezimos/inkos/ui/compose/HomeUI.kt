@@ -2748,18 +2748,6 @@ private fun EventsBlock(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                state.eventsCalendarId == -1L -> {
-                    Text(
-                        text = stringResource(R.string.events_no_calendar),
-                        style = TextStyle(
-                            color = textColor,
-                            fontSize = scaledQuoteSize.sp,
-                            fontFamily = quoteFontFamily
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
                 state.eventsList.isEmpty() -> {
                     Text(
                         text = stringResource(R.string.events_no_events),
@@ -4473,9 +4461,7 @@ data class HomeUiRenderState(
     val eventsList: List<com.github.gezimos.inkos.helper.CalendarEventsHelper.CalendarEvent> = emptyList(),
     val eventsIndex: Int = 0,
     val hasCalendarPermission: Boolean = false,
-    val eventsCalendarName: String = "",
     val eventsHideControls: Boolean = false,
-    val eventsCalendarId: Long = -1L,
     val eventsFilter: Int = 1,
     // Shortcuts widget
     val shortcutLeftIcon: Constants.ShortcutIcon = Constants.ShortcutIcon.Search,
@@ -4655,8 +4641,6 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             eventsList = fakeEventList,
             eventsIndex = 0,
             hasCalendarPermission = isEvents,
-            eventsCalendarName = if (isEvents) "My Calendar" else "",
-            eventsCalendarId = if (isEvents) -2L else -1L,
             eventsFilter = 1,
         )
     }

@@ -319,7 +319,8 @@ class Prefs(val context: Context) {
         "APP_DRAWER_CACHED_GAP",
         "APP_DRAWER_CACHED_SIZE",
         Constants.PrefKeys.EVENTS_CALENDAR_ID,
-        Constants.PrefKeys.EVENTS_CALENDAR_NAME
+        Constants.PrefKeys.EVENTS_CALENDAR_NAME,
+        Constants.PrefKeys.EVENTS_CALENDAR_IDS
     )
 
     val themeExportKeys: Set<String> = setOf(
@@ -412,7 +413,8 @@ class Prefs(val context: Context) {
             for ((key, value) in map) {
                 if (key in deprecatedImportKeys) continue
                 if (key == APP_DRAWER_APPS_PER_PAGE_CACHE || key == APP_DRAWER_CONTAINER_HEIGHT_CACHE ||
-                    key == Constants.PrefKeys.EVENTS_CALENDAR_ID || key == Constants.PrefKeys.EVENTS_CALENDAR_NAME
+                    key == Constants.PrefKeys.EVENTS_CALENDAR_ID || key == Constants.PrefKeys.EVENTS_CALENDAR_NAME ||
+                    key == Constants.PrefKeys.EVENTS_CALENDAR_IDS
                 ) continue
                 if (key == "allowed_notification_apps" || key == "allowed_badge_notification_apps" ||
                     key == HIDDEN_APPS || key == LOCKED_APPS
@@ -729,6 +731,7 @@ class Prefs(val context: Context) {
         val all: HashMap<String, Any?> = HashMap(prefs.all)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_ID)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_NAME)
+        all.remove(Constants.PrefKeys.EVENTS_CALENDAR_IDS)
         return Gson().toJson(all)
     }
 
@@ -1022,28 +1025,27 @@ class Prefs(val context: Context) {
         get() = prefs.getInt("ANDROID_WIDGET_MARGIN_START", Constants.DEFAULT_ANDROID_WIDGET_MARGIN)
         set(value) = prefs.edit { putInt("ANDROID_WIDGET_MARGIN_START", value.coerceIn(0, Constants.MAX_ANDROID_WIDGET_MARGIN)) }
 
-    var eventsCalendarId: Long
-        get() {
-            val raw = try {
-                prefs.getLong(Constants.PrefKeys.EVENTS_CALENDAR_ID, com.github.gezimos.inkos.helper.CalendarEventsHelper.ALL_CALENDARS_ID)
-            } catch (_: ClassCastException) {
-                (prefs.all[Constants.PrefKeys.EVENTS_CALENDAR_ID] as? Number)?.toLong() ?: com.github.gezimos.inkos.helper.CalendarEventsHelper.ALL_CALENDARS_ID
-            }
-            return if (raw == -1L) com.github.gezimos.inkos.helper.CalendarEventsHelper.ALL_CALENDARS_ID else raw
+    var eventsCalendarIds: Set<Long>
+        get() = try {
+            prefs.getStringSet(Constants.PrefKeys.EVENTS_CALENDAR_IDS, emptySet())
+                ?.mapNotNull { it.toLongOrNull() }?.toSet() ?: emptySet()
+        } catch (_: Exception) {
+            emptySet()
         }
-        set(value) = prefs.edit { putLong(Constants.PrefKeys.EVENTS_CALENDAR_ID, value) }
+        set(value) = prefs.edit {
+            putStringSet(
+                Constants.PrefKeys.EVENTS_CALENDAR_IDS,
+                value.map { it.toString() }.toSet()
+            )
+        }
 
     var eventsFilter: Int
         get() = prefs.getInt(Constants.PrefKeys.EVENTS_FILTER, 3)
-        set(value) = prefs.edit { putInt(Constants.PrefKeys.EVENTS_FILTER, value.coerceIn(0, 3)) }
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.EVENTS_FILTER, value.coerceIn(0, 4)) }
 
     var eventsIndex: Int
         get() = prefs.getInt(Constants.PrefKeys.EVENTS_INDEX, 0)
         set(value) = prefs.edit { putInt(Constants.PrefKeys.EVENTS_INDEX, value.coerceAtLeast(0)) }
-
-    var eventsCalendarName: String
-        get() = prefs.getString(Constants.PrefKeys.EVENTS_CALENDAR_NAME, "") ?: ""
-        set(value) = prefs.edit { putString(Constants.PrefKeys.EVENTS_CALENDAR_NAME, value) }
 
     var eventsHideControls: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.EVENTS_HIDE_CONTROLS, false)

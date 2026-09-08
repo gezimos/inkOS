@@ -184,6 +184,7 @@
     <string name="events_filter_1week">1 semana</string>
     <string name="events_filter_2weeks">2 semanas</string>
     <string name="events_filter_1month">1 mes</string>
+    <string name="events_filter_3months">3 meses</string>
     <string name="events_today_time">Hoy %1$s</string>
 
     <!-- Notifications -->

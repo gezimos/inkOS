@@ -184,6 +184,7 @@
     <string name="events_filter_1week">1주</string>
     <string name="events_filter_2weeks">2주</string>
     <string name="events_filter_1month">1개월</string>
+    <string name="events_filter_3months">3개월</string>
     <string name="events_today_time">오늘 %1$s</string>
 
     <!-- Notifications -->

@@ -49,16 +49,14 @@ object CalendarEventsHelper {
         }
     }
 
-    /** Sentinel for "All calendars" - load events from all visible calendars. */
-    const val ALL_CALENDARS_ID: Long = -2
-    fun loadUpcomingEvents(context: Context, calendarId: Long, filterIndex: Int): List<CalendarEvent> {
+    fun loadUpcomingEvents(context: Context, calendarIds: Set<Long>, filterIndex: Int): List<CalendarEvent> {
         if (!hasCalendarPermission(context)) return emptyList()
-        if (calendarId == -1L) return emptyList()
         val days = when (filterIndex) {
             0 -> 1
             1 -> 7
             2 -> 14
             3 -> 30
+            4 -> 90
             else -> 7
         }
         val now = System.currentTimeMillis()
@@ -74,10 +72,12 @@ object CalendarEventsHelper {
             CalendarContract.Instances.BEGIN,
             CalendarContract.Instances.END
         )
-        val (selection, selectionArgs) = if (calendarId == ALL_CALENDARS_ID) {
+        val (selection, selectionArgs) = if (calendarIds.isEmpty()) {
             null to null
         } else {
-            "${CalendarContract.Instances.CALENDAR_ID} = ?" to arrayOf(calendarId.toString())
+            val placeholders = calendarIds.joinToString(",") { "?" }
+            "${CalendarContract.Instances.CALENDAR_ID} IN ($placeholders)" to
+                calendarIds.map { it.toString() }.toTypedArray()
         }
         val sortOrder = "${CalendarContract.Instances.BEGIN} ASC"
         return try {

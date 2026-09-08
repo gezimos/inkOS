@@ -184,6 +184,7 @@
     <string name="events_filter_1week">أسبوع</string>
     <string name="events_filter_2weeks">أسبوعان</string>
     <string name="events_filter_1month">شهر</string>
+    <string name="events_filter_3months">3 أشهر</string>
     <string name="events_today_time">اليوم %1$s</string>
 
     <!-- Notifications -->

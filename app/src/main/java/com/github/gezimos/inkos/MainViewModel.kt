@@ -212,7 +212,6 @@ data class HomeUiState(
     val eventsList: List<CalendarEventsHelper.CalendarEvent> = emptyList(),
     val eventsIndex: Int = 0,
     val hasCalendarPermission: Boolean = false,
-    val eventsCalendarName: String = "",
     val eventsHideControls: Boolean = false,
     val maxHomeAppsYOffset: Int = Constants.MAX_HOME_APPS_Y_OFFSET
 )
@@ -541,7 +540,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         eventsList = emptyList(),
         eventsIndex = 0,
         hasCalendarPermission = CalendarEventsHelper.hasCalendarPermission(appContext),
-        eventsCalendarName = prefs.eventsCalendarName,
         eventsHideControls = prefs.eventsHideControls,
         // Initialize new centralized fields
         labelnotificationsTextSize = prefs.labelnotificationsTextSize,
@@ -711,9 +709,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             eventsList = homeUi.eventsList,
             eventsIndex = homeUi.eventsIndex,
             hasCalendarPermission = homeUi.hasCalendarPermission,
-            eventsCalendarName = homeUi.eventsCalendarName,
             eventsHideControls = prefs.eventsHideControls,
-            eventsCalendarId = prefs.eventsCalendarId,
             eventsFilter = prefs.eventsFilter,
             shortcutLeftIcon = homeUi.shortcutLeftIcon,
             shortcutLeftAction = homeUi.shortcutLeftAction,
@@ -813,9 +809,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             eventsList = emptyList(),
             eventsIndex = 0,
             hasCalendarPermission = false,
-            eventsCalendarName = "",
             eventsHideControls = prefs.eventsHideControls,
-            eventsCalendarId = -1L,
             eventsFilter = 1,
             totalUsageText = formatDailyUsage(0L)
         )
@@ -1633,19 +1627,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = current.copy(eventsIndex = clamped)
     }
 
-    fun setEventsCalendar(id: Long, name: String) {
-        prefs.eventsCalendarId = id
-        prefs.eventsCalendarName = name
+    fun setEventsCalendars(ids: Set<Long>) {
+        prefs.eventsCalendarIds = ids
         prefs.eventsIndex = 0
-        _homeUiState.value = _homeUiState.value.copy(
-            eventsCalendarName = name,
-            eventsIndex = 0
-        )
+        _homeUiState.value = _homeUiState.value.copy(eventsIndex = 0)
         loadEvents(appContext)
     }
 
     fun setEventsFilter(index: Int) {
-        prefs.eventsFilter = index.coerceIn(0, 3)
+        prefs.eventsFilter = index.coerceIn(0, 4)
         prefs.eventsIndex = 0
         _homeUiState.value = _homeUiState.value.copy(eventsIndex = 0)
         loadEvents(appContext)
@@ -1662,10 +1652,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val list = if (!hasPerm) {
                 emptyList<CalendarEventsHelper.CalendarEvent>()
             } else {
-                val calId = prefs.eventsCalendarId
-                if (calId == -1L) emptyList()  // -1 = not selected, -2 = all calendars
-                else withContext(Dispatchers.IO) {
-                    CalendarEventsHelper.loadUpcomingEvents(context, calId, prefs.eventsFilter)
+                withContext(Dispatchers.IO) {
+                    CalendarEventsHelper.loadUpcomingEvents(
+                        context, prefs.eventsCalendarIds, prefs.eventsFilter
+                    )
                 }
             }
             val idx = prefs.eventsIndex.coerceIn(0, (list.size - 1).coerceAtLeast(0))
@@ -1673,8 +1663,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _homeUiState.value = _homeUiState.value.copy(
                 hasCalendarPermission = hasPerm,
                 eventsList = list,
-                eventsIndex = idx,
-                eventsCalendarName = prefs.eventsCalendarName
+                eventsIndex = idx
             )
         }
     }

@@ -1234,10 +1234,11 @@ class SettingsFragment : Fragment() {
                 })
             }
             if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.Events.value) {
-                val calendarDisplayName = when {
-                    prefs.eventsCalendarId == CalendarEventsHelper.ALL_CALENDARS_ID -> getString(R.string.events_all_calendars)
-                    prefs.eventsCalendarName.isNotBlank() -> prefs.eventsCalendarName
-                    else -> getString(R.string.events_no_calendar)
+                val selectedCalendars = prefs.eventsCalendarIds
+                val calendarDisplayName = if (selectedCalendars.isEmpty()) {
+                    getString(R.string.events_all_calendars)
+                } else {
+                    "${selectedCalendars.size}" + getString(R.string.count_selected_suffix)
                 }
                 SettingsSelect(
                     title = stringResource(R.string.events_choose_calendar), option = calendarDisplayName, fontSize = titleFontSize,
@@ -1254,7 +1255,8 @@ class SettingsFragment : Fragment() {
                 )
                 val filterLabels = listOf(
                     getString(R.string.events_filter_24h), getString(R.string.events_filter_1week),
-                    getString(R.string.events_filter_2weeks), getString(R.string.events_filter_1month)
+                    getString(R.string.events_filter_2weeks), getString(R.string.events_filter_1month),
+                    getString(R.string.events_filter_3months)
                 )
                 SettingsSelect(
                     title = stringResource(R.string.events_filter),

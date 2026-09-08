@@ -39,6 +39,22 @@ class Migration(val context: Context) {
 
         try {
             val sp = prefs.sharedPrefs
+            val legacyId = Constants.PrefKeys.EVENTS_CALENDAR_ID
+            if (sp.contains(legacyId)) {
+                val raw = try {
+                    sp.getLong(legacyId, -2L)
+                } catch (_: Exception) {
+                    (sp.all[legacyId] as? Number)?.toLong() ?: -2L
+                }
+                prefs.eventsCalendarIds = if (raw >= 0L) setOf(raw) else emptySet()
+                prefs.remove(legacyId)
+            }
+            prefs.remove(Constants.PrefKeys.EVENTS_CALENDAR_NAME)
+        } catch (_: Exception) {
+        }
+
+        try {
+            val sp = prefs.sharedPrefs
             val legacyKey = "use_vibration_for_paging"
             if (sp.contains(legacyKey)) {
                 val legacyVal = try { sp.getBoolean(legacyKey, false) } catch (_: Exception) { false }

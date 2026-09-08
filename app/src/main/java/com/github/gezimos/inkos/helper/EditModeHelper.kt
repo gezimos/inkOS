@@ -605,29 +605,18 @@ object EditModeHelper {
             onComplete()
             return
         }
-        val allCalendarsLabel = context.getString(R.string.events_all_calendars)
-        val labels = listOf(allCalendarsLabel) + calendars.map { it.second }
-        val currentIdx = when {
-            prefs.eventsCalendarId == CalendarEventsHelper.ALL_CALENDARS_ID -> 0
-            else -> (calendars.indexOfFirst { it.first == prefs.eventsCalendarId }.let { if (it >= 0) it + 1 else 0 })
-        }
-        dialogManager.showSingleChoiceDialog(
+        val selected = prefs.eventsCalendarIds
+        val labels = calendars.map { it.second }
+        val checked = calendars.map { selected.isEmpty() || selected.contains(it.first) }.toBooleanArray()
+        dialogManager.showMultiChoiceDialog(
             context = context,
-            options = labels.toTypedArray(),
-            titleResId = R.string.events_choose_calendar,
-            selectedIndex = currentIdx,
-            onItemSelected = { selectedLabel ->
-                if (selectedLabel == allCalendarsLabel) {
-                    viewModel.setEventsCalendar(
-                        CalendarEventsHelper.ALL_CALENDARS_ID,
-                        allCalendarsLabel
-                    )
-                } else {
-                    val pair = calendars.find { it.second == selectedLabel }
-                    if (pair != null) {
-                        viewModel.setEventsCalendar(pair.first, pair.second)
-                    }
-                }
+            title = context.getString(R.string.events_choose_calendar),
+            items = labels.toTypedArray(),
+            initialChecked = checked,
+            showSelectAll = true,
+            onConfirm = { selectedIndices ->
+                val ids = selectedIndices.mapNotNull { calendars.getOrNull(it)?.first }.toSet()
+                viewModel.setEventsCalendars(if (ids.size == calendars.size) emptySet() else ids)
                 onComplete()
             }
         )
@@ -701,10 +690,11 @@ object EditModeHelper {
                                 }
                             }
                             Constants.BottomWidgetType.Events.value -> {
-                                val calendarDisplayName = when {
-                                    prefs.eventsCalendarId == CalendarEventsHelper.ALL_CALENDARS_ID -> context.getString(R.string.events_all_calendars)
-                                    prefs.eventsCalendarName.isNotBlank() -> prefs.eventsCalendarName
-                                    else -> context.getString(R.string.events_no_calendar)
+                                val selectedCalendars = prefs.eventsCalendarIds
+                                val calendarDisplayName = if (selectedCalendars.isEmpty()) {
+                                    context.getString(R.string.events_all_calendars)
+                                } else {
+                                    "${selectedCalendars.size}" + context.getString(R.string.count_selected_suffix)
                                 }
                                 SettingRow(label = context.getString(R.string.events_choose_calendar), value = calendarDisplayName) {
                                     currentSheet?.dismiss()
@@ -718,7 +708,8 @@ object EditModeHelper {
                                     context.getString(R.string.events_filter_24h),
                                     context.getString(R.string.events_filter_1week),
                                     context.getString(R.string.events_filter_2weeks),
-                                    context.getString(R.string.events_filter_1month)
+                                    context.getString(R.string.events_filter_1month),
+                                    context.getString(R.string.events_filter_3months)
                                 )
                                 SettingRow(label = context.getString(R.string.events_filter), value = filterLabels.getOrElse(prefs.eventsFilter) { context.getString(R.string.events_filter_1week) }) {
                                     currentSheet?.dismiss()

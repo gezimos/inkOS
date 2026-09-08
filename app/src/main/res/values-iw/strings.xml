@@ -184,6 +184,7 @@
     <string name="events_filter_1week">שבוע</string>
     <string name="events_filter_2weeks">שבועיים</string>
     <string name="events_filter_1month">חודש</string>
+    <string name="events_filter_3months">3 חודשים</string>
     <string name="events_today_time">היום %1$s</string>
 
     <!-- Notifications -->

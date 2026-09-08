@@ -184,6 +184,7 @@
     <string name="events_filter_1week">1週間</string>
     <string name="events_filter_2weeks">2週間</string>
     <string name="events_filter_1month">1か月</string>
+    <string name="events_filter_3months">3か月</string>
     <string name="events_today_time">今日 %1$s</string>
 
     <!-- Notifications -->

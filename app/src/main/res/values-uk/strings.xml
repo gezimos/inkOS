@@ -184,6 +184,7 @@
     <string name="events_filter_1week">1 тиждень</string>
     <string name="events_filter_2weeks">2 тижні</string>
     <string name="events_filter_1month">1 місяць</string>
+    <string name="events_filter_3months">3 місяці</string>
     <string name="events_today_time">Сьогодні %1$s</string>
 
     <!-- Notifications -->
