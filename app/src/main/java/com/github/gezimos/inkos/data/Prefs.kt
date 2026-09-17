@@ -343,7 +343,7 @@ class Prefs(val context: Context) {
         "APP_DRAWER_AUTO_LAUNCH", "APP_DRAWER_AUTO_SHOW_KEYBOARD",
         "APP_DRAWER_AZ_FILTER", "APP_DRAWER_PAGER",
         SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
-        SECOND_CLOCK_OFFSET_HOURS, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SWAP_BATTERY_WITH_WEATHER,
+        SECOND_CLOCK_OFFSET_HOURS, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER,
         "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
         Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
         TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
@@ -672,9 +672,9 @@ class Prefs(val context: Context) {
         get() = prefs.getBoolean("show_notification_sender_full_name", false)
         set(value) = prefs.edit { putBoolean("show_notification_sender_full_name", value) }
 
-    var swapBatteryWithWeather: Boolean
-        get() = prefs.getBoolean(Constants.PrefKeys.SWAP_BATTERY_WITH_WEATHER, false)
-        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SWAP_BATTERY_WITH_WEATHER, value) }
+    var showWeather: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.SHOW_WEATHER, false)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_WEATHER, value) }
 
     var einkRefreshEnabled: Boolean
         get() = prefs.getBoolean(EINK_REFRESH_ENABLED, false)

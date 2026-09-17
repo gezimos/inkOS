@@ -279,6 +279,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         title: String,
         appGroups: List<ShortcutGroup>,
         inkosItems: List<ShortcutItem>,
+        systemItems: List<ShortcutItem>,
         pinnedItems: List<ShortcutItem>,
         selectedKeys: Set<String>,
         onSelectionChanged: (Set<String>) -> Unit
@@ -288,6 +289,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 title = title,
                 appGroups = appGroups,
                 inkosItems = inkosItems,
+                systemItems = systemItems,
                 pinnedItems = pinnedItems,
                 selectedKeys = selectedKeys,
                 onSelectionChanged = onSelectionChanged,

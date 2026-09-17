@@ -394,7 +394,7 @@
     <string name="no_app_shortcuts">No app shortcuts available</string>
     <string name="no_inkos_shortcuts">No inkOS shortcuts</string>
     <string name="no_pinned_shortcuts">No pinned shortcuts. Pinned shortcuts can be created from Browsers (like chrome/firefox/brave) or from other apps like Activity launcher.</string>
-    <string name="system_shortcuts_search_hint">System shortcuts are now available via Search. Enable Settings search in App Drawer / Search settings.</string>
+    <string name="no_system_shortcuts">No system shortcuts available</string>
     <string name="shortcut_icon">Shortcut Icon</string>
 
     <!-- Favorites -->
@@ -1209,8 +1209,8 @@
     <string name="usage_minutes">%1$dmin</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="weather_temp">%1$d°%2$s</string>
-    <string name="swap_battery_weather">Swap Battery with Weather</string>
-    <string name="desc_swap_battery_weather">Replaces battery widget with Weather</string>
+    <string name="show_weather">Show Weather</string>
+    <string name="desc_show_weather">Current temperature next to battery</string>
     <string name="eink_mode_contrast">Contrast</string>
     <string name="eink_mode_reading">Reading</string>
     <string name="bullet_item" translatable="false">• %1$s</string>

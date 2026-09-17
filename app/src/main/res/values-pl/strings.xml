@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">Brak dostępnych skrótów</string>
     <string name="no_inkos_shortcuts">Brak skrótów inkOS</string>
     <string name="no_pinned_shortcuts">Brak przypiętych skrótów. Można je tworzyć z przeglądarek (Chrome, Firefox, Brave) lub z aplikacji takich jak Activity Launcher.</string>
-    <string name="system_shortcuts_search_hint">Skróty systemowe są teraz dostępne przez wyszukiwanie. Włącz wyszukiwanie ustawień w Lista aplikacji / Wyszukiwanie.</string>
+    <string name="no_system_shortcuts">Brak skrótów systemowych</string>
     <string name="shortcut_icon">Ikona</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">Otrzymano powiadomienie</string>
     <string name="calendar_display_name_fallback">Kalendarz %1$d</string>
 
-    <string name="swap_battery_weather">Zamień baterię na pogodę</string>
-    <string name="desc_swap_battery_weather">Zastępuje wskaźnik baterii pogodą</string>
+    <string name="show_weather">Pokaż pogodę</string>
+    <string name="desc_show_weather">Aktualna temperatura obok baterii</string>
 </resources>

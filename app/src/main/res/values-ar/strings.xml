@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">لا توجد اختصارات متاحة</string>
     <string name="no_inkos_shortcuts">لا توجد اختصارات inkOS</string>
     <string name="no_pinned_shortcuts">لا توجد اختصارات مثبّتة. يمكن إنشاؤها من المتصفحات (Chrome أو Firefox أو Brave) أو من تطبيقات مثل Activity Launcher.</string>
-    <string name="system_shortcuts_search_hint">صارت اختصارات النظام متاحة عبر البحث. فعّل البحث في الإعدادات من قائمة التطبيقات / البحث.</string>
+    <string name="no_system_shortcuts">لا توجد اختصارات نظام متاحة</string>
     <string name="shortcut_icon">الأيقونة</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">تم استلام إشعار</string>
     <string name="calendar_display_name_fallback">تقويم %1$d</string>
 
-    <string name="swap_battery_weather">تبديل البطارية بالطقس</string>
-    <string name="desc_swap_battery_weather">يستبدل مؤشر البطارية بالطقس</string>
+    <string name="show_weather">إظهار الطقس</string>
+    <string name="desc_show_weather">درجة الحرارة الحالية بجانب البطارية</string>
 </resources>

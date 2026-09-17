@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">Nessuna scorciatoia disponibile</string>
     <string name="no_inkos_shortcuts">Nessuna scorciatoia inkOS</string>
     <string name="no_pinned_shortcuts">Nessuna scorciatoia fissata. Puoi crearle dai browser (Chrome, Firefox, Brave) o da app come Activity Launcher.</string>
-    <string name="system_shortcuts_search_hint">Le scorciatoie di sistema ora si trovano nella ricerca. Attiva la ricerca nelle impostazioni da Elenco app / Ricerca.</string>
+    <string name="no_system_shortcuts">Nessuna scorciatoia di sistema</string>
     <string name="shortcut_icon">Icona</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">Notifica ricevuta</string>
     <string name="calendar_display_name_fallback">Calendario %1$d</string>
 
-    <string name="swap_battery_weather">Sostituisci batteria con meteo</string>
-    <string name="desc_swap_battery_weather">Sostituisce l\'indicatore della batteria con il meteo</string>
+    <string name="show_weather">Mostra meteo</string>
+    <string name="desc_show_weather">Temperatura attuale accanto alla batteria</string>
 </resources>

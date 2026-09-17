@@ -377,6 +377,17 @@ class AppsRepository(application: Application) {
                     Log.d("AppsRepository", "Adding ${visiblePinnedShortcuts.size} pinned shortcuts to app list (${pinnedShortcuts.size - visiblePinnedShortcuts.size} filtered out)")
                     filteredApps.addAll(visiblePinnedShortcuts)
                 }
+
+                val settingsItems = com.github.gezimos.inkos.helper.SettingsSearchHelper.getAll(appContext)
+                if (settingsItems.isNotEmpty()) {
+                    val visibleSettingsItems = settingsItems.filter { app ->
+                        val key = getAppKey(app)
+                        val isHidden = if (!includeHiddenApps) hiddenAppsSet.contains(key) else false
+                        val isHomeApp = homeAppKeys.contains(key)
+                        isShortcutInSelection(app, key) && !isHidden && !isHomeApp
+                    }
+                    filteredApps.addAll(visibleSettingsItems)
+                }
                 
                 val privateSpaceUser = cachedPrivateSpaceUser
                 val isUnlocked = privateSpaceUser != null &&
@@ -427,6 +438,12 @@ class AppsRepository(application: Application) {
         context: Context, packageName: String, fragment: Fragment, shortcutId: String? = null
     ): Boolean {
         when {
+            packageName == Constants.INTERNAL_SETTINGS -> {
+                val action = shortcutId ?: return false
+                com.github.gezimos.inkos.helper.SettingsSearchHelper.launch(context, action)
+                return true
+            }
+
             packageName == BuildConfig.APPLICATION_ID && shortcutId != null -> {
                 try {
                     when (shortcutId) {

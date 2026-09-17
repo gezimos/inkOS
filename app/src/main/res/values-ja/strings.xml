@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">利用できるショートカットがありません</string>
     <string name="no_inkos_shortcuts">inkOS のショートカットはありません</string>
     <string name="no_pinned_shortcuts">固定されたショートカットがありません。ブラウザ（Chrome、Firefox、Brave）や Activity Launcher などのアプリから作成できます。</string>
-    <string name="system_shortcuts_search_hint">システムのショートカットは検索から使えるようになりました。アプリ一覧／検索で設定の検索を有効にしてください。</string>
+    <string name="no_system_shortcuts">利用できるシステムショートカットはありません</string>
     <string name="shortcut_icon">アイコン</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">通知を受信しました</string>
     <string name="calendar_display_name_fallback">カレンダー %1$d</string>
 
-    <string name="swap_battery_weather">バッテリーを天気に置き換え</string>
-    <string name="desc_swap_battery_weather">バッテリー表示を天気に置き換えます</string>
+    <string name="show_weather">天気を表示</string>
+    <string name="desc_show_weather">バッテリーの横に現在の気温</string>
 </resources>

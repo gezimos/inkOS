@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">Нет доступных ярлыков</string>
     <string name="no_inkos_shortcuts">Нет ярлыков inkOS</string>
     <string name="no_pinned_shortcuts">Нет закреплённых ярлыков. Их можно создать из браузеров (Chrome, Firefox, Brave) или из приложений вроде Activity Launcher.</string>
-    <string name="system_shortcuts_search_hint">Системные ярлыки теперь доступны через поиск. Включите поиск по настройкам в разделе Список приложений / Поиск.</string>
+    <string name="no_system_shortcuts">Системные ярлыки недоступны</string>
     <string name="shortcut_icon">Значок</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">Получено уведомление</string>
     <string name="calendar_display_name_fallback">Календарь %1$d</string>
 
-    <string name="swap_battery_weather">Заменить батарею погодой</string>
-    <string name="desc_swap_battery_weather">Заменяет индикатор батареи погодой</string>
+    <string name="show_weather">Показывать погоду</string>
+    <string name="desc_show_weather">Текущая температура рядом с батареей</string>
 </resources>

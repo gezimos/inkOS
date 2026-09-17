@@ -551,6 +551,7 @@ class HomeFragmentCompose : Fragment() {
                                 onClockClick = { handleClockClick() },
                                 onDateClick = { handleDateClick() },
                                 onBatteryClick = { handleBatteryClick() },
+                                onWeatherClick = { handleWeatherClick() },
                                 onNotificationCountClick = { handleNotificationCountClick() },
                                 onBottomWidgetClick = { handleBottomWidgetClick() },
                                 onEventsGrantPermissionClick = { handleEventsGrantPermissionClick() },
@@ -614,6 +615,16 @@ class HomeFragmentCompose : Fragment() {
                     }
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                viewModel.homeUiState
+                    .map { it.showWeather }
+                    .distinctUntilChanged()
+                    .collect { enabled ->
+                        if (enabled) startWeatherUpdates() else stopWeatherUpdates()
+                    }
+            }
+        }
     }
 
     override fun onStart() {
@@ -646,12 +657,9 @@ class HomeFragmentCompose : Fragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-
-        startWeatherUpdates()
     }
 
     private fun startWeatherUpdates() {
-        if (!prefs.swapBatteryWithWeather) return
         if (!com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())) return
         refreshWeatherText()
         if (!com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) return
@@ -693,10 +701,19 @@ class HomeFragmentCompose : Fragment() {
             }
             return
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            var temperature = readSmartspaceTemperature()
+            if (temperature == null) {
+                kotlinx.coroutines.delay(2000L)
+                temperature = readSmartspaceTemperature()
+            }
+            viewModel.updateWeather(temperature)
+        }
+    }
+
+    private fun readSmartspaceTemperature(): String? {
         val texts = try { appWidgetHelper.readSmartspaceTexts() } catch (_: Exception) { emptyList() }
-        viewModel.updateWeather(
-            com.github.gezimos.inkos.helper.WeatherHelper.parseTemperature(texts)
-        )
+        return com.github.gezimos.inkos.helper.WeatherHelper.parseTemperature(texts)
     }
 
     override fun onStop() {
@@ -893,17 +910,23 @@ class HomeFragmentCompose : Fragment() {
         GestureHelper.handleDateClick(requireContext(), this, viewModel, prefs)
     }
 
-    private fun handleBatteryClick() {
+    private fun handleWeatherClick() {
         if (EditModeHelper.isEditMode()) {
             EditModeHelper.showDateSettings(requireContext(), this, prefs) {
                 viewModel.refreshHomeAppsUiState(requireContext())
             }
             return
         }
+        if (com.github.gezimos.inkos.helper.WeatherHelper.openApp(requireContext())) return
+        appWidgetHelper.clickSmartspaceWeather()
+    }
 
-        if (prefs.swapBatteryWithWeather) {
-            if (com.github.gezimos.inkos.helper.WeatherHelper.openApp(requireContext())) return
-            if (appWidgetHelper.clickSmartspaceWeather()) return
+    private fun handleBatteryClick() {
+        if (EditModeHelper.isEditMode()) {
+            EditModeHelper.showDateSettings(requireContext(), this, prefs) {
+                viewModel.refreshHomeAppsUiState(requireContext())
+            }
+            return
         }
 
         try {

@@ -1611,6 +1611,7 @@ fun TabbedShortcutsSheet(
     title: String,
     appGroups: List<ShortcutGroup>,
     inkosItems: List<ShortcutItem>,
+    systemItems: List<ShortcutItem>,
     pinnedItems: List<ShortcutItem>,
     selectedKeys: Set<String>,
     onSelectionChanged: (Set<String>) -> Unit,
@@ -1695,15 +1696,26 @@ fun TabbedShortcutsSheet(
                         }
                     }
                 }
-                2 -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        stringResource(R.string.system_shortcuts_search_hint),
-                        style = SettingsTheme.typography.item,
-                        color = Theme.colors.text
-                    )
+                2 -> LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    items(systemItems) { item ->
+                        ShortcutItemRow(
+                            item = item,
+                            isSelected = currentSelection.value.contains(item.key),
+                            onToggle = { toggleItem(item.key) },
+                            indented = false,
+                            checkShape = checkShape
+                        )
+                    }
+                    if (systemItems.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(R.string.no_system_shortcuts),
+                                style = SettingsTheme.typography.item,
+                                color = Theme.colors.text,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                    }
                 }
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     items(pinnedItems) { item ->

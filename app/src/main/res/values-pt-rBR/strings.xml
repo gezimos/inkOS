@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">Nenhum atalho disponível</string>
     <string name="no_inkos_shortcuts">Nenhum atalho do inkOS</string>
     <string name="no_pinned_shortcuts">Nenhum atalho fixado. Dá para criá-los em navegadores (Chrome, Firefox, Brave) ou em apps como o Activity Launcher.</string>
-    <string name="system_shortcuts_search_hint">Os atalhos do sistema agora ficam na busca. Ative a busca de configurações em Lista de apps / Busca.</string>
+    <string name="no_system_shortcuts">Nenhum atalho do sistema disponível</string>
     <string name="shortcut_icon">Ícone</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">Notificação recebida</string>
     <string name="calendar_display_name_fallback">Agenda %1$d</string>
 
-    <string name="swap_battery_weather">Trocar bateria pelo clima</string>
-    <string name="desc_swap_battery_weather">Substitui o indicador de bateria pelo clima</string>
+    <string name="show_weather">Mostrar clima</string>
+    <string name="desc_show_weather">Temperatura atual ao lado da bateria</string>
 </resources>

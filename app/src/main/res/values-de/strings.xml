@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">Keine App-Verknüpfungen verfügbar</string>
     <string name="no_inkos_shortcuts">Keine inkOS-Verknüpfungen</string>
     <string name="no_pinned_shortcuts">Keine angehefteten Verknüpfungen. Sie lassen sich aus Browsern (Chrome, Firefox, Brave) oder aus Apps wie Activity Launcher erstellen.</string>
-    <string name="system_shortcuts_search_hint">Systemverknüpfungen findest du jetzt über die Suche. Aktiviere dazu die Einstellungssuche unter App-Liste / Suche.</string>
+    <string name="no_system_shortcuts">Keine Systemverknüpfungen verfügbar</string>
     <string name="shortcut_icon">Symbol</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">Benachrichtigung erhalten</string>
     <string name="calendar_display_name_fallback">Kalender %1$d</string>
 
-    <string name="swap_battery_weather">Akku durch Wetter ersetzen</string>
-    <string name="desc_swap_battery_weather">Ersetzt die Akkuanzeige durch das Wetter</string>
+    <string name="show_weather">Wetter anzeigen</string>
+    <string name="desc_show_weather">Aktuelle Temperatur neben dem Akku</string>
 </resources>

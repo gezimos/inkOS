@@ -1007,8 +1007,38 @@ object SettingsSearchHelper {
             activityClass = action,
             user = Process.myUserHandle(),
             customLabel = "",
-            shortcutId = null
+            shortcutId = action
         )
+    }
+
+    fun getAll(context: Context): List<AppListItem> {
+        val (labels, _) = ensureLabelCache(context)
+        val seen = HashSet<String>()
+        val out = mutableListOf<AppListItem>()
+        for ((index, entry) in entries.withIndex()) {
+            if (!seen.add(entry.action)) continue
+            if (!isAvailable(context, entry.action)) continue
+            out.add(createSettingsItem(labels[index], entry.action))
+        }
+        return out
+    }
+
+    fun asShortcutItems(context: Context): List<Pair<String, String>> =
+        getAll(context).map { "${it.activityPackage}|${it.shortcutId}|${it.user}" to it.label }
+
+    @Suppress("DEPRECATION")
+    private fun isAvailable(context: Context, action: String): Boolean {
+        return try {
+            val intent = if (action.contains("/")) {
+                val parts = action.split("/", limit = 2)
+                Intent().setComponent(android.content.ComponentName(parts[0], parts[1]))
+            } else {
+                Intent(action)
+            }
+            context.packageManager.resolveActivity(intent, 0) != null
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun launch(context: Context, action: String) {

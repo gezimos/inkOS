@@ -378,6 +378,7 @@ fun HomeUI(
                 onClockClick = callbacks.onClockClick,
                 onDateClick = callbacks.onDateClick,
                 onBatteryClick = callbacks.onBatteryClick,
+                onWeatherClick = callbacks.onWeatherClick,
                 onNotificationCountClick = callbacks.onNotificationCountClick,
                 modifier = Modifier,
                 isClockFocused = showDpadMode && focusZone == FocusZone.CLOCK,
@@ -1093,6 +1094,7 @@ private fun HomeHeader(
     onBatteryClick: () -> Unit,
     onNotificationCountClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onWeatherClick: () -> Unit = {},
     isClockFocused: Boolean = false,
     isDateFocused: Boolean = false,
     showTextIslands: Boolean = false,
@@ -1107,6 +1109,7 @@ private fun HomeHeader(
     }
     val clockFontFamily = clockTypeface?.let { FontFamily(it) } ?: FontFamily.Default
     val dateFontFamily = dateTypeface?.let { FontFamily(it) } ?: FontFamily.Default
+    val showWeatherItem = state.showWeather && state.weatherText != null
     val textAlign = when (state.clockAlignment) {
         0 -> TextAlign.Start
         2 -> TextAlign.End
@@ -1300,30 +1303,62 @@ private fun HomeHeader(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 val roundSmallSize = (state.clockSize * 0.45f).coerceAtLeast(10f)
-                                if (state.showBattery || showEditMode) {
+                                if (state.showBattery || showWeatherItem || showEditMode) {
                                     Row(
-                                        modifier = Modifier.clickableNoRipple(onBatteryClick),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.Center
                                     ) {
-                                        Text(
-                                            text = state.batteryText,
-                                            style = TextStyle(
-                                                color = roundTextColor,
-                                                fontSize = roundSmallSize.sp,
-                                                fontFamily = dateFontFamily,
-                                                lineHeight = roundSmallSize.sp
-                                            ),
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1
-                                        )
-                                        if (state.isCharging) {
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Icon(
-                                                imageVector = Icons.Rounded.OfflineBolt,
-                                                contentDescription = stringResource(R.string.cd_charging),
-                                                tint = roundTextColor,
-                                                modifier = Modifier.size(roundSmallSize.dp)
+                                        if (state.showBattery || showEditMode) {
+                                            Row(
+                                                modifier = Modifier.clickableNoRipple(onBatteryClick),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = state.batteryText,
+                                                    style = TextStyle(
+                                                        color = roundTextColor,
+                                                        fontSize = roundSmallSize.sp,
+                                                        fontFamily = dateFontFamily,
+                                                        lineHeight = roundSmallSize.sp
+                                                    ),
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 1
+                                                )
+                                                if (state.isCharging) {
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.OfflineBolt,
+                                                        contentDescription = stringResource(R.string.cd_charging),
+                                                        tint = roundTextColor,
+                                                        modifier = Modifier.size(roundSmallSize.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        if (showWeatherItem) {
+                                            if (state.showBattery || showEditMode) {
+                                                Text(
+                                                    text = " · ",
+                                                    style = TextStyle(
+                                                        color = roundTextColor,
+                                                        fontSize = roundSmallSize.sp,
+                                                        fontFamily = dateFontFamily,
+                                                        lineHeight = roundSmallSize.sp
+                                                    ),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                            Text(
+                                                text = state.weatherText.orEmpty(),
+                                                style = TextStyle(
+                                                    color = roundTextColor,
+                                                    fontSize = roundSmallSize.sp,
+                                                    fontFamily = dateFontFamily,
+                                                    lineHeight = roundSmallSize.sp
+                                                ),
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 1,
+                                                modifier = Modifier.clickableNoRipple(onWeatherClick)
                                             )
                                         }
                                     }
@@ -1606,7 +1641,7 @@ private fun HomeHeader(
                                         maxLines = 1
                                     )
                                 }
-                                if (state.showBattery || state.showNotificationCount || showEditMode) {
+                                if (state.showBattery || showWeatherItem || state.showNotificationCount || showEditMode) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -1627,6 +1662,15 @@ private fun HomeHeader(
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Icon(Icons.Rounded.OfflineBolt, contentDescription = stringResource(R.string.cd_charging), tint = splitColor, modifier = Modifier.size(splitSmallSize.dp))
                                             }
+                                        }
+                                        if (showWeatherItem) {
+                                            Text(text = " · ", style = TextStyle(color = splitColor, fontSize = splitSmallSize.sp), maxLines = 1)
+                                            Text(
+                                                text = state.weatherText.orEmpty(),
+                                                style = TextStyle(color = splitColor, fontSize = splitSmallSize.sp, fontFamily = dateFontFamily),
+                                                maxLines = 1,
+                                                modifier = Modifier.clickableNoRipple(onWeatherClick)
+                                            )
                                         }
                                         if (state.showNotificationCount || showEditMode) {
                                             Text(text = " · ", style = TextStyle(color = splitColor, fontSize = splitSmallSize.sp), maxLines = 1)
@@ -1708,6 +1752,16 @@ private fun HomeHeader(
                                                 Icon(Icons.Rounded.OfflineBolt, contentDescription = stringResource(R.string.cd_charging), tint = horizColor, modifier = Modifier.requiredSize((horizSmallSize * 1.1f).dp))
                                             }
                                         }
+                                    }
+                                    if (showWeatherItem) {
+                                        Text(text = " · ", style = TextStyle(color = horizColor, fontSize = horizSmallSize.sp), maxLines = 1)
+                                        Text(
+                                            text = state.weatherText.orEmpty(),
+                                            style = TextStyle(color = horizColor, fontSize = horizSmallSize.sp, fontFamily = dateFontFamily),
+                                            textAlign = horizDateTextAlign,
+                                            maxLines = 1,
+                                            modifier = Modifier.clickableNoRipple(onWeatherClick)
+                                        )
                                     }
                                     if (state.showNotificationCount || showEditMode) {
                                         Text(text = " · ", style = TextStyle(color = horizColor, fontSize = horizSmallSize.sp), maxLines = 1)
@@ -2161,7 +2215,7 @@ private fun HomeHeader(
             }
             // 6dp was exactly the underline's gap + thickness, leaving it flush with the date row.
             Spacer(modifier = Modifier.height(10.dp))
-        if ((state.showDate || state.showBattery || state.showNotificationCount || showEditMode) && state.clockStyle !in 3..5 && state.clockStyle != 10) {
+        if ((state.showDate || state.showBattery || showWeatherItem || state.showNotificationCount || showEditMode) && state.clockStyle !in 3..5 && state.clockStyle != 10) {
             val bgShape = remember(state.textIslandsShape) {
                 ShapeHelper.getRoundedCornerShape(
                     textIslandsShape = state.textIslandsShape,
@@ -2281,8 +2335,48 @@ private fun HomeHeader(
                             }
                         }
                     }
-                    
-                    if ((((state.showDate || state.showBattery) && state.showNotificationCount) || (showEditMode && (state.showBattery || state.showNotificationCount))) || showEditMode) {
+
+                    if (showWeatherItem && (state.showDate || state.showBattery || showEditMode)) {
+                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                        Text(
+                            text = "·",
+                            style = TextStyle(
+                                color = when {
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
+                                    showTextIslands -> islandTextColor
+                                    else -> Theme.colors.text
+                                },
+                                fontSize = scaledDateSize.sp,
+                                fontFamily = dateFontFamily,
+                                textAlign = dateRowTextAlign
+                            ),
+                            maxLines = 1
+                        )
+                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                    }
+
+                    if (showWeatherItem) {
+                        Box(modifier = Modifier.clickableNoRipple(onWeatherClick)) {
+                            Text(
+                                text = state.weatherText.orEmpty(),
+                                style = TextStyle(
+                                    color = when {
+                                        isDateFillFocused && showTextIslands -> focusTextColor
+                                        isDateFillFocused -> Theme.colors.background
+                                        showTextIslands -> islandTextColor
+                                        else -> Theme.colors.text
+                                    },
+                                    fontSize = scaledDateSize.sp,
+                                    fontFamily = dateFontFamily,
+                                    textAlign = dateRowTextAlign
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    if ((((state.showDate || state.showBattery || showWeatherItem) && state.showNotificationCount) || (showEditMode && (state.showBattery || state.showNotificationCount))) || showEditMode) {
                         Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
                         Text(
                             text = "·",
@@ -4377,6 +4471,8 @@ data class HomeUiRenderState(
     val showDate: Boolean,
     val showBattery: Boolean,
     val batteryText: String,
+    val showWeather: Boolean = false,
+    val weatherText: String? = null,
     val showNotificationCount: Boolean,
     val notificationCount: Int,
     val showQuote: Boolean,
@@ -4481,6 +4577,7 @@ data class HomeUiCallbacks(
     val onBatteryClick: () -> Unit,
     val onNotificationCountClick: () -> Unit,
     val onBottomWidgetClick: () -> Unit,
+    val onWeatherClick: () -> Unit = {},
     val onEventsGrantPermissionClick: () -> Unit = {},
     val onEventsCalendarClick: () -> Unit = {},
     val onEventsEventClick: (com.github.gezimos.inkos.helper.CalendarEventsHelper.CalendarEvent) -> Unit = {},

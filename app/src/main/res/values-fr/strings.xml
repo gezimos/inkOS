@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">Aucun raccourci disponible</string>
     <string name="no_inkos_shortcuts">Aucun raccourci inkOS</string>
     <string name="no_pinned_shortcuts">Aucun raccourci épinglé. On peut en créer depuis un navigateur (Chrome, Firefox, Brave) ou depuis des applis comme Activity Launcher.</string>
-    <string name="system_shortcuts_search_hint">Les raccourcis système passent désormais par la recherche. Activez la recherche dans les réglages sous Liste des applis / Recherche.</string>
+    <string name="no_system_shortcuts">Aucun raccourci système disponible</string>
     <string name="shortcut_icon">Icône</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">Notification reçue</string>
     <string name="calendar_display_name_fallback">Agenda %1$d</string>
 
-    <string name="swap_battery_weather">Remplacer la batterie par la météo</string>
-    <string name="desc_swap_battery_weather">Remplace l\'indicateur de batterie par la météo</string>
+    <string name="show_weather">Afficher la météo</string>
+    <string name="desc_show_weather">Température actuelle à côté de la batterie</string>
 </resources>

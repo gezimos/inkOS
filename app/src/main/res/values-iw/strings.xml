@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">אין קיצורים זמינים</string>
     <string name="no_inkos_shortcuts">אין קיצורי inkOS</string>
     <string name="no_pinned_shortcuts">אין קיצורים מוצמדים. אפשר ליצור אותם מדפדפנים (Chrome,‏ Firefox,‏ Brave) או מאפליקציות כמו Activity Launcher.</string>
-    <string name="system_shortcuts_search_hint">קיצורי המערכת זמינים כעת דרך החיפוש. יש להפעיל חיפוש בהגדרות דרך רשימת האפליקציות / חיפוש.</string>
+    <string name="no_system_shortcuts">אין קיצורי דרך של המערכת</string>
     <string name="shortcut_icon">סמל</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">התקבלה התראה</string>
     <string name="calendar_display_name_fallback">יומן %1$d</string>
 
-    <string name="swap_battery_weather">החלפת סוללה במזג אוויר</string>
-    <string name="desc_swap_battery_weather">מחליף את מחוון הסוללה במזג האוויר</string>
+    <string name="show_weather">הצג מזג אוויר</string>
+    <string name="desc_show_weather">הטמפרטורה הנוכחית ליד הסוללה</string>
 </resources>

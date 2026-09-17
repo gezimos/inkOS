@@ -782,9 +782,6 @@ class SettingsFragment : Fragment() {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val uiState by viewModel.homeUiState.collectAsState()
         val isMuditaDevice = remember { EinkHelper.isMuditaKompakt() }
-        val hasWeatherApp = remember {
-            com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())
-        }
         Column(modifier = Modifier.fillMaxSize()) {
             if (isMuditaDevice) {
                 SettingsTitle(text = stringResource(R.string.eink_auto_mode), fontSize = titleFontSize)
@@ -801,14 +798,6 @@ class SettingsFragment : Fragment() {
                 )
             }
             SettingsTitle(text = stringResource(R.string.extra_features), fontSize = titleFontSize)
-            if (hasWeatherApp) {
-                SettingsSwitch(
-                    text = stringResource(R.string.swap_battery_weather), fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_swap_battery_weather),
-                    defaultState = uiState.swapBatteryWithWeather,
-                    onCheckedChange = { viewModel.setSwapBatteryWithWeather(it) }
-                )
-            }
             SettingsSwitch(
                 text = stringResource(R.string.auto_eink_refresh), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_eink_auto_refresh),
@@ -963,6 +952,9 @@ class SettingsFragment : Fragment() {
     private fun FeaturesContent(fontSize: TextUnit) {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val homeUiState by viewModel.homeUiState.collectAsState()
+        val hasWeatherSource = remember {
+            com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())
+        }
         when {
             homeUiState.allCapsApps -> 2
             homeUiState.smallCapsApps -> 1
@@ -1120,6 +1112,11 @@ class SettingsFragment : Fragment() {
             SettingsSwitch(text = stringResource(R.string.show_battery), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_show_battery),
                 defaultState = homeUiState.showDateBatteryCombo, onCheckedChange = { viewModel.setShowDateBatteryCombo(it) })
+            if (hasWeatherSource) {
+                SettingsSwitch(text = stringResource(R.string.show_weather), fontSize = titleFontSize,
+                    description = stringResource(R.string.desc_show_weather),
+                    defaultState = homeUiState.showWeather, onCheckedChange = { viewModel.setShowWeather(it) })
+            }
             SettingsSwitch(text = stringResource(R.string.show_notification_count), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_notification_count),
                 defaultState = homeUiState.showNotificationCount, onCheckedChange = { viewModel.setShowNotificationCount(it) })
@@ -1426,7 +1423,8 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_app_shortcuts),
                 option = run {
                     val allShortcuts = com.github.gezimos.inkos.helper.getAllAppShortcuts(requireContext())
-                    val validKeys = allShortcuts.map { it.key }.toSet()
+                    val settingsPairs = com.github.gezimos.inkos.helper.SettingsSearchHelper.asShortcutItems(requireContext())
+                    val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
                     val selectedRaw = prefs.selectedAppShortcuts
                     val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
                     val effectiveSelection = if (!selectionBeenSet) {
@@ -1441,10 +1439,12 @@ class SettingsFragment : Fragment() {
                 fontSize = titleFontSize,
                 onClick = {
                     val allShortcuts = com.github.gezimos.inkos.helper.getAllAppShortcuts(requireContext())
-                    if (allShortcuts.isEmpty()) {
+                    val settingsPairs = com.github.gezimos.inkos.helper.SettingsSearchHelper.asShortcutItems(requireContext())
+                    if (allShortcuts.isEmpty() && settingsPairs.isEmpty()) {
                         android.widget.Toast.makeText(requireContext(), getString(R.string.no_app_shortcuts), android.widget.Toast.LENGTH_SHORT).show()
                         return@SettingsSelect
                     }
+                    val systemItems = settingsPairs.map { com.github.gezimos.inkos.ui.dialogs.ShortcutItem(it.first, it.second) }
                     val inkosShortcuts = allShortcuts.filter { it.packageName == BuildConfig.APPLICATION_ID && it.shortcutId.startsWith("inkos_") }
                     val pinnedShortcuts = allShortcuts.filter { it.isPinned && it.packageName != BuildConfig.APPLICATION_ID }
                     val appShortcuts = allShortcuts.filter { !it.isPinned && it.packageName != BuildConfig.APPLICATION_ID }
@@ -1458,7 +1458,7 @@ class SettingsFragment : Fragment() {
                             items = shortcuts.map { com.github.gezimos.inkos.ui.dialogs.ShortcutItem(it.key, it.label) }
                         )
                     }.sortedBy { it.groupName.lowercase() }
-                    val validKeys = allShortcuts.map { it.key }.toSet()
+                    val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
                     val selectedRaw = prefs.selectedAppShortcuts
                     val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
                     val effectiveSelection = if (!selectionBeenSet) {
@@ -1471,7 +1471,7 @@ class SettingsFragment : Fragment() {
                     }
                     dialogBuilder.showTabbedShortcutsDialog(
                         title = getString(R.string.app_shortcuts), appGroups = appGroups,
-                        inkosItems = inkosItems, pinnedItems = pinnedItems,
+                        inkosItems = inkosItems, systemItems = systemItems, pinnedItems = pinnedItems,
                         selectedKeys = effectiveSelection,
                         onSelectionChanged = { selected -> viewModel.setSelectedAppShortcuts(selected) }
                     )

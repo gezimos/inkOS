@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">没有可用的快捷方式</string>
     <string name="no_inkos_shortcuts">没有 inkOS 快捷方式</string>
     <string name="no_pinned_shortcuts">没有已固定的快捷方式。可从浏览器（Chrome、Firefox、Brave）或 Activity Launcher 等应用创建。</string>
-    <string name="system_shortcuts_search_hint">系统快捷方式现在通过搜索使用。请在应用列表 / 搜索中开启设置搜索。</string>
+    <string name="no_system_shortcuts">没有可用的系统快捷方式</string>
     <string name="shortcut_icon">图标</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">收到通知</string>
     <string name="calendar_display_name_fallback">日历 %1$d</string>
 
-    <string name="swap_battery_weather">用天气替换电量</string>
-    <string name="desc_swap_battery_weather">将电量显示替换为天气</string>
+    <string name="show_weather">显示天气</string>
+    <string name="desc_show_weather">在电量旁显示当前气温</string>
 </resources>

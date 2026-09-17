@@ -521,6 +521,16 @@ object EditModeHelper {
                             onUpdate()
                         }
 
+                        val hasWeatherSource = remember {
+                            com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(context)
+                        }
+                        if (hasWeatherSource) {
+                            ToggleRow(stringResource(R.string.show_weather), uiState.showWeather) { checked ->
+                                vm.setShowWeather(checked)
+                                onUpdate()
+                            }
+                        }
+
                         ToggleRow(stringResource(R.string.show_notification_count), uiState.showNotificationCount) { checked ->
                             vm.setShowNotificationCount(checked)
                             onUpdate()
@@ -1889,7 +1899,8 @@ object EditModeHelper {
                         }
                         val appShortcutsOptionText = run {
                             val allShortcuts = getAllAppShortcuts(context)
-                            val validKeys = allShortcuts.map { it.key }.toSet()
+                            val settingsPairs = SettingsSearchHelper.asShortcutItems(context)
+                            val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
                             val inkosKeys = allShortcuts.filter {
                                 it.packageName == BuildConfig.APPLICATION_ID && it.shortcutId.startsWith("inkos_")
                             }.map { it.key }.toSet()
@@ -1901,7 +1912,7 @@ object EditModeHelper {
                                 selectedRaw.filter { validKeys.contains(it) }.toSet() +
                                     inkosKeys.filter { validKeys.contains(it) }
                             }
-                            if (allShortcuts.isEmpty()) stringResource(R.string.option_none_widget)
+                            if (allShortcuts.isEmpty() && settingsPairs.isEmpty()) stringResource(R.string.option_none_widget)
                             else if (effectiveSelection.isEmpty()) stringResource(R.string.option_none_widget)
                             else "${effectiveSelection.size}" + stringResource(R.string.count_selected_suffix)
                         }
@@ -1911,10 +1922,12 @@ object EditModeHelper {
                         ) {
                             currentSheet?.dismiss()
                             val allShortcuts = getAllAppShortcuts(context)
-                            if (allShortcuts.isEmpty()) {
+                            val settingsPairs = SettingsSearchHelper.asShortcutItems(context)
+                            if (allShortcuts.isEmpty() && settingsPairs.isEmpty()) {
                                 android.widget.Toast.makeText(context, context.getString(R.string.no_app_shortcuts), android.widget.Toast.LENGTH_SHORT).show()
                                 return@SettingRow
                             }
+                            val systemItems = settingsPairs.map { ShortcutItem(it.first, it.second) }
                             val inkosShortcuts = allShortcuts.filter {
                                 it.packageName == BuildConfig.APPLICATION_ID && it.shortcutId.startsWith("inkos_")
                             }
@@ -1936,7 +1949,7 @@ object EditModeHelper {
                                     items = shortcuts.map { ShortcutItem(it.key, it.label) }
                                 )
                             }.sortedBy { it.groupName.lowercase() }
-                            val validKeys = allShortcuts.map { it.key }.toSet()
+                            val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
                             val inkosKeysSet = inkosShortcuts.map { it.key }.toSet()
                             val selectedRaw = prefs.selectedAppShortcuts
                             val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
@@ -1952,6 +1965,7 @@ object EditModeHelper {
                                 title = context.getString(R.string.app_shortcuts),
                                 appGroups = appGroups,
                                 inkosItems = inkosItems,
+                                systemItems = systemItems,
                                 pinnedItems = pinnedItems,
                                 selectedKeys = effectiveSelection,
                                 onSelectionChanged = { selected -> vm.setSelectedAppShortcuts(selected); onUpdate() }

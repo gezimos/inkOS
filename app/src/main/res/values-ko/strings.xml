@@ -386,7 +386,7 @@
     <string name="no_app_shortcuts">사용할 수 있는 바로가기 없음</string>
     <string name="no_inkos_shortcuts">inkOS 바로가기 없음</string>
     <string name="no_pinned_shortcuts">고정된 바로가기가 없습니다. 브라우저(Chrome, Firefox, Brave)나 Activity Launcher 같은 앱에서 만들 수 있습니다.</string>
-    <string name="system_shortcuts_search_hint">시스템 바로가기는 이제 검색으로 이용합니다. 앱 목록 / 검색에서 설정 검색을 켜세요.</string>
+    <string name="no_system_shortcuts">사용 가능한 시스템 바로가기가 없습니다</string>
     <string name="shortcut_icon">아이콘</string>
 
     <!-- Favorites -->
@@ -1197,6 +1197,6 @@
     <string name="notification_received_fallback">알림 수신</string>
     <string name="calendar_display_name_fallback">캘린더 %1$d</string>
 
-    <string name="swap_battery_weather">배터리를 날씨로 교체</string>
-    <string name="desc_swap_battery_weather">배터리 표시를 날씨로 바꿉니다</string>
+    <string name="show_weather">날씨 표시</string>
+    <string name="desc_show_weather">배터리 옆에 현재 기온</string>
 </resources>
