@@ -277,6 +277,12 @@ object Constants {
 
         val DIGITS: List<String> = (0..9).map { it.toString() }
         val NUMBER_KEYS: List<String> = DIGITS + listOf(STAR, POUND)
+        val KEYPAD_ROWS: List<List<String>> = listOf(
+            listOf("1", "2", "3"),
+            listOf("4", "5", "6"),
+            listOf("7", "8", "9"),
+            listOf(STAR, "0", POUND)
+        )
         val DPAD_KEYS: List<String> = listOf(DPAD_LEFT, DPAD_RIGHT)
         val VOLUME_KEYS: List<String> = listOf(VOLUME_UP, VOLUME_DOWN)
         val ALL: List<String> = NUMBER_KEYS + DPAD_KEYS + VOLUME_KEYS

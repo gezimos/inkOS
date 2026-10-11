@@ -209,6 +209,20 @@ object GestureHelper {
             }
         }
     }
+    private fun actionHasEffect(viewModel: MainViewModel?, action: Action): Boolean {
+        val state = viewModel?.homeUiState?.value ?: return true
+        return when (action) {
+            Action.NextPage -> state.currentPage < state.homePagesNum - 1
+            Action.PreviousPage -> state.currentPage > 0
+            else -> true
+        }
+    }
+
+    private fun vibrateForAction(viewModel: MainViewModel?, action: Action) {
+        if (!actionHasEffect(viewModel, action)) return
+        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+    }
+
     fun handleSwipeLeft(
         context: Context,
         fragment: Fragment?,
@@ -217,8 +231,8 @@ object GestureHelper {
     ) {
         val action = prefs.longSwipeLeftAction
         val app = prefs.appLongSwipeLeft
-        
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)
@@ -237,8 +251,8 @@ object GestureHelper {
     ) {
         val action = prefs.longSwipeRightAction
         val app = prefs.appLongSwipeRight
-        
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)
@@ -258,7 +272,7 @@ object GestureHelper {
         val action = prefs.longSwipeUpAction
         val app = prefs.appLongSwipeUp
 
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)
@@ -276,7 +290,7 @@ object GestureHelper {
         val action = prefs.longSwipeDownAction
         val app = prefs.appLongSwipeDown
 
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)
@@ -294,7 +308,7 @@ object GestureHelper {
         val action = prefs.shortSwipeUpAction
         val app = prefs.appShortSwipeUp
 
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)
@@ -312,7 +326,7 @@ object GestureHelper {
         val action = prefs.shortSwipeDownAction
         val app = prefs.appShortSwipeDown
 
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)
@@ -330,7 +344,7 @@ object GestureHelper {
         val action = prefs.shortSwipeLeftAction
         val app = prefs.appShortSwipeLeft
 
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)
@@ -348,7 +362,7 @@ object GestureHelper {
         val action = prefs.shortSwipeRightAction
         val app = prefs.appShortSwipeRight
 
-        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+        vibrateForAction(viewModel, action)
         if (action == Action.OpenApp) {
             if (app.activityPackage.isNotEmpty()) {
                 executeAction(context, fragment, viewModel, action, app)

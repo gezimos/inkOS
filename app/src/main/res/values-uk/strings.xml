@@ -335,6 +335,17 @@
     <string name="keypad_notice_title">Клавіші налаштовуються</string>
     <string name="keypad_notice_body">Цифрові клавіші та D-pad тепер мають власну сторінку налаштувань.</string>
     <string name="keypad_notice_body2">Ваші клавіші не змінилися. Змініть їх у розділі Налаштування, Клавіші.</string>
+    <string name="keys_tab_hold">Утримання</string>
+    <string name="keys_tab_tap">Дотик</string>
+    <string name="keys_hold_intro">Виберіть клавішу, щоб призначити їй дію. Утримання клавіші на головному екрані виконує її.</string>
+    <string name="keys_tap_intro">Дотик до цифрової клавіші на головному екрані відкриває екран набору з цією цифрою.</string>
+    <string name="keys_tap_dial">Дотик для набору</string>
+    <string name="desc_keys_tap_dial">Вимкнено: дотик нічого не робить, утримання й далі виконує дію</string>
+    <string name="dial_matching_section">Пошук контактів</string>
+    <string name="dial_match_numbers">Шукати за номером</string>
+    <string name="desc_dial_match_numbers">5646 знайде номер, що починається з 5646</string>
+    <string name="dial_match_names">Шукати за іменем</string>
+    <string name="desc_dial_match_names">Літери на клавішах, 5646 знайде John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">Дзвінок</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">Заряд поруч із датою</string>
     <string name="desc_notification_count">Кількість непрочитаних</string>
     <string name="notification_count_origin">Джерело лічильника</string>
-    <string name="desc_notification_style">Який екран рахує й відкриває: SimpleTray, Letters або Hub</string>
+    <string name="desc_notification_style">Що відображає та відкриває лічильник: SimpleTray, Letters, Hub або шторку Android</string>
     <string name="desc_date_alignment">Вирівняти рядок дати</string>
     <string name="desc_audio_widget">Керування під час відтворення</string>
     <string name="desc_bottom_widget">Вибрати нижній віджет</string>

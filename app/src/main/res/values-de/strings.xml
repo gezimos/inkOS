@@ -338,6 +338,17 @@
     <string name="keypad_notice_title">Tasten sind belegbar</string>
     <string name="keypad_notice_body">Zahlen- und D-Pad-Tasten haben jetzt eine eigene Einstellungsseite.</string>
     <string name="keypad_notice_body2">Deine Tasten bleiben unverändert. Anpassen unter Einstellungen, Tastenbelegung.</string>
+    <string name="keys_tab_hold">Halten</string>
+    <string name="keys_tab_tap">Tippen</string>
+    <string name="keys_hold_intro">Wähle eine Taste, um ihr eine Aktion zuzuweisen. Halten der Taste auf dem Startbildschirm führt sie aus.</string>
+    <string name="keys_tap_intro">Antippen einer Zahlentaste auf dem Startbildschirm öffnet die Wählansicht mit dieser Ziffer.</string>
+    <string name="keys_tap_dial">Antippen wählt</string>
+    <string name="desc_keys_tap_dial">Aus: Antippen bewirkt nichts, Halten führt die Aktion weiterhin aus</string>
+    <string name="dial_matching_section">Kontaktsuche</string>
+    <string name="dial_match_numbers">Nach Nummer suchen</string>
+    <string name="desc_dial_match_numbers">5646 findet eine Nummer, die mit 5646 beginnt</string>
+    <string name="dial_match_names">Nach Namen suchen</string>
+    <string name="desc_dial_match_names">Tastenbuchstaben, 5646 findet John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">Anrufen</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">Akkustand neben dem Datum</string>
     <string name="desc_notification_count">Anzahl ungelesener Hinweise</string>
     <string name="notification_count_origin">Herkunft der Anzahl</string>
-    <string name="desc_notification_style">Welcher Bildschirm gezählt und geöffnet wird: SimpleTray, Letters oder Hub</string>
+    <string name="desc_notification_style">Welchen Bildschirm die Zahl zeigt und öffnet: SimpleTray, Letters, Hub oder die Android-Leiste</string>
     <string name="desc_date_alignment">Datumszeile ausrichten</string>
     <string name="desc_audio_widget">Steuerung bei Wiedergabe</string>
     <string name="desc_bottom_widget">Unteres Widget wählen</string>

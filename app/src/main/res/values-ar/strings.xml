@@ -335,6 +335,17 @@
     <string name="keypad_notice_title">المفاتيح قابلة للتخصيص</string>
     <string name="keypad_notice_body">صار لمفاتيح الأرقام والتنقّل صفحة إعدادات خاصة.</string>
     <string name="keypad_notice_body2">مفاتيحك الحالية لم تتغيّر. غيّرها من الإعدادات، تعيين المفاتيح.</string>
+    <string name="keys_tab_hold">ضغط مطول</string>
+    <string name="keys_tab_tap">نقرة</string>
+    <string name="keys_hold_intro">اختر مفتاحًا لتعيين إجراء له. الضغط المطول على المفتاح في الشاشة الرئيسية ينفذ الإجراء.</string>
+    <string name="keys_tap_intro">نقر مفتاح رقمي في الشاشة الرئيسية يفتح شاشة الاتصال مع إدخال هذا الرقم.</string>
+    <string name="keys_tap_dial">النقر للاتصال</string>
+    <string name="desc_keys_tap_dial">عند الإيقاف: النقر لا يفعل شيئًا، والضغط المطول ينفذ الإجراء</string>
+    <string name="dial_matching_section">البحث في جهات الاتصال</string>
+    <string name="dial_match_numbers">البحث بالرقم</string>
+    <string name="desc_dial_match_numbers">5646 يجد رقمًا يبدأ بـ 5646</string>
+    <string name="dial_match_names">البحث بالاسم</string>
+    <string name="desc_dial_match_names">حروف لوحة المفاتيح، 5646 يجد John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">اتصال</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">مستوى البطارية بجانب التاريخ</string>
     <string name="desc_notification_count">عدد الإشعارات غير المقروءة</string>
     <string name="notification_count_origin">مصدر عدد الإشعارات</string>
-    <string name="desc_notification_style">الشاشة التي يعكسها العدد ويفتحها: SimpleTray أو Letters أو Hub</string>
+    <string name="desc_notification_style">الشاشة التي يعكسها العداد ويفتحها: SimpleTray أو Letters أو Hub أو شريط إشعارات أندرويد</string>
     <string name="desc_date_alignment">محاذاة صف التاريخ</string>
     <string name="desc_audio_widget">أزرار التحكم أثناء التشغيل</string>
     <string name="desc_bottom_widget">اختيار الأداة السفلية</string>

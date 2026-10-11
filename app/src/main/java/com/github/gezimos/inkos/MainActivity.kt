@@ -372,6 +372,7 @@ class MainActivity : AppCompatActivity() {
                     // Only claim digits on home. Swallowing them elsewhere would queue them into
                     // the replay buffer and pre-fill the next screen that opens with stale input.
                     if (!onHome) return false
+                    if (!prefs.numberKeyTapDial) return true
                     try { viewModel.emitTypedDigit(digit) } catch (_: Exception) {}
                     try {
                         navController.navigate(
@@ -878,6 +879,8 @@ class MainActivity : AppCompatActivity() {
     private fun maybeRequestMuditaBadgePermissions() {
         if (muditaBadgeSheetShown) return
         if (!com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) return
+        if (!com.github.gezimos.inkos.services.DirectBadgeHelper.handlesCalls(this) &&
+            !com.github.gezimos.inkos.services.DirectBadgeHelper.handlesSms(this)) return
         if (!isNotificationServiceEnabled()) return
         if (isOnboarding() && prefs.onboardingPage < 2) return
         val needed = arrayOf(

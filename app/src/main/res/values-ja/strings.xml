@@ -335,6 +335,17 @@
     <string name="keypad_notice_title">キーを自由に設定できます</string>
     <string name="keypad_notice_body">数字キーと方向キーに専用の設定ページができました。</string>
     <string name="keypad_notice_body2">現在のキー設定はそのままです。設定、キー割り当てで変更できます。</string>
+    <string name="keys_tab_hold">長押し</string>
+    <string name="keys_tab_tap">タップ</string>
+    <string name="keys_hold_intro">キーを選んで操作を割り当てます。ホーム画面でそのキーを長押しすると実行されます。</string>
+    <string name="keys_tap_intro">ホーム画面で数字キーをタップすると、その数字が入力された発信画面が開きます。</string>
+    <string name="keys_tap_dial">タップで発信</string>
+    <string name="desc_keys_tap_dial">オフ: タップでは何も起きず、長押しでは操作が実行されます</string>
+    <string name="dial_matching_section">連絡先の検索</string>
+    <string name="dial_match_numbers">電話番号で検索</string>
+    <string name="desc_dial_match_numbers">5646 で 5646 から始まる番号を検索</string>
+    <string name="dial_match_names">名前で検索</string>
+    <string name="desc_dial_match_names">キーの文字で検索、5646 で John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">通話</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">日付の横に電池残量</string>
     <string name="desc_notification_count">未読の通知件数</string>
     <string name="notification_count_origin">通知件数の集計元</string>
-    <string name="desc_notification_style">件数を数えて開く画面: SimpleTray、Letters、Hub</string>
+    <string name="desc_notification_style">カウントが示し、開く画面: SimpleTray、Letters、Hub、Android の通知シェード</string>
     <string name="desc_date_alignment">日付の行の配置</string>
     <string name="desc_audio_widget">再生中にメディア操作を表示</string>
     <string name="desc_bottom_widget">下部ウィジェットを選ぶ</string>

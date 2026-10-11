@@ -335,6 +335,17 @@
     <string name="keypad_notice_title">Touches configurables</string>
     <string name="keypad_notice_body">Les touches numériques et le D-pad ont désormais leur propre page de réglages.</string>
     <string name="keypad_notice_body2">Vos touches restent inchangées. Modifiez-les dans Réglages, Touches.</string>
+    <string name="keys_tab_hold">Appui long</string>
+    <string name="keys_tab_tap">Appui bref</string>
+    <string name="keys_hold_intro">Choisissez une touche pour lui attribuer une action. Un appui long sur l\'écran d\'accueil lance cette action.</string>
+    <string name="keys_tap_intro">Un appui bref sur une touche numérique ouvre l\'écran de composition avec ce chiffre.</string>
+    <string name="keys_tap_dial">Appui bref pour composer</string>
+    <string name="desc_keys_tap_dial">Désactivé : un appui bref ne fait rien, un appui long lance toujours l\'action</string>
+    <string name="dial_matching_section">Recherche de contacts</string>
+    <string name="dial_match_numbers">Rechercher par numéro</string>
+    <string name="desc_dial_match_numbers">5646 trouve un numéro commençant par 5646</string>
+    <string name="dial_match_names">Rechercher par nom</string>
+    <string name="desc_dial_match_names">Lettres du clavier, 5646 trouve John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">Appeler</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">Batterie à côté de la date</string>
     <string name="desc_notification_count">Nombre de non-lues</string>
     <string name="notification_count_origin">Origine du nombre</string>
-    <string name="desc_notification_style">Écran compté et ouvert : SimpleTray, Letters ou Hub</string>
+    <string name="desc_notification_style">Ce que le compteur reflète et ouvre : SimpleTray, Letters, Hub ou le volet Android</string>
     <string name="desc_date_alignment">Aligner la ligne de date</string>
     <string name="desc_audio_widget">Contrôles pendant la lecture</string>
     <string name="desc_bottom_widget">Choisir le widget du bas</string>

@@ -54,6 +54,9 @@ private const val GESTURE_SPLIT_NOTICE = "GESTURE_SPLIT_NOTICE"
 private const val KEY_ACTION_PREFIX = "KEY_ACTION_"
 private const val KEY_APP_PREFIX = "KEY_"
 private const val KEYPAD_MIGRATED = "KEYPAD_MIGRATED_3"
+private const val NUMBER_KEY_TAP_DIAL = "NUMBER_KEY_TAP_DIAL"
+private const val DIAL_MATCH_NUMBERS = "DIAL_MATCH_NUMBERS"
+private const val DIAL_MATCH_NAMES = "DIAL_MATCH_NAMES"
 private const val KEYPAD_NOTICE = "KEYPAD_NOTICE"
 private const val DEFAULT_KEYS_MIGRATED = "DEFAULT_KEYS_MIGRATED_2"
 private const val VOLUME_KEYS_MIGRATED = "VOLUME_KEYS_MIGRATED"
@@ -1343,6 +1346,18 @@ class Prefs(val context: Context) {
     var keypadMigrated: Boolean
         get() = prefs.getBoolean(KEYPAD_MIGRATED, false)
         set(value) = prefs.edit { putBoolean(KEYPAD_MIGRATED, value) }
+
+    var numberKeyTapDial: Boolean
+        get() = prefs.getBoolean(NUMBER_KEY_TAP_DIAL, true)
+        set(value) = prefs.edit { putBoolean(NUMBER_KEY_TAP_DIAL, value) }
+
+    var dialMatchNumbers: Boolean
+        get() = prefs.getBoolean(DIAL_MATCH_NUMBERS, true)
+        set(value) = prefs.edit { putBoolean(DIAL_MATCH_NUMBERS, value) }
+
+    var dialMatchNames: Boolean
+        get() = prefs.getBoolean(DIAL_MATCH_NAMES, true)
+        set(value) = prefs.edit { putBoolean(DIAL_MATCH_NAMES, value) }
 
     var keypadNoticePending: Boolean
         get() = prefs.getBoolean(KEYPAD_NOTICE, false)

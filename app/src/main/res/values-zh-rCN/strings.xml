@@ -335,6 +335,17 @@
     <string name="keypad_notice_title">按键可自定义</string>
     <string name="keypad_notice_body">数字键和方向键现在有了独立的设置页面。</string>
     <string name="keypad_notice_body2">你的按键设置未改变。可在设置、按键映射中修改。</string>
+    <string name="keys_tab_hold">长按</string>
+    <string name="keys_tab_tap">轻点</string>
+    <string name="keys_hold_intro">选择一个按键为其指定操作。在主屏幕长按该键即可执行。</string>
+    <string name="keys_tap_intro">在主屏幕轻点数字键会打开拨号界面并输入该数字。</string>
+    <string name="keys_tap_dial">轻点拨号</string>
+    <string name="desc_keys_tap_dial">关闭后轻点无反应，长按仍会执行操作</string>
+    <string name="dial_matching_section">联系人匹配</string>
+    <string name="dial_match_numbers">按号码匹配</string>
+    <string name="desc_dial_match_numbers">5646 可找到以 5646 开头的号码</string>
+    <string name="dial_match_names">按姓名匹配</string>
+    <string name="desc_dial_match_names">按键字母，5646 可找到 John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">拨号</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">在日期旁显示电量</string>
     <string name="desc_notification_count">未读通知数量</string>
     <string name="notification_count_origin">通知数来源</string>
-    <string name="desc_notification_style">计数与打开的界面：SimpleTray、Letters 或 Hub</string>
+    <string name="desc_notification_style">计数反映并打开的界面：SimpleTray、Letters、Hub 或安卓通知栏</string>
     <string name="desc_date_alignment">日期行对齐方式</string>
     <string name="desc_audio_widget">播放时显示媒体控制</string>
     <string name="desc_bottom_widget">选择底部小部件</string>

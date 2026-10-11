@@ -1033,6 +1033,12 @@ class HomeFragmentCompose : Fragment() {
                     } catch (_: Exception) {}
                 }
             }
+            3 -> {
+                try {
+                    com.github.gezimos.inkos.helper.initActionService(requireContext())
+                        ?.openNotificationShade()
+                } catch (_: Exception) {}
+            }
             else -> {
                 // SimpleTray mode (default)
                 try {

@@ -591,6 +591,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (allowed.isEmpty() || allowed.contains(pkg)) list.size else 0
                 }
             }
+            3 -> {
+                // Android: every notification the system shade lists, unfiltered
+                val notificationManager = NotificationManager.getInstance(appContext)
+                rawNotifications.count { sbn -> !notificationManager.isNotificationSummary(sbn) }
+            }
             else -> {
                 // SimpleTray / Hub: count live system notifications plus direct-badge entries
                 val allowed = homeUi.allowedSimpleTrayApps
@@ -1926,7 +1931,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             newSet.add(key)
         }
         prefs.hiddenApps = newSet
-        getAppList(includeHiddenApps = (flag == AppDrawerFlag.HiddenApps), flag = flag)
+        val includeHiddenApps = flag == AppDrawerFlag.HiddenApps
+        getAppList(includeHiddenApps = includeHiddenApps, flag = flag)
+        // The hidden-apps screen refreshes only the all-apps list, so the drawer keeps serving a
+        // list built before the change until something else rebuilds it.
+        if (includeHiddenApps) getAppList(includeHiddenApps = false, flag = AppDrawerFlag.LaunchApp)
         getHiddenApps()
     }
 
@@ -2149,7 +2158,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.iconSourceMode = mode
         _homeUiState.value = _homeUiState.value.copy(iconSourceMode = mode)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(iconSourceMode = mode)
-        IconUtility.clearCache()
+        IconUtility.clearCache(appContext)
     }
 
     fun setIconShape(shape: Int) {
@@ -2161,7 +2170,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setIconTintContrast(value: Int) {
         prefs.iconTintContrast = value
         IconUtility.tintContrast = prefs.iconTintContrast / 10f
-        IconUtility.clearCache()
+        IconUtility.clearCache(appContext)
         _homeUiState.value = _homeUiState.value.copy(iconTintContrast = prefs.iconTintContrast)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(iconTintContrast = prefs.iconTintContrast)
         prefs.triggerForceRefreshHome()
@@ -2171,7 +2180,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.selectedIconPackPackage = pkg
         _homeUiState.value = _homeUiState.value.copy(selectedIconPackPackage = pkg)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(selectedIconPackPackage = pkg)
-        IconUtility.clearCache()
+        IconUtility.clearCache(appContext)
     }
 
     fun setDrawerShowIcons(enabled: Boolean) {

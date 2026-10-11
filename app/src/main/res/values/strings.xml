@@ -341,10 +341,21 @@
     <string name="dpad_right_key">D-pad right</string>
     <string name="dpad_keys_tip_title">Number keys</string>
     <string name="dpad_keys_tip_body">Hold a number key to run its action. Hold 1 to search, hold 9 for the quick menu.</string>
-    <string name="dpad_keys_tip_body2">Tap any number to start dialling. Change all of this in Settings, D-pad &amp; Keypad.</string>
+    <string name="dpad_keys_tip_body2">Tap any number to start dialling. Change all of this in Settings, Key Mapper.</string>
     <string name="keypad_notice_title">Keys are configurable</string>
     <string name="keypad_notice_body">Number and D-pad keys now have their own settings page.</string>
-    <string name="keypad_notice_body2">Your current keys are unchanged. Change them in Settings, D-pad &amp; Keypad.</string>
+    <string name="keypad_notice_body2">Your current keys are unchanged. Change them in Settings, Key Mapper.</string>
+    <string name="keys_tab_hold">Hold</string>
+    <string name="keys_tab_tap">Tap</string>
+    <string name="keys_hold_intro">Pick a key to assign an action to it. Holding the key on the home screen runs that action.</string>
+    <string name="keys_tap_intro">Tapping a number key on the home screen opens the dial screen with that digit typed.</string>
+    <string name="keys_tap_dial">Tap to dial</string>
+    <string name="desc_keys_tap_dial">Off: a tap does nothing, holding still runs the action</string>
+    <string name="dial_matching_section">Contact Matching</string>
+    <string name="dial_match_numbers">Match phone numbers</string>
+    <string name="desc_dial_match_numbers">5646 finds a number starting 5646</string>
+    <string name="dial_match_names">Match names</string>
+    <string name="desc_dial_match_names">Keypad letters, so 5646 finds John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">Call</string>
@@ -442,6 +453,7 @@
     <string name="option_simple_tray" translatable="false">SimpleTray</string>
     <string name="option_letters" translatable="false">Letters</string>
     <string name="option_hub" translatable="false">Hub</string>
+    <string name="option_android" translatable="false">Android</string>
     <string name="option_pill">Pill</string>
     <string name="option_rounded">Rounded</string>
     <string name="option_square">Square</string>
@@ -708,7 +720,7 @@
     <string name="desc_show_battery">Battery level next to date</string>
     <string name="desc_notification_count">Unread notification count</string>
     <string name="notification_count_origin">Notification Count Origin</string>
-    <string name="desc_notification_style">Which screen the count reflects and opens: SimpleTray, Letters, or Hub</string>
+    <string name="desc_notification_style">Which screen the count reflects and opens: SimpleTray, Letters, Hub, or the Android shade</string>
     <string name="desc_date_alignment">Align date row</string>
     <string name="desc_audio_widget">Media controls on playback</string>
     <string name="desc_bottom_widget">Choose your bottom widget</string>
@@ -1115,7 +1127,7 @@
     <string name="guide_dpad_left_right_title">DPad left / right</string>
     <string name="guide_dpad_left_right_desc">Run their assigned actions</string>
     <string name="guide_dpad_number_keys_title">Number keys</string>
-    <string name="guide_dpad_number_keys_desc">Assign any action to 0-9, * and #, or switch them to number entry, in Settings, D-pad &amp; Keypad</string>
+    <string name="guide_dpad_number_keys_desc">Assign any action to 0-9, * and #, or switch them to number entry, in Settings, Key Mapper</string>
     <string name="guide_letters_open_title">DPad center / Enter / 3</string>
     <string name="guide_letters_open_desc">Open the focused notification</string>
     <string name="guide_letters_dismiss_title">Backspace / Menu / 1</string>

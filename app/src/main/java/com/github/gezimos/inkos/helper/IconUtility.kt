@@ -23,6 +23,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Constants
+import kotlinx.coroutines.launch
 import org.xmlpull.v1.XmlPullParser
 
 object IconUtility {
@@ -45,9 +46,116 @@ object IconUtility {
 
     @Volatile var tintContrast: Float = 1.0f
 
+    private const val DISK_CACHE_DIR = "icon_cache"
+    private const val DISK_CACHE_MAX_BYTES = 24L * 1024 * 1024
+    private const val DISK_TRIM_EVERY = 40
+
+    private val diskScope =
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
+    private val writesSinceTrim = java.util.concurrent.atomic.AtomicInteger(0)
+
     fun clearCache() {
         bitmapCache.evictAll()
         tintFilterCache.clear()
+    }
+
+    fun clearCache(context: Context) {
+        clearCache()
+        val appContext = context.applicationContext
+        diskScope.launch {
+            try {
+                diskCacheDir(appContext)?.listFiles()?.forEach { it.delete() }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not clear icon disk cache", e)
+            }
+        }
+    }
+
+    fun evictPackage(context: Context, packageName: String) {
+        try {
+            bitmapCache.snapshot().keys.forEach { key ->
+                if (key.contains(packageName)) bitmapCache.remove(key)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not evict memory icons for $packageName", e)
+        }
+        val appContext = context.applicationContext
+        diskScope.launch {
+            try {
+                val prefix = sanitizeForFileName(packageName) + "_"
+                diskCacheDir(appContext)?.listFiles()?.forEach { file ->
+                    if (file.name.startsWith(prefix)) file.delete()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not evict disk icons for $packageName", e)
+            }
+        }
+    }
+
+    private fun sanitizeForFileName(value: String): String =
+        value.replace(Regex("[^a-zA-Z0-9._\\-]"), "_").take(80)
+
+    private fun diskCacheDir(context: Context): java.io.File? = try {
+        java.io.File(context.cacheDir, DISK_CACHE_DIR).also { if (!it.exists()) it.mkdirs() }
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not open icon disk cache", e)
+        null
+    }
+
+    private fun diskFileName(packageName: String, cacheKey: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-1")
+            .digest(cacheKey.toByteArray())
+        val hex = StringBuilder(digest.size * 2)
+        for (b in digest) hex.append("%02x".format(b))
+        return "${sanitizeForFileName(packageName)}_$hex.png"
+    }
+
+    private fun readFromDisk(context: Context, packageName: String, cacheKey: String): Bitmap? {
+        return try {
+            val dir = diskCacheDir(context) ?: return null
+            val file = java.io.File(dir, diskFileName(packageName, cacheKey))
+            if (!file.exists()) return null
+            val bitmap = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+            if (bitmap != null) file.setLastModified(System.currentTimeMillis())
+            bitmap
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun writeToDisk(context: Context, packageName: String, cacheKey: String, bitmap: Bitmap) {
+        val appContext = context.applicationContext
+        diskScope.launch {
+            try {
+                val dir = diskCacheDir(appContext) ?: return@launch
+                val file = java.io.File(dir, diskFileName(packageName, cacheKey))
+                if (file.exists()) return@launch
+                val temp = java.io.File(dir, file.name + ".tmp")
+                temp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                if (!temp.renameTo(file)) temp.delete()
+                if (writesSinceTrim.incrementAndGet() >= DISK_TRIM_EVERY) {
+                    writesSinceTrim.set(0)
+                    trimDiskCache(dir)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not write icon to disk cache", e)
+            }
+        }
+    }
+
+    private fun trimDiskCache(dir: java.io.File) {
+        try {
+            val files = dir.listFiles() ?: return
+            var total = files.sumOf { it.length() }
+            if (total <= DISK_CACHE_MAX_BYTES) return
+            files.sortedBy { it.lastModified() }.forEach { file ->
+                if (total <= DISK_CACHE_MAX_BYTES) return
+                total -= file.length()
+                file.delete()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not trim icon disk cache", e)
+        }
     }
 
     fun getCachedBitmap(key: String): Bitmap? {
@@ -125,6 +233,11 @@ object IconUtility {
         getCachedBitmap(cacheKey)?.let { return cacheKey to it }
 
         if (iconSourceMode == 0) return cacheKey to null
+
+        readFromDisk(context, packageName, cacheKey)?.let { stored ->
+            cacheBitmapIfAbsent(cacheKey, stored)
+            return cacheKey to stored
+        }
 
         val bitmap: Bitmap? = try {
             when {
@@ -227,7 +340,10 @@ object IconUtility {
             }
         } catch (_: Exception) { null }
 
-        if (bitmap != null) cacheBitmapIfAbsent(cacheKey, bitmap)
+        if (bitmap != null) {
+            cacheBitmapIfAbsent(cacheKey, bitmap)
+            writeToDisk(context, packageName, cacheKey, bitmap)
+        }
         return cacheKey to bitmap
     }
 

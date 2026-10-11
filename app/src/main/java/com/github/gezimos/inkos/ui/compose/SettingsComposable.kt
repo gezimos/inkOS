@@ -337,6 +337,30 @@ object SettingsComposable {
     }
 
     @Composable
+    fun SettingsBody(
+        text: String,
+        modifier: Modifier = Modifier,
+        fontSize: TextUnit = TextUnit.Unspecified,
+        horizontalPadding: Dp = SettingsTheme.color.horizontalPadding,
+        verticalPadding: Dp = 4.dp.scaled(rememberScreenScale())
+    ) {
+        val effectiveFontSize = if (fontSize.isSpecified) {
+            (fontSize.value * 0.65f).sp
+        } else {
+            (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
+        }
+        Text(
+            text = text,
+            style = SettingsTheme.typography.title,
+            fontSize = effectiveFontSize,
+            color = Theme.colors.text,
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding, vertical = verticalPadding)
+        )
+    }
+
+    @Composable
     fun SettingsHeaderTitle(
         text: String,
         modifier: Modifier = Modifier,

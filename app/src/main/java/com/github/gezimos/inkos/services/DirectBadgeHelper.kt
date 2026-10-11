@@ -10,6 +10,7 @@ import android.os.HandlerThread
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.provider.Telephony
+import android.telecom.TelecomManager
 import androidx.core.content.ContextCompat
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.helper.device.DeviceHelper
@@ -37,6 +38,14 @@ class DirectBadgeHelper private constructor(private val context: Context) {
             CallLog.Calls.MISSED_TYPE.toString()
         )
 
+        // Only when the Mudita app is the one handling calls or SMS; on another ROM the
+        // default dialer or SMS app posts its own notification and this would double it.
+        fun handlesCalls(context: Context): Boolean =
+            context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage == MUDITA_DIAL
+
+        fun handlesSms(context: Context): Boolean =
+            Telephony.Sms.getDefaultSmsPackage(context) == MUDITA_MESSAGES
+
         @Volatile
         private var INSTANCE: DirectBadgeHelper? = null
 
@@ -62,8 +71,8 @@ class DirectBadgeHelper private constructor(private val context: Context) {
 
     fun start() {
         if (!DeviceHelper.isMuditaKompakt()) return
-        startCallLog()
-        startSms()
+        if (handlesCalls(context)) startCallLog()
+        if (handlesSms(context)) startSms()
     }
 
     private fun startCallLog() {

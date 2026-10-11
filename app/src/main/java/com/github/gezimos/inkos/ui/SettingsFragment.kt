@@ -53,6 +53,7 @@ import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -75,6 +76,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -122,12 +125,14 @@ import com.github.gezimos.inkos.style.scaled
 import com.github.gezimos.inkos.ui.compose.SettingsComposable
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageHeader
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageIndicator
+import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsBody
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsHomeItem
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSelect
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSelectWithDualColorPreview
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSwitch
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsTitle
 import com.github.gezimos.inkos.style.Theme
+import com.github.gezimos.inkos.ui.dialogs.SheetTabRow
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import com.github.gezimos.inkos.ui.compose.getChosenThemeDisplayName
 import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
@@ -1121,11 +1126,11 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_notification_count),
                 defaultState = homeUiState.showNotificationCount, onCheckedChange = { viewModel.setShowNotificationCount(it) })
             if (homeUiState.showNotificationCount) {
-                val countSourceLabels = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub))
+                val countSourceLabels = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub), stringResource(R.string.option_android))
                 SettingsSelect(title = stringResource(R.string.notification_count_origin),
                     option = countSourceLabels.getOrElse(homeUiState.notificationCountSource) { stringResource(R.string.option_simple_tray) },
                     description = stringResource(R.string.desc_notification_style),
-                    fontSize = titleFontSize, onClick = { viewModel.setNotificationCountSource((homeUiState.notificationCountSource + 1) % 3) })
+                    fontSize = titleFontSize, onClick = { viewModel.setNotificationCountSource((homeUiState.notificationCountSource + 1) % 4) })
             }
             SettingsSelect(title = stringResource(R.string.home_date_alignment),
                 option = alignmentLabels.getOrElse(homeUiState.dateAlignment) { stringResource(R.string.left) },
@@ -2261,28 +2266,158 @@ class SettingsFragment : Fragment() {
             )
         }
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            SettingsTitle(text = stringResource(R.string.dpad_section), fontSize = titleFontSize)
-            keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), keyActions, true)
-            keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), keyActions, true)
-            keyRow(Constants.KeySlot.VOLUME_UP, stringResource(R.string.volume_up_key), keyActions, true)
-            keyRow(Constants.KeySlot.VOLUME_DOWN, stringResource(R.string.volume_down_key), keyActions, true)
+        @Composable
+        fun keypadCell(slot: String, modifier: Modifier) {
+            @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
+            val current = uiState.keyActions[slot] ?: Action.Disabled
+            val appLabel = getOpenAppLabel(prefs.getKeyApp(slot).activityLabel)
+            val screenScale = rememberScreenScale()
+            val shape = remember(prefs.textIslandsShape) {
+                ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 12.dp, roundedRadius = 4.dp)
+            }
+            val interactionSource = remember { MutableInteractionSource() }
+            val isFocused = interactionSource.collectIsFocusedAsState().value
+            val textColor = Theme.colors.text
+            val backgroundColor = Theme.colors.background
+            val contentColor = if (isFocused) backgroundColor else textColor
+            Box(
+                modifier = modifier
+                    .height(64.dp.scaled(screenScale))
+                    .border(1.5.dp.scaled(screenScale), textColor, shape)
+                    .background(if (isFocused) textColor else Color.Transparent, shape)
+                    .clip(shape)
+                    .clickable(interactionSource = interactionSource, indication = null) {
+                        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                        dialogBuilder.showGestureActionPicker(
+                            requireContext(), R.string.dpad_keypad_settings_title,
+                            AppDrawerFlag.LaunchApp, keyActions, current, appLabel, viewModel
+                        ) { action, app ->
+                            if (action == Action.OpenApp && app != null) viewModel.setKeyApp(slot, app)
+                            else viewModel.setKeyAction(slot, action)
+                            view?.postDelayed({ checkGesturePermission(action) }, 300)
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = Constants.KeySlot.label(slot),
+                        style = SettingsTheme.typography.title,
+                        fontSize = if (titleFontSize.isSpecified) titleFontSize else TextUnit.Unspecified,
+                        color = contentColor
+                    )
+                    if (current != Action.Disabled) {
+                        val optionFontSize = if (titleFontSize.isSpecified) {
+                            (titleFontSize.value * 0.55f).sp
+                        } else 10.sp
+                        Text(
+                            text = if (current == Action.OpenApp) appLabel else current.string(),
+                            style = SettingsTheme.typography.item,
+                            fontSize = optionFontSize,
+                            color = contentColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 2.dp)
+                        )
+                    }
+                }
+            }
+        }
 
-            SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.keys_help_title),
-                option = stringResource(R.string.option_read_more),
-                fontSize = titleFontSize,
-                onClick = { dialogBuilder.showNumberKeysHelpSheet() }
-            )
-            Constants.KeySlot.NUMBER_KEYS.forEach { slot ->
-                keyRow(
-                    slot = slot,
-                    title = stringResource(R.string.key_slot_title, Constants.KeySlot.label(slot)),
-                    allowed = keyActions,
-                    enabled = true,
-                    description = null
+        @Composable
+        fun keypadGrid() {
+            val screenScale = rememberScreenScale()
+            val gap = 6.dp.scaled(screenScale)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = gap),
+                verticalArrangement = Arrangement.spacedBy(gap)
+            ) {
+                Constants.KeySlot.KEYPAD_ROWS.forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(gap)
+                    ) {
+                        row.forEach { slot ->
+                            keypadCell(slot, Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+
+        val selectedTab = remember { mutableIntStateOf(0) }
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding)) {
+                SheetTabRow(
+                    selectedIndex = selectedTab.intValue,
+                    tabs = listOf(
+                        { Text(text = stringResource(R.string.keys_tab_hold), style = SettingsTheme.typography.item, fontSize = titleFontSize, color = LocalContentColor.current) },
+                        { Text(text = stringResource(R.string.keys_tab_tap), style = SettingsTheme.typography.item, fontSize = titleFontSize, color = LocalContentColor.current) }
+                    ),
+                    onTabSelected = { selectedTab.intValue = it }
                 )
+            }
+
+            when (selectedTab.intValue) {
+                0 -> {
+                    SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
+                    SettingsBody(text = stringResource(R.string.keys_hold_intro), fontSize = titleFontSize)
+                    keypadGrid()
+
+                    SettingsTitle(text = stringResource(R.string.dpad_section), fontSize = titleFontSize)
+                    keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), keyActions, true)
+                    keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), keyActions, true)
+                    keyRow(Constants.KeySlot.VOLUME_UP, stringResource(R.string.volume_up_key), keyActions, true)
+                    keyRow(Constants.KeySlot.VOLUME_DOWN, stringResource(R.string.volume_down_key), keyActions, true)
+                }
+
+                else -> {
+                    var tapDial by remember { mutableStateOf(prefs.numberKeyTapDial) }
+                    var matchNumbers by remember { mutableStateOf(prefs.dialMatchNumbers) }
+                    var matchNames by remember { mutableStateOf(prefs.dialMatchNames) }
+
+                    SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
+                    SettingsBody(text = stringResource(R.string.keys_tap_intro), fontSize = titleFontSize)
+                    SettingsSwitch(
+                        text = stringResource(R.string.keys_tap_dial),
+                        fontSize = titleFontSize,
+                        description = stringResource(R.string.desc_keys_tap_dial),
+                        defaultState = tapDial,
+                        onCheckedChange = { enabled ->
+                            tapDial = enabled
+                            prefs.numberKeyTapDial = enabled
+                        }
+                    )
+
+                    SettingsTitle(text = stringResource(R.string.dial_matching_section), fontSize = titleFontSize)
+                    SettingsSwitch(
+                        text = stringResource(R.string.dial_match_numbers),
+                        fontSize = titleFontSize,
+                        description = stringResource(R.string.desc_dial_match_numbers),
+                        defaultState = matchNumbers,
+                        onCheckedChange = { enabled ->
+                            matchNumbers = enabled
+                            prefs.dialMatchNumbers = enabled
+                        }
+                    )
+                    SettingsSwitch(
+                        text = stringResource(R.string.dial_match_names),
+                        fontSize = titleFontSize,
+                        description = stringResource(R.string.desc_dial_match_names),
+                        defaultState = matchNames,
+                        onCheckedChange = { enabled ->
+                            matchNames = enabled
+                            prefs.dialMatchNames = enabled
+                        }
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))

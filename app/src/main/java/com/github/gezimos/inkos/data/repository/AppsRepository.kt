@@ -112,7 +112,10 @@ class AppsRepository(application: Application) {
                     // Clean up orphaned shortcut icon files
                     IconUtility.deleteShortcutIconsForPackage(context, packageName)
                 }
-                
+
+                // A reinstall or update can change the icon, so the stored one is no longer valid
+                IconUtility.evictPackage(context, packageName)
+
                 onPackageChanged()
             } catch (e: Exception) {
                 // Silently ignore errors

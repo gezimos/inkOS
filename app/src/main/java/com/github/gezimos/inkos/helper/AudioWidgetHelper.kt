@@ -8,6 +8,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.view.KeyEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -52,6 +53,24 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         fun getInstance(context: Context): AudioWidgetHelper {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: AudioWidgetHelper(context.applicationContext).also { INSTANCE = it }
+            }
+        }
+
+        fun sendMediaKey(controller: MediaController, keyCode: Int) {
+            val sent = try {
+                controller.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode)) &&
+                        controller.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+            } catch (_: Exception) {
+                false
+            }
+            if (sent) return
+            val transportControls = controller.transportControls
+            when (keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PAUSE -> transportControls.pause()
+                KeyEvent.KEYCODE_MEDIA_PLAY -> transportControls.play()
+                KeyEvent.KEYCODE_MEDIA_NEXT -> transportControls.skipToNext()
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS -> transportControls.skipToPrevious()
+                KeyEvent.KEYCODE_MEDIA_STOP -> transportControls.stop()
             }
         }
     }
@@ -201,9 +220,9 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         return try {
             val isPlaying = controller.playbackState?.state == PlaybackState.STATE_PLAYING
             if (isPlaying) {
-                controller.transportControls.pause()
+                sendMediaKey(controller, KeyEvent.KEYCODE_MEDIA_PAUSE)
             } else {
-                controller.transportControls.play()
+                sendMediaKey(controller, KeyEvent.KEYCODE_MEDIA_PLAY)
             }
             true
         } catch (_: Exception) {
@@ -214,7 +233,7 @@ class AudioWidgetHelper private constructor(private val context: Context) {
     fun skipToNext(): Boolean {
         val controller = _mediaState.value?.controller ?: return false
         return try {
-            controller.transportControls.skipToNext()
+            sendMediaKey(controller, KeyEvent.KEYCODE_MEDIA_NEXT)
             true
         } catch (_: Exception) {
             false
@@ -224,7 +243,7 @@ class AudioWidgetHelper private constructor(private val context: Context) {
     fun skipToPrevious(): Boolean {
         val controller = _mediaState.value?.controller ?: return false
         return try {
-            controller.transportControls.skipToPrevious()
+            sendMediaKey(controller, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
             true
         } catch (_: Exception) {
             false
@@ -235,7 +254,7 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         val controller = _mediaState.value?.controller ?: return false
         return try {
             unregisterCurrentCallback()
-            controller.transportControls.stop()
+            sendMediaKey(controller, KeyEvent.KEYCODE_MEDIA_STOP)
             dismissMediaPlayer()
             true
         } catch (_: Exception) {

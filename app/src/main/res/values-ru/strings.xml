@@ -335,6 +335,17 @@
     <string name="keypad_notice_title">Клавиши настраиваются</string>
     <string name="keypad_notice_body">У цифровых клавиш и D-pad теперь своя страница настроек.</string>
     <string name="keypad_notice_body2">Ваши клавиши не изменились. Настройте их в разделе Настройки, Клавиши.</string>
+    <string name="keys_tab_hold">Удержание</string>
+    <string name="keys_tab_tap">Нажатие</string>
+    <string name="keys_hold_intro">Выберите клавишу, чтобы назначить ей действие. Удержание клавиши на главном экране выполняет его.</string>
+    <string name="keys_tap_intro">Нажатие цифровой клавиши на главном экране открывает экран набора с этой цифрой.</string>
+    <string name="keys_tap_dial">Нажатие для набора</string>
+    <string name="desc_keys_tap_dial">Выключено: нажатие ничего не делает, удержание по-прежнему выполняет действие</string>
+    <string name="dial_matching_section">Поиск контактов</string>
+    <string name="dial_match_numbers">Искать по номеру</string>
+    <string name="desc_dial_match_numbers">5646 найдёт номер, начинающийся с 5646</string>
+    <string name="dial_match_names">Искать по имени</string>
+    <string name="desc_dial_match_names">Буквы на клавишах, 5646 найдёт John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">Звонок</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">Заряд рядом с датой</string>
     <string name="desc_notification_count">Число непрочитанных</string>
     <string name="notification_count_origin">Источник счётчика</string>
-    <string name="desc_notification_style">Какой экран считает и открывает: SimpleTray, Letters или Hub</string>
+    <string name="desc_notification_style">Что отражает и открывает счётчик: SimpleTray, Letters, Hub или шторку Android</string>
     <string name="desc_date_alignment">Выровнять строку даты</string>
     <string name="desc_audio_widget">Управление при проигрывании</string>
     <string name="desc_bottom_widget">Выбрать нижний виджет</string>

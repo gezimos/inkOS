@@ -335,6 +335,17 @@
     <string name="keypad_notice_title">המקשים ניתנים להגדרה</string>
     <string name="keypad_notice_body">למקשי הספרות ולמקשי הניווט יש כעת דף הגדרות משלהם.</string>
     <string name="keypad_notice_body2">המקשים שלך לא השתנו. אפשר לשנות אותם בהגדרות, מיפוי מקשים.</string>
+    <string name="keys_tab_hold">לחיצה ארוכה</string>
+    <string name="keys_tab_tap">הקשה</string>
+    <string name="keys_hold_intro">בחר מקש כדי לשייך לו פעולה. לחיצה ארוכה על המקש במסך הבית מפעילה אותה.</string>
+    <string name="keys_tap_intro">הקשה על מקש ספרה במסך הבית פותחת את מסך החיוג עם הספרה.</string>
+    <string name="keys_tap_dial">הקשה לחיוג</string>
+    <string name="desc_keys_tap_dial">כבוי: הקשה לא עושה דבר, לחיצה ארוכה עדיין מפעילה את הפעולה</string>
+    <string name="dial_matching_section">חיפוש אנשי קשר</string>
+    <string name="dial_match_numbers">חיפוש לפי מספר</string>
+    <string name="desc_dial_match_numbers">5646 מוצא מספר שמתחיל ב-5646</string>
+    <string name="dial_match_names">חיפוש לפי שם</string>
+    <string name="desc_dial_match_names">אותיות המקלדת, 5646 מוצא את John</string>
 
     <!-- Call screen -->
     <string name="call_screen_title">חיוג</string>
@@ -694,7 +705,7 @@
     <string name="desc_show_battery">מצב הסוללה ליד התאריך</string>
     <string name="desc_notification_count">מספר ההתראות שלא נקראו</string>
     <string name="notification_count_origin">מקור מונה ההתראות</string>
-    <string name="desc_notification_style">המסך שהמונה משקף ופותח: SimpleTray,‏ Letters או Hub</string>
+    <string name="desc_notification_style">איזה מסך הספירה משקפת ופותחת: SimpleTray, ‏Letters, ‏Hub או מגירת ההתראות של אנדרואיד</string>
     <string name="desc_date_alignment">יישור שורת התאריך</string>
     <string name="desc_audio_widget">פקדי מדיה בזמן נגינה</string>
     <string name="desc_bottom_widget">בחירת הווידג\'ט התחתון</string>

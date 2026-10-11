@@ -329,7 +329,7 @@ class CallFragment : Fragment() {
         number = contact.phoneNumber.orEmpty()
     )
 
-    // Number and T9 name matching both always apply; the best of the two wins.
+    // Number and T9 name matching each have their own setting; the best of the enabled two wins.
     private fun matchContacts(
         contacts: List<ContactRecord>,
         query: String
@@ -337,14 +337,20 @@ class CallFragment : Fragment() {
         val digits = query.filter { it.isDigit() }
         if (digits.isEmpty()) return emptyList()
 
+        val matchNumbers = prefs.dialMatchNumbers
+        val matchNames = prefs.dialMatchNames
+        if (!matchNumbers && !matchNames) return emptyList()
+
         val scored = ArrayList<Pair<ContactRecord, Int>>()
         for (c in contacts) {
             var score = 0
-            if (T9Helper.matchesNumber(c.number, digits)) {
+            if (matchNumbers && T9Helper.matchesNumber(c.number, digits)) {
                 score = if (T9Helper.stripNumber(c.number).startsWith(digits)) 100 else 80
             }
-            val t9 = T9Helper.score(c.normalizedName, digits, 95)
-            if (t9 > score) score = t9
+            if (matchNames) {
+                val t9 = T9Helper.score(c.normalizedName, digits, 95)
+                if (t9 > score) score = t9
+            }
             if (score > 0) scored.add(c to score)
         }
         scored.sortWith(

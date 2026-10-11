@@ -33,7 +33,6 @@ import com.github.gezimos.inkos.services.ActionService
 import com.github.gezimos.inkos.style.resolveThemeColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -520,22 +519,5 @@ fun isSystemInDarkMode(context: Context): Boolean {
     return (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
 
-fun getTrueSystemFont(): Typeface {
-    val possibleSystemFonts = listOf(
-        "/system/fonts/Roboto-Regular.ttf",      // Stock Android (Pixel, AOSP)
-        "/system/fonts/NotoSans-Regular.ttf",    // Some Android One devices
-        "/system/fonts/SamsungOne-Regular.ttf",  // Samsung
-        "/system/fonts/MiSans-Regular.ttf",      // Xiaomi MIUI
-        "/system/fonts/OPSans-Regular.ttf"       // OnePlus
-    )
-
-    for (fontPath in possibleSystemFonts) {
-        val fontFile = File(fontPath)
-        if (fontFile.exists()) {
-            return Typeface.createFromFile(fontFile)
-        }
-    }
-
-    return Typeface.DEFAULT
-}
+fun getTrueSystemFont(): Typeface = Typeface.DEFAULT
 

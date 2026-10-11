@@ -15,7 +15,7 @@ android {
         applicationId = "app.inkos"
         minSdk = 26
         targetSdk = 36
-        versionCode = 101014
+        versionCode = 101015
         versionName = "0.7"
     }
 

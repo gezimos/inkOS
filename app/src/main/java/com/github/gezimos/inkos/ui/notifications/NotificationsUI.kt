@@ -3082,7 +3082,7 @@ private fun NotificationCardItem(
                             modifier = Modifier
                                 .size(24.dp)
                                 .clickable {
-                                    try { mediaController.transportControls.skipToPrevious() } catch (_: Exception) {}
+                                    try { AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) } catch (_: Exception) {}
                                 }
                         )
                         Icon(
@@ -3093,8 +3093,8 @@ private fun NotificationCardItem(
                                 .size(24.dp)
                                 .clickable {
                                     try {
-                                        if (isPlaying) mediaController.transportControls.pause()
-                                        else mediaController.transportControls.play()
+                                        if (isPlaying) AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE)
+                                        else AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_PLAY)
                                     } catch (_: Exception) {}
                                 }
                         )
@@ -3105,7 +3105,7 @@ private fun NotificationCardItem(
                             modifier = Modifier
                                 .size(24.dp)
                                 .clickable {
-                                    try { mediaController.transportControls.skipToNext() } catch (_: Exception) {}
+                                    try { AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_NEXT) } catch (_: Exception) {}
                                 }
                         )
                     }
