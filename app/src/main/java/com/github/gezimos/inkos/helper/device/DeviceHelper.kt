@@ -14,7 +14,7 @@ object DeviceHelper {
     }
 
     fun hasWeatherSource(context: Context): Boolean {
-        if (isMuditaKompakt()) return true
+        if (com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(context)) return true
         return try {
             com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(context).hasSmartspace()
         } catch (_: Exception) {

@@ -14,6 +14,14 @@ object WeatherHelper {
 
     private val TEMPERATURE = Regex("-?\\d{1,3}\\s*°\\s*(?:[CF](?![A-Za-z]))?")
 
+    // The Kompakt only carries the weather app on MuditaOS; a custom ROM has the hardware but
+    // not the app, so availability has to be read from the provider rather than the model.
+    fun isInstalled(context: Context): Boolean = try {
+        context.packageManager.resolveContentProvider(PACKAGE, 0) != null
+    } catch (_: Exception) {
+        false
+    }
+
     fun parseTemperature(texts: List<String>): String? {
         for (text in texts) {
             val match = TEMPERATURE.find(text) ?: continue

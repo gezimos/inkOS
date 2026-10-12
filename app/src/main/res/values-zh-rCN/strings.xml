@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">按键可自定义</string>
     <string name="keypad_notice_body">数字键和方向键现在有了独立的设置页面。</string>
     <string name="keypad_notice_body2">你的按键设置未改变。可在设置、按键映射中修改。</string>
+    <string name="keys_section">按键</string>
+    <string name="volume_section">音量</string>
     <string name="keys_tab_hold">长按</string>
     <string name="keys_tab_tap">轻点</string>
-    <string name="keys_hold_intro">选择一个按键为其指定操作。在主屏幕长按该键即可执行。</string>
+    <string name="keys_hold_intro">选择一个按键为其指定操作。在主屏幕长按该键即可执行。上下键保留用于导航。</string>
     <string name="keys_tap_intro">在主屏幕轻点数字键会打开拨号界面并输入该数字。</string>
     <string name="keys_tap_dial">轻点拨号</string>
     <string name="desc_keys_tap_dial">关闭后轻点无反应，长按仍会执行操作</string>

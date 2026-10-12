@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">Touches configurables</string>
     <string name="keypad_notice_body">Les touches numériques et le D-pad ont désormais leur propre page de réglages.</string>
     <string name="keypad_notice_body2">Vos touches restent inchangées. Modifiez-les dans Réglages, Touches.</string>
+    <string name="keys_section">Touches</string>
+    <string name="volume_section">Volume</string>
     <string name="keys_tab_hold">Appui long</string>
     <string name="keys_tab_tap">Appui bref</string>
-    <string name="keys_hold_intro">Choisissez une touche pour lui attribuer une action. Un appui long sur l\'écran d\'accueil lance cette action.</string>
+    <string name="keys_hold_intro">Choisissez une touche pour lui attribuer une action. Un appui long sur l\'écran d\'accueil lance cette action. Haut et bas restent pour la navigation.</string>
     <string name="keys_tap_intro">Un appui bref sur une touche numérique ouvre l\'écran de composition avec ce chiffre.</string>
     <string name="keys_tap_dial">Appui bref pour composer</string>
     <string name="desc_keys_tap_dial">Désactivé : un appui bref ne fait rien, un appui long lance toujours l\'action</string>

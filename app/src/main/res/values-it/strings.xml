@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">I tasti sono configurabili</string>
     <string name="keypad_notice_body">I tasti numerici e il D-pad ora hanno una pagina di impostazioni dedicata.</string>
     <string name="keypad_notice_body2">I tuoi tasti restano invariati. Modificali in Impostazioni, Assegnazione tasti.</string>
+    <string name="keys_section">Tasti</string>
+    <string name="volume_section">Volume</string>
     <string name="keys_tab_hold">Tieni premuto</string>
     <string name="keys_tab_tap">Tocca</string>
-    <string name="keys_hold_intro">Scegli un tasto per assegnargli un\'azione. Tenendolo premuto nella schermata iniziale si esegue quell\'azione.</string>
+    <string name="keys_hold_intro">Scegli un tasto per assegnargli un\'azione. Tenendolo premuto nella schermata iniziale si esegue quell\'azione. Su e giù restano per la navigazione.</string>
     <string name="keys_tap_intro">Toccando un tasto numerico nella schermata iniziale si apre la schermata di chiamata con quella cifra.</string>
     <string name="keys_tap_dial">Tocca per comporre</string>
     <string name="desc_keys_tap_dial">Disattivato: toccare non fa nulla, tenere premuto esegue ancora l\'azione</string>

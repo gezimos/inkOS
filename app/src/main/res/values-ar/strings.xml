@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">المفاتيح قابلة للتخصيص</string>
     <string name="keypad_notice_body">صار لمفاتيح الأرقام والتنقّل صفحة إعدادات خاصة.</string>
     <string name="keypad_notice_body2">مفاتيحك الحالية لم تتغيّر. غيّرها من الإعدادات، تعيين المفاتيح.</string>
+    <string name="keys_section">المفاتيح</string>
+    <string name="volume_section">مستوى الصوت</string>
     <string name="keys_tab_hold">ضغط مطول</string>
     <string name="keys_tab_tap">نقرة</string>
-    <string name="keys_hold_intro">اختر مفتاحًا لتعيين إجراء له. الضغط المطول على المفتاح في الشاشة الرئيسية ينفذ الإجراء.</string>
+    <string name="keys_hold_intro">اختر مفتاحًا لتعيين إجراء له. الضغط المطول على المفتاح في الشاشة الرئيسية ينفذ الإجراء. الأعلى والأسفل محجوزان للتنقل.</string>
     <string name="keys_tap_intro">نقر مفتاح رقمي في الشاشة الرئيسية يفتح شاشة الاتصال مع إدخال هذا الرقم.</string>
     <string name="keys_tap_dial">النقر للاتصال</string>
     <string name="desc_keys_tap_dial">عند الإيقاف: النقر لا يفعل شيئًا، والضغط المطول ينفذ الإجراء</string>

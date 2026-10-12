@@ -345,9 +345,11 @@
     <string name="keypad_notice_title">Keys are configurable</string>
     <string name="keypad_notice_body">Number and D-pad keys now have their own settings page.</string>
     <string name="keypad_notice_body2">Your current keys are unchanged. Change them in Settings, Key Mapper.</string>
+    <string name="keys_section">Keys</string>
+    <string name="volume_section">Volume</string>
     <string name="keys_tab_hold">Hold</string>
     <string name="keys_tab_tap">Tap</string>
-    <string name="keys_hold_intro">Pick a key to assign an action to it. Holding the key on the home screen runs that action.</string>
+    <string name="keys_hold_intro">Pick a key to assign an action to it. Holding the key on the home screen runs that action. Up and down are kept for navigation.</string>
     <string name="keys_tap_intro">Tapping a number key on the home screen opens the dial screen with that digit typed.</string>
     <string name="keys_tap_dial">Tap to dial</string>
     <string name="desc_keys_tap_dial">Off: a tap does nothing, holding still runs the action</string>

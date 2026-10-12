@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -129,8 +130,16 @@ fun InkOSTheme(content: @Composable () -> Unit) {
     }
     
     val isDark = effectiveTheme == Constants.Theme.Dark
-    val text = Color(textColorState.value)
-    val background = Color(backgroundColorState.value)
+
+    // The flows only move when a preference is written, so a system dark mode switch would leave
+    // them holding the previous colours. They are kept as recomposition triggers for colour edits,
+    // while the values themselves are picked by the resolved theme.
+    val text = remember(isDark, textColorState.value) {
+        Color(if (isDark) prefs.darkTextColor else prefs.lightTextColor)
+    }
+    val background = remember(isDark, backgroundColorState.value) {
+        Color(if (isDark) prefs.darkBackgroundColor else prefs.lightBackgroundColor)
+    }
     
     // Create Material 3 ColorScheme
     val colorScheme = if (isDark) {

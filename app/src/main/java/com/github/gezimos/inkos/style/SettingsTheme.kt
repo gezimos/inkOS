@@ -3,7 +3,11 @@ package com.github.gezimos.inkos.style
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -63,10 +67,22 @@ fun SettingsTheme(
 
     CompositionLocalProvider(LocalPrefs provides prefs) {
         InkOSTheme {
-            val fontFamily = prefs.getFontForContext("settings")
-            val customPath = prefs.getCustomFontPathForContext("settings")
+            // Fonts and sizes are plain reads, so without this they stay as they were when the
+            // composition was created and a change only shows after the launcher restarts.
+            var fontRevision by remember { mutableIntStateOf(0) }
+            LaunchedEffect(prefs) {
+                prefs.preferenceChangeFlow.collect { key ->
+                    if (key.contains("font", ignoreCase = true) ||
+                        key.contains("FONT") ||
+                        key == "TEXT_SIZE_SETTINGS"
+                    ) fontRevision++
+                }
+            }
+
+            val fontFamily = remember(fontRevision) { prefs.getFontForContext("settings") }
+            val customPath = remember(fontRevision) { prefs.getCustomFontPathForContext("settings") }
             val color = Theme.colors.text
-            val settingsSizePref = prefs.settingsSize
+            val settingsSizePref = remember(fontRevision) { prefs.settingsSize }
             val screenScale = rememberScreenScale()
 
             val replacementTypography = remember(fontFamily, customPath, settingsSizePref, color, screenScale) {

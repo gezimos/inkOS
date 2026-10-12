@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">As teclas são configuráveis</string>
     <string name="keypad_notice_body">As teclas numéricas e o D-pad agora têm a própria página de configurações.</string>
     <string name="keypad_notice_body2">Suas teclas continuam iguais. Mude em Configurações, Mapeamento de teclas.</string>
+    <string name="keys_section">Teclas</string>
+    <string name="volume_section">Volume</string>
     <string name="keys_tab_hold">Segurar</string>
     <string name="keys_tab_tap">Tocar</string>
-    <string name="keys_hold_intro">Escolha uma tecla para atribuir uma ação a ela. Segurar a tecla na tela inicial executa essa ação.</string>
+    <string name="keys_hold_intro">Escolha uma tecla para atribuir uma ação a ela. Segurar a tecla na tela inicial executa essa ação. Cima e baixo ficam para a navegação.</string>
     <string name="keys_tap_intro">Tocar em uma tecla numérica na tela inicial abre a tela de discagem com esse dígito.</string>
     <string name="keys_tap_dial">Tocar para discar</string>
     <string name="desc_keys_tap_dial">Desligado: tocar não faz nada, segurar ainda executa a ação</string>

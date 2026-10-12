@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -2267,10 +2268,16 @@ class SettingsFragment : Fragment() {
         }
 
         @Composable
-        fun keypadCell(slot: String, modifier: Modifier) {
+        fun keypadCell(
+            slot: String?,
+            modifier: Modifier,
+            label: String? = null,
+            enabled: Boolean = true,
+            cellHeight: Dp? = null
+        ) {
             @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
-            val current = uiState.keyActions[slot] ?: Action.Disabled
-            val appLabel = getOpenAppLabel(prefs.getKeyApp(slot).activityLabel)
+            val current = if (slot != null) uiState.keyActions[slot] ?: Action.Disabled else Action.Disabled
+            val appLabel = if (slot != null) getOpenAppLabel(prefs.getKeyApp(slot).activityLabel) else ""
             val screenScale = rememberScreenScale()
             val shape = remember(prefs.textIslandsShape) {
                 ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 12.dp, roundedRadius = 4.dp)
@@ -2279,14 +2286,24 @@ class SettingsFragment : Fragment() {
             val isFocused = interactionSource.collectIsFocusedAsState().value
             val textColor = Theme.colors.text
             val backgroundColor = Theme.colors.background
-            val contentColor = if (isFocused) backgroundColor else textColor
+            val dimmed = textColor.copy(alpha = 0.4f)
+            val contentColor = when {
+                !enabled -> dimmed
+                isFocused -> backgroundColor
+                else -> textColor
+            }
             Box(
                 modifier = modifier
-                    .height(64.dp.scaled(screenScale))
-                    .border(1.5.dp.scaled(screenScale), textColor, shape)
-                    .background(if (isFocused) textColor else Color.Transparent, shape)
+                    .height(cellHeight ?: 52.dp.scaled(screenScale))
+                    .border(1.5.dp.scaled(screenScale), if (enabled) textColor else dimmed, shape)
+                    .background(if (isFocused && enabled) textColor else Color.Transparent, shape)
                     .clip(shape)
-                    .clickable(interactionSource = interactionSource, indication = null) {
+                    .clickable(
+                        enabled = enabled && slot != null,
+                        interactionSource = interactionSource,
+                        indication = null
+                    ) {
+                        if (slot == null) return@clickable
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         dialogBuilder.showGestureActionPicker(
                             requireContext(), R.string.dpad_keypad_settings_title,
@@ -2303,10 +2320,15 @@ class SettingsFragment : Fragment() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
+                    val labelFontSize = when {
+                        !titleFontSize.isSpecified -> TextUnit.Unspecified
+                        cellHeight != null -> (titleFontSize.value * 0.6f).sp
+                        else -> titleFontSize
+                    }
                     Text(
-                        text = Constants.KeySlot.label(slot),
+                        text = label ?: slot?.let { Constants.KeySlot.label(it) } ?: "",
                         style = SettingsTheme.typography.title,
-                        fontSize = if (titleFontSize.isSpecified) titleFontSize else TextUnit.Unspecified,
+                        fontSize = labelFontSize,
                         color = contentColor
                     )
                     if (current != Action.Disabled) {
@@ -2338,6 +2360,22 @@ class SettingsFragment : Fragment() {
                     .padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = gap),
                 verticalArrangement = Arrangement.spacedBy(gap)
             ) {
+                val cellHeight = 52.dp.scaled(screenScale)
+                val halfHeight = (cellHeight - gap) / 2
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gap)
+                ) {
+                    keypadCell(Constants.KeySlot.DPAD_LEFT, Modifier.weight(1f), label = "◀")
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(gap)
+                    ) {
+                        keypadCell(null, Modifier.fillMaxWidth(), label = "▲", enabled = false, cellHeight = halfHeight)
+                        keypadCell(null, Modifier.fillMaxWidth(), label = "▼", enabled = false, cellHeight = halfHeight)
+                    }
+                    keypadCell(Constants.KeySlot.DPAD_RIGHT, Modifier.weight(1f), label = "▶")
+                }
                 Constants.KeySlot.KEYPAD_ROWS.forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -2367,13 +2405,11 @@ class SettingsFragment : Fragment() {
 
             when (selectedTab.intValue) {
                 0 -> {
-                    SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
+                    SettingsTitle(text = stringResource(R.string.keys_section), fontSize = titleFontSize)
                     SettingsBody(text = stringResource(R.string.keys_hold_intro), fontSize = titleFontSize)
                     keypadGrid()
 
-                    SettingsTitle(text = stringResource(R.string.dpad_section), fontSize = titleFontSize)
-                    keyRow(Constants.KeySlot.DPAD_LEFT, stringResource(R.string.dpad_left_key), keyActions, true)
-                    keyRow(Constants.KeySlot.DPAD_RIGHT, stringResource(R.string.dpad_right_key), keyActions, true)
+                    SettingsTitle(text = stringResource(R.string.volume_section), fontSize = titleFontSize)
                     keyRow(Constants.KeySlot.VOLUME_UP, stringResource(R.string.volume_up_key), keyActions, true)
                     keyRow(Constants.KeySlot.VOLUME_DOWN, stringResource(R.string.volume_down_key), keyActions, true)
                 }

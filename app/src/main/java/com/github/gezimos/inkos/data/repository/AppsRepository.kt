@@ -49,6 +49,22 @@ class AppsRepository(application: Application) {
         kotlinx.coroutines.Dispatchers.Default +
         kotlinx.coroutines.SupervisorJob()
     )
+
+    private val userManager by lazy {
+        appContext.getSystemService(Context.USER_SERVICE) as android.os.UserManager
+    }
+
+    private val appListCacheFile by lazy { java.io.File(appContext.filesDir, "app_list_cache.json") }
+
+    // Profiles are stored by serial number because a UserHandle cannot be rebuilt from JSON.
+    private data class CachedApp(
+        val label: String,
+        val pkg: String,
+        val cls: String,
+        val userSerial: Long,
+        val customLabel: String,
+        val shortcutId: String?
+    )
     
     // ================================================================================
     // STATE FLOWS
@@ -186,6 +202,8 @@ class AppsRepository(application: Application) {
     // ================================================================================
     
     init {
+        coroutineScope.launch { loadCachedAppList() }
+
         coroutineScope.launch {
             prefs.preferenceChangeFlow.collect { key ->
                 when {
@@ -204,6 +222,70 @@ class AppsRepository(application: Application) {
         }
     }
     
+    // The drawer would otherwise sit empty until the system finishes listing every installed app,
+    // which takes about a second on a cold start. The stored list fills it immediately and the
+    // fresh one replaces it as soon as it arrives.
+    private fun loadCachedAppList() {
+        try {
+            if (_appList.value.isNotEmpty()) return
+            if (!appListCacheFile.exists()) return
+            val json = appListCacheFile.readText()
+            if (json.isBlank()) return
+            val type = object : com.google.gson.reflect.TypeToken<List<CachedApp>>() {}.type
+            val cached: List<CachedApp> = com.google.gson.Gson().fromJson(json, type) ?: return
+            com.github.gezimos.inkos.data.AppInitials.configure(
+                com.github.gezimos.inkos.helper.systemLocaleContext(appContext)
+                    .resources.configuration.locales.get(0) ?: java.util.Locale.ENGLISH
+            )
+            val apps = cached.mapNotNull { entry ->
+                val user = try {
+                    userManager.getUserForSerialNumber(entry.userSerial)
+                } catch (_: Exception) {
+                    null
+                } ?: return@mapNotNull null
+                AppListItem(
+                    activityLabel = entry.label,
+                    activityPackage = entry.pkg,
+                    activityClass = entry.cls,
+                    user = user,
+                    customLabel = entry.customLabel,
+                    shortcutId = entry.shortcutId
+                )
+            }
+            if (apps.isEmpty()) return
+            if (_appList.value.isEmpty()) {
+                _appList.value = apps
+                _azLetters.value = computeAzLetters(apps)
+            }
+        } catch (e: Exception) {
+            Log.w("AppsRepository", "Could not load cached app list", e)
+        }
+    }
+
+    private fun persistAppList(apps: List<AppListItem>) {
+        coroutineScope.launch {
+            try {
+                val cached = apps.map { app ->
+                    CachedApp(
+                        label = app.activityLabel,
+                        pkg = app.activityPackage,
+                        cls = app.activityClass,
+                        userSerial = try {
+                            userManager.getSerialNumberForUser(app.user)
+                        } catch (_: Exception) {
+                            0L
+                        },
+                        customLabel = app.customLabel,
+                        shortcutId = app.shortcutId
+                    )
+                }
+                appListCacheFile.writeText(com.google.gson.Gson().toJson(cached))
+            } catch (e: Exception) {
+                Log.w("AppsRepository", "Could not store app list", e)
+            }
+        }
+    }
+
     // ================================================================================
     // PUBLIC API - PACKAGE RECEIVER
     // ================================================================================
@@ -413,6 +495,7 @@ class AppsRepository(application: Application) {
                 // Update State
                 if (!includeHiddenApps) {
                     _appList.value = regularApps
+                    persistAppList(regularApps)
                     _privateSpaceApps.value = psApps
                     _azLetters.value = azLetters
                 } else {

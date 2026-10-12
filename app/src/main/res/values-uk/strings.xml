@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">Клавіші налаштовуються</string>
     <string name="keypad_notice_body">Цифрові клавіші та D-pad тепер мають власну сторінку налаштувань.</string>
     <string name="keypad_notice_body2">Ваші клавіші не змінилися. Змініть їх у розділі Налаштування, Клавіші.</string>
+    <string name="keys_section">Клавіші</string>
+    <string name="volume_section">Гучність</string>
     <string name="keys_tab_hold">Утримання</string>
     <string name="keys_tab_tap">Дотик</string>
-    <string name="keys_hold_intro">Виберіть клавішу, щоб призначити їй дію. Утримання клавіші на головному екрані виконує її.</string>
+    <string name="keys_hold_intro">Виберіть клавішу, щоб призначити їй дію. Утримання клавіші на головному екрані виконує її. Вгору та вниз залишено для навігації.</string>
     <string name="keys_tap_intro">Дотик до цифрової клавіші на головному екрані відкриває екран набору з цією цифрою.</string>
     <string name="keys_tap_dial">Дотик для набору</string>
     <string name="desc_keys_tap_dial">Вимкнено: дотик нічого не робить, утримання й далі виконує дію</string>

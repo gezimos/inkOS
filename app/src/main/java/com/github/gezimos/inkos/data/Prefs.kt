@@ -257,35 +257,52 @@ class Prefs(val context: Context) {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_FILENAME, 0)
 
-    private val _preferenceChangeFlow = MutableSharedFlow<String>(extraBufferCapacity = 16)
-    val preferenceChangeFlow = _preferenceChangeFlow.asSharedFlow()
+    private val _preferenceChangeFlow get() = Shared.preferenceChanges
+    val preferenceChangeFlow = Shared.preferenceChanges.asSharedFlow()
 
-    private val sharedPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        try {
-            when (key) {
-                APP_THEME -> {
-                    _appThemeFlow.value = appTheme
-                    _backgroundColorFlow.value = backgroundColor
-                    _textColorFlow.value = textColor
-                }
-                BACKGROUND_COLOR, TEXT_COLOR, DARK_BACKGROUND_COLOR, DARK_TEXT_COLOR -> {
-                    _backgroundColorFlow.value = backgroundColor
-                    _textColorFlow.value = textColor
+    // Registered once for the process. One listener per Prefs object meant a single change was
+    // handled as many times as there were objects, and nothing held them, so the system was free
+    // to collect them and stop delivering changes at all.
+    private fun registerSharedListenerOnce() {
+        if (sharedListener != null) return
+        synchronized(Prefs::class.java) {
+            if (sharedListener != null) return
+            val appContext = context.applicationContext
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                try {
+                    val current = Prefs(appContext)
+                    when (key) {
+                        APP_THEME -> {
+                            Shared.appTheme(current).value = current.appTheme
+                            Shared.backgroundColor(current).value = current.backgroundColor
+                            Shared.textColor(current).value = current.textColor
+                        }
+                        BACKGROUND_COLOR, TEXT_COLOR, DARK_BACKGROUND_COLOR, DARK_TEXT_COLOR -> {
+                            Shared.backgroundColor(current).value = current.backgroundColor
+                            Shared.textColor(current).value = current.textColor
+                        }
+                    }
+                    if (key != null) {
+                        try { Shared.preferenceChanges.tryEmit(key) } catch (e: Exception) { Log.w("Prefs", "preferenceChangeFlow emit failed for key=$key", e) }
+                        if (com.github.gezimos.inkos.widget.QuoteWidget.isQuotePrefKey(key)) {
+                            com.github.gezimos.inkos.widget.QuoteWidget.requestUpdate(appContext)
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.w("Prefs", "sharedPrefsListener failed", e)
                 }
             }
-            if (key != null) {
-                try { _preferenceChangeFlow.tryEmit(key) } catch (e: Exception) { Log.w("Prefs", "preferenceChangeFlow emit failed for key=$key", e) }
-                if (com.github.gezimos.inkos.widget.QuoteWidget.isQuotePrefKey(key)) {
-                    com.github.gezimos.inkos.widget.QuoteWidget.requestUpdate(context)
-                }
+            try {
+                prefs.registerOnSharedPreferenceChangeListener(listener)
+                sharedListener = listener
+            } catch (e: Exception) {
+                Log.w("Prefs", "registerOnSharedPreferenceChangeListener failed", e)
             }
-        } catch (e: Exception) {
-            Log.w("Prefs", "sharedPrefsListener failed", e)
         }
     }
 
     init {
-        try { prefs.registerOnSharedPreferenceChangeListener(sharedPrefsListener) } catch (e: Exception) { Log.w("Prefs", "registerOnSharedPreferenceChangeListener failed", e) }
+        registerSharedListenerOnce()
         if (!prefs.contains(BACKGROUND_OPACITY)) {
             prefs.edit { putInt(BACKGROUND_OPACITY, 255) }
         }
@@ -700,21 +717,50 @@ class Prefs(val context: Context) {
         get() = prefs.getBoolean(HIDE_HOME_APPS, false)
         set(value) = prefs.edit { putBoolean(HIDE_HOME_APPS, value) }
 
-    private val _forceRefreshHomeCounter = MutableStateFlow(0)
-    val forceRefreshHomeFlow: StateFlow<Int> get() = _forceRefreshHomeCounter
+    // Shared by every Prefs object in the process. They used to be per-object, so an update pushed
+    // into one was invisible to the rest and a screen holding a different object kept stale values
+    // until it was rebuilt, which is why the theme and fonts needed a restart.
+    private val _forceRefreshHomeCounter get() = Shared.forceRefreshHomeCounter
+    val forceRefreshHomeFlow: StateFlow<Int> get() = Shared.forceRefreshHomeCounter
 
-    private val _appThemeFlow = MutableStateFlow(appTheme)
-    val appThemeFlow: StateFlow<Constants.Theme> get() = _appThemeFlow
+    private val _appThemeFlow get() = Shared.appTheme(this)
+    val appThemeFlow: StateFlow<Constants.Theme> get() = Shared.appTheme(this)
 
-    private val _backgroundColorFlow = MutableStateFlow(backgroundColor)
-    val backgroundColorFlow: StateFlow<Int> get() = _backgroundColorFlow
+    private val _backgroundColorFlow get() = Shared.backgroundColor(this)
+    val backgroundColorFlow: StateFlow<Int> get() = Shared.backgroundColor(this)
 
-    private val _textColorFlow = MutableStateFlow(textColor)
-    val textColorFlow: StateFlow<Int> get() = _textColorFlow
+    private val _textColorFlow get() = Shared.textColor(this)
+    val textColorFlow: StateFlow<Int> get() = Shared.textColor(this)
 
     // Edge-swipe back toggle flow
-    private val _edgeSwipeBackEnabledFlow = MutableStateFlow(edgeSwipeBackEnabled)
-    val edgeSwipeBackEnabledFlow: StateFlow<Boolean> get() = _edgeSwipeBackEnabledFlow
+    private val _edgeSwipeBackEnabledFlow get() = Shared.edgeSwipeBack(this)
+    val edgeSwipeBackEnabledFlow: StateFlow<Boolean> get() = Shared.edgeSwipeBack(this)
+
+    private object Shared {
+        val forceRefreshHomeCounter = MutableStateFlow(0)
+        val preferenceChanges = MutableSharedFlow<String>(extraBufferCapacity = 16)
+
+        @Volatile private var appThemeFlow: MutableStateFlow<Constants.Theme>? = null
+        @Volatile private var backgroundColorFlow: MutableStateFlow<Int>? = null
+        @Volatile private var textColorFlow: MutableStateFlow<Int>? = null
+        @Volatile private var edgeSwipeBackFlow: MutableStateFlow<Boolean>? = null
+
+        @Synchronized
+        fun appTheme(prefs: Prefs): MutableStateFlow<Constants.Theme> =
+            appThemeFlow ?: MutableStateFlow(prefs.appTheme).also { appThemeFlow = it }
+
+        @Synchronized
+        fun backgroundColor(prefs: Prefs): MutableStateFlow<Int> =
+            backgroundColorFlow ?: MutableStateFlow(prefs.backgroundColor).also { backgroundColorFlow = it }
+
+        @Synchronized
+        fun textColor(prefs: Prefs): MutableStateFlow<Int> =
+            textColorFlow ?: MutableStateFlow(prefs.textColor).also { textColorFlow = it }
+
+        @Synchronized
+        fun edgeSwipeBack(prefs: Prefs): MutableStateFlow<Boolean> =
+            edgeSwipeBackFlow ?: MutableStateFlow(prefs.edgeSwipeBackEnabled).also { edgeSwipeBackFlow = it }
+    }
 
     fun triggerForceRefreshHome() {
         try {
@@ -2191,6 +2237,9 @@ class Prefs(val context: Context) {
         set(value) = prefs.edit { putInt(INKOS_WALLPAPER_RESOURCE_ID, value) }
 
     companion object {
+
+        @Volatile
+        private var sharedListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
         private const val LETTERS_FONT = "letters_font"
         private const val LETTERS_TEXT_SIZE = "letters_text_size"

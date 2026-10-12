@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">Klawisze są konfigurowalne</string>
     <string name="keypad_notice_body">Klawisze cyfr i D-pad mają teraz własną stronę ustawień.</string>
     <string name="keypad_notice_body2">Twoje klawisze pozostają bez zmian. Zmień je w Ustawienia, Przypisanie klawiszy.</string>
+    <string name="keys_section">Klawisze</string>
+    <string name="volume_section">Głośność</string>
     <string name="keys_tab_hold">Przytrzymanie</string>
     <string name="keys_tab_tap">Dotknięcie</string>
-    <string name="keys_hold_intro">Wybierz klawisz, aby przypisać mu akcję. Przytrzymanie klawisza na ekranie głównym ją uruchamia.</string>
+    <string name="keys_hold_intro">Wybierz klawisz, aby przypisać mu akcję. Przytrzymanie klawisza na ekranie głównym ją uruchamia. Góra i dół pozostają do nawigacji.</string>
     <string name="keys_tap_intro">Dotknięcie klawisza numerycznego na ekranie głównym otwiera ekran wybierania z tą cyfrą.</string>
     <string name="keys_tap_dial">Dotknięcie wybiera numer</string>
     <string name="desc_keys_tap_dial">Wyłączone: dotknięcie nic nie robi, przytrzymanie nadal uruchamia akcję</string>

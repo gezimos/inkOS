@@ -563,7 +563,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appsRepository.iconCodes,
         _dailyTotalUsageMs,
         _clockState
-    ) { values ->
+    ) { values -> buildRenderState(values) }.stateIn(
+        scope = viewModelScope,
+        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
+        // Seeded from what is already known instead of a blank screen, so the first frame
+        // carries the home apps and the saved look rather than filling in a moment later.
+        initialValue = buildRenderState(currentRenderValues())
+    )
+
+    private fun currentRenderValues(): Array<Any?> = arrayOf(
+        _homeUiState.value,
+        NotificationManager.getInstance(appContext).notificationInfoState.value,
+        NotificationManager.getInstance(appContext).conversationNotificationsState.value,
+        AudioWidgetHelper.getInstance(appContext).mediaPlayerState.value,
+        com.github.gezimos.inkos.services.NotificationService.sbnState.value,
+        appsRepository.iconCodes.value,
+        _dailyTotalUsageMs.value,
+        _clockState.value
+    )
+
+    private fun buildRenderState(values: Array<out Any?>): HomeUiRenderState {
         @Suppress("UNCHECKED_CAST")
         val homeUi = values[0] as HomeUiState
         val dailyUsageMs = values[6] as Long
@@ -620,8 +639,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 notificationsFromSbn + directCount + mediaCount
             }
         }
-        
-        HomeUiRenderState(
+
+        return HomeUiRenderState(
             homeApps = homeUi.homeApps,
             clockText = clock.clockText,
             dateText = homeUi.dateText,
@@ -724,101 +743,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             shortcutHideOutline = homeUi.shortcutHideOutline,
             totalUsageText = formatDailyUsage(dailyUsageMs)
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
-        initialValue = HomeUiRenderState(
-            homeApps = emptyList(),
-            clockText = "",
-            dateText = "",
-            amPmText = "",
-            is24Hour = false,
-            isCharging = false,
-            showClock = true,
-            showDate = true,
-            showBattery = false,
-            batteryText = "",
-            showNotificationCount = false,
-            notificationCount = 0,
-            showQuote = false,
-            quoteText = "",
-            backgroundColor = android.graphics.Color.WHITE,
-            backgroundOpacity = 255,
-            textColor = android.graphics.Color.BLACK,
-            appsPerPage = 1,
-            totalPages = prefs.homePagesNum,
-            currentPage = 0,
-            notifications = emptyMap(),
-            mediaInfo = null,
-            mediaWidgetColor = android.graphics.Color.BLACK,
-            showMediaWidget = false,
-            showMediaIndicator = false,
-            showMediaName = false,
-            clockFont = Constants.FontFamily.System,
-            quoteFont = Constants.FontFamily.System,
-            clockSize = 40,
-            quoteSize = 16,
-            dateFont = Constants.FontFamily.System,
-            dateSize = 18,
-            clockMode = 0,
-            clockStyle = 0,
-            homeAlignment = 0,
-            clockAlignment = 0,
-            dateAlignment = 0,
-            quoteAlignment = 0,
-            homeAppsYOffset = 0,
-            bottomWidgetMargin = 0,
-            topWidgetMargin = 0,
-            pageIndicatorVisible = false,
-            pageIndicatorColor = android.graphics.Color.BLACK,
-            appPadding = 0,
-            appTextSize = 16f,
-            hideHomeApps = false,
-            appDrawerGap = 0,
-            showAmPm = true,
-            showSecondClock = false,
-            secondClockText = "",
-            secondAmPmText = "",
-            secondClockOffsetHours = 0,
-            allCapsApps = false,
-            smallCapsApps = false,
-            showNotificationBadge = false,
-            showNotificationText = false,
-            showNotificationSenderName = false,
-            showNotificationGroupName = false,
-            showNotificationMessage = false,
-            homeAppCharLimit = 0,
-            notificationTextSize = 16,
-            notificationFont = Constants.FontFamily.System,
-            textIslands = false,
-            textIslandsInverted = false,
-            textIslandsShape = 0,
-            highlightStyle = 0,
-            showIcons = false,
-            iconSourceMode = 0,
-            iconShape = 0,
-            iconTintContrast = 10,
-            selectedIconPackPackage = "",
-            iconCodes = emptyMap(),
-            clockCustomFontPath = null,
-            dateCustomFontPath = null,
-            quoteCustomFontPath = null,
-            notificationCustomFontPath = null,
-            extendHomeAppsArea = false,
-            bottomWidgetType = "quote",
-            showAndroidWidget = false,
-            androidWidgetId = -1,
-            androidWidgetHeight = 120,
-            androidWidgetMarginStart = 0,
-            androidWidgetMarginEnd = 0,
-            eventsList = emptyList(),
-            eventsIndex = 0,
-            hasCalendarPermission = false,
-            eventsHideControls = prefs.eventsHideControls,
-            eventsFilter = 1,
-            totalUsageText = formatDailyUsage(0L)
-        )
-    )
+    }
+
 
     // API to update counts from UI
     fun setHomeAppsNum(value: Int) {
@@ -895,6 +821,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // ignore
         }
         IconUtility.tintContrast = prefs.iconTintContrast / 10f
+        // Home apps come from preferences alone, so they can be ready for the first frame instead
+        // of appearing once the fragment's view exists and asks for them.
+        try { refreshHomeAppsUiState(appContext) } catch (_: Exception) {}
         if (prefs.appDrawerSortOrder != 0) {
             loadAppUsageStats()
         }
@@ -2021,6 +1950,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Get Prefs instance for Compose
     fun getPrefs(): Prefs = prefs
+
+    // A system dark mode switch writes no preference, so the colour flows never fire and the state
+    // has to be re-read. The activity's context is used because its resources carry the new uiMode.
+    fun refreshThemeColors(context: Context) {
+        val colors = try { resolveThemeColors(context) } catch (_: Exception) { return }
+        val current = _homeUiState.value
+        if (current.textColor == colors.first && current.backgroundColor == colors.second) return
+        _homeUiState.value = current.copy(textColor = colors.first, backgroundColor = colors.second)
+    }
 
     // ================================================================================
     // SETTINGS UPDATES (SSOT)

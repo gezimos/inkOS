@@ -338,9 +338,11 @@
     <string name="keypad_notice_title">Tasten sind belegbar</string>
     <string name="keypad_notice_body">Zahlen- und D-Pad-Tasten haben jetzt eine eigene Einstellungsseite.</string>
     <string name="keypad_notice_body2">Deine Tasten bleiben unverändert. Anpassen unter Einstellungen, Tastenbelegung.</string>
+    <string name="keys_section">Tasten</string>
+    <string name="volume_section">Lautstärke</string>
     <string name="keys_tab_hold">Halten</string>
     <string name="keys_tab_tap">Tippen</string>
-    <string name="keys_hold_intro">Wähle eine Taste, um ihr eine Aktion zuzuweisen. Halten der Taste auf dem Startbildschirm führt sie aus.</string>
+    <string name="keys_hold_intro">Wähle eine Taste, um ihr eine Aktion zuzuweisen. Halten der Taste auf dem Startbildschirm führt sie aus. Hoch und runter bleiben für die Navigation.</string>
     <string name="keys_tap_intro">Antippen einer Zahlentaste auf dem Startbildschirm öffnet die Wählansicht mit dieser Ziffer.</string>
     <string name="keys_tap_dial">Antippen wählt</string>
     <string name="desc_keys_tap_dial">Aus: Antippen bewirkt nichts, Halten führt die Aktion weiterhin aus</string>

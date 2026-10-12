@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">המקשים ניתנים להגדרה</string>
     <string name="keypad_notice_body">למקשי הספרות ולמקשי הניווט יש כעת דף הגדרות משלהם.</string>
     <string name="keypad_notice_body2">המקשים שלך לא השתנו. אפשר לשנות אותם בהגדרות, מיפוי מקשים.</string>
+    <string name="keys_section">מקשים</string>
+    <string name="volume_section">עוצמת קול</string>
     <string name="keys_tab_hold">לחיצה ארוכה</string>
     <string name="keys_tab_tap">הקשה</string>
-    <string name="keys_hold_intro">בחר מקש כדי לשייך לו פעולה. לחיצה ארוכה על המקש במסך הבית מפעילה אותה.</string>
+    <string name="keys_hold_intro">בחר מקש כדי לשייך לו פעולה. לחיצה ארוכה על המקש במסך הבית מפעילה אותה. למעלה ולמטה שמורים לניווט.</string>
     <string name="keys_tap_intro">הקשה על מקש ספרה במסך הבית פותחת את מסך החיוג עם הספרה.</string>
     <string name="keys_tap_dial">הקשה לחיוג</string>
     <string name="desc_keys_tap_dial">כבוי: הקשה לא עושה דבר, לחיצה ארוכה עדיין מפעילה את הפעולה</string>

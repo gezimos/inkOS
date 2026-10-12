@@ -662,7 +662,7 @@ class HomeFragmentCompose : Fragment() {
     private fun startWeatherUpdates() {
         if (!com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())) return
         refreshWeatherText()
-        if (!com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) return
+        if (!com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(requireContext())) return
         if (weatherObserver != null) return
         try {
             val observer = object : android.database.ContentObserver(
@@ -692,7 +692,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun refreshWeatherText() {
         val appContext = context?.applicationContext ?: return
-        if (com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) {
+        if (com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(appContext)) {
             viewLifecycleOwner.lifecycleScope.launch {
                 val weather = kotlinx.coroutines.withContext(Dispatchers.IO) {
                     com.github.gezimos.inkos.helper.WeatherHelper.read(appContext)

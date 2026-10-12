@@ -335,9 +335,11 @@
     <string name="keypad_notice_title">키를 지정할 수 있습니다</string>
     <string name="keypad_notice_body">숫자 키와 방향 키에 별도의 설정 페이지가 생겼습니다.</string>
     <string name="keypad_notice_body2">기존 키 설정은 그대로입니다. 설정, 키 매핑에서 변경하세요.</string>
+    <string name="keys_section">키</string>
+    <string name="volume_section">볼륨</string>
     <string name="keys_tab_hold">길게 누르기</string>
     <string name="keys_tab_tap">탭</string>
-    <string name="keys_hold_intro">키를 선택해 동작을 지정하세요. 홈 화면에서 그 키를 길게 누르면 실행됩니다.</string>
+    <string name="keys_hold_intro">키를 선택해 동작을 지정하세요. 홈 화면에서 그 키를 길게 누르면 실행됩니다. 위와 아래는 탐색용으로 유지됩니다.</string>
     <string name="keys_tap_intro">홈 화면에서 숫자 키를 탭하면 그 숫자가 입력된 전화 걸기 화면이 열립니다.</string>
     <string name="keys_tap_dial">탭하여 전화 걸기</string>
     <string name="desc_keys_tap_dial">끄면 탭은 아무 동작도 하지 않고, 길게 누르면 동작이 실행됩니다</string>

@@ -511,6 +511,9 @@ class MainActivity : AppCompatActivity() {
         // MainViewModel, which seeds its state from prefs. Migrating after that would leave the
         // whole session reading pre-migration values.
         prefs = Prefs(this)
+        // Started here so the stored icons are in memory by the time the home screen composes,
+        // instead of each one being fetched after the first frame is already on screen.
+        com.github.gezimos.inkos.helper.IconUtility.warmMemoryCache(this)
 
         try {
             VH.init(applicationContext, prefs)
@@ -749,16 +752,19 @@ class MainActivity : AppCompatActivity() {
 
         prefs.onSystemThemeChanged()
 
+        if (::viewModel.isInitialized) {
+            try { viewModel.refreshThemeColors(this) } catch (_: Exception) {}
+        }
+
         // --- Update AppCompat night mode for System theme ---
         if (prefs.appTheme == Constants.Theme.System) {
             val resolvedTheme = prefs.getResolvedTheme()
-            val themeMode = when (resolvedTheme) {
-                Constants.Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
-                Constants.Theme.Dark -> AppCompatDelegate.MODE_NIGHT_YES
-                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            // Pinning the mode to yes or no here stops the app following the system afterwards,
+            // so the first switch would stick and the way back would be ignored.
+            if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
             }
-            AppCompatDelegate.setDefaultNightMode(themeMode)
-            
+
             val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
             val isDarkTheme = resolvedTheme == Constants.Theme.Dark
             windowInsetsController.isAppearanceLightNavigationBars = !isDarkTheme

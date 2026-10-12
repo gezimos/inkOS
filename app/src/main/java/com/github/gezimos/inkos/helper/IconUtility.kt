@@ -84,7 +84,13 @@ object IconUtility {
             try {
                 val prefix = sanitizeForFileName(packageName) + "_"
                 diskCacheDir(appContext)?.listFiles()?.forEach { file ->
-                    if (file.name.startsWith(prefix)) file.delete()
+                    val key = cacheKeyFromFileName(file.name)
+                    val belongsToPackage = if (key != null) {
+                        key.contains(packageName)
+                    } else {
+                        file.name.startsWith(prefix)
+                    }
+                    if (belongsToPackage) file.delete()
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Could not evict disk icons for $packageName", e)
@@ -102,12 +108,61 @@ object IconUtility {
         null
     }
 
+    // The key is encoded into the file name so the cache can be read back without the keys being
+    // known in advance, which is what lets it warm itself before anything asks for an icon.
     private fun diskFileName(packageName: String, cacheKey: String): String {
+        val encoded = try {
+            android.util.Base64.encodeToString(
+                cacheKey.toByteArray(),
+                android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+            )
+        } catch (_: Exception) {
+            null
+        }
+        if (encoded != null && encoded.length <= 200) return "$encoded.png"
+
         val digest = java.security.MessageDigest.getInstance("SHA-1")
             .digest(cacheKey.toByteArray())
         val hex = StringBuilder(digest.size * 2)
         for (b in digest) hex.append("%02x".format(b))
         return "${sanitizeForFileName(packageName)}_$hex.png"
+    }
+
+    private fun cacheKeyFromFileName(fileName: String): String? = try {
+        if (!fileName.endsWith(".png") || fileName.contains('_')) {
+            null
+        } else {
+            val raw = android.util.Base64.decode(
+                fileName.removeSuffix(".png"),
+                android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+            )
+            String(raw).takeIf { it.isNotEmpty() }
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    fun warmMemoryCache(context: Context, limit: Int = 120) {
+        val appContext = context.applicationContext
+        diskScope.launch {
+            try {
+                val files = diskCacheDir(appContext)?.listFiles() ?: return@launch
+                files.sortedByDescending { it.lastModified() }
+                    .take(limit)
+                    .forEach { file ->
+                        val key = cacheKeyFromFileName(file.name) ?: return@forEach
+                        if (getCachedBitmap(key) != null) return@forEach
+                        val bitmap = try {
+                            android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+                        } catch (_: Exception) {
+                            null
+                        }
+                        if (bitmap != null) cacheBitmapIfAbsent(key, bitmap)
+                    }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not warm icon cache", e)
+            }
+        }
     }
 
     private fun readFromDisk(context: Context, packageName: String, cacheKey: String): Bitmap? {
