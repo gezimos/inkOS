@@ -32,11 +32,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.InvertColors
 import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.Favorite
@@ -75,6 +80,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -2273,7 +2279,8 @@ class SettingsFragment : Fragment() {
             modifier: Modifier,
             label: String? = null,
             enabled: Boolean = true,
-            cellHeight: Dp? = null
+            cellHeight: Dp? = null,
+            icon: androidx.compose.ui.graphics.vector.ImageVector? = null
         ) {
             @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
             val current = if (slot != null) uiState.keyActions[slot] ?: Action.Disabled else Action.Disabled
@@ -2325,12 +2332,23 @@ class SettingsFragment : Fragment() {
                         cellHeight != null -> (titleFontSize.value * 0.6f).sp
                         else -> titleFontSize
                     }
-                    Text(
-                        text = label ?: slot?.let { Constants.KeySlot.label(it) } ?: "",
-                        style = SettingsTheme.typography.title,
-                        fontSize = labelFontSize,
-                        color = contentColor
-                    )
+                    if (icon != null) {
+                        androidx.compose.material3.Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = contentColor,
+                            modifier = Modifier.size(
+                                if (cellHeight != null) 16.dp.scaled(screenScale) else 22.dp.scaled(screenScale)
+                            )
+                        )
+                    } else {
+                        Text(
+                            text = label ?: slot?.let { Constants.KeySlot.label(it) } ?: "",
+                            style = SettingsTheme.typography.title,
+                            fontSize = labelFontSize,
+                            color = contentColor
+                        )
+                    }
                     if (current != Action.Disabled) {
                         val optionFontSize = if (titleFontSize.isSpecified) {
                             (titleFontSize.value * 0.55f).sp
@@ -2366,15 +2384,15 @@ class SettingsFragment : Fragment() {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(gap)
                 ) {
-                    keypadCell(Constants.KeySlot.DPAD_LEFT, Modifier.weight(1f), label = "◀")
+                    keypadCell(Constants.KeySlot.DPAD_LEFT, Modifier.weight(1f), icon = Icons.Rounded.KeyboardArrowLeft)
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(gap)
                     ) {
-                        keypadCell(null, Modifier.fillMaxWidth(), label = "▲", enabled = false, cellHeight = halfHeight)
-                        keypadCell(null, Modifier.fillMaxWidth(), label = "▼", enabled = false, cellHeight = halfHeight)
+                        keypadCell(null, Modifier.fillMaxWidth(), enabled = false, cellHeight = halfHeight, icon = Icons.Rounded.KeyboardArrowUp)
+                        keypadCell(null, Modifier.fillMaxWidth(), enabled = false, cellHeight = halfHeight, icon = Icons.Rounded.KeyboardArrowDown)
                     }
-                    keypadCell(Constants.KeySlot.DPAD_RIGHT, Modifier.weight(1f), label = "▶")
+                    keypadCell(Constants.KeySlot.DPAD_RIGHT, Modifier.weight(1f), icon = Icons.Rounded.KeyboardArrowRight)
                 }
                 Constants.KeySlot.KEYPAD_ROWS.forEach { row ->
                     Row(
@@ -2385,6 +2403,69 @@ class SettingsFragment : Fragment() {
                             keypadCell(slot, Modifier.weight(1f))
                         }
                     }
+                }
+            }
+        }
+
+        @Composable
+        fun tapExample(fontSize: TextUnit, matchNumbers: Boolean, matchNames: Boolean) {
+            if (!matchNumbers && !matchNames) return
+            val screenScale = rememberScreenScale()
+            val shape = remember(prefs.textIslandsShape) {
+                ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 12.dp, roundedRadius = 4.dp)
+            }
+            val textColor = Theme.colors.text
+            val smallSize = if (fontSize.isSpecified) (fontSize.value * 0.65f).sp else 12.sp
+            val digits = stringResource(R.string.keys_tap_example_query)
+            val numberResult = stringResource(R.string.keys_tap_example_number)
+            val nameResult = stringResource(R.string.keys_tap_example_name)
+            val results = buildList {
+                if (matchNumbers) add(numberResult)
+                if (matchNames) add(nameResult)
+            }
+
+            // Types the digits one by one and reveals the matches alongside them, then starts over.
+            var typed by remember(results) { mutableIntStateOf(0) }
+            LaunchedEffect(results) {
+                while (true) {
+                    typed = 0
+                    kotlinx.coroutines.delay(900)
+                    while (typed < digits.length) {
+                        kotlinx.coroutines.delay(450)
+                        typed++
+                    }
+                    kotlinx.coroutines.delay(2200)
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = 6.dp.scaled(screenScale))
+                    .border(1.5.dp.scaled(screenScale), textColor, shape)
+                    .clip(shape)
+                    .padding(horizontal = 12.dp.scaled(screenScale), vertical = 10.dp.scaled(screenScale)),
+                horizontalAlignment = Alignment.Start,
+                verticalArrangement = Arrangement.spacedBy(6.dp.scaled(screenScale))
+            ) {
+                Text(
+                    text = digits.take(typed).ifEmpty { "_" },
+                    style = SettingsTheme.typography.title,
+                    fontSize = fontSize,
+                    color = textColor,
+                    textAlign = TextAlign.Start
+                )
+                val showResults = typed >= digits.length
+                results.forEach { result ->
+                    Text(
+                        text = if (showResults) result else "",
+                        style = SettingsTheme.typography.item,
+                        fontSize = smallSize,
+                        color = textColor,
+                        maxLines = 1,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.height(with(LocalDensity.current) { smallSize.toDp() * 1.4f })
+                    )
                 }
             }
         }
@@ -2421,6 +2502,7 @@ class SettingsFragment : Fragment() {
 
                     SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
                     SettingsBody(text = stringResource(R.string.keys_tap_intro), fontSize = titleFontSize)
+                    tapExample(titleFontSize, matchNumbers, matchNames)
                     SettingsSwitch(
                         text = stringResource(R.string.keys_tap_dial),
                         fontSize = titleFontSize,
@@ -2433,6 +2515,15 @@ class SettingsFragment : Fragment() {
                     )
 
                     SettingsTitle(text = stringResource(R.string.dial_matching_section), fontSize = titleFontSize)
+                    if (!com.github.gezimos.inkos.helper.ContactsHelper.hasContactsPermission(requireContext())) {
+                        SettingsSelect(
+                            title = stringResource(R.string.events_grant_permission),
+                            option = "",
+                            fontSize = titleFontSize,
+                            description = stringResource(R.string.desc_dial_contacts_permission),
+                            onClick = { contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS) }
+                        )
+                    }
                     SettingsSwitch(
                         text = stringResource(R.string.dial_match_numbers),
                         fontSize = titleFontSize,

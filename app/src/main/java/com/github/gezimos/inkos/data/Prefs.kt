@@ -55,6 +55,8 @@ private const val KEY_ACTION_PREFIX = "KEY_ACTION_"
 private const val KEY_APP_PREFIX = "KEY_"
 private const val KEYPAD_MIGRATED = "KEYPAD_MIGRATED_3"
 private const val NUMBER_KEY_TAP_DIAL = "NUMBER_KEY_TAP_DIAL"
+private const val LAST_WEATHER_TEXT = "LAST_WEATHER_TEXT"
+private const val LAST_WEATHER_AT = "LAST_WEATHER_AT"
 private const val DIAL_MATCH_NUMBERS = "DIAL_MATCH_NUMBERS"
 private const val DIAL_MATCH_NAMES = "DIAL_MATCH_NAMES"
 private const val KEYPAD_NOTICE = "KEYPAD_NOTICE"
@@ -1392,6 +1394,18 @@ class Prefs(val context: Context) {
     var keypadMigrated: Boolean
         get() = prefs.getBoolean(KEYPAD_MIGRATED, false)
         set(value) = prefs.edit { putBoolean(KEYPAD_MIGRATED, value) }
+
+    // Kept so the last reading can be shown at once, instead of a gap while the weather source
+    // starts up after a boot.
+    var lastWeatherText: String?
+        get() = prefs.getString(LAST_WEATHER_TEXT, null)
+        set(value) = prefs.edit {
+            if (value != null) putString(LAST_WEATHER_TEXT, value) else remove(LAST_WEATHER_TEXT)
+        }
+
+    var lastWeatherAt: Long
+        get() = prefs.getLong(LAST_WEATHER_AT, 0L)
+        set(value) = prefs.edit { putLong(LAST_WEATHER_AT, value) }
 
     var numberKeyTapDial: Boolean
         get() = prefs.getBoolean(NUMBER_KEY_TAP_DIAL, true)

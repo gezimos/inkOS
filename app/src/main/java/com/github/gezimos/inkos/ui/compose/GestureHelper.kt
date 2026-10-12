@@ -44,6 +44,10 @@ import kotlin.math.abs
 
 object GestureHelper {
 
+    /** Set by the home fragment while it is resumed; cleared when it is not. */
+    @Volatile
+    var quickMenuRequest: (() -> Unit)? = null
+
     @Volatile
     var lastElementClickTime = 0L
         private set
@@ -200,7 +204,9 @@ object GestureHelper {
                 viewModel?.previousPage()
             }
             Action.OpenQuickMenu -> {
-                // Needs the home fragment's auth flow, so HomeFragment handles this one directly.
+                // The quick menu needs the home fragment's auth flow, so the fragment registers
+                // how to open it. Without this, every binding but the key slots did nothing.
+                try { quickMenuRequest?.invoke() } catch (_: Exception) {}
             }
             Action.OpenCall -> {
                 try {

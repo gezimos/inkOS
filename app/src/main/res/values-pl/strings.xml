@@ -339,10 +339,11 @@
     <string name="volume_section">Głośność</string>
     <string name="keys_tab_hold">Przytrzymanie</string>
     <string name="keys_tab_tap">Dotknięcie</string>
-    <string name="keys_hold_intro">Wybierz klawisz, aby przypisać mu akcję. Przytrzymanie klawisza na ekranie głównym ją uruchamia. Góra i dół pozostają do nawigacji.</string>
+    <string name="keys_hold_intro">Wybierz klawisz, aby przypisać akcję. Góra i dół to nawigacja.</string>
     <string name="keys_tap_intro">Dotknięcie klawisza numerycznego na ekranie głównym otwiera ekran wybierania z tą cyfrą.</string>
     <string name="keys_tap_dial">Dotknięcie wybiera numer</string>
-    <string name="desc_keys_tap_dial">Wyłączone: dotknięcie nic nie robi, przytrzymanie nadal uruchamia akcję</string>
+    <string name="desc_keys_tap_dial">Wyłącz, aby ignorować dotknięcia klawiszy numerycznych</string>
+    <string name="desc_dial_contacts_permission">Aby dopasować kontakty podczas wybierania</string>
     <string name="dial_matching_section">Wyszukiwanie kontaktów</string>
     <string name="dial_match_numbers">Szukaj po numerze</string>
     <string name="desc_dial_match_numbers">5646 znajdzie numer zaczynający się od 5646</string>

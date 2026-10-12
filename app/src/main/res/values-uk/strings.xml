@@ -339,10 +339,11 @@
     <string name="volume_section">Гучність</string>
     <string name="keys_tab_hold">Утримання</string>
     <string name="keys_tab_tap">Дотик</string>
-    <string name="keys_hold_intro">Виберіть клавішу, щоб призначити їй дію. Утримання клавіші на головному екрані виконує її. Вгору та вниз залишено для навігації.</string>
+    <string name="keys_hold_intro">Виберіть клавішу для дії. Вгору та вниз залишаються навігацією.</string>
     <string name="keys_tap_intro">Дотик до цифрової клавіші на головному екрані відкриває екран набору з цією цифрою.</string>
     <string name="keys_tap_dial">Дотик для набору</string>
-    <string name="desc_keys_tap_dial">Вимкнено: дотик нічого не робить, утримання й далі виконує дію</string>
+    <string name="desc_keys_tap_dial">Вимкніть, щоб ігнорувати дотики до цифрових клавіш</string>
+    <string name="desc_dial_contacts_permission">Щоб знаходити контакти під час набору</string>
     <string name="dial_matching_section">Пошук контактів</string>
     <string name="dial_match_numbers">Шукати за номером</string>
     <string name="desc_dial_match_numbers">5646 знайде номер, що починається з 5646</string>

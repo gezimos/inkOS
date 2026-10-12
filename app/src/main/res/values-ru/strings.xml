@@ -339,10 +339,11 @@
     <string name="volume_section">Громкость</string>
     <string name="keys_tab_hold">Удержание</string>
     <string name="keys_tab_tap">Нажатие</string>
-    <string name="keys_hold_intro">Выберите клавишу, чтобы назначить ей действие. Удержание клавиши на главном экране выполняет его. Вверх и вниз оставлены для навигации.</string>
+    <string name="keys_hold_intro">Выберите клавишу для действия. Вверх и вниз остаются навигацией.</string>
     <string name="keys_tap_intro">Нажатие цифровой клавиши на главном экране открывает экран набора с этой цифрой.</string>
     <string name="keys_tap_dial">Нажатие для набора</string>
-    <string name="desc_keys_tap_dial">Выключено: нажатие ничего не делает, удержание по-прежнему выполняет действие</string>
+    <string name="desc_keys_tap_dial">Отключите, чтобы игнорировать нажатия цифровых клавиш</string>
+    <string name="desc_dial_contacts_permission">Чтобы находить контакты при наборе</string>
     <string name="dial_matching_section">Поиск контактов</string>
     <string name="dial_match_numbers">Искать по номеру</string>
     <string name="desc_dial_match_numbers">5646 найдёт номер, начинающийся с 5646</string>

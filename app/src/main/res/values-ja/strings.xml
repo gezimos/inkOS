@@ -339,10 +339,11 @@
     <string name="volume_section">音量</string>
     <string name="keys_tab_hold">長押し</string>
     <string name="keys_tab_tap">タップ</string>
-    <string name="keys_hold_intro">キーを選んで操作を割り当てます。ホーム画面でそのキーを長押しすると実行されます。上下はナビゲーション用です。</string>
+    <string name="keys_hold_intro">キーを選んで操作を割り当てます。上下はナビゲーション用です。</string>
     <string name="keys_tap_intro">ホーム画面で数字キーをタップすると、その数字が入力された発信画面が開きます。</string>
     <string name="keys_tap_dial">タップで発信</string>
-    <string name="desc_keys_tap_dial">オフ: タップでは何も起きず、長押しでは操作が実行されます</string>
+    <string name="desc_keys_tap_dial">オフにすると数字キーのタップを無視します</string>
+    <string name="desc_dial_contacts_permission">発信中に連絡先を検索するため</string>
     <string name="dial_matching_section">連絡先の検索</string>
     <string name="dial_match_numbers">電話番号で検索</string>
     <string name="desc_dial_match_numbers">5646 で 5646 から始まる番号を検索</string>

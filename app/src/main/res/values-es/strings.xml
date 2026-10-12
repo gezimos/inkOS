@@ -339,10 +339,11 @@
     <string name="volume_section">Volumen</string>
     <string name="keys_tab_hold">Mantener</string>
     <string name="keys_tab_tap">Pulsar</string>
-    <string name="keys_hold_intro">Elige una tecla para asignarle una acción. Al mantenerla en la pantalla de inicio se ejecuta esa acción. Arriba y abajo se reservan para la navegación.</string>
+    <string name="keys_hold_intro">Elige una tecla para asignar una acción. Arriba y abajo son navegación.</string>
     <string name="keys_tap_intro">Al pulsar una tecla numérica en la pantalla de inicio se abre la pantalla de marcación con ese dígito.</string>
     <string name="keys_tap_dial">Pulsar para marcar</string>
-    <string name="desc_keys_tap_dial">Desactivado: pulsar no hace nada, mantener sigue ejecutando la acción</string>
+    <string name="desc_keys_tap_dial">Desactiva para ignorar las pulsaciones en las teclas numéricas</string>
+    <string name="desc_dial_contacts_permission">Para encontrar contactos al marcar</string>
     <string name="dial_matching_section">Búsqueda de contactos</string>
     <string name="dial_match_numbers">Buscar por número</string>
     <string name="desc_dial_match_numbers">5646 encuentra un número que empieza por 5646</string>

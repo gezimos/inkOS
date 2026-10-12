@@ -339,10 +339,11 @@
     <string name="volume_section">音量</string>
     <string name="keys_tab_hold">长按</string>
     <string name="keys_tab_tap">轻点</string>
-    <string name="keys_hold_intro">选择一个按键为其指定操作。在主屏幕长按该键即可执行。上下键保留用于导航。</string>
+    <string name="keys_hold_intro">选择按键并指定操作。上下键用于导航。</string>
     <string name="keys_tap_intro">在主屏幕轻点数字键会打开拨号界面并输入该数字。</string>
     <string name="keys_tap_dial">轻点拨号</string>
-    <string name="desc_keys_tap_dial">关闭后轻点无反应，长按仍会执行操作</string>
+    <string name="desc_keys_tap_dial">关闭后忽略数字键的轻点</string>
+    <string name="desc_dial_contacts_permission">用于拨号时匹配联系人</string>
     <string name="dial_matching_section">联系人匹配</string>
     <string name="dial_match_numbers">按号码匹配</string>
     <string name="desc_dial_match_numbers">5646 可找到以 5646 开头的号码</string>

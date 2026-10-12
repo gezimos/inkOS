@@ -13,6 +13,9 @@
 
 ### Key Mapper Page
 - **Hold a number key to run an action, tap it to dial.** New Settings > Key Mapper page. Number keys 0-9, `*` and `#` each get their own action slot on a long press, chosen from the same picker as the swipe gestures (Open App / inkOS / System). A short press starts typing a phone number instead, so shortcuts and dialling no longer compete for the same key. Previously these keys were invisible aliases onto the tap and swipe settings, and 0, 4, 5, `*` and `#` did nothing at all.
+- **The page is laid out as a keypad.** Hold and Tap are separate tabs. The Hold tab draws the keys as a grid you tap to assign, with the d-pad above it (left and right assignable, up and down shown but kept for navigation) and volume as its own section below.
+- **Tap to dial can be turned off.** On the Tap tab. With it off, a tap does nothing and only holding runs the assigned action.
+- **Contact matching is configurable.** Separate switches for matching by phone number and by keypad letters, both on by default, so 5646 can find a number starting 5646, a contact called John, or both.
 - **Nothing changes on upgrade.** Existing behaviour is copied into the new slots: key 2 keeps the double tap action, 6 the clock action, 7 the date action, 8 the quote action, and D-pad left/right keep their swipe actions.
 - **Quick Menu and Search are ordinary actions now.** Holding 9 still opens the Quick Menu and holding 1 opens Search, but both are assignable, so you can move them to any key. The Quick Menu was previously hardwired to key 9.
 - **D-pad left/right are assignable**; up/down stay navigation only, and still run a long swipe action past the ends of the list: up above the clock runs long swipe down, down below the last widget runs long swipe up. Bottom widgets keep left/right while focused.
@@ -51,7 +54,19 @@
 ### Look & Feel
 - **Underline highlight style.** New Highlight Style setting under Settings > Look & Feel and in home Edit Mode, with Filled or Underline. Underline replaces the solid selection shape with a thin line under the text and leaves the text in its normal color. Icon-only controls, buttons, and Text Islands keep the filled look.
 
+### Startup
+- **Home is drawn properly on the first frame.** The home screen used to appear with no apps, no clock and default colours for a moment, then redraw once the real values arrived, which on e-ink meant a second full refresh every launch. It is now built from your actual settings straight away.
+- **The app drawer is no longer empty on launch.** The app list is stored on disk and loaded at startup, so the drawer opens populated instead of showing "No apps available" for about a second while Android lists every installed app. The fresh list replaces it as soon as it is ready.
+- **Icons are cached on disk.** Finished icons are stored and read back into memory before the first frame, so they appear with the apps rather than filling in afterwards. Previously every icon was rebuilt from scratch on each launch, including the per-pixel work behind the tinted and minimal styles. The cache is cleared when the icon mode, pack or tint changes, and per app when that app is updated.
+
 ### Fixes
+- **Theme and font changes apply immediately.** Changing a font, or switching the system between light and dark with the theme set to System, only took effect after restarting the launcher.
+- **System dark mode now switches both ways.** With the theme set to System, the first switch was followed correctly and every switch after it was ignored, because inkOS pinned itself to that mode.
+- **Weather shows up on devices without the Mudita weather app.** The source was chosen from the device model, so a Kompakt running another ROM offered a Show Weather toggle that could never display anything, even with Google's At a Glance available.
+- **Unhiding an app shows it in the drawer again.** An unhidden app stayed missing until the launcher or phone was restarted.
+- **Music controls work with apps on the newer media API.** Play, pause, next and previous did nothing in players such as Transistor.
+- **Page gestures stop vibrating when there is no page to turn to.** A short swipe bound to page up or down buzzed on a single-page home screen, and at the first and last page.
+- **Phone and Messages badges on Mudita Kompakt** are only read from the call and SMS logs when the Mudita apps are the defaults, so another dialer or SMS app no longer produces a doubled count alongside its own notification.
 - **Work profile toggle no longer crashes.** Toggling the work profile or private space while inkOS was not the default launcher could crash the app. It now shows a prompt to set inkOS as the default home screen instead.
 - **Fixed Hide Nav Bar on older Android versions.** On Android versions below 11, the status bar setting could override the nav bar setting, so the navigation bar could stay visible on the home screen even with Hide Nav Bar enabled. The two bars are now applied independently.
 - **Widget picker no longer crashes on older Android.** Browsing the list of widgets to add could crash on Android 11 and below. It now works on all supported versions.
@@ -105,11 +120,12 @@
 
 ### Home Screen
 - **New clock designs.** 11 styles to choose from - Default, Flip, Boxed, Round, Split, Horizontal, Box Outline, Analog, Stacked, Digital, and Matrix.
-- **Configurable Notification count indicator.** 5 indicator styles to show unread counts next to app names. Choose the notification source: SimpleTray, Letters, or Hub.
+- **Configurable Notification count indicator.** 5 indicator styles to show unread counts next to app names. Choose the notification source: SimpleTray, Letters, Hub, or Android. Android counts every notification the system shade lists, ignoring your app filters, and tapping the count pulls down the shade.
+- **Show Weather.** Current temperature on the date row, next to the battery. Reads from the Mudita Weather app when it is installed, otherwise from Google's At a Glance widget, and the setting is hidden when neither is there. inkOS has no weather service of its own and sends nothing anywhere. Tapping the temperature opens whichever app it came from, and the last reading is shown while a fresh one is fetched.
 - **Per-element alignment.** Clock, date, apps, and quote can each be aligned independently (left, center, or right), so you can create asymmetrical layouts - for example, clock on the left, apps centered, quote on the right.
 - **Bottom widgets.** The area below your apps now supports 7 widget types: Quote, Calendar Events, Android Widget, Shortcuts, Total Usage, Page Dots, or Disabled. Each one might have configurable settings. Only One widget allowed.
 - **Shortcuts widget.** Two customizable buttons (left and right) with 11 icon options and configurable tap actions. Quick access to anything without leaving the home screen.
-- **Calendar events widget.** Shows upcoming events from selected calendars with a time range filter (next 24 hours, 1 week, 2 weeks, or 1 month).
+- **Calendar events widget.** Shows upcoming events from any number of selected calendars, with a time range filter (next 24 hours, 1 week, 2 weeks, 1 month, or 3 months).
 - **Android widget embedding.** Place any standard Android widget directly on your home screen with adjustable height and margins.
 - **Separators.** Empty Space returns from v0.2 with two new options - Em Dash and Dots. Assign separators to any home slot to visually group your apps.
 
@@ -150,7 +166,7 @@
 ### Search
 - **Search sources.** Each source can be individually toggled in App Drawer settings. All are off by default except app search.
 - **Contacts.** Search your contact list directly from the drawer. Filter by account type (Google, SIM, etc.) if you have multiple accounts. Requires contact permission.
-- **Device Settings.** Search Android settings like Wi-Fi, Bluetooth, Display, Battery, Accessibility, and more. Results launch directly to the right settings page.
+- **Device Settings.** Search Android settings like Wi-Fi, Bluetooth, Display, Battery, Accessibility, and more. Results launch directly to the right settings page. The same entries can also be picked in the Android tab of App Shortcuts, so a settings page can sit in the drawer or be assigned to a gesture or key.
 - **Web.** Type a search query or enter a URL directly. If nothing matches on your device, a "Search web" option appears that opens your default browser.
 - **Music.** Search by song title or artist name. Results open in your default music player. Requires media permission.
 - **Files.** Search files inside folders you choose via a folder picker. Searches up to 3 levels deep.

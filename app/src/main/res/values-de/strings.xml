@@ -342,10 +342,11 @@
     <string name="volume_section">Lautstärke</string>
     <string name="keys_tab_hold">Halten</string>
     <string name="keys_tab_tap">Tippen</string>
-    <string name="keys_hold_intro">Wähle eine Taste, um ihr eine Aktion zuzuweisen. Halten der Taste auf dem Startbildschirm führt sie aus. Hoch und runter bleiben für die Navigation.</string>
+    <string name="keys_hold_intro">Taste wählen und Aktion zuweisen. Hoch und runter bleiben Navigation.</string>
     <string name="keys_tap_intro">Antippen einer Zahlentaste auf dem Startbildschirm öffnet die Wählansicht mit dieser Ziffer.</string>
     <string name="keys_tap_dial">Antippen wählt</string>
-    <string name="desc_keys_tap_dial">Aus: Antippen bewirkt nichts, Halten führt die Aktion weiterhin aus</string>
+    <string name="desc_keys_tap_dial">Ausschalten, um Tippen auf Zahlentasten zu ignorieren</string>
+    <string name="desc_dial_contacts_permission">Um Kontakte beim Wählen zu finden</string>
     <string name="dial_matching_section">Kontaktsuche</string>
     <string name="dial_match_numbers">Nach Nummer suchen</string>
     <string name="desc_dial_match_numbers">5646 findet eine Nummer, die mit 5646 beginnt</string>

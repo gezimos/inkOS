@@ -339,10 +339,11 @@
     <string name="volume_section">Volume</string>
     <string name="keys_tab_hold">Tieni premuto</string>
     <string name="keys_tab_tap">Tocca</string>
-    <string name="keys_hold_intro">Scegli un tasto per assegnargli un\'azione. Tenendolo premuto nella schermata iniziale si esegue quell\'azione. Su e giù restano per la navigazione.</string>
+    <string name="keys_hold_intro">Scegli un tasto per assegnare un\'azione. Su e giù restano navigazione.</string>
     <string name="keys_tap_intro">Toccando un tasto numerico nella schermata iniziale si apre la schermata di chiamata con quella cifra.</string>
     <string name="keys_tap_dial">Tocca per comporre</string>
-    <string name="desc_keys_tap_dial">Disattivato: toccare non fa nulla, tenere premuto esegue ancora l\'azione</string>
+    <string name="desc_keys_tap_dial">Disattiva per ignorare i tocchi sui tasti numerici</string>
+    <string name="desc_dial_contacts_permission">Per trovare contatti durante la composizione</string>
     <string name="dial_matching_section">Ricerca contatti</string>
     <string name="dial_match_numbers">Cerca per numero</string>
     <string name="desc_dial_match_numbers">5646 trova un numero che inizia con 5646</string>

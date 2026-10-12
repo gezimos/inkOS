@@ -339,10 +339,11 @@
     <string name="volume_section">مستوى الصوت</string>
     <string name="keys_tab_hold">ضغط مطول</string>
     <string name="keys_tab_tap">نقرة</string>
-    <string name="keys_hold_intro">اختر مفتاحًا لتعيين إجراء له. الضغط المطول على المفتاح في الشاشة الرئيسية ينفذ الإجراء. الأعلى والأسفل محجوزان للتنقل.</string>
+    <string name="keys_hold_intro">اختر مفتاحًا لتعيين إجراء. الأعلى والأسفل للتنقل.</string>
     <string name="keys_tap_intro">نقر مفتاح رقمي في الشاشة الرئيسية يفتح شاشة الاتصال مع إدخال هذا الرقم.</string>
     <string name="keys_tap_dial">النقر للاتصال</string>
-    <string name="desc_keys_tap_dial">عند الإيقاف: النقر لا يفعل شيئًا، والضغط المطول ينفذ الإجراء</string>
+    <string name="desc_keys_tap_dial">أوقفه لتجاهل النقر على المفاتيح الرقمية</string>
+    <string name="desc_dial_contacts_permission">لمطابقة جهات الاتصال أثناء الاتصال</string>
     <string name="dial_matching_section">البحث في جهات الاتصال</string>
     <string name="dial_match_numbers">البحث بالرقم</string>
     <string name="desc_dial_match_numbers">5646 يجد رقمًا يبدأ بـ 5646</string>

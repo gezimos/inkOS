@@ -339,10 +339,11 @@
     <string name="volume_section">Volume</string>
     <string name="keys_tab_hold">Appui long</string>
     <string name="keys_tab_tap">Appui bref</string>
-    <string name="keys_hold_intro">Choisissez une touche pour lui attribuer une action. Un appui long sur l\'écran d\'accueil lance cette action. Haut et bas restent pour la navigation.</string>
+    <string name="keys_hold_intro">Choisissez une touche pour lui attribuer une action. Haut et bas restent la navigation.</string>
     <string name="keys_tap_intro">Un appui bref sur une touche numérique ouvre l\'écran de composition avec ce chiffre.</string>
     <string name="keys_tap_dial">Appui bref pour composer</string>
-    <string name="desc_keys_tap_dial">Désactivé : un appui bref ne fait rien, un appui long lance toujours l\'action</string>
+    <string name="desc_keys_tap_dial">Désactivez pour ignorer les appuis sur les touches numériques</string>
+    <string name="desc_dial_contacts_permission">Pour trouver des contacts pendant la composition</string>
     <string name="dial_matching_section">Recherche de contacts</string>
     <string name="dial_match_numbers">Rechercher par numéro</string>
     <string name="desc_dial_match_numbers">5646 trouve un numéro commençant par 5646</string>

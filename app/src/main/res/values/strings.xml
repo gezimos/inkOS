@@ -349,10 +349,14 @@
     <string name="volume_section">Volume</string>
     <string name="keys_tab_hold">Hold</string>
     <string name="keys_tab_tap">Tap</string>
-    <string name="keys_hold_intro">Pick a key to assign an action to it. Holding the key on the home screen runs that action. Up and down are kept for navigation.</string>
+    <string name="keys_hold_intro">Pick a key to assign an action. Up and down stay for navigation.</string>
     <string name="keys_tap_intro">Tapping a number key on the home screen opens the dial screen with that digit typed.</string>
     <string name="keys_tap_dial">Tap to dial</string>
-    <string name="desc_keys_tap_dial">Off: a tap does nothing, holding still runs the action</string>
+    <string name="desc_keys_tap_dial">Turn off to ignore taps on number keys</string>
+    <string name="desc_dial_contacts_permission">In order to match contacts while dialling</string>
+    <string name="keys_tap_example_query" translatable="false">5646</string>
+    <string name="keys_tap_example_number" translatable="false">5646 123 456</string>
+    <string name="keys_tap_example_name" translatable="false">John</string>
     <string name="dial_matching_section">Contact Matching</string>
     <string name="dial_match_numbers">Match phone numbers</string>
     <string name="desc_dial_match_numbers">5646 finds a number starting 5646</string>

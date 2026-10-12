@@ -92,6 +92,9 @@ import kotlin.math.abs
 class HomeFragmentCompose : Fragment() {
 
     companion object {
+        private const val WEATHER_CACHE_MAX_AGE_MS = 6L * 60 * 60 * 1000
+        private val WEATHER_RETRY_DELAYS_MS = longArrayOf(2000L, 4000L, 8000L)
+
         @JvmStatic
         var isHomeVisible: Boolean = false
 
@@ -661,6 +664,12 @@ class HomeFragmentCompose : Fragment() {
 
     private fun startWeatherUpdates() {
         if (!com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())) return
+        val stored = prefs.lastWeatherText
+        if (stored != null &&
+            System.currentTimeMillis() - prefs.lastWeatherAt < WEATHER_CACHE_MAX_AGE_MS
+        ) {
+            viewModel.updateWeather(stored)
+        }
         refreshWeatherText()
         if (!com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(requireContext())) return
         if (weatherObserver != null) return
@@ -697,17 +706,38 @@ class HomeFragmentCompose : Fragment() {
                 val weather = kotlinx.coroutines.withContext(Dispatchers.IO) {
                     com.github.gezimos.inkos.helper.WeatherHelper.read(appContext)
                 }
-                viewModel.updateWeather(weather)
+                storeWeather(weather)
+                viewModel.updateWeather(weather ?: freshStoredWeather())
             }
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            var temperature = readSmartspaceTemperature()
-            if (temperature == null) {
-                kotlinx.coroutines.delay(2000L)
+            // After a boot the widget is bound before its provider has pushed anything, so the
+            // first reads come back empty and it is worth asking again a few times.
+            var temperature: String? = null
+            for (delayMs in WEATHER_RETRY_DELAYS_MS) {
                 temperature = readSmartspaceTemperature()
+                if (temperature != null) break
+                kotlinx.coroutines.delay(delayMs)
             }
-            viewModel.updateWeather(temperature)
+            if (temperature == null) temperature = readSmartspaceTemperature()
+            storeWeather(temperature)
+            viewModel.updateWeather(temperature ?: freshStoredWeather())
+        }
+    }
+
+    private fun storeWeather(weather: String?) {
+        if (weather == null) return
+        prefs.lastWeatherText = weather
+        prefs.lastWeatherAt = System.currentTimeMillis()
+    }
+
+    private fun freshStoredWeather(): String? {
+        val stored = prefs.lastWeatherText ?: return null
+        return if (System.currentTimeMillis() - prefs.lastWeatherAt < WEATHER_CACHE_MAX_AGE_MS) {
+            stored
+        } else {
+            null
         }
     }
 
@@ -736,7 +766,8 @@ class HomeFragmentCompose : Fragment() {
     override fun onResume() {
         super.onResume()
         isHomeVisible = true
-        
+        GestureHelper.quickMenuRequest = { showQuickMenuWithAuth() }
+
         viewModel.refreshClock()
         
         if (goToFirstPageSignal) {
@@ -801,6 +832,7 @@ class HomeFragmentCompose : Fragment() {
     override fun onPause() {
         super.onPause()
         isHomeVisible = false
+        GestureHelper.quickMenuRequest = null
         val act = activity as? com.github.gezimos.inkos.MainActivity ?: return
         if (act.fragmentKeyHandler != null) act.fragmentKeyHandler = null
     }

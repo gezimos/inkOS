@@ -339,10 +339,11 @@
     <string name="volume_section">עוצמת קול</string>
     <string name="keys_tab_hold">לחיצה ארוכה</string>
     <string name="keys_tab_tap">הקשה</string>
-    <string name="keys_hold_intro">בחר מקש כדי לשייך לו פעולה. לחיצה ארוכה על המקש במסך הבית מפעילה אותה. למעלה ולמטה שמורים לניווט.</string>
+    <string name="keys_hold_intro">בחר מקש כדי לשייך פעולה. למעלה ולמטה נשארים לניווט.</string>
     <string name="keys_tap_intro">הקשה על מקש ספרה במסך הבית פותחת את מסך החיוג עם הספרה.</string>
     <string name="keys_tap_dial">הקשה לחיוג</string>
-    <string name="desc_keys_tap_dial">כבוי: הקשה לא עושה דבר, לחיצה ארוכה עדיין מפעילה את הפעולה</string>
+    <string name="desc_keys_tap_dial">כבה כדי להתעלם מהקשות על מקשי הספרות</string>
+    <string name="desc_dial_contacts_permission">כדי למצוא אנשי קשר בזמן חיוג</string>
     <string name="dial_matching_section">חיפוש אנשי קשר</string>
     <string name="dial_match_numbers">חיפוש לפי מספר</string>
     <string name="desc_dial_match_numbers">5646 מוצא מספר שמתחיל ב-5646</string>
