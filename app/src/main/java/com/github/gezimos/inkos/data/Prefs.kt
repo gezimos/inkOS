@@ -255,7 +255,7 @@ class Prefs(val context: Context) {
 
     var clockStyle: Int
         get() = prefs.getInt(CLOCK_STYLE, 0)
-        set(value) = prefs.edit { putInt(CLOCK_STYLE, value.coerceIn(0, 10)) }
+        set(value) = prefs.edit { putInt(CLOCK_STYLE, value.coerceIn(0, 11)) }
 
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_FILENAME, 0)
 

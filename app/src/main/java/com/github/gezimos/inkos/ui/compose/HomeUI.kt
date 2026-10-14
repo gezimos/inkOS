@@ -57,7 +57,7 @@ import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.OfflineBolt
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
@@ -1017,6 +1017,11 @@ fun PageIndicator(
     }
 }
 
+
+@Composable
+private fun rowIconSize(fontSize: Float): Dp =
+    with(LocalDensity.current) { fontSize.sp.toDp() }
+
 @Composable
 private fun FlipClockDigit(
     digit: Char,
@@ -1327,10 +1332,10 @@ private fun HomeHeader(
                                                 if (state.isCharging) {
                                                     Spacer(modifier = Modifier.width(4.dp))
                                                     Icon(
-                                                        imageVector = Icons.Rounded.OfflineBolt,
+                                                        painter = painterResource(R.drawable.ic_row_bolt),
                                                         contentDescription = stringResource(R.string.cd_charging),
                                                         tint = roundTextColor,
-                                                        modifier = Modifier.size(roundSmallSize.dp)
+                                                        modifier = Modifier.requiredSize(rowIconSize(roundSmallSize))
                                                     )
                                                 }
                                             }
@@ -1423,10 +1428,10 @@ private fun HomeHeader(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
-                                            imageVector = Icons.Filled.Notifications,
+                                            painter = painterResource(R.drawable.ic_row_bell),
                                             contentDescription = stringResource(R.string.cd_notifications),
                                             tint = roundTextColor,
-                                            modifier = Modifier.size(roundSmallSize.dp)
+                                            modifier = Modifier.requiredSize(rowIconSize(roundSmallSize))
                                         )
                                     }
                                 }
@@ -1660,7 +1665,7 @@ private fun HomeHeader(
                                             )
                                             if (state.isCharging) {
                                                 Spacer(modifier = Modifier.width(4.dp))
-                                                Icon(Icons.Rounded.OfflineBolt, contentDescription = stringResource(R.string.cd_charging), tint = splitColor, modifier = Modifier.size(splitSmallSize.dp))
+                                                Icon(painterResource(R.drawable.ic_row_bolt), contentDescription = stringResource(R.string.cd_charging), tint = splitColor, modifier = Modifier.requiredSize(rowIconSize(splitSmallSize)))
                                             }
                                         }
                                         if (showWeatherItem) {
@@ -1688,7 +1693,7 @@ private fun HomeHeader(
                                                 maxLines = 1
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Icon(Icons.Filled.Notifications, contentDescription = stringResource(R.string.cd_notifications), tint = splitColor, modifier = Modifier.size(splitSmallSize.dp))
+                                            Icon(painterResource(R.drawable.ic_row_bell), contentDescription = stringResource(R.string.cd_notifications), tint = splitColor, modifier = Modifier.requiredSize(rowIconSize(splitSmallSize)))
                                         }
                                         }
                                     }
@@ -1748,9 +1753,7 @@ private fun HomeHeader(
                                         )
                                         if (state.isCharging) {
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Box(modifier = Modifier.size(horizSmallSize.dp), contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Rounded.OfflineBolt, contentDescription = stringResource(R.string.cd_charging), tint = horizColor, modifier = Modifier.requiredSize((horizSmallSize * 1.1f).dp))
-                                            }
+                                            Icon(painterResource(R.drawable.ic_row_bolt), contentDescription = stringResource(R.string.cd_charging), tint = horizColor, modifier = Modifier.requiredSize(rowIconSize(horizSmallSize)))
                                         }
                                     }
                                     if (showWeatherItem) {
@@ -1780,9 +1783,7 @@ private fun HomeHeader(
                                                 maxLines = 1
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Box(modifier = Modifier.size(horizSmallSize.dp), contentAlignment = Alignment.Center) {
-                                                Icon(Icons.Filled.Notifications, contentDescription = stringResource(R.string.cd_notifications), tint = horizColor, modifier = Modifier.requiredSize((horizSmallSize * 1.1f).dp))
-                                            }
+                                            Icon(painterResource(R.drawable.ic_row_bell), contentDescription = stringResource(R.string.cd_notifications), tint = horizColor, modifier = Modifier.requiredSize(rowIconSize(horizSmallSize)))
                                         }
                                     }
                                 }
@@ -2216,6 +2217,171 @@ private fun HomeHeader(
             // 6dp was exactly the underline's gap + thickness, leaving it flush with the date row.
             Spacer(modifier = Modifier.height(10.dp))
         if ((state.showDate || state.showBattery || showWeatherItem || state.showNotificationCount || showEditMode) && state.clockStyle !in 3..5 && state.clockStyle != 10) {
+            // Combo style keeps the date on its own line and drops battery, weather and the
+            // notification count onto a smaller second line.
+            val infoOnOwnRow = state.clockStyle == 11
+
+                @Composable
+                fun dateExtras(infoFontSize: Float, leadingSeparator: Boolean) {
+                if (leadingSeparator && (((state.showDate || showEditMode) && state.showBattery) || showEditMode)) {
+                    Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                    Text(
+                        text = "·",
+                        style = TextStyle(
+                            color = when {
+                                isDateFillFocused && showTextIslands -> focusTextColor
+                                isDateFillFocused -> Theme.colors.background
+                                showTextIslands -> islandTextColor
+                                else -> Theme.colors.text
+                            },
+                            fontSize = infoFontSize.sp,
+                            fontFamily = dateFontFamily,
+                            textAlign = dateRowTextAlign
+                        ),
+                        maxLines = 1
+                    )
+                    Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                }
+                
+                if (state.showBattery || showEditMode) {
+                    Box(
+                        modifier = Modifier
+                            .clickableNoRipple(onBatteryClick)
+                            .graphicsLayer(alpha = if (showEditMode && !state.showBattery) 0.5f else 1f)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = state.batteryText,
+                                style = TextStyle(
+                                    color = when {
+                                isDateFillFocused && showTextIslands -> focusTextColor
+                                isDateFillFocused -> Theme.colors.background
+                                showTextIslands -> islandTextColor
+                                else -> Theme.colors.text
+                            },
+                                    fontSize = infoFontSize.sp,
+                                    fontFamily = dateFontFamily,
+                                    textAlign = dateRowTextAlign
+                                ),
+                                maxLines = 1
+                            )
+
+                            if (state.isCharging) {
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_row_bolt),
+                                    contentDescription = stringResource(R.string.cd_charging),
+                                    tint = when {
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
+                                    showTextIslands -> islandTextColor
+                                    else -> Theme.colors.text
+                                },
+                                    modifier = Modifier.requiredSize(rowIconSize(infoFontSize))
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (showWeatherItem && ((leadingSeparator && state.showDate) || state.showBattery || showEditMode)) {
+                    Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                    Text(
+                        text = "·",
+                        style = TextStyle(
+                            color = when {
+                                isDateFillFocused && showTextIslands -> focusTextColor
+                                isDateFillFocused -> Theme.colors.background
+                                showTextIslands -> islandTextColor
+                                else -> Theme.colors.text
+                            },
+                            fontSize = infoFontSize.sp,
+                            fontFamily = dateFontFamily,
+                            textAlign = dateRowTextAlign
+                        ),
+                        maxLines = 1
+                    )
+                    Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                }
+
+                if (showWeatherItem) {
+                    Box(modifier = Modifier.clickableNoRipple(onWeatherClick)) {
+                        Text(
+                            text = state.weatherText.orEmpty(),
+                            style = TextStyle(
+                                color = when {
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
+                                    showTextIslands -> islandTextColor
+                                    else -> Theme.colors.text
+                                },
+                                fontSize = infoFontSize.sp,
+                                fontFamily = dateFontFamily,
+                                textAlign = dateRowTextAlign
+                            ),
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                if (((((leadingSeparator && state.showDate) || state.showBattery || showWeatherItem) && state.showNotificationCount) || (showEditMode && (state.showBattery || state.showNotificationCount))) || showEditMode) {
+                    Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                    Text(
+                        text = "·",
+                        style = TextStyle(
+                            color = when {
+                                isDateFillFocused && showTextIslands -> focusTextColor
+                                isDateFillFocused -> Theme.colors.background
+                                showTextIslands -> islandTextColor
+                                else -> Theme.colors.text
+                            },
+                            fontSize = infoFontSize.sp,
+                            fontFamily = dateFontFamily,
+                            textAlign = dateRowTextAlign
+                        ),
+                        maxLines = 1
+                    )
+                    Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                }
+                
+                if (state.showNotificationCount || showEditMode) {
+                    Box(
+                        modifier = Modifier
+                            .clickableNoRipple(onNotificationCountClick)
+                            .graphicsLayer(alpha = if (showEditMode && !state.showNotificationCount) 0.5f else 1f)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "${state.notificationCount}",
+                                style = TextStyle(
+                                    color = when {
+                                isDateFillFocused && showTextIslands -> focusTextColor
+                                isDateFillFocused -> Theme.colors.background
+                                showTextIslands -> islandTextColor
+                                else -> Theme.colors.text
+                            },
+                                    fontSize = infoFontSize.sp,
+                                    fontFamily = dateFontFamily,
+                                    textAlign = dateRowTextAlign
+                                ),
+                                maxLines = 1
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                painter = painterResource(R.drawable.ic_row_bell),
+                                contentDescription = stringResource(R.string.cd_notifications),
+                                tint = when {
+                                    isDateFillFocused && showTextIslands -> focusTextColor
+                                    isDateFillFocused -> Theme.colors.background
+                                    showTextIslands -> islandTextColor
+                                    else -> Theme.colors.text
+                                },
+                                modifier = Modifier.requiredSize(rowIconSize(infoFontSize))
+                            )
+                        }
+                    }
+                }
+                }
             val bgShape = remember(state.textIslandsShape) {
                 ShapeHelper.getRoundedCornerShape(
                     textIslandsShape = state.textIslandsShape,
@@ -2275,163 +2441,24 @@ private fun HomeHeader(
                         }
                     }
                     
-                    if (((state.showDate || showEditMode) && state.showBattery) || showEditMode) {
-                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
-                        Text(
-                            text = "·",
-                            style = TextStyle(
-                                color = when {
-                                    isDateFillFocused && showTextIslands -> focusTextColor
-                                    isDateFillFocused -> Theme.colors.background
-                                    showTextIslands -> islandTextColor
-                                    else -> Theme.colors.text
-                                },
-                                fontSize = scaledDateSize.sp,
-                                fontFamily = dateFontFamily,
-                                textAlign = dateRowTextAlign
-                            ),
-                            maxLines = 1
-                        )
-                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
+                    if (!infoOnOwnRow) dateExtras(scaledDateSize, leadingSeparator = true)
+                }
+            }
+            if (infoOnOwnRow) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = when (dateRowAlign) {
+                        Alignment.Start -> Alignment.CenterStart
+                        Alignment.End -> Alignment.CenterEnd
+                        else -> Alignment.Center
                     }
-                    
-                    if (state.showBattery || showEditMode) {
-                        Box(
-                            modifier = Modifier
-                                .clickableNoRipple(onBatteryClick)
-                                .graphicsLayer(alpha = if (showEditMode && !state.showBattery) 0.5f else 1f)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = state.batteryText,
-                                    style = TextStyle(
-                                        color = when {
-                                    isDateFillFocused && showTextIslands -> focusTextColor
-                                    isDateFillFocused -> Theme.colors.background
-                                    showTextIslands -> islandTextColor
-                                    else -> Theme.colors.text
-                                },
-                                        fontSize = scaledDateSize.sp,
-                                        fontFamily = dateFontFamily,
-                                        textAlign = dateRowTextAlign
-                                    ),
-                                    maxLines = 1
-                                )
-
-                                if (state.isCharging) {
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Icon(
-                                        imageVector = Icons.Rounded.OfflineBolt,
-                                        contentDescription = stringResource(R.string.cd_charging),
-                                        tint = when {
-                                        isDateFillFocused && showTextIslands -> focusTextColor
-                                        isDateFillFocused -> Theme.colors.background
-                                        showTextIslands -> islandTextColor
-                                        else -> Theme.colors.text
-                                    },
-                                        modifier = Modifier.size((state.dateSize * 1f).dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (showWeatherItem && (state.showDate || state.showBattery || showEditMode)) {
-                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
-                        Text(
-                            text = "·",
-                            style = TextStyle(
-                                color = when {
-                                    isDateFillFocused && showTextIslands -> focusTextColor
-                                    isDateFillFocused -> Theme.colors.background
-                                    showTextIslands -> islandTextColor
-                                    else -> Theme.colors.text
-                                },
-                                fontSize = scaledDateSize.sp,
-                                fontFamily = dateFontFamily,
-                                textAlign = dateRowTextAlign
-                            ),
-                            maxLines = 1
-                        )
-                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
-                    }
-
-                    if (showWeatherItem) {
-                        Box(modifier = Modifier.clickableNoRipple(onWeatherClick)) {
-                            Text(
-                                text = state.weatherText.orEmpty(),
-                                style = TextStyle(
-                                    color = when {
-                                        isDateFillFocused && showTextIslands -> focusTextColor
-                                        isDateFillFocused -> Theme.colors.background
-                                        showTextIslands -> islandTextColor
-                                        else -> Theme.colors.text
-                                    },
-                                    fontSize = scaledDateSize.sp,
-                                    fontFamily = dateFontFamily,
-                                    textAlign = dateRowTextAlign
-                                ),
-                                maxLines = 1
-                            )
-                        }
-                    }
-
-                    if ((((state.showDate || state.showBattery || showWeatherItem) && state.showNotificationCount) || (showEditMode && (state.showBattery || state.showNotificationCount))) || showEditMode) {
-                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
-                        Text(
-                            text = "·",
-                            style = TextStyle(
-                                color = when {
-                                    isDateFillFocused && showTextIslands -> focusTextColor
-                                    isDateFillFocused -> Theme.colors.background
-                                    showTextIslands -> islandTextColor
-                                    else -> Theme.colors.text
-                                },
-                                fontSize = scaledDateSize.sp,
-                                fontFamily = dateFontFamily,
-                                textAlign = dateRowTextAlign
-                            ),
-                            maxLines = 1
-                        )
-                        Spacer(modifier = Modifier.width(12.dp.scaled(screenScale)))
-                    }
-                    
-                    if (state.showNotificationCount || showEditMode) {
-                        Box(
-                            modifier = Modifier
-                                .clickableNoRipple(onNotificationCountClick)
-                                .graphicsLayer(alpha = if (showEditMode && !state.showNotificationCount) 0.5f else 1f)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "${state.notificationCount}",
-                                    style = TextStyle(
-                                        color = when {
-                                    isDateFillFocused && showTextIslands -> focusTextColor
-                                    isDateFillFocused -> Theme.colors.background
-                                    showTextIslands -> islandTextColor
-                                    else -> Theme.colors.text
-                                },
-                                        fontSize = scaledDateSize.sp,
-                                        fontFamily = dateFontFamily,
-                                        textAlign = dateRowTextAlign
-                                    ),
-                                    maxLines = 1
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    imageVector = Icons.Filled.Notifications,
-                                    contentDescription = stringResource(R.string.cd_notifications),
-                                    tint = when {
-                                        isDateFillFocused && showTextIslands -> focusTextColor
-                                        isDateFillFocused -> Theme.colors.background
-                                        showTextIslands -> islandTextColor
-                                        else -> Theme.colors.text
-                                    },
-                                    modifier = Modifier.size((state.dateSize * 0.95f).dp)
-                                )
-                            }
-                        }
+                ) {
+                    Row(
+                        modifier = Modifier.wrapContentWidth().padding(top = 2.dp),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        dateExtras(scaledDateSize * 0.65f, leadingSeparator = false)
                     }
                 }
             }

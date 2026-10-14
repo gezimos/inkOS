@@ -1431,10 +1431,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setClockStyle(style: Int) {
-        val clamped = style.coerceIn(0, 10)
+        val clamped = style.coerceIn(0, 11)
         prefs.clockStyle = clamped
         // Auto-disable dual clocks for incompatible styles
-        val dualClockStyles = intArrayOf(0, 2, 6)
+        val dualClockStyles = intArrayOf(0, 2, 6, 11)
         if (clamped !in dualClockStyles && prefs.showSecondClock) {
             prefs.showSecondClock = false
             _homeUiState.value = _homeUiState.value.copy(clockStyle = clamped, showSecondClock = false)

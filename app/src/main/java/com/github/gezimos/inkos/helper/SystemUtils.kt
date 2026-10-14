@@ -519,5 +519,18 @@ fun isSystemInDarkMode(context: Context): Boolean {
     return (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
 
-fun getTrueSystemFont(): Typeface = Typeface.DEFAULT
+// The launcher replaces Typeface.DEFAULT at startup so View-based UI picks up the chosen font,
+// which means DEFAULT stops being the system font. The real one is kept here before that happens,
+// otherwise picking the System font shows whatever font was loaded at launch until a restart.
+@Volatile
+private var capturedSystemFont: Typeface? = null
+
+fun captureSystemFont() {
+    if (capturedSystemFont == null) capturedSystemFont = Typeface.DEFAULT
+}
+
+fun getTrueSystemFont(): Typeface =
+    capturedSystemFont
+        ?: Typeface.create("sans-serif", Typeface.NORMAL)
+        ?: Typeface.DEFAULT
 

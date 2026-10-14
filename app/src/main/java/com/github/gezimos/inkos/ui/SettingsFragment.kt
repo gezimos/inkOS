@@ -77,6 +77,7 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
@@ -1059,7 +1060,7 @@ class SettingsFragment : Fragment() {
                 option = clockModeLabels.getOrElse(homeUiState.clockMode) { stringResource(R.string.option_system) },
                 description = stringResource(R.string.desc_clock_format),
                 fontSize = titleFontSize, onClick = { viewModel.setClockMode((homeUiState.clockMode + 1) % 4) })
-            val clockStyleOrder = intArrayOf(0, 2, 6, 1, 3, 8, 9, 10, 4, 5, 7)
+            val clockStyleOrder = intArrayOf(0, 11, 2, 6, 1, 3, 8, 9, 10, 4, 5, 7)
             val clockStyleNameByValue = mapOf(
                 0 to stringResource(R.string.option_default),
                 1 to stringResource(R.string.option_flip),
@@ -1071,7 +1072,8 @@ class SettingsFragment : Fragment() {
                 8 to stringResource(R.string.option_analog),
                 9 to stringResource(R.string.option_digital),
                 10 to stringResource(R.string.option_matrix),
-                7 to stringResource(R.string.option_stacked)
+                7 to stringResource(R.string.option_stacked),
+                11 to stringResource(R.string.option_combo)
             )
             val currentStyleDisplayIndex = clockStyleOrder.indexOf(homeUiState.clockStyle).coerceAtLeast(0)
             SettingsSelect(title = stringResource(R.string.clock_style),
@@ -2380,8 +2382,10 @@ class SettingsFragment : Fragment() {
             ) {
                 val cellHeight = 52.dp.scaled(screenScale)
                 val halfHeight = (cellHeight - gap) / 2
+                // Each row is a focus group, so up and down step between rows rather than hunting
+                // for whichever cell happens to be nearest.
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusGroup(),
                     horizontalArrangement = Arrangement.spacedBy(gap)
                 ) {
                     keypadCell(Constants.KeySlot.DPAD_LEFT, Modifier.weight(1f), icon = Icons.Rounded.KeyboardArrowLeft)
@@ -2396,7 +2400,7 @@ class SettingsFragment : Fragment() {
                 }
                 Constants.KeySlot.KEYPAD_ROWS.forEach { row ->
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().focusGroup(),
                         horizontalArrangement = Arrangement.spacedBy(gap)
                     ) {
                         row.forEach { slot ->
@@ -2473,7 +2477,11 @@ class SettingsFragment : Fragment() {
         val selectedTab = remember { mutableIntStateOf(0) }
 
         Column(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding)) {
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = SettingsTheme.color.horizontalPadding)
+                    .focusGroup()
+            ) {
                 SheetTabRow(
                     selectedIndex = selectedTab.intValue,
                     tabs = listOf(

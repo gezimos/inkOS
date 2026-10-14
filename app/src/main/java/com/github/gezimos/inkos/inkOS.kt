@@ -16,6 +16,9 @@ class inkOS : Application() {
 
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler(applicationContext))
 
+        // Must run before setCustomFont replaces Typeface.DEFAULT
+        com.github.gezimos.inkos.helper.captureSystemFont()
+
         // Initialize prefs here
         prefs = Prefs(applicationContext)
 

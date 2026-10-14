@@ -445,6 +445,7 @@
     <string name="option_split">Split</string>
     <string name="option_horizontal">Horizontal</string>
     <string name="option_stacked">Stacked</string>
+    <string name="option_combo">Combo</string>
     <string name="option_digital">Digital</string>
     <string name="option_matrix">Matrix</string>
     <string name="option_system">System</string>

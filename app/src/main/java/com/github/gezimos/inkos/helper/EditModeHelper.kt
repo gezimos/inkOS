@@ -301,8 +301,8 @@ object EditModeHelper {
                             )
                         }
 
-                        val clockStyleOrder = intArrayOf(0, 2, 6, 1, 3, 8, 9, 10, 4, 5, 7)
-                        val clockStyleLabels = arrayOf(stringResource(R.string.option_default), stringResource(R.string.option_box_solid), stringResource(R.string.option_box_outline), stringResource(R.string.option_flip), stringResource(R.string.option_round), stringResource(R.string.option_analog), stringResource(R.string.option_digital), stringResource(R.string.option_matrix), stringResource(R.string.option_split), stringResource(R.string.option_horizontal), stringResource(R.string.option_stacked))
+                        val clockStyleOrder = intArrayOf(0, 11, 2, 6, 1, 3, 8, 9, 10, 4, 5, 7)
+                        val clockStyleLabels = arrayOf(stringResource(R.string.option_default), stringResource(R.string.option_combo), stringResource(R.string.option_box_solid), stringResource(R.string.option_box_outline), stringResource(R.string.option_flip), stringResource(R.string.option_round), stringResource(R.string.option_analog), stringResource(R.string.option_digital), stringResource(R.string.option_matrix), stringResource(R.string.option_split), stringResource(R.string.option_horizontal), stringResource(R.string.option_stacked))
                         val clockDisplayIndex = clockStyleOrder.indexOf(uiState.clockStyle).coerceAtLeast(0)
                         CycleRow(
                             label = stringResource(R.string.clock_style),
