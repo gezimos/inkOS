@@ -33,6 +33,9 @@
 - **T9 matching in search.** A digits-only query is also matched by keypad letters, so 5646 finds John. The number keys type into the search field once the drawer is open.
 - **Search Files now shows the folder picker.** Turning it on opens the Search Folders sheet so you can see and choose which folders are searched, and scrolls the new row into view. Previously it jumped straight into the bare system picker, and only when no folder was set, so the new row could appear off-screen unnoticed.
 
+- **Settings pages as App Shortcuts.** The Device Settings entries can also be picked in the Android tab of App Shortcuts, so a settings page can sit in the drawer or be assigned to a gesture or key.
+- **Edit icon on the favorites count.** Edit Favorites shows a pencil next to the 5/5 count, so it is clear the count opens the home apps and pages settings.
+
 ### Setup
 - **Favorites are filled in on a fresh install.** Instead of an empty home screen, inkOS picks a starting set from what you have installed: phone, messages, camera, messengers, browser, maps, music, calendar, clock, files and gallery. They come pre-ticked in onboarding so they are easy to change. Never runs on upgrade.
 
@@ -48,21 +51,39 @@
 - **Phone notifications on Mudita Kompakt.** Added a dialer helper that surfaces missed-call and phone notifications on the Mudita Kompakt, which does not post them normally.
 - **Hide the SimpleTray brightness slider.** New toggle in Notification settings and SimpleTray Edit Mode to remove the brightness slider for devices where it does not work. On by default. When hidden, D-pad navigation skips the slider. The SimpleTray edit sheet now also holds the Bottom Buttons toggle, so every edit-mode tap opens the same settings sheet.
 
+- **Android as a notification count source.** Alongside SimpleTray, Letters and Hub. It counts every notification the system shade lists, ignoring your app filters, and tapping the count pulls down the notification shade.
+
+### Home Screen
+- **Show Weather.** Current temperature on the date row, next to the battery. Reads from the Mudita Weather app when it is installed, otherwise from Google's At a Glance widget, and the setting is hidden when neither is there. inkOS has no weather service of its own and sends nothing anywhere. Tapping the temperature opens whichever app it came from, and the last reading is shown while a fresh one is fetched. The unit is always shown, following your regional temperature setting when the source leaves it out.
+- **Calendar events from several calendars, up to 3 months ahead.** Pick any number of calendars, and a new 3 months option joins the time range filter.
+
 ### Clock
 - **Show seconds.** New toggle in Clock settings and Edit Mode to display seconds on the clock, available on the Default, Box, and Horizontal styles. Off by default and intended for OLED/LCD screens, since showing seconds refreshes the clock every second.
 
+- **Combo clock style.** The date sits on its own line and battery, weather and notifications move to a smaller row beneath it, at half the date size.
+
 ### Look & Feel
 - **Underline highlight style.** New Highlight Style setting under Settings > Look & Feel and in home Edit Mode, with Filled or Underline. Underline replaces the solid selection shape with a thin line under the text and leaves the text in its normal color. Icon-only controls, buttons, and Text Islands keep the filled look.
+
+- **Wallpaper on every page.** App Drawer, Recents, SimpleTray, Hub and Letters can each show the wallpaper, with their own visibility setting like home. All six live in one Wallpaper Visibility sheet under Look & Feel, and each page's Edit Mode has its own. Universal Visibility syncs them to one slider, the way Universal Font does for fonts. Nothing changes until you move a slider.
+- **Text Shadow.** A soft drop shadow behind text and icons, for light text over a wallpaper. It only applies when the text color is light, so in dark mode, and needs Android 12 or newer. Off by default.
+- **Morph theme.** A new theme, second in the list, with a blue, violet and magenta grain wallpaper, Lato Medium, the Combo clock and the wallpaper fully visible on every page with Text Shadow on. The Morph wallpaper is also in the wallpaper picker, and keeps its colors instead of being recolored to the theme like the black and white wallpapers.
+- **Lato Medium font.** Added to the font presets, with Latin and Cyrillic coverage.
+- **Themes can set more.** A theme can now also set the date size and format, Show Weather, page wallpaper visibility and Text Shadow. The theme preview places apps and widgets where the theme puts them.
 
 ### Startup
 - **Home is drawn properly on the first frame.** The home screen used to appear with no apps, no clock and default colours for a moment, then redraw once the real values arrived, which on e-ink meant a second full refresh every launch. It is now built from your actual settings straight away.
 - **The app drawer is no longer empty on launch.** The app list is stored on disk and loaded at startup, so the drawer opens populated instead of showing "No apps available" for about a second while Android lists every installed app. The fresh list replaces it as soon as it is ready.
 - **Icons are cached on disk.** Finished icons are stored and read back into memory before the first frame, so they appear with the apps rather than filling in afterwards. Previously every icon was rebuilt from scratch on each launch, including the per-pixel work behind the tinted and minimal styles. The cache is cleared when the icon mode, pack or tint changes, and per app when that app is updated.
 
+- **The wallpaper is loaded once.** inkOS's own wallpaper was decoded again every time you returned home. It is now kept in memory and shared with the other pages.
+
 ### Fixes
-- **Theme and font changes apply immediately.** Changing a font, or switching the system between light and dark with the theme set to System, only took effect after restarting the launcher.
+- **Theme and font changes apply immediately.** Changing a font, including going back to the System font, or switching the system between light and dark with the theme set to System, only took effect after restarting the launcher.
+- **Date row icons match.** The charging bolt and notification bell were drawn at different sizes, and scaled wrongly on very small and very large screens. They are now the same size as each other and follow the text size on every screen.
+- **No stray dot when the battery is hidden.** The date row put a separator in front of the weather even with the battery turned off.
+- **Edit Mode sheets no longer crash after leaving the page.** Closing a slider after its page had already closed reopened the sheet on a page that no longer existed.
 - **System dark mode now switches both ways.** With the theme set to System, the first switch was followed correctly and every switch after it was ignored, because inkOS pinned itself to that mode.
-- **Weather shows up on devices without the Mudita weather app.** The source was chosen from the device model, so a Kompakt running another ROM offered a Show Weather toggle that could never display anything, even with Google's At a Glance available.
 - **Unhiding an app shows it in the drawer again.** An unhidden app stayed missing until the launcher or phone was restarted.
 - **Music controls work with apps on the newer media API.** Play, pause, next and previous did nothing in players such as Transistor.
 - **Page gestures stop vibrating when there is no page to turn to.** A short swipe bound to page up or down buzzed on a single-page home screen, and at the first and last page.
@@ -120,12 +141,11 @@
 
 ### Home Screen
 - **New clock designs.** 11 styles to choose from - Default, Flip, Boxed, Round, Split, Horizontal, Box Outline, Analog, Stacked, Digital, and Matrix.
-- **Configurable Notification count indicator.** 5 indicator styles to show unread counts next to app names. Choose the notification source: SimpleTray, Letters, Hub, or Android. Android counts every notification the system shade lists, ignoring your app filters, and tapping the count pulls down the shade.
-- **Show Weather.** Current temperature on the date row, next to the battery. Reads from the Mudita Weather app when it is installed, otherwise from Google's At a Glance widget, and the setting is hidden when neither is there. inkOS has no weather service of its own and sends nothing anywhere. Tapping the temperature opens whichever app it came from, and the last reading is shown while a fresh one is fetched.
+- **Configurable Notification count indicator.** 5 indicator styles to show unread counts next to app names. Choose the notification source: SimpleTray, Letters, or Hub.
 - **Per-element alignment.** Clock, date, apps, and quote can each be aligned independently (left, center, or right), so you can create asymmetrical layouts - for example, clock on the left, apps centered, quote on the right.
 - **Bottom widgets.** The area below your apps now supports 7 widget types: Quote, Calendar Events, Android Widget, Shortcuts, Total Usage, Page Dots, or Disabled. Each one might have configurable settings. Only One widget allowed.
 - **Shortcuts widget.** Two customizable buttons (left and right) with 11 icon options and configurable tap actions. Quick access to anything without leaving the home screen.
-- **Calendar events widget.** Shows upcoming events from any number of selected calendars, with a time range filter (next 24 hours, 1 week, 2 weeks, 1 month, or 3 months).
+- **Calendar events widget.** Shows upcoming events from selected calendars with a time range filter (next 24 hours, 1 week, 2 weeks, or 1 month).
 - **Android widget embedding.** Place any standard Android widget directly on your home screen with adjustable height and margins.
 - **Separators.** Empty Space returns from v0.2 with two new options - Em Dash and Dots. Assign separators to any home slot to visually group your apps.
 
@@ -166,7 +186,7 @@
 ### Search
 - **Search sources.** Each source can be individually toggled in App Drawer settings. All are off by default except app search.
 - **Contacts.** Search your contact list directly from the drawer. Filter by account type (Google, SIM, etc.) if you have multiple accounts. Requires contact permission.
-- **Device Settings.** Search Android settings like Wi-Fi, Bluetooth, Display, Battery, Accessibility, and more. Results launch directly to the right settings page. The same entries can also be picked in the Android tab of App Shortcuts, so a settings page can sit in the drawer or be assigned to a gesture or key.
+- **Device Settings.** Search Android settings like Wi-Fi, Bluetooth, Display, Battery, Accessibility, and more. Results launch directly to the right settings page.
 - **Web.** Type a search query or enter a URL directly. If nothing matches on your device, a "Search web" option appears that opens your default browser.
 - **Music.** Search by song title or artist name. Results open in your default music player. Requires media permission.
 - **Files.** Search files inside folders you choose via a folder picker. Searches up to 3 levels deep.

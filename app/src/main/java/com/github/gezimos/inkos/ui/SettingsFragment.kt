@@ -77,7 +77,6 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
@@ -2380,10 +2379,8 @@ class SettingsFragment : Fragment() {
             ) {
                 val cellHeight = 52.dp.scaled(screenScale)
                 val halfHeight = (cellHeight - gap) / 2
-                // Each row is a focus group, so up and down step between rows rather than hunting
-                // for whichever cell happens to be nearest.
                 Row(
-                    modifier = Modifier.fillMaxWidth().focusGroup(),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(gap)
                 ) {
                     keypadCell(Constants.KeySlot.DPAD_LEFT, Modifier.weight(1f), icon = Icons.Rounded.KeyboardArrowLeft)
@@ -2398,7 +2395,7 @@ class SettingsFragment : Fragment() {
                 }
                 Constants.KeySlot.KEYPAD_ROWS.forEach { row ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().focusGroup(),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(gap)
                     ) {
                         row.forEach { slot ->
@@ -2475,11 +2472,7 @@ class SettingsFragment : Fragment() {
         val selectedTab = remember { mutableIntStateOf(0) }
 
         Column(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = SettingsTheme.color.horizontalPadding)
-                    .focusGroup()
-            ) {
+            Box(modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding)) {
                 SheetTabRow(
                     selectedIndex = selectedTab.intValue,
                     tabs = listOf(
