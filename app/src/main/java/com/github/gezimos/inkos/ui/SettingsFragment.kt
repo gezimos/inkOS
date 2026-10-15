@@ -1772,13 +1772,11 @@ class SettingsFragment : Fragment() {
                     description = stringResource(R.string.desc_wallpaper),
                     onClick = { navController.navigate(R.id.wallpaperFragment) })
                 val wallpaperVisibility = 100 - (uiState.backgroundOpacity.coerceIn(0, 255) * 100 / 255)
-                SettingsSelect(title = stringResource(R.string.wallpaper_visibility), option = "$wallpaperVisibility%", fontSize = titleFontSize,
+                SettingsSelect(title = stringResource(R.string.wallpaper_visibility),
+                    option = "$wallpaperVisibility%",
+                    fontSize = titleFontSize,
                     description = stringResource(R.string.desc_wallpaper_opacity),
-                    onClick = {
-                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.wallpaper_visibility), 0, 100, wallpaperVisibility) { value ->
-                            viewModel.setBackgroundOpacity(255 - (value * 255 / 100))
-                        }
-                    })
+                    onClick = { com.github.gezimos.inkos.helper.EditModeHelper.showWallpaperVisibilitySettings(requireContext(), this@SettingsFragment, prefs) })
                 SettingsTitle(text = stringResource(R.string.icons_buttons), fontSize = titleFontSize)
                 SettingsSwitch(text = stringResource(R.string.show_icons), fontSize = titleFontSize, description = stringResource(R.string.desc_show_icons), defaultState = uiState.showIcons, onCheckedChange = { viewModel.setShowIcons(it) })
                 val currentStyleName = when (uiState.iconSourceMode) {

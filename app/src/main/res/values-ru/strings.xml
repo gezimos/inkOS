@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">Показывать погоду</string>
     <string name="desc_show_weather">Текущая температура рядом с батареей</string>
+    <string name="universal_visibility">Единая видимость</string>
+    <string name="all_pages">Все страницы</string>
+    <string name="text_shadow">Тень текста</string>
 </resources>

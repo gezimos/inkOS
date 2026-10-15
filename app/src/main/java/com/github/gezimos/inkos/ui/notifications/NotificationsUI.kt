@@ -139,6 +139,10 @@ import com.github.gezimos.inkos.ui.compose.HubFocusZone
 import com.github.gezimos.inkos.ui.compose.NavHelper
 import com.github.gezimos.inkos.ui.compose.SimpleTrayFocusZone
 import com.github.gezimos.inkos.ui.compose.gestureHelper
+import com.github.gezimos.inkos.data.Constants
+import com.github.gezimos.inkos.ui.compose.pageBackground
+import com.github.gezimos.inkos.ui.compose.textShadow
+import com.github.gezimos.inkos.ui.compose.rememberPageOpacity
 import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -612,7 +616,8 @@ fun HubScreen(
                 try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                 onNavigateBack()
             })
-            .background(Theme.colors.background)
+            .pageBackground(Theme.colors.background, rememberPageOpacity(Constants.Page.Hub))
+            .textShadow()
             .inkOsSafeDrawingPadding()
     ) {
         Column(
@@ -2059,7 +2064,8 @@ fun SimpleTrayScreen(
                     }
                 } else Modifier
             )
-            .background(Theme.colors.background)
+            .pageBackground(Theme.colors.background, rememberPageOpacity(Constants.Page.SimpleTray))
+            .textShadow()
             .inkOsSafeDrawingPadding()
     ) {
         Column(

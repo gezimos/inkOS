@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">天気を表示</string>
     <string name="desc_show_weather">バッテリーの横に現在の気温</string>
+    <string name="universal_visibility">共通の表示度</string>
+    <string name="all_pages">すべてのページ</string>
+    <string name="text_shadow">文字の影</string>
 </resources>

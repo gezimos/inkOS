@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">Mostra meteo</string>
     <string name="desc_show_weather">Temperatura attuale accanto alla batteria</string>
+    <string name="universal_visibility">Visibilità unica</string>
+    <string name="all_pages">Tutte le pagine</string>
+    <string name="text_shadow">Ombra del testo</string>
 </resources>

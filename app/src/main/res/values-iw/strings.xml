@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">הצג מזג אוויר</string>
     <string name="desc_show_weather">הטמפרטורה הנוכחית ליד הסוללה</string>
+    <string name="universal_visibility">נראות אחידה</string>
+    <string name="all_pages">כל הדפים</string>
+    <string name="text_shadow">צל לטקסט</string>
 </resources>

@@ -32,7 +32,10 @@ import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
 
 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
-class HubFragment : Fragment() {
+class HubFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
+
+    override fun isTranslucent(): Boolean = true
+
     companion object {
         fun clearHubCache() { HubLayoutCache.clear() }
     }

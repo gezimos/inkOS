@@ -190,10 +190,15 @@ fun ThemePresetPicker(
             val defaultBottomMargin = (context.resources.getDimension(R.dimen.default_bottom_widget_margin) / density).toInt()
             viewModel.setTopWidgetMargin(preset.topWidgetMargin ?: defaultTopMargin)
             viewModel.setBottomWidgetMargin(preset.bottomWidgetMargin ?: defaultBottomMargin)
+            preset.dateSize?.let { viewModel.setDateSize(kotlin.math.round(it * screenScale).toInt()) }
+            preset.dateFormatStyle?.let { viewModel.setDateFormatStyle(it) }
+            preset.showWeather?.let { viewModel.setShowWeather(it) }
         }
         // Wallpaper and opacity
         if (applyWallpaper.value) {
             viewModel.setBackgroundOpacity(preset.backgroundOpacity ?: 255)
+            com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacity ?: 255 else preset.pageOpacity ?: 255) }
+            prefs.textShadowEnabled = preset.textShadow
             if (preset.wallpaperResourceId != null) {
                 Thread {
                     val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)
@@ -287,9 +292,14 @@ fun ThemePresetPicker(
                 val defaultBottomMargin = (context.resources.getDimension(R.dimen.default_bottom_widget_margin) / density).toInt()
                 viewModel.setTopWidgetMargin(preset.topWidgetMargin ?: defaultTopMargin)
                 viewModel.setBottomWidgetMargin(preset.bottomWidgetMargin ?: defaultBottomMargin)
+                preset.dateSize?.let { viewModel.setDateSize(kotlin.math.round(it * screenScale).toInt()) }
+                preset.dateFormatStyle?.let { viewModel.setDateFormatStyle(it) }
+                preset.showWeather?.let { viewModel.setShowWeather(it) }
             }
             if (applyWallpaper.value) {
                 viewModel.setBackgroundOpacity(preset.backgroundOpacity ?: 255)
+                com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacity ?: 255 else preset.pageOpacity ?: 255) }
+                prefs.textShadowEnabled = preset.textShadow
                 if (preset.wallpaperResourceId != null) {
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)

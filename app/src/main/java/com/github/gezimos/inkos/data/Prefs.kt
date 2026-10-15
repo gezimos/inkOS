@@ -94,6 +94,9 @@ private const val EDGE_SWIPE_BACK_ENABLED = "EDGE_SWIPE_BACK_ENABLED"
 
 private const val BACKGROUND_COLOR = "BACKGROUND_COLOR"
 private const val BACKGROUND_OPACITY = "BACKGROUND_OPACITY"
+private const val PAGE_OPACITY_PREFIX = "PAGE_OPACITY_"
+private const val UNIVERSAL_OPACITY_ENABLED = "UNIVERSAL_OPACITY_ENABLED"
+const val TEXT_SHADOW_ENABLED = "TEXT_SHADOW_ENABLED"
 private const val TEXT_COLOR = "TEXT_COLOR"
 private const val DARK_BACKGROUND_COLOR = "DARK_BACKGROUND_COLOR"
 private const val DARK_TEXT_COLOR = "DARK_TEXT_COLOR"
@@ -347,6 +350,7 @@ class Prefs(val context: Context) {
 
     val themeExportKeys: Set<String> = setOf(
         APP_THEME, BACKGROUND_COLOR, BACKGROUND_OPACITY, TEXT_COLOR,
+        *Constants.Page.entries.map { PAGE_OPACITY_PREFIX + it.name }.toTypedArray(), UNIVERSAL_OPACITY_ENABLED, TEXT_SHADOW_ENABLED,
         DARK_BACKGROUND_COLOR, DARK_TEXT_COLOR,
         "custom_theme_light_text_color", "custom_theme_light_background_color",
         "custom_theme_dark_text_color", "custom_theme_dark_background_color",
@@ -990,6 +994,20 @@ class Prefs(val context: Context) {
     var backgroundOpacity: Int
         get() = prefs.getInt(BACKGROUND_OPACITY, 255)
         set(value) = prefs.edit { putInt(BACKGROUND_OPACITY, value) }
+
+    var textShadowEnabled: Boolean
+        get() = prefs.getBoolean(TEXT_SHADOW_ENABLED, false)
+        set(value) = prefs.edit { putBoolean(TEXT_SHADOW_ENABLED, value) }
+
+    var universalOpacityEnabled: Boolean
+        get() = prefs.getBoolean(UNIVERSAL_OPACITY_ENABLED, false)
+        set(value) = prefs.edit { putBoolean(UNIVERSAL_OPACITY_ENABLED, value) }
+
+    fun pageOpacityKey(page: Constants.Page): String = PAGE_OPACITY_PREFIX + page.name
+
+    fun getPageOpacity(page: Constants.Page): Int = prefs.getInt(pageOpacityKey(page), 255)
+
+    fun setPageOpacity(page: Constants.Page, value: Int) = prefs.edit { putInt(pageOpacityKey(page), value.coerceIn(0, 255)) }
 
     var textColor: Int
         get() {

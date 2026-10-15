@@ -22,6 +22,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
+import com.github.gezimos.inkos.data.Constants
+import com.github.gezimos.inkos.ui.compose.pageBackground
+import com.github.gezimos.inkos.ui.compose.textShadow
+import com.github.gezimos.inkos.ui.compose.rememberPageOpacity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -73,7 +77,10 @@ import com.github.gezimos.inkos.ui.compose.EditModeOverlay
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.DashedSeparator
 import kotlinx.coroutines.launch
 
-class LettersFragment : Fragment() {
+class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
+
+    override fun isTranslucent(): Boolean = true
+
     private lateinit var prefs: Prefs
     private var viewModel: com.github.gezimos.inkos.MainViewModel? = null
     private lateinit var vibrator: Vibrator
@@ -426,7 +433,8 @@ class LettersFragment : Fragment() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Theme.colors.background)
+                .pageBackground(Theme.colors.background, rememberPageOpacity(Constants.Page.Letters))
+                .textShadow()
                 .inkOsSafeDrawingPadding()
         ) {
 

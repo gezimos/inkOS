@@ -244,7 +244,7 @@ object EditModeHelper {
         currentSheet?.dismiss()
 
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showClockSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showClockSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
 
         showDialog(context, prefs) {
@@ -435,7 +435,7 @@ object EditModeHelper {
         currentSheet?.dismiss()
 
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showDateSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showDateSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
 
         showDialog(context, prefs) {
@@ -634,7 +634,7 @@ object EditModeHelper {
     fun showBottomWidgetSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showBottomWidgetSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showBottomWidgetSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         val appWidgetHelper = AppWidgetHelper.getInstance(context)
         val bottomWidgetLabels = listOf(
@@ -1004,7 +1004,7 @@ object EditModeHelper {
         currentSheet?.dismiss()
 
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showBackgroundSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showBackgroundSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         
         showDialog(context, prefs) {
@@ -1083,7 +1083,7 @@ object EditModeHelper {
                                 currentValue = wallpaperVis,
                                 liveUpdate = true,
                                 onValueSelected = { value ->
-                                    vm.setBackgroundOpacity(255 - (value * 255 / 100))
+                                    vm.setWallpaperOpacity(null, 255 - (value * 255 / 100))
                                     onUpdate()
                                 }
                             )
@@ -1343,7 +1343,7 @@ object EditModeHelper {
         currentSheet?.dismiss()
 
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showAppSettings(context, fragment, prefs, initialTabIndex, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showAppSettings(context, fragment, prefs, initialTabIndex, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         
         showDialog(context, prefs) {
@@ -1693,7 +1693,7 @@ object EditModeHelper {
     fun showAppDrawerSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit, folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<android.net.Uri?>? = null) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showAppDrawerSettings(context, fragment, prefs, onUpdate, folderPickerLauncher) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showAppDrawerSettings(context, fragment, prefs, onUpdate, folderPickerLauncher) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         showDialog(context, prefs) {
             val selectedTabIndex = remember { mutableStateOf(0) }
@@ -1774,6 +1774,7 @@ object EditModeHelper {
                             vm.setDrawerShowIcons(checked)
                             onUpdate()
                         }
+                        PageWallpaperRow(context, dialogManager, vm, Constants.Page.Drawer)
                     }
                     1 -> {
                         ToggleRow(stringResource(R.string.enable_search), uiState.appDrawerSearchEnabled) { checked ->
@@ -1979,7 +1980,7 @@ object EditModeHelper {
     fun showNotificationScreenSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showNotificationScreenSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showNotificationScreenSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         showDialog(context, prefs) {
             val selectedTabIndex = remember { mutableStateOf(0) }
@@ -2090,6 +2091,7 @@ object EditModeHelper {
                                 }
                             )
                         }
+                        PageWallpaperRow(context, dialogManager, vm, Constants.Page.Letters)
                     }
                     1 -> {
                         // Function tab: toggles + links to full settings
@@ -2176,12 +2178,13 @@ object EditModeHelper {
     fun showSimpleTrayNotificationSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showSimpleTrayNotificationSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showSimpleTrayNotificationSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         showDialog(context, prefs) {
             val uiState by vm.homeUiState.collectAsState()
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 Title(text = stringResource(R.string.shortcut_simple_tray_short))
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.SimpleTray)
                 SettingRow(
                     label = context.getString(R.string.notifications_per_page),
                     value = uiState.notificationsPerPage.toString(),
@@ -2265,12 +2268,13 @@ object EditModeHelper {
     fun showHubSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showHubSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showHubSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         showDialog(context, prefs) {
             val uiState by vm.homeUiState.collectAsState()
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 Title(text = stringResource(R.string.shortcut_hub_short))
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.Hub)
                 SettingRow(
                     label = stringResource(R.string.hub_allowlist),
                     value = if (uiState.allowedSimpleTrayApps.isEmpty()) stringResource(R.string.option_none_widget) else "${uiState.allowedSimpleTrayApps.size}" + stringResource(R.string.count_selected_suffix),
@@ -2335,15 +2339,58 @@ object EditModeHelper {
             }
         }
     }
+    fun showWallpaperVisibilitySettings(context: Context, fragment: Fragment, prefs: Prefs) {
+        currentSheet?.dismiss()
+        val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showWallpaperVisibilitySettings(context, fragment, prefs) }
+        val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
+        showDialog(context, prefs) {
+            val uiState by vm.homeUiState.collectAsState()
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                Title(text = stringResource(R.string.wallpaper_visibility))
+                var universal by remember { mutableStateOf(prefs.universalOpacityEnabled) }
+                ToggleRow(stringResource(R.string.universal_visibility), universal) { checked ->
+                    vm.setUniversalOpacityEnabled(checked)
+                    universal = checked
+                }
+                val homeLabel = if (universal) stringResource(R.string.all_pages) else stringResource(R.string.settings_home_title)
+                val homeVisibility = 100 - (uiState.backgroundOpacity.coerceIn(0, 255) * 100 / 255)
+                SettingRow(label = homeLabel, value = "$homeVisibility%") {
+                    currentSheet?.dismiss()
+                    dialogManager.showSliderDialog(
+                        context = context,
+                        title = homeLabel,
+                        minValue = 0,
+                        maxValue = 100,
+                        currentValue = homeVisibility,
+                        liveUpdate = true,
+                        onValueSelected = { value -> vm.setWallpaperOpacity(null, 255 - (value * 255 / 100)) }
+                    )
+                }
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.Drawer, stringResource(R.string.app_drawer), enabled = !universal)
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.Recents, stringResource(R.string.shortcut_recents_short), enabled = !universal)
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.SimpleTray, stringResource(R.string.shortcut_simple_tray_short), enabled = !universal)
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.Hub, stringResource(R.string.shortcut_hub_short), enabled = !universal)
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.Letters, stringResource(R.string.shortcut_letters_short), enabled = !universal)
+                var textShadow by remember { mutableStateOf(prefs.textShadowEnabled) }
+                ToggleRow(stringResource(R.string.text_shadow), textShadow) { checked ->
+                    prefs.textShadowEnabled = checked
+                    textShadow = checked
+                }
+            }
+        }
+    }
+
     fun showRecentsSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { showRecentsSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showRecentsSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         showDialog(context, prefs) {
             val uiState by vm.appsDrawerUiState.collectAsState()
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 Title(text = stringResource(R.string.shortcut_recents_short))
+                PageWallpaperRow(context, dialogManager, vm, Constants.Page.Recents)
 
                 val viewOptions = arrayOf(stringResource(R.string.shortcut_recents_short), stringResource(R.string.option_most_used))
                 CycleRow(stringResource(R.string.default_view), viewOptions, uiState.recentsDefaultView) { next ->
@@ -2457,10 +2504,27 @@ object EditModeHelper {
     }
 
     @Composable
-    private fun SettingRow(label: String, value: String, onClick: () -> Unit) {
+    private fun PageWallpaperRow(context: Context, dialogManager: ComposeDialogManager, vm: com.github.gezimos.inkos.MainViewModel, page: Constants.Page, label: String = stringResource(R.string.wallpaper_visibility), enabled: Boolean = true) {
+        val visibility = 100 - (com.github.gezimos.inkos.ui.compose.rememberPageOpacity(page) * 100 / 255)
+        SettingRow(label = label, value = "$visibility%", enabled = enabled) {
+            currentSheet?.dismiss()
+            dialogManager.showSliderDialog(
+                context = context,
+                title = label,
+                minValue = 0,
+                maxValue = 100,
+                currentValue = visibility,
+                liveUpdate = true,
+                onValueSelected = { value -> vm.setWallpaperOpacity(page, 255 - (value * 255 / 100)) }
+            )
+        }
+    }
+
+    @Composable
+    private fun SettingRow(label: String, value: String, enabled: Boolean = true, onClick: () -> Unit) {
         val interactionSource = remember { MutableInteractionSource() }
         val isFocused = interactionSource.collectIsFocusedAsState().value
-        val isHighlighted = isFocused
+        val isHighlighted = enabled && isFocused
         val prefTextColor = Theme.colors.text
         val prefBackgroundColor = Theme.colors.background
 
@@ -2470,6 +2534,7 @@ object EditModeHelper {
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
+                    enabled = enabled,
                     onClick = {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         onClick()
@@ -2478,7 +2543,8 @@ object EditModeHelper {
                 .padding(vertical = 8.dp)
                 .then(with(SettingsComposable) {
                     Modifier.pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = 14.dp)
-                }),
+                })
+                .alpha(if (enabled) 1f else 0.5f),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(

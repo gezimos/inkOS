@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
+import com.github.gezimos.inkos.ui.compose.pageBackground
+import com.github.gezimos.inkos.ui.compose.textShadow
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -84,7 +86,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-class AppsFragment : Fragment() {
+class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
+
+    override fun isTranslucent(): Boolean = ::flag.isInitialized && flag == Constants.AppDrawerFlag.LaunchApp
+
 
     private lateinit var prefs: Prefs
     private lateinit var viewModel: MainViewModel
@@ -144,7 +149,7 @@ class AppsFragment : Fragment() {
 
         val backgroundColor = getHexForOpacity(ctx)
         val root = android.widget.FrameLayout(ctx).apply {
-            setBackgroundColor(backgroundColor)
+            if (!isTranslucent()) setBackgroundColor(backgroundColor)
             clipToPadding = false
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -692,6 +697,7 @@ class AppsFragment : Fragment() {
                 val isDark = appsDrawer.appTheme == Constants.Theme.Dark
                 
                 val backgroundColor = getHexForOpacity(requireContext())
+                val drawerOpacity = com.github.gezimos.inkos.ui.compose.rememberPageOpacity(Constants.Page.Drawer)
                 val columnFocusRequester = remember { FocusRequester() }
                 val searchFocusRequester = remember { FocusRequester() }
                 val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
@@ -780,7 +786,8 @@ class AppsFragment : Fragment() {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Color(backgroundColor))
+                            .pageBackground(Color(backgroundColor), if (isTranslucent()) drawerOpacity else 255)
+                            .textShadow()
                             .inkOsSafeDrawingPadding()
                     ) {
                         val screenScale = rememberScreenScale()

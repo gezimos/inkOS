@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">Pokaż pogodę</string>
     <string name="desc_show_weather">Aktualna temperatura obok baterii</string>
+    <string name="universal_visibility">Wspólna widoczność</string>
+    <string name="all_pages">Wszystkie strony</string>
+    <string name="text_shadow">Cień tekstu</string>
 </resources>

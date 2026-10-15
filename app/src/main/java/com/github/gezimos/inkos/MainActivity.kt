@@ -787,6 +787,7 @@ class MainActivity : AppCompatActivity() {
             val fragments = supportFragmentManager.fragments
             for (frag in fragments) {
                 if (frag is com.github.gezimos.inkos.ui.HomeFragmentCompose) continue
+                if (frag is com.github.gezimos.inkos.ui.compose.TranslucentPage && frag.isTranslucent()) continue
 
                 if (frag !is androidx.navigation.fragment.NavHostFragment) {
                     try {
@@ -805,6 +806,7 @@ class MainActivity : AppCompatActivity() {
                     val childFrags = frag.childFragmentManager.fragments
                     for (cf in childFrags) {
                         if (cf is com.github.gezimos.inkos.ui.HomeFragmentCompose) continue
+                        if (cf is com.github.gezimos.inkos.ui.compose.TranslucentPage && cf.isTranslucent()) continue
 
                         val cv = cf.view
                         if (cv != null) {

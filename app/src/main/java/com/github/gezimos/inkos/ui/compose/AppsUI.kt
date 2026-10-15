@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -335,20 +337,40 @@ fun AppsDrawerLayout(
                                     if (showEditIcon && isRightAlignedTitle) {
                                         editIcon()
                                     }
-                                    Text(
-                                        text = titleText,
-                                        color = if (isEditTitle) titleTextColor else Theme.colors.text,
-                                        fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        fontFamily = appFontFamily,
-                                        modifier = if (titleClickable && hasDone) {
-                                            titleHighlightMod.clickable(
+                                    if (titleClickable && hasDone) {
+                                        Row(
+                                            modifier = titleHighlightMod.clickable(
                                                 indication = null,
                                                 interactionSource = remember { MutableInteractionSource() }
-                                            ) { onTitleClick!!.invoke() }
-                                        } else Modifier
-                                    )
+                                            ) { onTitleClick!!.invoke() },
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = titleText,
+                                                color = titleTextColor,
+                                                fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                fontFamily = appFontFamily
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Icon(
+                                                imageVector = Icons.Rounded.Edit,
+                                                contentDescription = stringResource(R.string.edit_favorites),
+                                                tint = titleTextColor,
+                                                modifier = Modifier.size(with(density) { (uiState.appDrawerSize.sp.scaled(screenScale) * 0.85f).toDp() })
+                                            )
+                                        }
+                                    } else {
+                                        Text(
+                                            text = titleText,
+                                            color = if (isEditTitle) titleTextColor else Theme.colors.text,
+                                            fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            fontFamily = appFontFamily
+                                        )
+                                    }
                                     if (showEditIcon && !isRightAlignedTitle) {
                                         editIcon()
                                     }

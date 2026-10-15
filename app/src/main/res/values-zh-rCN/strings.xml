@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">显示天气</string>
     <string name="desc_show_weather">在电量旁显示当前气温</string>
+    <string name="universal_visibility">统一可见度</string>
+    <string name="all_pages">所有页面</string>
+    <string name="text_shadow">文字阴影</string>
 </resources>

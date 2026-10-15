@@ -213,22 +213,10 @@ fun HomeUI(
             .fillMaxSize()
     ) {
         if (!isPreview) {
-            val inkosBitmap: Bitmap? = remember(prefs.inkosWallpaperPath) {
-                prefs.inkosWallpaperPath?.let {
-                    val file = java.io.File(it)
-                    if (file.exists()) {
-                        try {
-                            BitmapFactory.decodeFile(it)
-                        } catch (e: Exception) {
-                            android.util.Log.e("HomeUI", "Failed to decode inkOS wallpaper bitmap", e)
-                            null
-                        }
-                    } else null
-                }
-            }
+            val inkosBitmap = remember(prefs.inkosWallpaperPath) { InkosWallpaper.load(prefs.inkosWallpaperPath) }
             if (inkosBitmap != null) {
                 Image(
-                    bitmap = inkosBitmap.asImageBitmap(),
+                    bitmap = inkosBitmap,
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxSize(),
@@ -372,6 +360,7 @@ fun HomeUI(
                 .offset(y = topOffset)
                 .padding(horizontal = 32.dp.scaled(screenScale))
                 .onGloballyPositioned { headerHeightDp = with(density) { it.size.height.toDp() } }
+                .textShadow()
         ) {
             HomeHeader(
                 state = state,
@@ -392,7 +381,8 @@ fun HomeUI(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 32.dp.scaled(screenScale))
-                .align(Alignment.Center),
+                .align(Alignment.Center)
+                .textShadow(),
             contentAlignment = Alignment.Center
         ) {
             HomeAppsPager(
@@ -437,7 +427,8 @@ fun HomeUI(
                 .padding(horizontal = 32.dp.scaled(screenScale))
                 .align(Alignment.BottomCenter)
                 .padding(bottom = maxOf(state.bottomWidgetMargin.dp, navBarPadding))
-                .onGloballyPositioned { onBottomWidgetHeightChanged(it.size.height) },
+                .onGloballyPositioned { onBottomWidgetHeightChanged(it.size.height) }
+                .textShadow(),
             horizontalAlignment = alignment,
             verticalArrangement = Arrangement.Bottom
         ) {
@@ -2458,7 +2449,7 @@ private fun HomeHeader(
                         horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        dateExtras(scaledDateSize * 0.65f, leadingSeparator = false)
+                        dateExtras(scaledDateSize * 0.5f, leadingSeparator = false)
                     }
                 }
             }
@@ -4715,14 +4706,14 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             clockStyle = preset.clockStyle,
             quoteSize = preset.quoteSize ?: (context.resources.getDimensionPixelSize(R.dimen.default_quote_size) / context.resources.displayMetrics.scaledDensity).toInt(),
             dateFont = preset.font,
-            dateSize = (context.resources.getDimensionPixelSize(R.dimen.default_date_size) / context.resources.displayMetrics.scaledDensity).toInt(),
+            dateSize = preset.dateSize ?: (context.resources.getDimensionPixelSize(R.dimen.default_date_size) / context.resources.displayMetrics.scaledDensity).toInt(),
             homeAlignment = preset.homeAlignment,
             clockAlignment = preset.clockAlignment,
             dateAlignment = preset.dateAlignment ?: preset.clockAlignment,
             quoteAlignment = preset.homeAlignment,
-            homeAppsYOffset = 0,
-            bottomWidgetMargin = 32,
-            topWidgetMargin = 32,
+            homeAppsYOffset = preset.homeAppsYOffset,
+            bottomWidgetMargin = preset.bottomWidgetMargin ?: 32,
+            topWidgetMargin = preset.topWidgetMargin ?: 32,
             pageIndicatorVisible = true,
             pageIndicatorColor = textColorInt,
             pageIndicatorDotSize = 12f,
@@ -4803,7 +4794,8 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
-                    colorFilter = ColorFilter.colorMatrix(colorMatrix)
+                    colorFilter = if (com.github.gezimos.inkos.helper.WallpaperUtility.isFullColor(preset.wallpaperResourceId)) null
+                        else ColorFilter.colorMatrix(colorMatrix)
                 )
             } else {
                 val generatedBitmap = remember(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface) {

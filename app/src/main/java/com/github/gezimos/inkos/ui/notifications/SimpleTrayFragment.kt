@@ -49,7 +49,10 @@ import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import kotlinx.coroutines.launch
 
 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
-class SimpleTrayFragment : Fragment() {
+class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
+
+    override fun isTranslucent(): Boolean = true
+
     private lateinit var prefs: Prefs
     private lateinit var vibrator: Vibrator
     private var simpleTrayViewModel: SimpleTrayViewModel? = null

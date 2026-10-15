@@ -7,6 +7,7 @@ object FontCoverage {
 
     private val CYRILLIC = setOf(
         FontFamily.Iosevka,
+        FontFamily.Lato,
         FontFamily.Manrope,
         FontFamily.Merriweather,
         FontFamily.Vollkorn

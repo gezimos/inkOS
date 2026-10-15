@@ -241,6 +241,8 @@ object Constants {
         Theme
     }
 
+    enum class Page { Drawer, Recents, SimpleTray, Hub, Letters }
+
     enum class AppDrawerFlag {
         LaunchApp,
         HiddenApps,
@@ -433,6 +435,7 @@ object Constants {
         Shortstack,
         Manrope,
         Hoog,
+        Lato,
         System,
         Custom;
 
@@ -463,6 +466,7 @@ object Constants {
                 PlusJakarta -> ResourcesCompat.getFont(context, R.font.plusjakartasansaitalic)
                 Merriweather -> ResourcesCompat.getFont(context, R.font.merriweather)
                 Manrope -> ResourcesCompat.getFont(context, R.font.manropemedium)
+                Lato -> ResourcesCompat.getFont(context, R.font.latomedium)
                 Hoog -> ResourcesCompat.getFont(context, R.font.hoog)
                 Iosevka -> ResourcesCompat.getFont(context, R.font.iosevka)
                 ZalandoExp -> ResourcesCompat.getFont(context, R.font.zalandosansexpandedregular)
@@ -479,6 +483,7 @@ object Constants {
                 PlusJakarta -> context.getString(R.string.settings_font_plus_jakarta)
                 Merriweather -> context.getString(R.string.settings_font_merriweather)
                 Manrope -> context.getString(R.string.settings_font_manrope_medium)
+                Lato -> context.getString(R.string.settings_font_lato_medium)
                 Hoog -> context.getString(R.string.settings_font_hoog)
                 Iosevka -> context.getString(R.string.settings_font_iosevka)
                 ZalandoExp -> context.getString(R.string.settings_font_zalando_expanded)
@@ -507,6 +512,7 @@ object Constants {
                 PlusJakarta -> stringResource(R.string.settings_font_plus_jakarta)
                 Merriweather -> stringResource(R.string.settings_font_merriweather)
                 Manrope -> stringResource(R.string.settings_font_manrope_medium)
+                Lato -> stringResource(R.string.settings_font_lato_medium)
                 Hoog -> stringResource(R.string.settings_font_hoog)
                 Iosevka -> stringResource(R.string.settings_font_iosevka)
                 ZalandoExp -> stringResource(R.string.settings_font_zalando_expanded)

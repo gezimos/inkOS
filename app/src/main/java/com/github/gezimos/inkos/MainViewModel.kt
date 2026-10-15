@@ -2757,6 +2757,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(backgroundOpacity = opacity)
     }
 
+    fun setWallpaperOpacity(page: Constants.Page?, opacity: Int) {
+        when {
+            prefs.universalOpacityEnabled -> {
+                setBackgroundOpacity(opacity)
+                Constants.Page.entries.forEach { prefs.setPageOpacity(it, opacity) }
+            }
+            page == null -> setBackgroundOpacity(opacity)
+            else -> prefs.setPageOpacity(page, opacity)
+        }
+    }
+
+    fun setUniversalOpacityEnabled(enabled: Boolean) {
+        prefs.universalOpacityEnabled = enabled
+        if (enabled) Constants.Page.entries.forEach { prefs.setPageOpacity(it, prefs.backgroundOpacity) }
+    }
+
     fun setNotificationsPerPage(pageCount: Int) {
         prefs.notificationsPerPage = pageCount
         _homeUiState.value = _homeUiState.value.copy(notificationsPerPage = pageCount)

@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">날씨 표시</string>
     <string name="desc_show_weather">배터리 옆에 현재 기온</string>
+    <string name="universal_visibility">공통 표시 정도</string>
+    <string name="all_pages">모든 페이지</string>
+    <string name="text_shadow">텍스트 그림자</string>
 </resources>

@@ -1213,4 +1213,7 @@
 
     <string name="show_weather">Wetter anzeigen</string>
     <string name="desc_show_weather">Aktuelle Temperatur neben dem Akku</string>
+    <string name="universal_visibility">Einheitliche Sichtbarkeit</string>
+    <string name="all_pages">Alle Seiten</string>
+    <string name="text_shadow">Textschatten</string>
 </resources>

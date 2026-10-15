@@ -448,7 +448,8 @@ private fun WallpaperPreviewContent(
             Image(
                 painterResource(resourceId), null, modifier,
                 contentScale = ContentScale.Crop,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(colorMatrix)
+                colorFilter = if (com.github.gezimos.inkos.helper.WallpaperUtility.isFullColor(resourceId)) null
+                    else androidx.compose.ui.graphics.ColorFilter.colorMatrix(colorMatrix)
             )
         }
     }

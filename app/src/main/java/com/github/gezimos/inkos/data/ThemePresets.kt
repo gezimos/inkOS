@@ -49,6 +49,11 @@ data class ThemePreset(
     val wallpaperResourceId: Int? = null, // null = don't change, drawable resource ID or negative for generated
     val allCapsApps: Boolean = false,   // 0=Normal, allCaps=UPPERCASE, smallCaps=lowercase
     val smallCapsApps: Boolean = false,
+    val dateSize: Int? = null,
+    val dateFormatStyle: Int? = null,
+    val showWeather: Boolean? = null,
+    val pageOpacity: Int? = null,
+    val textShadow: Boolean = false,
 )
 
 object ThemePresets {
@@ -72,7 +77,44 @@ object ThemePresets {
             homeAppsNum = 15,
             homePagesNum = 3,
         ),
-        // 2. Haze
+        // 2. Morph
+        ThemePreset(
+            name = "Morph",
+            nameRes = R.string.theme_preset_morph,
+            lightTextColor = AndroidColor.parseColor("#2E0A3E"),
+            lightBackgroundColor = AndroidColor.parseColor("#F4EEF6"),
+            darkTextColor = AndroidColor.parseColor("#BDC3C7"),
+            darkBackgroundColor = AndroidColor.parseColor("#2E0A3E"),
+            font = Constants.FontFamily.Lato,
+            iconMode = 5,
+            showIcons = true,
+            drawerShowIcons = true,
+            homeAlignment = 2,
+            clockAlignment = 2,
+            dateAlignment = 2,
+            clockStyle = 11,
+            bottomWidgetType = "disabled",
+            clockSize = 78,
+            dateSize = 37,
+            dateFormatStyle = 4,
+            showWeather = true,
+            appSize = 29,
+            appGap = 11,
+            appDrawerGap = 9,
+            appDrawerSize = 25,
+            quoteSize = 20,
+            quoteTextRes = R.string.theme_preset_quote_leaf,
+            homeAppsNum = 5,
+            homePagesNum = 1,
+            homeAppsYOffset = 162,
+            topWidgetMargin = 54,
+            bottomWidgetMargin = 37,
+            backgroundOpacity = 0,
+            pageOpacity = 0,
+            textShadow = true,
+            wallpaperResourceId = R.drawable.morph,
+        ),
+        // 3. Haze
         ThemePreset(
             name = "Haze",
             nameRes = R.string.theme_preset_haze,
@@ -94,7 +136,7 @@ object ThemePresets {
             backgroundOpacity = 160,
             wallpaperResourceId = WallpaperUtility.DOTS_CENTER,
         ),
-        // 3. Lite
+        // 4. Lite
         ThemePreset(
             name = "Lite",
             nameRes = R.string.theme_preset_lite,
@@ -120,7 +162,7 @@ object ThemePresets {
             homePagesNum = 2,
             showNotificationCount = false,
         ),
-        // 4. Terminal
+        // 5. Terminal
         ThemePreset(
             name = "Terminal",
             nameRes = R.string.theme_preset_terminal,
@@ -142,7 +184,7 @@ object ThemePresets {
             backgroundOpacity = 100,
             wallpaperResourceId = WallpaperUtility.SCATTER_RIGHT,
         ),
-        // 5. Indigo
+        // 6. Indigo
         ThemePreset(
             name = "Indigo",
             nameRes = R.string.theme_preset_indigo,
@@ -239,7 +281,7 @@ object ThemePresets {
             backgroundOpacity = 140,
             wallpaperResourceId = WallpaperUtility.DIAG_LEFT,
         ),
-        // 9. Coast
+        // 10. Coast
         ThemePreset(
             name = "Coast",
             nameRes = R.string.theme_preset_coast,
@@ -267,7 +309,7 @@ object ThemePresets {
             backgroundOpacity = 140,
             wallpaperResourceId = WallpaperUtility.GRID_LEFT,
         ),
-        // 10. Graphite
+        // 11. Graphite
         ThemePreset(
             name = "Graphite",
             nameRes = R.string.theme_preset_graphite,
@@ -289,7 +331,7 @@ object ThemePresets {
             backgroundOpacity = 200,
             wallpaperResourceId = WallpaperUtility.DASH_CENTER,
         ),
-        // 11. Plum
+        // 12. Plum
         ThemePreset(
             name = "Plum",
             nameRes = R.string.theme_preset_plum,
@@ -311,7 +353,7 @@ object ThemePresets {
             backgroundOpacity = 100,
             wallpaperResourceId = WallpaperUtility.WAVE_CENTER,
         ),
-        // 12. Neon
+        // 13. Neon
         ThemePreset(
             name = "Neon",
             nameRes = R.string.theme_preset_neon,
@@ -338,7 +380,7 @@ object ThemePresets {
             backgroundOpacity = 140,
             wallpaperResourceId = WallpaperUtility.CIRCLES_BL,
         ),
-        // 13. Typer
+        // 14. Typer
         ThemePreset(
             name = "Typer",
             nameRes = R.string.theme_preset_typer,
@@ -360,7 +402,7 @@ object ThemePresets {
             backgroundOpacity = 10,
             wallpaperResourceId = R.drawable.nyc_left,
         ),
-        // 14. Woods
+        // 15. Woods
         ThemePreset(
             name = "Woods",
             nameRes = R.string.theme_preset_woods,

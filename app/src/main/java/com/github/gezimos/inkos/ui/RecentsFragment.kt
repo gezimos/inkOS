@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
+import com.github.gezimos.inkos.ui.compose.pageBackground
+import com.github.gezimos.inkos.ui.compose.textShadow
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,7 +79,10 @@ import com.github.gezimos.inkos.ui.compose.RecentAppItem
 import com.github.gezimos.inkos.ui.compose.RecentsLayout
 import com.github.gezimos.inkos.ui.compose.gestureHelper
 import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
-class RecentsFragment : Fragment() {
+class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
+
+    override fun isTranslucent(): Boolean = true
+
 
     private lateinit var prefs: Prefs
     private lateinit var viewModel: MainViewModel
@@ -148,9 +153,7 @@ class RecentsFragment : Fragment() {
     ): View {
         val ctx = requireContext()
 
-        val backgroundColor = getHexForOpacity(ctx)
         val root = android.widget.FrameLayout(ctx).apply {
-            setBackgroundColor(backgroundColor)
             clipToPadding = false
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -377,6 +380,7 @@ class RecentsFragment : Fragment() {
                 
                 val isDark = appsDrawer.appTheme == Constants.Theme.Dark
                 val backgroundColor = getHexForOpacity(requireContext())
+                val recentsOpacity = com.github.gezimos.inkos.ui.compose.rememberPageOpacity(Constants.Page.Recents)
                 val columnFocusRequester = remember { FocusRequester() }
                 val keyPressTracker = remember { com.github.gezimos.inkos.ui.compose.KeyPressTracker() }
 
@@ -390,7 +394,8 @@ class RecentsFragment : Fragment() {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Color(backgroundColor))
+                            .pageBackground(Color(backgroundColor), recentsOpacity)
+                            .textShadow()
                             .inkOsSafeDrawingPadding()
                     ) {
                         if (isEditMode) {

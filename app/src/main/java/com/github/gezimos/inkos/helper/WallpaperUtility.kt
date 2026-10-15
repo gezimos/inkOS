@@ -24,6 +24,7 @@ class WallpaperUtility(private val context: Context) {
         val PRESET_WALLPAPERS = listOf(
             PresetWallpaper(R.string.wallpaper_preset_white, -1),
             PresetWallpaper(R.string.wallpaper_preset_black, -2),
+            PresetWallpaper(R.string.wallpaper_preset_morph, R.drawable.morph),
             PresetWallpaper(R.string.wallpaper_preset_japan, R.drawable.japan_left),
             PresetWallpaper(R.string.wallpaper_preset_japan_2, R.drawable.japan2),
             PresetWallpaper(R.string.wallpaper_preset_nyc, R.drawable.nyc_left),
@@ -49,6 +50,10 @@ class WallpaperUtility(private val context: Context) {
             PresetWallpaper(R.string.option_matrix, SCATTER_LEFT, intArrayOf(SCATTER_LEFT, SCATTER_CENTER, SCATTER_RIGHT)),
             PresetWallpaper(R.string.wallpaper_preset_binary, DASH_LEFT, intArrayOf(DASH_LEFT, DASH_CENTER, DASH_RIGHT)),
         )
+
+        private val FULL_COLOR_WALLPAPERS = setOf(R.drawable.morph)
+
+        fun isFullColor(resourceId: Int): Boolean = resourceId in FULL_COLOR_WALLPAPERS
 
         const val DOTS_LEFT = -3
         const val DOTS_RIGHT = -4
@@ -241,7 +246,7 @@ class WallpaperUtility(private val context: Context) {
             val bitmap = BitmapFactory.decodeResource(context.resources, resourceId, options)
             android.util.Log.d("WallpaperUtility", "Loaded resource bitmap: ${bitmap?.width}x${bitmap?.height}")
             // Recolor B&W image wallpapers with theme colors
-            if (bitmap != null) recolorBitmap(bitmap) else null
+            if (bitmap != null && !isFullColor(resourceId)) recolorBitmap(bitmap) else bitmap
         } catch (e: Exception) {
             android.util.Log.e("WallpaperUtility", "Failed to load bitmap from resource", e)
             null
