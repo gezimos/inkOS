@@ -1216,4 +1216,6 @@
     <string name="universal_visibility">Einheitliche Sichtbarkeit</string>
     <string name="all_pages">Alle Seiten</string>
     <string name="text_shadow">Textschatten</string>
+    <string name="change_icon">Symbol ändern</string>
+    <string name="reset_icon">Auf Standard zurücksetzen</string>
 </resources>

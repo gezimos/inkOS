@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
@@ -807,7 +808,7 @@ fun AppItem(
             else -> Alignment.CenterStart
         }
     }
-    val modeIsFullBleed = remember(uiState.iconSourceMode) { IconShapeUtility.isFullBleedMode(uiState.iconSourceMode) }
+    val modeIsFullBleed = remember(uiState.iconSourceMode, uiState.selectedIconPackPackage) { IconShapeUtility.isFullBleedMode(uiState.iconSourceMode) }
 
     val initialText = if (app.customLabel.isNotEmpty()) app.customLabel else app.label
     var renameText by remember(app.activityPackage, app.shortcutId, showRename) {
@@ -1432,6 +1433,7 @@ fun AppContextMenuSheet(
     onHideShow: (Constants.AppDrawerFlag, AppListItem) -> Unit,
     onLock: (AppListItem) -> Unit,
     onInfo: (AppListItem) -> Unit,
+    onChangeIcon: ((AppListItem) -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -1479,6 +1481,11 @@ fun AppContextMenuSheet(
             Icons.Rounded.DriveFileRenameOutline,
             stringResource(R.string.rename),
             { onRename(app.activityPackage + (app.shortcutId?.let { "|$it" } ?: ""), ""); onDismiss() }
+        ))
+        if (onChangeIcon != null && !appTypeFlags.isContact && !appTypeFlags.isWebSearch) add(AppSheetAction(
+            Icons.Rounded.Image,
+            stringResource(R.string.change_icon),
+            { onDismiss(); onChangeIcon(app) }
         ))
         if (menuItemsEnabled[2]) add(AppSheetAction(
             if (isHidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,

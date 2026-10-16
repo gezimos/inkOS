@@ -40,11 +40,14 @@ object IconShapeUtility {
         4    -> 1.dp
         else -> null
     }
-    fun shouldClipBitmap(iconSourceMode: Int): Boolean = iconSourceMode in intArrayOf(2, 3, 4)
+    fun shouldClipBitmap(iconSourceMode: Int): Boolean =
+        iconSourceMode in intArrayOf(2, 3, 4) && !(iconSourceMode == 3 && IconPackUtility.themedPackActive)
 
-    fun isTintedMode(iconSourceMode: Int): Boolean = iconSourceMode == 4 || iconSourceMode == 5 || iconSourceMode == 6
+    fun isTintedMode(iconSourceMode: Int): Boolean =
+        iconSourceMode == 4 || iconSourceMode == 5 || iconSourceMode == 6 || (iconSourceMode == 3 && IconPackUtility.themedPackActive)
     fun isInkOsMode(iconSourceMode: Int): Boolean = iconSourceMode == 4
     fun isMinimalMode(iconSourceMode: Int): Boolean = iconSourceMode == 5
     fun isFilledMode(iconSourceMode: Int): Boolean = iconSourceMode == 6
-    fun isFullBleedMode(iconSourceMode: Int): Boolean = iconSourceMode == 5 || iconSourceMode == 6
+    fun isFullBleedMode(iconSourceMode: Int): Boolean =
+        iconSourceMode == 5 || iconSourceMode == 6 || (iconSourceMode == 3 && IconPackUtility.themedPackActive)
 }

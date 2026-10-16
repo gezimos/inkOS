@@ -254,6 +254,7 @@ object IconUtility {
         val shapeSuffix = if ((iconSourceMode == 5 || iconSourceMode == 6) && iconShapeId >= 0) ":s$iconShapeId" else ""
         val contrastSuffix = if (iconSourceMode == 4) ":c${(tintContrast * 10f).toInt()}" else ""
         val bgSuffix = if (iconSourceMode == 6) ":b$bgArgb" else ""
+        val overrideSuffix = if (iconSourceMode == 3 && shortcutId == null) IconOverrides.get(packageName)?.let { ":o${it.encode()}" }.orEmpty() else ""
         return if (shortcutId != null && !isSynth) {
             when (iconSourceMode) {
                 4 -> "shortcut:mono:$tintArgb:$packageName:$shortcutId:$selectedIconPackPackage:$sizePx$contrastSuffix"
@@ -262,7 +263,7 @@ object IconUtility {
                 else -> "shortcut:$packageName:$shortcutId:$iconSourceMode:$selectedIconPackPackage:$sizePx"
             }
         } else {
-            buildCacheKey(packageName, iconSourceMode, sizePx, isSynth, selectedIconPackPackage, activityClass, userHandle, tintArgb) + shapeSuffix + contrastSuffix + bgSuffix
+            buildCacheKey(packageName, iconSourceMode, sizePx, isSynth, selectedIconPackPackage, activityClass, userHandle, tintArgb) + shapeSuffix + contrastSuffix + bgSuffix + overrideSuffix
         }
     }
 
@@ -297,10 +298,19 @@ object IconUtility {
         val bitmap: Bitmap? = try {
             when {
                 isSynth -> {
-                    if (iconSourceMode == 5 || iconSourceMode == 6) {
+                    val themedPack = iconSourceMode == 3 && tintArgb != 0
+                    val override = if (iconSourceMode == 3) IconOverrides.get(packageName) else null
+                    val overrideIcon = override?.let { IconPackUtility.getPackDrawable(context, it.packPackage, it.drawableName) }
+                    if (overrideIcon != null) {
+                        packIconBitmap(overrideIcon, sizePx, tintArgb)
+                    } else if (iconSourceMode == 5 || iconSourceMode == 6 || themedPack) {
                         val res = getSyntheticDrawableRes(packageName)
                         val sil = if (res != null) {
                             ContextCompat.getDrawable(context, res)
+                                ?.let { renderMinimalSilhouette(it, sizePx, tintArgb) }
+                                ?: getMinimalAppIconBitmap(context, context.packageName, sizePx, tintArgb)
+                        } else if (themedPack && selectedIconPackPackage.startsWith("app.lawnchair.lawnicons")) {
+                            ContextCompat.getDrawable(context, R.drawable.ic_inkos_outline)
                                 ?.let { renderMinimalSilhouette(it, sizePx, tintArgb) }
                                 ?: getMinimalAppIconBitmap(context, context.packageName, sizePx, tintArgb)
                         } else {
@@ -386,9 +396,16 @@ object IconUtility {
                         val cls = activityClass.ifEmpty {
                             context.packageManager.getLaunchIntentForPackage(packageName)?.component?.className ?: ""
                         }
-                        IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName, cls)
-                            ?.let { drawableToBitmap(it, sizePx) }
-                            ?: getFullAppIconBitmap(context, packageName, sizePx, activityClass, userHandle)
+                        val override = if (shortcutId == null) IconOverrides.get(packageName) else null
+                        (override?.let { IconPackUtility.getPackDrawable(context, it.packPackage, it.drawableName) }
+                            ?: IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName, cls))
+                            ?.let { packIconBitmap(it, sizePx, tintArgb) }
+                            ?: if (tintArgb != 0) {
+                                getMinimalAppIconBitmap(context, packageName, sizePx, tintArgb, activityClass, userHandle, iconShapeId)
+                                    ?: getInkOSMonochromeDrawable(context)?.let { renderMonochromeBaked(it, sizePx, tintArgb) }
+                            } else {
+                                getFullAppIconBitmap(context, packageName, sizePx, activityClass, userHandle)
+                            }
                     }
                     else -> null
                 }
@@ -417,11 +434,12 @@ object IconUtility {
                 4 -> "synthetic:mono:$tintArgb:$packageName:$sizePx"
                 5 -> "synthetic:minimal:$tintArgb:$packageName:$sizePx"
                 6 -> "synthetic:filled:$tintArgb:$packageName:$sizePx"
+                3 -> if (tintArgb != 0) "synthetic:line:$tintArgb:$packageName:$sizePx" else "synthetic:$packageName:$sizePx"
                 else -> "synthetic:$packageName:$sizePx"
             }
         } else {
             when (iconSourceMode) {
-                3 -> "pack:$iconPackPackage:$packageName:$sizePx"
+                3 -> "pack:$iconPackPackage:$packageName:$sizePx" + if (tintArgb != 0) ":glyph$tintArgb" else ""
                 4 -> if (activityClass.isNotEmpty() && userHandle != null) {
                     "mono:$tintArgb:$packageName:${userHandle}:$activityClass:$sizePx"
                 } else {
@@ -445,6 +463,14 @@ object IconUtility {
                 else -> "full:$packageName:$sizePx"
             }
         }
+    }
+
+    fun packIconBitmap(packIcon: Drawable, sizePx: Int, tintArgb: Int): Bitmap? {
+        val glyph = if (tintArgb != 0 && packIcon is AdaptiveIconDrawable) {
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) packIcon.monochrome else null)
+                ?: packIcon.foreground
+        } else null
+        return if (glyph != null) renderMinimalSilhouette(glyph, sizePx, tintArgb) else drawableToBitmap(packIcon, sizePx)
     }
 
     fun isSyntheticPackage(packageName: String): Boolean {

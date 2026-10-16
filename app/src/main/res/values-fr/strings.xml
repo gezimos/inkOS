@@ -1216,4 +1216,6 @@
     <string name="universal_visibility">Visibilité universelle</string>
     <string name="all_pages">Toutes les pages</string>
     <string name="text_shadow">Ombre du texte</string>
+    <string name="change_icon">Changer l\'icône</string>
+    <string name="reset_icon">Rétablir par défaut</string>
 </resources>

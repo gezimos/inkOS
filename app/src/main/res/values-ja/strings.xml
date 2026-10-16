@@ -1216,4 +1216,6 @@
     <string name="universal_visibility">共通の表示度</string>
     <string name="all_pages">すべてのページ</string>
     <string name="text_shadow">文字の影</string>
+    <string name="change_icon">アイコンを変更</string>
+    <string name="reset_icon">デフォルトに戻す</string>
 </resources>

@@ -13,6 +13,71 @@ object IconPackUtility {
 
     private const val TAG = "IconPackUtility"
 
+    private val themedPacks = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    @Volatile
+    var themedPackActive = false
+        private set
+
+    fun isThemedPack(context: Context, packPackage: String): Boolean {
+        if (packPackage.isBlank()) return false
+        return themedPacks.getOrPut(packPackage) {
+            try {
+                val pm = context.packageManager
+                val lawnchair = Intent("app.lawnchair.icons.THEMED_ICON").setPackage(packPackage)
+                val m3 = Intent("org.adw.launcher.THEMES")
+                    .addCategory("org.icontheme.CHANGES_WITH_DARK_MODE")
+                    .setPackage(packPackage)
+                pm.queryIntentActivities(lawnchair, PackageManager.MATCH_ALL).isNotEmpty() ||
+                    pm.queryIntentActivities(m3, PackageManager.MATCH_ALL).isNotEmpty()
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    fun refreshThemedPackActive(context: Context, iconSourceMode: Int, packPackage: String) {
+        themedPackActive = iconSourceMode == 3 && isThemedPack(context, packPackage)
+    }
+
+    private val packDrawableLists = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+
+    fun getPackDrawable(context: Context, packPackage: String, drawableName: String): Drawable? = try {
+        val res = context.packageManager.getResourcesForApplication(packPackage)
+        val id = res.getIdentifier(drawableName, "drawable", packPackage)
+        if (id != 0) ResourcesCompat.getDrawable(res, id, null) else null
+    } catch (_: Exception) {
+        null
+    }
+
+    fun listPackDrawables(context: Context, packPackage: String): List<String> =
+        packDrawableLists.getOrPut(packPackage) {
+            readDrawableNames(context, packPackage, "drawable")
+                .ifEmpty { readDrawableNames(context, packPackage, "appfilter") }
+        }
+
+    private fun readDrawableNames(context: Context, packPackage: String, xmlName: String): List<String> {
+        val names = LinkedHashSet<String>()
+        try {
+            val res = context.packageManager.getResourcesForApplication(packPackage)
+            val id = res.getIdentifier(xmlName, "xml", packPackage)
+            val parser: XmlPullParser = if (id != 0) {
+                res.getXml(id)
+            } else {
+                XmlPullParserFactory.newInstance().newPullParser().apply {
+                    setInput(res.assets.open("$xmlName.xml"), "UTF-8")
+                }
+            }
+            while (parser.next() != XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == XmlPullParser.START_TAG && parser.name == "item") {
+                    parser.getAttributeValue(null, "drawable")?.takeIf { it.isNotBlank() }?.let { names.add(it) }
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return names.toList()
+    }
+
     fun getIconFromPack(
         context: Context,
         iconPackPackage: String,

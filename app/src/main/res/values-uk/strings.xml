@@ -1216,4 +1216,6 @@
     <string name="universal_visibility">Єдина видимість</string>
     <string name="all_pages">Усі сторінки</string>
     <string name="text_shadow">Тінь тексту</string>
+    <string name="change_icon">Змінити значок</string>
+    <string name="reset_icon">Скинути</string>
 </resources>

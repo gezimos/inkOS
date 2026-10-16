@@ -19,6 +19,8 @@ import com.github.gezimos.inkos.style.resolveThemeColors
 import com.github.gezimos.inkos.data.Constants.PrefKeys
 import com.github.gezimos.inkos.helper.AudioWidgetHelper
 import com.github.gezimos.inkos.helper.CalendarEventsHelper
+import com.github.gezimos.inkos.helper.IconPackUtility
+import com.github.gezimos.inkos.helper.IconShapeUtility
 import com.github.gezimos.inkos.helper.IconUtility
 import com.github.gezimos.inkos.helper.isinkosDefault
 import com.github.gezimos.inkos.services.NotificationManager
@@ -1937,7 +1939,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             activityClass = app.activityClass,
                             userHandle = app.user,
                             shortcutId = app.shortcutId,
-                            tintArgb = if (iconMode == 4 || iconMode == 5 || iconMode == 6) prefs.textColor else 0,
+                            tintArgb = if (IconShapeUtility.isTintedMode(iconMode)) prefs.textColor else 0,
                             iconShapeId = prefs.iconShape,
                             bgArgb = if (iconMode == 6) prefs.backgroundColor else 0
                         )
@@ -2094,6 +2096,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setIconSourceMode(mode: Int) {
         prefs.iconSourceMode = mode
+        IconPackUtility.refreshThemedPackActive(appContext, mode, prefs.selectedIconPackPackage)
         _homeUiState.value = _homeUiState.value.copy(iconSourceMode = mode)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(iconSourceMode = mode)
         IconUtility.clearCache(appContext)
@@ -2116,6 +2119,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setSelectedIconPackPackage(pkg: String) {
         prefs.selectedIconPackPackage = pkg
+        IconPackUtility.refreshThemedPackActive(appContext, prefs.iconSourceMode, pkg)
         _homeUiState.value = _homeUiState.value.copy(selectedIconPackPackage = pkg)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(selectedIconPackPackage = pkg)
         IconUtility.clearCache(appContext)

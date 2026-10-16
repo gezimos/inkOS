@@ -420,6 +420,9 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onLock: (AppListItem) -> Unit,
         onInfo: (AppListItem) -> Unit
     ) {
+        val prefs = Prefs(context)
+        val pack = prefs.selectedIconPackPackage
+        val canChangeIcon = prefs.iconSourceMode == 3 && pack.isNotBlank() && app.shortcutId == null
         sheetHost.show {
             AppContextMenuSheet(
                 app = app,
@@ -430,6 +433,18 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 onHideShow = onHideShow,
                 onLock = onLock,
                 onInfo = onInfo,
+                onChangeIcon = if (canChangeIcon) { a -> showIconPicker(a, pack) } else null,
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    fun showIconPicker(app: AppListItem, packPackage: String) {
+        sheetHost.show {
+            IconPickerSheet(
+                appLabel = app.customLabel.ifEmpty { app.label },
+                packageName = app.activityPackage,
+                packPackage = packPackage,
                 onDismiss = sheetHost::dismiss
             )
         }

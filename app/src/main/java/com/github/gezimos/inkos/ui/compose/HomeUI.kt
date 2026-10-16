@@ -3937,14 +3937,14 @@ private fun HomeAppButton(
     val resolvedIconShape = remember(state.iconShape) {
         IconShape.fromPreference(state.iconShape)
     }
-    val iconClipShape = remember(resolvedIconShape, state.iconSourceMode, appNameHeight) {
+    val iconClipShape = remember(resolvedIconShape, state.iconSourceMode, state.selectedIconPackPackage, appNameHeight) {
         if (IconShapeUtility.shouldClipBitmap(state.iconSourceMode))
             IconShapeUtility.getComposeShape(resolvedIconShape, pillRadius = (appNameHeight * 1.25f) / 2)
         else null
     }
-    val modeIsFullBleed = remember(state.iconSourceMode) { IconShapeUtility.isFullBleedMode(state.iconSourceMode) }
+    val modeIsFullBleed = remember(state.iconSourceMode, state.selectedIconPackPackage) { IconShapeUtility.isFullBleedMode(state.iconSourceMode) }
     val modeIsInkOs = remember(state.iconSourceMode) { IconShapeUtility.isInkOsMode(state.iconSourceMode) }
-    val modeIsTinted = remember(state.iconSourceMode) { IconShapeUtility.isTintedMode(state.iconSourceMode) }
+    val modeIsTinted = remember(state.iconSourceMode, state.selectedIconPackPackage) { IconShapeUtility.isTintedMode(state.iconSourceMode) }
     val pulseColor = Theme.colors.text
 
     val isFocused = showDpadMode && isSelected
@@ -4688,7 +4688,7 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             showQuote = !isEvents,
             quoteText = preset.quoteTextRes?.let { context.getString(it) } ?: "stay inspired",
             backgroundColor = bgColorInt,
-            backgroundOpacity = preset.backgroundOpacity ?: 255,
+            backgroundOpacity = preset.backgroundOpacityFor(isDark) ?: 255,
             textColor = textColorInt,
             appsPerPage = appsPerPage,
             totalPages = pagesNum,

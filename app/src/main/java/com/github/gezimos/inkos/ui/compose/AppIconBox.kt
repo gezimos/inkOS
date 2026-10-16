@@ -59,7 +59,8 @@ fun rememberAppIconBitmap(
     iconTintContrast: Int = 10,
     bgArgb: Int = 0
 ): ImageBitmap? {
-    val cacheKey = remember(customCacheKey, packageName, iconSourceMode, selectedIconPackPackage, sizePx, activityClass, user, shortcutId, tintArgb, iconShapeId, iconTintContrast, bgArgb) {
+    val overrideVersion = com.github.gezimos.inkos.helper.IconOverrides.version
+    val cacheKey = remember(customCacheKey, packageName, iconSourceMode, selectedIconPackPackage, sizePx, activityClass, user, shortcutId, tintArgb, iconShapeId, iconTintContrast, bgArgb, overrideVersion) {
         customCacheKey ?: IconUtility.appIconCacheKey(packageName, iconSourceMode, selectedIconPackPackage, sizePx, activityClass, user, shortcutId, tintArgb, iconShapeId, bgArgb)
     }
     val initialBitmap = remember(cacheKey) { IconUtility.getCachedBitmap(cacheKey) }

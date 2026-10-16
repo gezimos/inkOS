@@ -1257,4 +1257,6 @@
     <string name="universal_visibility">Universal Visibility</string>
     <string name="all_pages">All Pages</string>
     <string name="text_shadow">Text Shadow</string>
+    <string name="change_icon">Change Icon</string>
+    <string name="reset_icon">Reset to Default</string>
 </resources>

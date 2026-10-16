@@ -1216,4 +1216,6 @@
     <string name="universal_visibility">Wspólna widoczność</string>
     <string name="all_pages">Wszystkie strony</string>
     <string name="text_shadow">Cień tekstu</string>
+    <string name="change_icon">Zmień ikonę</string>
+    <string name="reset_icon">Przywróć domyślną</string>
 </resources>

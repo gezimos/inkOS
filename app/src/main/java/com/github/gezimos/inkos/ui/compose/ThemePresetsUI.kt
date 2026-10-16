@@ -196,8 +196,8 @@ fun ThemePresetPicker(
         }
         // Wallpaper and opacity
         if (applyWallpaper.value) {
-            viewModel.setBackgroundOpacity(preset.backgroundOpacity ?: 255)
-            com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacity ?: 255 else preset.pageOpacity ?: 255) }
+            viewModel.setBackgroundOpacity(preset.backgroundOpacityFor(effectiveIsDark) ?: 255)
+            com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacityFor(effectiveIsDark) ?: 255 else preset.pageOpacityFor(effectiveIsDark) ?: 255) }
             prefs.textShadowEnabled = preset.textShadow
             if (preset.wallpaperResourceId != null) {
                 Thread {
@@ -297,8 +297,8 @@ fun ThemePresetPicker(
                 preset.showWeather?.let { viewModel.setShowWeather(it) }
             }
             if (applyWallpaper.value) {
-                viewModel.setBackgroundOpacity(preset.backgroundOpacity ?: 255)
-                com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacity ?: 255 else preset.pageOpacity ?: 255) }
+                viewModel.setBackgroundOpacity(preset.backgroundOpacityFor(effectiveIsDark) ?: 255)
+                com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacityFor(effectiveIsDark) ?: 255 else preset.pageOpacityFor(effectiveIsDark) ?: 255) }
                 prefs.textShadowEnabled = preset.textShadow
                 if (preset.wallpaperResourceId != null) {
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

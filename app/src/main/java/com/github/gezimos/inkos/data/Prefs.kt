@@ -96,6 +96,7 @@ private const val BACKGROUND_COLOR = "BACKGROUND_COLOR"
 private const val BACKGROUND_OPACITY = "BACKGROUND_OPACITY"
 private const val PAGE_OPACITY_PREFIX = "PAGE_OPACITY_"
 private const val UNIVERSAL_OPACITY_ENABLED = "UNIVERSAL_OPACITY_ENABLED"
+private const val ICON_OVERRIDE_PREFIX = "icon_override_"
 const val TEXT_SHADOW_ENABLED = "TEXT_SHADOW_ENABLED"
 private const val TEXT_COLOR = "TEXT_COLOR"
 private const val DARK_BACKGROUND_COLOR = "DARK_BACKGROUND_COLOR"
@@ -868,6 +869,17 @@ class Prefs(val context: Context) {
 
     fun removeAppAlias(packageName: String) {
         prefs.edit { remove("app_alias_$packageName") }
+    }
+
+    fun getIconOverrides(): Map<String, String> =
+        prefs.all.mapNotNull { (key, value) ->
+            if (key.startsWith(ICON_OVERRIDE_PREFIX) && value is String) key.removePrefix(ICON_OVERRIDE_PREFIX) to value else null
+        }.toMap()
+
+    fun setIconOverride(packageName: String, value: String?) {
+        prefs.edit {
+            if (value == null) remove(ICON_OVERRIDE_PREFIX + packageName) else putString(ICON_OVERRIDE_PREFIX + packageName, value)
+        }
     }
 
     var appVersion: Int

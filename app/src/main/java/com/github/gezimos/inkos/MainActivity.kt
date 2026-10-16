@@ -513,6 +513,8 @@ class MainActivity : AppCompatActivity() {
         prefs = Prefs(this)
         // Started here so the stored icons are in memory by the time the home screen composes,
         // instead of each one being fetched after the first frame is already on screen.
+        com.github.gezimos.inkos.helper.IconOverrides.load(this)
+        com.github.gezimos.inkos.helper.IconPackUtility.refreshThemedPackActive(this, prefs.iconSourceMode, prefs.selectedIconPackPackage)
         com.github.gezimos.inkos.helper.IconUtility.warmMemoryCache(this)
 
         try {

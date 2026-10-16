@@ -1216,4 +1216,6 @@
     <string name="universal_visibility">נראות אחידה</string>
     <string name="all_pages">כל הדפים</string>
     <string name="text_shadow">צל לטקסט</string>
+    <string name="change_icon">שינוי סמל</string>
+    <string name="reset_icon">איפוס לברירת המחדל</string>
 </resources>
