@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
-import androidx.core.text.util.LocalePreferences
 import com.github.gezimos.inkos.R
 
 object WeatherHelper {
@@ -24,10 +23,9 @@ object WeatherHelper {
     }
 
     fun parseTemperature(texts: List<String>): String? {
-        for (text in texts) {
+        for (text in texts.asReversed()) {
             val match = TEMPERATURE.find(text) ?: continue
-            val value = match.value.replace(" ", "")
-            return if (value.endsWith("°")) value + defaultUnit() else value
+            return match.value.replace(" ", "")
         }
         return null
     }
@@ -43,23 +41,13 @@ object WeatherHelper {
                 if (temperature == null) {
                     null
                 } else {
-                    val unit = when (strOrNull(cursor, "measurement_unit")?.trim()?.removePrefix("°")?.firstOrNull()?.uppercaseChar()) {
-                        'C' -> "C"
-                        'F' -> "F"
-                        else -> defaultUnit()
-                    }
+                    val unit = strOrNull(cursor, "measurement_unit").orEmpty()
                     context.getString(R.string.weather_temp, temperature, unit)
                 }
             }
         }
     } catch (_: Exception) {
         null
-    }
-
-    private fun defaultUnit(): String = try {
-        if (LocalePreferences.getTemperatureUnit() == LocalePreferences.TemperatureUnit.FAHRENHEIT) "F" else "C"
-    } catch (_: Exception) {
-        "C"
     }
 
     fun openApp(context: Context): Boolean {
