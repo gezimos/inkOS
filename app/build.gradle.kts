@@ -19,6 +19,10 @@ android {
         versionName = "0.7"
     }
 
+    androidResources {
+        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "iw", "ja", "ko", "pl", "pt-rBR", "ru", "uk", "zh-rCN")
+    }
+
     dependenciesInfo {
         // Disables dependency metadata when building APKs (for IzzyOnDroid/F-Droid)
         includeInApk = false
