@@ -941,12 +941,41 @@ object IconUtility {
 
     private fun renderDrawableNormalized(drawable: Drawable, sizePx: Int): Bitmap {
         val size = sizePx.coerceAtLeast(1)
-        val rawSize = size * 2 // oversample for sharp scale-down
-        val raw = createBitmap(rawSize, rawSize, Bitmap.Config.ARGB_8888)
-        val rawCanvas = Canvas(raw)
-        drawable.setBounds(0, 0, rawSize, rawSize)
-        drawable.draw(rawCanvas)
-        return normalizeBitmap(raw, size)
+        val probeSize = size * 2
+        val probe = createBitmap(probeSize, probeSize, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, probeSize, probeSize)
+        drawable.draw(Canvas(probe))
+        val pixels = IntArray(probeSize * probeSize)
+        probe.getPixels(pixels, 0, probeSize, 0, 0, probeSize, probeSize)
+        probe.recycle()
+        var minX = probeSize
+        var minY = probeSize
+        var maxX = -1
+        var maxY = -1
+        for (y in 0 until probeSize) {
+            val rowBase = y * probeSize
+            for (x in 0 until probeSize) {
+                if ((pixels[rowBase + x] ushr 24) > 16) {
+                    if (x < minX) minX = x
+                    if (y < minY) minY = y
+                    if (x > maxX) maxX = x
+                    if (y > maxY) maxY = y
+                }
+            }
+        }
+        val result = createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        if (maxX < 0) return result
+        val contentW = (maxX - minX + 1).toFloat() / probeSize
+        val contentH = (maxY - minY + 1).toFloat() / probeSize
+        val side = size * (1f - 2f * 0.04f) / maxOf(contentW, contentH)
+        val left = (size - contentW * side) / 2f - minX.toFloat() / probeSize * side
+        val top = (size - contentH * side) / 2f - minY.toFloat() / probeSize * side
+        drawable.setBounds(
+            Math.round(left), Math.round(top),
+            Math.round(left + side), Math.round(top + side)
+        )
+        drawable.draw(Canvas(result))
+        return result
     }
 
     private fun normalizeBitmap(src: Bitmap, size: Int): Bitmap {

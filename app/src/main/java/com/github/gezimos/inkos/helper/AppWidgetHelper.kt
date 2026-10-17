@@ -203,11 +203,25 @@ class AppWidgetHelper private constructor(private val context: Context) {
         if (widgetId == -1) return emptyList()
         val info = getWidgetInfo(widgetId) ?: return emptyList()
         return try {
-            val view = smartspaceView ?: appWidgetHost.createView(context, widgetId, info).also {
+            val firstRead = smartspaceView == null
+            val view = appWidgetHost.createView(context, widgetId, info).also {
                 it.setAppWidget(widgetId, info)
                 smartspaceView = it
             }
             val metrics = context.resources.displayMetrics
+            if (firstRead) {
+                val widthDp = (metrics.widthPixels / metrics.density).toInt()
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        view.updateAppWidgetSize(Bundle(), listOf(SizeF(widthDp.toFloat(), 100f)))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        view.updateAppWidgetSize(Bundle(), widthDp, 100, widthDp, 100)
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Smartspace size report failed", e)
+                }
+            }
             val widthPx = metrics.widthPixels.coerceAtLeast(1)
             val heightPx = (100 * metrics.density).toInt().coerceAtLeast(1)
             view.measure(

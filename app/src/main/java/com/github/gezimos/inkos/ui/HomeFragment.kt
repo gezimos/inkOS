@@ -94,6 +94,7 @@ class HomeFragmentCompose : Fragment() {
     companion object {
         private const val WEATHER_CACHE_MAX_AGE_MS = 6L * 60 * 60 * 1000
         private val WEATHER_RETRY_DELAYS_MS = longArrayOf(2000L, 4000L, 8000L)
+        private const val WEATHER_POLL_MS = 10L * 60 * 1000
 
         @JvmStatic
         var isHomeVisible: Boolean = false
@@ -114,6 +115,7 @@ class HomeFragmentCompose : Fragment() {
     private lateinit var viewModel: MainViewModel
     private lateinit var batteryReceiver: BatteryReceiver
     private var weatherObserver: android.database.ContentObserver? = null
+    private var weatherTicker: kotlinx.coroutines.Job? = null
     private val timeTickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             try { viewModel.refreshClock() } catch (_: Exception) {}
@@ -671,7 +673,16 @@ class HomeFragmentCompose : Fragment() {
             viewModel.updateWeather(stored)
         }
         refreshWeatherText()
-        if (!com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(requireContext())) return
+        if (!com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(requireContext())) {
+            weatherTicker?.cancel()
+            weatherTicker = viewLifecycleOwner.lifecycleScope.launch {
+                while (true) {
+                    kotlinx.coroutines.delay(WEATHER_POLL_MS)
+                    refreshWeatherText()
+                }
+            }
+            return
+        }
         if (weatherObserver != null) return
         try {
             val observer = object : android.database.ContentObserver(
@@ -691,6 +702,8 @@ class HomeFragmentCompose : Fragment() {
     }
 
     private fun stopWeatherUpdates() {
+        weatherTicker?.cancel()
+        weatherTicker = null
         val observer = weatherObserver ?: return
         weatherObserver = null
         try {
