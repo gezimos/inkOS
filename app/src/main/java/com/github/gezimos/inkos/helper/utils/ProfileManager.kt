@@ -69,7 +69,7 @@ class ProfileManager(private val context: Context) {
         return try {
             userManager.requestQuietModeEnabled(lock, privateSpaceUser)
             true
-        } catch (_: SecurityException) {
+        } catch (_: Exception) {
             false
         }
     }
@@ -99,19 +99,23 @@ class ProfileManager(private val context: Context) {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
     }
 
-    private fun getWorkProfileUser(): UserHandle? {
-        if (!isWorkProfileSupported()) return null
+    private fun workProfileCandidates(): List<UserHandle> {
+        if (!isWorkProfileSupported()) return emptyList()
         val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
         val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        return userManager.userProfiles.firstOrNull { u ->
-            if (u == Process.myUserHandle()) return@firstOrNull false
+        return userManager.userProfiles.filter { u ->
+            if (u == Process.myUserHandle()) return@filter false
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 launcherApps.getLauncherUserInfo(u)?.userType == UserManager.USER_TYPE_PROFILE_MANAGED
             } else {
-                // getLauncherUserInfo is API 35+; older versions: non-main profile is the work profile
                 true
             }
         }
+    }
+
+    private fun getWorkProfileUser(): UserHandle? {
+        val candidates = workProfileCandidates()
+        return confirmedWorkUser?.takeIf { it in candidates } ?: candidates.firstOrNull()
     }
 
     fun hasWorkProfile(): Boolean {
@@ -119,21 +123,18 @@ class ProfileManager(private val context: Context) {
     }
 
     fun isWorkProfilePaused(): Boolean {
-        if (!isWorkProfileSupported()) return false
         val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
         val workUser = getWorkProfileUser() ?: return false
-        return userManager.isQuietModeEnabled(workUser)
+        return try {
+            userManager.isQuietModeEnabled(workUser)
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun toggleWorkProfile(showToast: Boolean) {
-        if (!isWorkProfileSupported()) {
-            if (showToast) {
-                context.showLongToast(context.getString(R.string.toast_work_profile_not_available))
-            }
-            return
-        }
-        val workUser = getWorkProfileUser()
-        if (workUser == null) {
+        val candidates = workProfileCandidates().sortedByDescending { it == confirmedWorkUser }
+        if (candidates.isEmpty()) {
             if (showToast) {
                 context.showLongToast(context.getString(R.string.toast_work_profile_not_available))
             }
@@ -146,21 +147,38 @@ class ProfileManager(private val context: Context) {
             return
         }
 
-        val wasPaused = isWorkProfilePaused()
         val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
-        try {
-            userManager.requestQuietModeEnabled(!wasPaused, workUser)
-        } catch (_: SecurityException) {
+        for (user in candidates) {
+            val wasPaused = try {
+                userManager.isQuietModeEnabled(user)
+            } catch (_: Exception) {
+                continue
+            }
+            try {
+                userManager.requestQuietModeEnabled(!wasPaused, user)
+            } catch (_: SecurityException) {
+                if (showToast) {
+                    context.showLongToast(context.getString(R.string.toast_work_profile_default_home_screen))
+                }
+                return
+            } catch (_: IllegalArgumentException) {
+                continue
+            }
+            confirmedWorkUser = user
             if (showToast) {
-                context.showLongToast(context.getString(R.string.toast_work_profile_default_home_screen))
+                val msgRes = if (wasPaused) R.string.toast_work_profile_resumed
+                             else R.string.toast_work_profile_paused
+                context.showLongToast(context.getString(msgRes))
             }
             return
         }
-
         if (showToast) {
-            val msgRes = if (wasPaused) R.string.toast_work_profile_resumed
-                         else R.string.toast_work_profile_paused
-            context.showLongToast(context.getString(msgRes))
+            context.showLongToast(context.getString(R.string.toast_work_profile_not_available))
         }
+    }
+
+    companion object {
+        @Volatile
+        private var confirmedWorkUser: UserHandle? = null
     }
 }

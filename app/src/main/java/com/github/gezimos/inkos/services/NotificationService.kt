@@ -22,7 +22,14 @@ class NotificationService : NotificationListenerService() {
         audioWidgetHelper = AudioWidgetHelper.getInstance(applicationContext)
         notificationManager.restoreConversationNotifications()
 
-        _sbnState.value = activeNotifications?.toList() ?: emptyList()
+        _sbnState.value = safeActiveNotifications().toList()
+    }
+
+    private fun safeActiveNotifications(): Array<StatusBarNotification> = try {
+        activeNotifications ?: emptyArray()
+    } catch (e: Exception) {
+        android.util.Log.w("NotificationService", "Reading active notifications failed", e)
+        emptyArray()
     }
 
     override fun onListenerConnected() {
@@ -40,8 +47,8 @@ class NotificationService : NotificationListenerService() {
             }
 
             _sbnState.value = activeNotifications?.toList() ?: emptyList()
-        } catch (e: SecurityException) {
-            android.util.Log.w("NotificationService", "Listener not yet authorized", e)
+        } catch (e: Exception) {
+            android.util.Log.w("NotificationService", "Reading notifications on connect failed", e)
         }
 
         com.github.gezimos.inkos.widget.NotificationWidget.requestUpdate(applicationContext)
@@ -95,7 +102,7 @@ class NotificationService : NotificationListenerService() {
             } catch (e: Exception) { android.util.Log.w("NotificationService", "sbnState update failed", e) }
             return
         }
-        val activeNotifications = getActiveNotifications()
+        val activeNotifications = safeActiveNotifications()
         val remainingForPackage = activeNotifications.filter {
             it.packageName == sbn.packageName && it.key != sbn.key
         }
@@ -256,7 +263,7 @@ class NotificationService : NotificationListenerService() {
         if (isDirectBadgePackage(sbn.packageName)) return
         val activeNotifications = try {
             getActiveNotifications()
-        } catch (_: SecurityException) {
+        } catch (_: Exception) {
             return
         }
         val prefs = com.github.gezimos.inkos.data.Prefs(applicationContext)
