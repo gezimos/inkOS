@@ -216,7 +216,8 @@ object Constants {
         AndroidWidget("android_widget"),
         Shortcuts("search"), // value kept as "search" for backward compat
         TotalUsage("total_usage"),
-        PageDots("page_dots")
+        PageDots("page_dots"),
+        Media("media")
     }
 
     enum class NotificationIndicator(val symbol: String, @get:StringRes val labelRes: Int, val isSuperscript: Boolean) {

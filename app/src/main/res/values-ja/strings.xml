@@ -1218,4 +1218,5 @@
     <string name="text_shadow">文字の影</string>
     <string name="change_icon">アイコンを変更</string>
     <string name="reset_icon">デフォルトに戻す</string>
+    <string name="bottom_widget_media">メディア操作</string>
 </resources>

@@ -25,8 +25,6 @@ class AppWidgetHelper private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "AppWidgetHelper"
-        private const val SMARTSPACE_PACKAGE = "com.google.android.googlequicksearchbox"
-        private const val SMARTSPACE_CLASS_HINT = "SmartspaceWidgetProvider"
 
         @Volatile
         private var INSTANCE: AppWidgetHelper? = null
@@ -158,122 +156,6 @@ class AppWidgetHelper private constructor(private val context: Context) {
         lastReportedSize = null
         _widgetView.value = null
     }
-    private var smartspaceView: AppWidgetHostView? = null
-
-    fun smartspaceProviderInfo(): AppWidgetProviderInfo? {
-        return try {
-            appWidgetManager.installedProviders.firstOrNull {
-                it.provider.packageName == SMARTSPACE_PACKAGE &&
-                    it.provider.className.contains(SMARTSPACE_CLASS_HINT)
-            }
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    fun hasSmartspace(): Boolean = smartspaceProviderInfo() != null
-
-    private fun ensureSmartspaceBound(): Int {
-        val provider = smartspaceProviderInfo() ?: return -1
-        val existing = prefs.smartspaceWidgetId
-        if (existing != -1 && getWidgetInfo(existing)?.provider == provider.provider) return existing
-        if (existing != -1) {
-            deallocateWidgetId(existing)
-            smartspaceView = null
-        }
-        val widgetId = allocateWidgetId()
-        val bound = try {
-            appWidgetManager.bindAppWidgetIdIfAllowed(widgetId, provider.provider)
-        } catch (e: Exception) {
-            Log.w(TAG, "Smartspace bind failed", e)
-            false
-        }
-        if (!bound) {
-            deallocateWidgetId(widgetId)
-            prefs.smartspaceWidgetId = -1
-            return -1
-        }
-        prefs.smartspaceWidgetId = widgetId
-        smartspaceView = null
-        return widgetId
-    }
-
-    fun readSmartspaceTexts(): List<String> {
-        val widgetId = ensureSmartspaceBound()
-        if (widgetId == -1) return emptyList()
-        val info = getWidgetInfo(widgetId) ?: return emptyList()
-        return try {
-            val firstRead = smartspaceView == null
-            val view = appWidgetHost.createView(context, widgetId, info).also {
-                it.setAppWidget(widgetId, info)
-                smartspaceView = it
-            }
-            val metrics = context.resources.displayMetrics
-            if (firstRead) {
-                val widthDp = (metrics.widthPixels / metrics.density).toInt()
-                try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        view.updateAppWidgetSize(Bundle(), listOf(SizeF(widthDp.toFloat(), 100f)))
-                    } else {
-                        @Suppress("DEPRECATION")
-                        view.updateAppWidgetSize(Bundle(), widthDp, 100, widthDp, 100)
-                    }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Smartspace size report failed", e)
-                }
-            }
-            val widthPx = metrics.widthPixels.coerceAtLeast(1)
-            val heightPx = (100 * metrics.density).toInt().coerceAtLeast(1)
-            view.measure(
-                View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.AT_MOST)
-            )
-            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
-            val out = mutableListOf<String>()
-            collectTexts(view, out)
-            out
-        } catch (e: Exception) {
-            Log.w(TAG, "Smartspace read failed", e)
-            emptyList()
-        }
-    }
-
-    fun clickSmartspaceWeather(): Boolean {
-        val view = smartspaceView ?: return false
-        val target = findWeatherClickTarget(view) ?: return false
-        return try {
-            target.performClick()
-        } catch (e: Exception) {
-            Log.w(TAG, "Smartspace click failed", e)
-            false
-        }
-    }
-
-    private fun findWeatherClickTarget(view: View): View? {
-        if (view is android.widget.TextView && view.text?.contains('°') == true) {
-            var current: View? = view
-            while (current != null) {
-                if (current.hasOnClickListeners()) return current
-                current = current.parent as? View
-            }
-        }
-        if (view is android.view.ViewGroup) {
-            for (i in 0 until view.childCount) {
-                findWeatherClickTarget(view.getChildAt(i))?.let { return it }
-            }
-        }
-        return null
-    }
-
-    private fun collectTexts(view: View, out: MutableList<String>) {
-        if (view is android.widget.TextView) {
-            view.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { out.add(it) }
-        }
-        if (view is android.view.ViewGroup) {
-            for (i in 0 until view.childCount) collectTexts(view.getChildAt(i), out)
-        }
-    }
-
     fun getConfigureIntent(widgetId: Int): Intent? {
         val info = getWidgetInfo(widgetId) ?: return null
         val configureActivity = info.configure ?: return null

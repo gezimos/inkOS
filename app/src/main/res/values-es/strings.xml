@@ -1218,4 +1218,5 @@
     <string name="text_shadow">Sombra del texto</string>
     <string name="change_icon">Cambiar icono</string>
     <string name="reset_icon">Restablecer predeterminado</string>
+    <string name="bottom_widget_media">Controles multimedia</string>
 </resources>

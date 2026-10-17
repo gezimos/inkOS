@@ -1259,4 +1259,5 @@
     <string name="text_shadow">Text Shadow</string>
     <string name="change_icon">Change Icon</string>
     <string name="reset_icon">Reset to Default</string>
+    <string name="bottom_widget_media">Media Controls</string>
 </resources>

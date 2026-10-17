@@ -1218,4 +1218,5 @@
     <string name="text_shadow">Cień tekstu</string>
     <string name="change_icon">Zmień ikonę</string>
     <string name="reset_icon">Przywróć domyślną</string>
+    <string name="bottom_widget_media">Sterowanie multimediami</string>
 </resources>

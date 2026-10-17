@@ -56,6 +56,7 @@
 ### Home Screen
 - **Show Weather.** Current temperature on the date row, next to the battery. Reads from the Mudita Weather app when it is installed, otherwise from Google's At a Glance widget, and the setting is hidden when neither is there. inkOS has no weather service of its own and sends nothing anywhere. Tapping the temperature opens whichever app it came from, and the last reading is shown while a fresh one is fetched. The unit is always shown, following your regional temperature setting when the source leaves it out.
 - **Calendar events from several calendars, up to 3 months ahead.** Pick any number of calendars, and a new 3 months option joins the time range filter.
+- **Media Controls bottom widget.** The audio widget's controls as a permanent bottom widget that stays on screen when nothing is playing. Play resumes the last player and the cover opens your music app. While it is selected, the separate auto-hiding audio widget setting is hidden.
 
 ### Clock
 - **Show seconds.** New toggle in Clock settings and Edit Mode to display seconds on the clock, available on the Default, Box, and Horizontal styles. Off by default and intended for OLED/LCD screens, since showing seconds refreshes the clock every second.

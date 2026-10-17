@@ -93,8 +93,6 @@ class HomeFragmentCompose : Fragment() {
 
     companion object {
         private const val WEATHER_CACHE_MAX_AGE_MS = 6L * 60 * 60 * 1000
-        private val WEATHER_RETRY_DELAYS_MS = longArrayOf(2000L, 4000L, 8000L)
-        private const val WEATHER_POLL_MS = 10L * 60 * 1000
 
         @JvmStatic
         var isHomeVisible: Boolean = false
@@ -115,7 +113,7 @@ class HomeFragmentCompose : Fragment() {
     private lateinit var viewModel: MainViewModel
     private lateinit var batteryReceiver: BatteryReceiver
     private var weatherObserver: android.database.ContentObserver? = null
-    private var weatherTicker: kotlinx.coroutines.Job? = null
+    private var weatherJob: kotlinx.coroutines.Job? = null
     private val timeTickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             try { viewModel.refreshClock() } catch (_: Exception) {}
@@ -373,6 +371,7 @@ class HomeFragmentCompose : Fragment() {
         val shortcutRightVisible = fullRenderState.shortcutRightIcon != Constants.ShortcutIcon.Disabled
         val shortcutBothVisible = isShortcutsWidget && shortcutLeftVisible && shortcutRightVisible
         val isEventsWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Events.value
+        val isMediaWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Media.value
 
         LaunchedEffect(focusZone.value) {
             if (focusZone.value != com.github.gezimos.inkos.ui.compose.FocusZone.APPS) {
@@ -444,8 +443,8 @@ class HomeFragmentCompose : Fragment() {
                                     onEventsNext = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex + 1) },
                                     showClock = fullRenderState.showClock || isEditMode,
                                     showDate = fullRenderState.showDate || isEditMode,
-                                    showMediaWidget = (fullRenderState.showMediaWidget && fullRenderState.mediaInfo != null) || (isEditMode && fullRenderState.showMediaWidget),
-                                    showQuote = fullRenderState.bottomWidgetType != Constants.BottomWidgetType.Disabled.value || isEditMode,
+                                    showMediaWidget = isMediaWidget || (fullRenderState.showMediaWidget && fullRenderState.mediaInfo != null) || (isEditMode && fullRenderState.showMediaWidget),
+                                    showQuote = !isMediaWidget && (fullRenderState.bottomWidgetType != Constants.BottomWidgetType.Disabled.value || isEditMode),
                                     onClockClick = { handleClockClick() },
                                     onDateClick = { handleDateClick() },
                                     onMediaAction = { buttonIndex ->
@@ -672,17 +671,20 @@ class HomeFragmentCompose : Fragment() {
         ) {
             viewModel.updateWeather(stored)
         }
-        refreshWeatherText()
         if (!com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(requireContext())) {
-            weatherTicker?.cancel()
-            weatherTicker = viewLifecycleOwner.lifecycleScope.launch {
-                while (true) {
-                    kotlinx.coroutines.delay(WEATHER_POLL_MS)
-                    refreshWeatherText()
+            com.github.gezimos.inkos.helper.SmartspaceWeather.start(requireContext())
+            weatherJob?.cancel()
+            weatherJob = viewLifecycleOwner.lifecycleScope.launch {
+                com.github.gezimos.inkos.helper.SmartspaceWeather.temperature.collect { temperature ->
+                    if (temperature != null) {
+                        storeWeather(temperature)
+                        viewModel.updateWeather(temperature)
+                    }
                 }
             }
             return
         }
+        refreshWeatherText()
         if (weatherObserver != null) return
         try {
             val observer = object : android.database.ContentObserver(
@@ -702,8 +704,8 @@ class HomeFragmentCompose : Fragment() {
     }
 
     private fun stopWeatherUpdates() {
-        weatherTicker?.cancel()
-        weatherTicker = null
+        weatherJob?.cancel()
+        weatherJob = null
         val observer = weatherObserver ?: return
         weatherObserver = null
         try {
@@ -714,28 +716,12 @@ class HomeFragmentCompose : Fragment() {
 
     private fun refreshWeatherText() {
         val appContext = context?.applicationContext ?: return
-        if (com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(appContext)) {
-            viewLifecycleOwner.lifecycleScope.launch {
-                val weather = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                    com.github.gezimos.inkos.helper.WeatherHelper.read(appContext)
-                }
-                storeWeather(weather)
-                viewModel.updateWeather(weather ?: freshStoredWeather())
-            }
-            return
-        }
         viewLifecycleOwner.lifecycleScope.launch {
-            // After a boot the widget is bound before its provider has pushed anything, so the
-            // first reads come back empty and it is worth asking again a few times.
-            var temperature: String? = null
-            for (delayMs in WEATHER_RETRY_DELAYS_MS) {
-                temperature = readSmartspaceTemperature()
-                if (temperature != null) break
-                kotlinx.coroutines.delay(delayMs)
+            val weather = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                com.github.gezimos.inkos.helper.WeatherHelper.read(appContext)
             }
-            if (temperature == null) temperature = readSmartspaceTemperature()
-            storeWeather(temperature)
-            viewModel.updateWeather(temperature ?: freshStoredWeather())
+            storeWeather(weather)
+            viewModel.updateWeather(weather ?: freshStoredWeather())
         }
     }
 
@@ -754,10 +740,6 @@ class HomeFragmentCompose : Fragment() {
         }
     }
 
-    private fun readSmartspaceTemperature(): String? {
-        val texts = try { appWidgetHelper.readSmartspaceTexts() } catch (_: Exception) { emptyList() }
-        return com.github.gezimos.inkos.helper.WeatherHelper.parseTemperature(texts)
-    }
 
     override fun onStop() {
         super.onStop()
@@ -963,7 +945,7 @@ class HomeFragmentCompose : Fragment() {
             return
         }
         if (com.github.gezimos.inkos.helper.WeatherHelper.openApp(requireContext())) return
-        appWidgetHelper.clickSmartspaceWeather()
+        com.github.gezimos.inkos.helper.SmartspaceWeather.click()
     }
 
     private fun handleBatteryClick() {
@@ -1131,6 +1113,10 @@ class HomeFragmentCompose : Fragment() {
     }
 
     private fun handleMediaAction(action: HomeMediaAction) {
+        if (EditModeHelper.isEditMode() && prefs.bottomWidgetType == Constants.BottomWidgetType.Media.value) {
+            handleBottomWidgetClick()
+            return
+        }
         val vibrate = { vibrateForWidget() }
         when (action) {
             HomeMediaAction.Open -> if (audioWidgetHelper.openMediaApp()) vibrate()

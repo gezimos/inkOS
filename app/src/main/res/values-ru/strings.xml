@@ -1218,4 +1218,5 @@
     <string name="text_shadow">Тень текста</string>
     <string name="change_icon">Сменить значок</string>
     <string name="reset_icon">Сбросить</string>
+    <string name="bottom_widget_media">Управление медиа</string>
 </resources>

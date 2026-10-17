@@ -15,11 +15,7 @@ object DeviceHelper {
 
     fun hasWeatherSource(context: Context): Boolean {
         if (com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(context)) return true
-        return try {
-            com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(context).hasSmartspace()
-        } catch (_: Exception) {
-            false
-        }
+        return com.github.gezimos.inkos.helper.SmartspaceWeather.isAvailable(context)
     }
 
     fun isHiBreak(): Boolean {

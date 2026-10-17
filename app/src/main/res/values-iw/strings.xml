@@ -1218,4 +1218,5 @@
     <string name="text_shadow">צל לטקסט</string>
     <string name="change_icon">שינוי סמל</string>
     <string name="reset_icon">איפוס לברירת המחדל</string>
+    <string name="bottom_widget_media">פקדי מדיה</string>
 </resources>

@@ -1218,4 +1218,5 @@
     <string name="text_shadow">텍스트 그림자</string>
     <string name="change_icon">아이콘 변경</string>
     <string name="reset_icon">기본값으로 재설정</string>
+    <string name="bottom_widget_media">미디어 컨트롤</string>
 </resources>

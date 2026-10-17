@@ -1218,4 +1218,5 @@
     <string name="text_shadow">文字阴影</string>
     <string name="change_icon">更换图标</string>
     <string name="reset_icon">恢复默认</string>
+    <string name="bottom_widget_media">媒体控制</string>
 </resources>

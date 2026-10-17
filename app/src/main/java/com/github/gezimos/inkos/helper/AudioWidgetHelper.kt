@@ -216,7 +216,7 @@ class AudioWidgetHelper private constructor(private val context: Context) {
     // ========== Public Control Methods ==========
 
     fun playPauseMedia(): Boolean {
-        val controller = _mediaState.value?.controller ?: return false
+        val controller = _mediaState.value?.controller ?: return resumeLastPlayer()
         return try {
             val isPlaying = controller.playbackState?.state == PlaybackState.STATE_PLAYING
             if (isPlaying) {
@@ -263,8 +263,31 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         }
     }
 
+    private fun resumeLastPlayer(): Boolean = try {
+        val audioManager = context.getSystemService(android.media.AudioManager::class.java)
+        if (audioManager == null) {
+            false
+        } else {
+            audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+            audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
+            true
+        }
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun openDefaultMusicApp(): Boolean = try {
+        context.startActivity(
+            Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        true
+    } catch (_: Exception) {
+        false
+    }
+
     fun openMediaApp(): Boolean {
-        val packageName = _mediaState.value?.packageName ?: return false
+        val packageName = _mediaState.value?.packageName ?: return openDefaultMusicApp()
         try {
             val intent = context.packageManager.getLaunchIntentForPackage(packageName)
             intent?.let {

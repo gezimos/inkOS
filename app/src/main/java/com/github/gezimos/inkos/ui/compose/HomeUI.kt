@@ -432,7 +432,7 @@ fun HomeUI(
             horizontalAlignment = alignment,
             verticalArrangement = Arrangement.Bottom
         ) {
-            if (state.showMediaWidget && state.mediaInfo != null) {
+            if (state.showMediaWidget && state.mediaInfo != null && state.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
                 Spacer(modifier = Modifier.height(16.dp.scaled(screenScale)))
                 HomeMediaWidget(
                     state = state,
@@ -516,6 +516,19 @@ fun HomeUI(
                             showTextIslands = state.textIslands
                         )
                     }
+                }
+                Constants.BottomWidgetType.Media.value -> {
+                    Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                    HomeMediaWidget(
+                        state = state,
+                        callbacks = callbacks,
+                        selectedButtonIndex = if (showDpadMode && focusZone == FocusZone.MEDIA_WIDGET) selectedMediaButton else null,
+                        showTextIslands = state.textIslands,
+                        textIslandsInverted = state.textIslandsInverted,
+                        textIslandsShape = state.textIslandsShape,
+                        showEditMode = showEditMode,
+                        alwaysOn = true
+                    )
                 }
                 Constants.BottomWidgetType.Disabled.value -> {
                     if (showEditMode) {
@@ -3319,7 +3332,8 @@ private fun HomeMediaWidget(
     showTextIslands: Boolean = false,
     textIslandsInverted: Boolean = false,
     textIslandsShape: Int = 0,
-    showEditMode: Boolean = false
+    showEditMode: Boolean = false,
+    alwaysOn: Boolean = false
 ) {
     val density = LocalDensity.current
     
@@ -3340,7 +3354,7 @@ private fun HomeMediaWidget(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer(alpha = if (showEditMode && !state.showMediaWidget) 0.5f else 1f)
+            .graphicsLayer(alpha = if (showEditMode && !alwaysOn && !state.showMediaWidget) 0.5f else 1f)
             .then(
                 if (showTextIslands) {
                     Modifier.background(backgroundColor, containerShape).padding(horizontal = 8.dp, vertical = 5.dp)

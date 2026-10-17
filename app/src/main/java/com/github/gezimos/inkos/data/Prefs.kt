@@ -1094,6 +1094,10 @@ class Prefs(val context: Context) {
         get() = prefs.getInt("SMARTSPACE_WIDGET_ID", -1)
         set(value) = prefs.edit { putInt("SMARTSPACE_WIDGET_ID", value) }
 
+    var smartspaceWeatherWidgetId: Int
+        get() = prefs.getInt("SMARTSPACE_WEATHER_WIDGET_ID", -1)
+        set(value) = prefs.edit { putInt("SMARTSPACE_WEATHER_WIDGET_ID", value) }
+
     var androidWidgetHeight: Int
         get() = prefs.getInt("ANDROID_WIDGET_HEIGHT", Constants.DEFAULT_ANDROID_WIDGET_HEIGHT)
         set(value) = prefs.edit { putInt("ANDROID_WIDGET_HEIGHT", value.coerceIn(Constants.MIN_ANDROID_WIDGET_HEIGHT, Constants.MAX_ANDROID_WIDGET_HEIGHT)) }

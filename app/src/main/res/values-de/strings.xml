@@ -1218,4 +1218,5 @@
     <string name="text_shadow">Textschatten</string>
     <string name="change_icon">Symbol ändern</string>
     <string name="reset_icon">Auf Standard zurücksetzen</string>
+    <string name="bottom_widget_media">Mediensteuerung</string>
 </resources>

@@ -1218,4 +1218,5 @@
     <string name="text_shadow">ظل النص</string>
     <string name="change_icon">تغيير الأيقونة</string>
     <string name="reset_icon">استعادة الافتراضي</string>
+    <string name="bottom_widget_media">عناصر التحكم بالوسائط</string>
 </resources>

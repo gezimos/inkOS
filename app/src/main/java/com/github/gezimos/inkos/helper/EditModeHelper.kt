@@ -644,7 +644,8 @@ object EditModeHelper {
             context.getString(R.string.bottom_widget_android),
             context.getString(R.string.bottom_widget_shortcuts),
             context.getString(R.string.bottom_widget_total_usage),
-            context.getString(R.string.bottom_widget_page_dots)
+            context.getString(R.string.bottom_widget_page_dots),
+            context.getString(R.string.bottom_widget_media)
         )
         val bottomWidgetValues = listOf(
             Constants.BottomWidgetType.Disabled.value,
@@ -653,7 +654,8 @@ object EditModeHelper {
             Constants.BottomWidgetType.AndroidWidget.value,
             Constants.BottomWidgetType.Shortcuts.value,
             Constants.BottomWidgetType.TotalUsage.value,
-            Constants.BottomWidgetType.PageDots.value
+            Constants.BottomWidgetType.PageDots.value,
+            Constants.BottomWidgetType.Media.value
         )
         showDialog(context, prefs) {
             val selectedTabIndex = remember { mutableStateOf(0) }
@@ -1621,9 +1623,11 @@ object EditModeHelper {
                         )
                     }
 
-                    ToggleRow(stringResource(R.string.enable_audio_widget), uiState.showAudioWidget) { checked ->
-                        vm.setShowAudioWidget(checked)
-                        onUpdate()
+                    if (uiState.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
+                        ToggleRow(stringResource(R.string.enable_audio_widget), uiState.showAudioWidget) { checked ->
+                            vm.setShowAudioWidget(checked)
+                            onUpdate()
+                        }
                     }
 
                     // Link to full notification settings fragment

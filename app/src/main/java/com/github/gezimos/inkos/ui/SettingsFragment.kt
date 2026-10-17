@@ -1147,20 +1147,22 @@ class SettingsFragment : Fragment() {
                 fontSize = titleFontSize, onClick = { viewModel.setHomeDateAlignment((homeUiState.dateAlignment + 1) % 3) })
             // Bottom Widgets Section
             SettingsTitle(text = stringResource(R.string.bottom_widgets), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.show_audio_widget), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_audio_widget),
-                defaultState = homeUiState.showAudioWidget, onCheckedChange = { viewModel.setShowAudioWidget(it) })
+            if (homeUiState.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
+                SettingsSwitch(text = stringResource(R.string.show_audio_widget), fontSize = titleFontSize,
+                    description = stringResource(R.string.desc_audio_widget),
+                    defaultState = homeUiState.showAudioWidget, onCheckedChange = { viewModel.setShowAudioWidget(it) })
+            }
             val bottomWidgetLabels = listOf(
                 stringResource(R.string.bottom_widget_disabled), stringResource(R.string.bottom_widget_quote),
                 stringResource(R.string.bottom_widget_events), stringResource(R.string.bottom_widget_android),
                 stringResource(R.string.bottom_widget_shortcuts), stringResource(R.string.bottom_widget_total_usage),
-                stringResource(R.string.bottom_widget_page_dots)
+                stringResource(R.string.bottom_widget_page_dots), stringResource(R.string.bottom_widget_media)
             )
             val bottomWidgetValues = listOf(
                 Constants.BottomWidgetType.Disabled.value, Constants.BottomWidgetType.Quote.value,
                 Constants.BottomWidgetType.Events.value, Constants.BottomWidgetType.AndroidWidget.value,
                 Constants.BottomWidgetType.Shortcuts.value, Constants.BottomWidgetType.TotalUsage.value,
-                Constants.BottomWidgetType.PageDots.value
+                Constants.BottomWidgetType.PageDots.value, Constants.BottomWidgetType.Media.value
             )
             val currentBottomWidgetIndex = bottomWidgetValues.indexOf(homeUiState.bottomWidgetType).coerceAtLeast(0)
             SettingsSelect(
