@@ -1219,4 +1219,7 @@
     <string name="change_icon">Zmień ikonę</string>
     <string name="reset_icon">Przywróć domyślną</string>
     <string name="bottom_widget_media">Sterowanie multimediami</string>
+    <string name="lawnicons_description">Lawnicons to darmowy pakiet ikon open source z ręcznie rysowanymi ikonami liniowymi. Jego czysty, konturowy styl najlepiej pasuje do inkOS, dlatego go polecamy. Zainstaluj go, a potem wybierz tutaj Lawnicons.</string>
+    <string name="get_on_google_play">Pobierz z Google Play</string>
+    <string name="get_on_github">Pobierz z GitHub</string>
 </resources>

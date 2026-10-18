@@ -1219,4 +1219,7 @@
     <string name="change_icon">アイコンを変更</string>
     <string name="reset_icon">デフォルトに戻す</string>
     <string name="bottom_widget_media">メディア操作</string>
+    <string name="lawnicons_description">Lawnicons は手描きの線画アイコンを集めた無料のオープンソースアイコンパックです。すっきりした線のスタイルが inkOS に最も合うため、おすすめしています。インストールしてから、ここで Lawnicons を選んでください。</string>
+    <string name="get_on_google_play">Google Play で入手</string>
+    <string name="get_on_github">GitHub で入手</string>
 </resources>

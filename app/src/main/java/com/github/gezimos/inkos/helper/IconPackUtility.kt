@@ -15,6 +15,32 @@ object IconPackUtility {
 
     private val themedPacks = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
+    private const val LAWNICONS_PACKAGE = "app.lawnchair.lawnicons"
+    private const val LAWNICONS_PLAY_PACKAGE = "app.lawnchair.lawnicons.play"
+
+    fun isLawnicons(packPackage: String): Boolean = packPackage.startsWith(LAWNICONS_PACKAGE)
+
+    fun openLawniconsOnPlay(context: Context) {
+        val market = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$LAWNICONS_PLAY_PACKAGE"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(market)
+        } catch (_: Exception) {
+            openUrl(context, "https://play.google.com/store/apps/details?id=$LAWNICONS_PLAY_PACKAGE")
+        }
+    }
+
+    fun openLawniconsOnGithub(context: Context) {
+        openUrl(context, "https://github.com/LawnchairLauncher/lawnicons/releases/latest")
+    }
+
+    private fun openUrl(context: Context, url: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+        }
+    }
+
     @Volatile
     var themedPackActive = false
         private set

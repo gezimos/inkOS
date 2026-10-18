@@ -439,6 +439,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
+    fun showLawniconsInfo() {
+        sheetHost.show {
+            LawniconsSheet(onDismiss = sheetHost::dismiss)
+        }
+    }
+
     fun showIconPicker(app: AppListItem, packPackage: String) {
         sheetHost.show {
             IconPickerSheet(

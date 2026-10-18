@@ -1320,8 +1320,7 @@ internal fun DrawerAppIconContent(
     val sizePx = with(density) { appNameHeight.toPx().toInt() }.coerceAtLeast(1)
 
     val isSyntheticForIcon = remember(packageName, shortcutId) {
-        IconUtility.isSyntheticPackage(packageName) &&
-            (shortcutId == null || IconUtility.isInkOSInternalShortcut(shortcutId))
+        IconUtility.isSyntheticEntry(packageName, shortcutId)
     }
     val isShortcutOverride = shortcutId != null && !isSyntheticForIcon
 

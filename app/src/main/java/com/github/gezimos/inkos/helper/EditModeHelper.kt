@@ -1482,6 +1482,10 @@ object EditModeHelper {
                             vm.setIconShape(shape)
                             onUpdate()
                         },
+                        onGetLawnicons = {
+                            currentSheet?.dismiss()
+                            dialogManager.showLawniconsInfo()
+                        },
                         onDismiss = {}
                     )
 

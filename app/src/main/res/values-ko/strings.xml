@@ -1219,4 +1219,7 @@
     <string name="change_icon">아이콘 변경</string>
     <string name="reset_icon">기본값으로 재설정</string>
     <string name="bottom_widget_media">미디어 컨트롤</string>
+    <string name="lawnicons_description">Lawnicons는 손으로 그린 선 아이콘으로 된 무료 오픈 소스 아이콘 팩입니다. 깔끔한 선 스타일이 inkOS와 가장 잘 어울려 추천합니다. 설치한 다음 여기에서 Lawnicons를 선택하세요.</string>
+    <string name="get_on_google_play">Google Play에서 받기</string>
+    <string name="get_on_github">GitHub에서 받기</string>
 </resources>

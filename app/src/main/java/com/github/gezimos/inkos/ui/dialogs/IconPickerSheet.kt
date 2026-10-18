@@ -6,7 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -115,7 +115,7 @@ fun IconPickerSheet(
         )
         LazyVerticalGrid(
             columns = GridCells.Adaptive(56.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(max = 56.dp * 4)
+            modifier = Modifier.fillMaxWidth().height(56.dp * 4)
         ) {
             items(filtered, key = { it }) { name ->
                 val bitmap by produceState<android.graphics.Bitmap?>(null, name, tintArgb) {

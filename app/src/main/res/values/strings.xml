@@ -1260,4 +1260,7 @@
     <string name="change_icon">Change Icon</string>
     <string name="reset_icon">Reset to Default</string>
     <string name="bottom_widget_media">Media Controls</string>
+    <string name="lawnicons_description">Lawnicons is a free, open source icon pack of hand-drawn line icons. Its clean outline style matches inkOS best, so it\'s the pack we recommend. Install it, then choose Lawnicons here.</string>
+    <string name="get_on_google_play">Get it on Google Play</string>
+    <string name="get_on_github">Get it on GitHub</string>
 </resources>

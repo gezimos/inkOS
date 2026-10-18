@@ -11,6 +11,7 @@
     <string name="settings_font_plus_jakarta" translatable="false">Plus Jakarta</string>
     <string name="settings_font_manrope_medium" translatable="false">Manrope Medium</string>
     <string name="settings_font_lato_medium" translatable="false">Lato Medium</string>
+    <string name="lawnicons" translatable="false">Lawnicons</string>
     <string name="settings_font_iosevka" translatable="false">Iosevka</string>
     <string name="settings_font_zalando_expanded" translatable="false">Zalando Expanded</string>
 

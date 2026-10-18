@@ -1789,29 +1789,37 @@ class SettingsFragment : Fragment() {
                     description = stringResource(R.string.desc_icon_pack),
                     onClick = {
                         val packs = IconPackUtility.getInstalledIconPacks(requireContext())
-                        val allOptions = mutableListOf(getString(R.string.icon_letters), getString(R.string.icon_inkos), getString(R.string.icon_minimal), getString(R.string.icon_filled), getString(R.string.icon_system))
-                        packs.forEach { allOptions.add(it.second) }
+                        val lawniconsPkg = packs.firstOrNull { IconPackUtility.isLawnicons(it.first) }?.first
+                        val otherPacks = packs.filterNot { IconPackUtility.isLawnicons(it.first) }
+                        val choices = buildList<Pair<String, () -> Unit>> {
+                            add(getString(R.string.lawnicons) to {
+                                if (lawniconsPkg != null) {
+                                    viewModel.setIconSourceMode(3); viewModel.setSelectedIconPackPackage(lawniconsPkg)
+                                } else {
+                                    android.os.Handler(android.os.Looper.getMainLooper()).post { dialogBuilder.showLawniconsInfo() }
+                                }
+                            })
+                            add(getString(R.string.icon_inkos) to { viewModel.setIconSourceMode(4) })
+                            add(getString(R.string.icon_minimal) to { viewModel.setIconSourceMode(5) })
+                            add(getString(R.string.icon_filled) to { viewModel.setIconSourceMode(6) })
+                            add(getString(R.string.icon_system) to { viewModel.setIconSourceMode(2) })
+                            otherPacks.forEach { (pkg, name) ->
+                                add(name to { viewModel.setIconSourceMode(3); viewModel.setSelectedIconPackPackage(pkg) })
+                            }
+                            add(getString(R.string.icon_letters) to { viewModel.setIconSourceMode(0) })
+                        }
+                        val labels = choices.map { it.first }
                         val selectedIdx = when (uiState.iconSourceMode) {
-                            0 -> 0; 4 -> 1; 5 -> 2; 6 -> 3; 2 -> 4
-                            3 -> { val packIdx = packs.indexOfFirst { it.first == uiState.selectedIconPackPackage }; if (packIdx >= 0) 5 + packIdx else 0 }
-                            else -> 0
+                            3 -> if (IconPackUtility.isLawnicons(uiState.selectedIconPackPackage)) 0
+                                 else otherPacks.indexOfFirst { it.first == uiState.selectedIconPackPackage }.let { if (it >= 0) 5 + it else 0 }
+                            4 -> 1; 5 -> 2; 6 -> 3; 2 -> 4
+                            else -> labels.lastIndex
                         }
                         dialogBuilder.showSingleChoiceDialog(
-                            context = requireContext(), options = allOptions.toTypedArray(),
+                            context = requireContext(), options = labels.toTypedArray(),
                             titleResId = R.string.show_icons, selectedIndex = selectedIdx,
                             onItemSelected = { selected ->
-                                val idx = allOptions.indexOf(selected)
-                                when {
-                                    idx == 0 -> viewModel.setIconSourceMode(0)
-                                    idx == 1 -> viewModel.setIconSourceMode(4)
-                                    idx == 2 -> viewModel.setIconSourceMode(5)
-                                    idx == 3 -> viewModel.setIconSourceMode(6)
-                                    idx == 4 -> viewModel.setIconSourceMode(2)
-                                    idx >= 5 && packs.isNotEmpty() -> {
-                                        val packIdx = idx - 5
-                                        if (packIdx in packs.indices) { viewModel.setIconSourceMode(3); viewModel.setSelectedIconPackPackage(packs[packIdx].first) }
-                                    }
-                                }
+                                choices.getOrNull(labels.indexOf(selected))?.second?.invoke()
                             }
                         )
                     })

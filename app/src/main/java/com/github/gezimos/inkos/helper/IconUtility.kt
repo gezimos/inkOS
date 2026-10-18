@@ -249,8 +249,7 @@ object IconUtility {
         iconShapeId: Int,
         bgArgb: Int
     ): String {
-        val isSynth = isSyntheticPackage(packageName) &&
-            (shortcutId == null || isInkOSInternalShortcut(shortcutId))
+        val isSynth = isSyntheticEntry(packageName, shortcutId)
         val shapeSuffix = if ((iconSourceMode == 5 || iconSourceMode == 6) && iconShapeId >= 0) ":s$iconShapeId" else ""
         val contrastSuffix = if (iconSourceMode == 4) ":c${(tintContrast * 10f).toInt()}" else ""
         val bgSuffix = if (iconSourceMode == 6) ":b$bgArgb" else ""
@@ -280,8 +279,7 @@ object IconUtility {
         iconShapeId: Int = -1,
         bgArgb: Int = 0
     ): Pair<String, Bitmap?> {
-        val isSynth = isSyntheticPackage(packageName) &&
-            (shortcutId == null || isInkOSInternalShortcut(shortcutId))
+        val isSynth = isSyntheticEntry(packageName, shortcutId)
         val isShortcutOverride = shortcutId != null && !isSynth
         val cacheKey = buildAppIconCacheKey(packageName, iconSourceMode, selectedIconPackPackage, sizePx, activityClass, userHandle, shortcutId, tintArgb, iconShapeId, bgArgb)
 
@@ -301,16 +299,15 @@ object IconUtility {
                     val themedPack = iconSourceMode == 3 && tintArgb != 0
                     val override = if (iconSourceMode == 3) IconOverrides.get(packageName) else null
                     val overrideIcon = override?.let { IconPackUtility.getPackDrawable(context, it.packPackage, it.drawableName) }
+                        ?: if (themedPack && IconPackUtility.isLawnicons(selectedIconPackPackage)) {
+                            lawniconsGenericName(packageName)?.let { IconPackUtility.getPackDrawable(context, selectedIconPackPackage, it) }
+                        } else null
                     if (overrideIcon != null) {
                         packIconBitmap(overrideIcon, sizePx, tintArgb)
                     } else if (iconSourceMode == 5 || iconSourceMode == 6 || themedPack) {
                         val res = getSyntheticDrawableRes(packageName)
                         val sil = if (res != null) {
                             ContextCompat.getDrawable(context, res)
-                                ?.let { renderMinimalSilhouette(it, sizePx, tintArgb) }
-                                ?: getMinimalAppIconBitmap(context, context.packageName, sizePx, tintArgb)
-                        } else if (themedPack && selectedIconPackPackage.startsWith("app.lawnchair.lawnicons")) {
-                            ContextCompat.getDrawable(context, R.drawable.ic_inkos_outline)
                                 ?.let { renderMinimalSilhouette(it, sizePx, tintArgb) }
                                 ?: getMinimalAppIconBitmap(context, context.packageName, sizePx, tintArgb)
                         } else {
@@ -434,7 +431,10 @@ object IconUtility {
                 4 -> "synthetic:mono:$tintArgb:$packageName:$sizePx"
                 5 -> "synthetic:minimal:$tintArgb:$packageName:$sizePx"
                 6 -> "synthetic:filled:$tintArgb:$packageName:$sizePx"
-                3 -> if (tintArgb != 0) "synthetic:line:$tintArgb:$packageName:$sizePx" else "synthetic:$packageName:$sizePx"
+                3 -> if (tintArgb != 0) {
+                    val generic = if (IconPackUtility.isLawnicons(iconPackPackage)) lawniconsGenericName(packageName) else null
+                    "synthetic:line:$tintArgb:$packageName:$sizePx" + generic?.let { ":$it" }.orEmpty()
+                } else "synthetic:$packageName:$sizePx"
                 else -> "synthetic:$packageName:$sizePx"
             }
         } else {
@@ -476,6 +476,10 @@ object IconUtility {
     fun isSyntheticPackage(packageName: String): Boolean {
         return packageName.startsWith("com.inkos.") || packageName.startsWith("app.inkos")
     }
+
+    fun isSyntheticEntry(packageName: String, shortcutId: String?): Boolean =
+        isSyntheticPackage(packageName) &&
+            (shortcutId == null || isInkOSInternalShortcut(shortcutId) || packageName == Constants.INTERNAL_SETTINGS)
 
     fun isInkOSInternalShortcut(shortcutId: String): Boolean {
         return shortcutId.startsWith("inkos_")
@@ -551,6 +555,15 @@ object IconUtility {
         } catch (_: Exception) {
             getInkOSFullIconBitmap(context, sizePx)
         }
+    }
+
+    private fun lawniconsGenericName(packageName: String): String? = when {
+        packageName.startsWith(Constants.INTERNAL_CONTACT_PREFIX) -> "generic_contacts"
+        packageName == Constants.INTERNAL_MUSIC -> "generic_player"
+        packageName == Constants.INTERNAL_FILES -> "generic_files"
+        packageName == Constants.INTERNAL_WEB_SEARCH -> "generic_browser"
+        packageName == Constants.INTERNAL_SETTINGS -> "generic_settings"
+        else -> null
     }
 
     private fun getSyntheticDrawableRes(packageName: String): Int? {

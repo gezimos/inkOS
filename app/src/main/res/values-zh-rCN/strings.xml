@@ -1219,4 +1219,7 @@
     <string name="change_icon">更换图标</string>
     <string name="reset_icon">恢复默认</string>
     <string name="bottom_widget_media">媒体控制</string>
+    <string name="lawnicons_description">Lawnicons 是一款免费开源的图标包，图标均为手绘线条风格。它简洁的线条风格与 inkOS 最为契合，因此我们推荐使用。安装后在这里选择 Lawnicons 即可。</string>
+    <string name="get_on_google_play">在 Google Play 上获取</string>
+    <string name="get_on_github">在 GitHub 上获取</string>
 </resources>

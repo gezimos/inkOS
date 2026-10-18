@@ -3813,8 +3813,7 @@ private fun HomeAppIconContent(
     val isPlaceholder = app.activityPackage.isBlank() && app.shortcutId == null
 
     val isSyntheticForIcon = remember(app.activityPackage, app.shortcutId) {
-        IconUtility.isSyntheticPackage(app.activityPackage) &&
-            (app.shortcutId == null || IconUtility.isInkOSInternalShortcut(app.shortcutId))
+        IconUtility.isSyntheticEntry(app.activityPackage, app.shortcutId)
     }
     val isShortcutOverride = app.shortcutId != null && !isSyntheticForIcon
 

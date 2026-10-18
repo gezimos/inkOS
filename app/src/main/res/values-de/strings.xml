@@ -1219,4 +1219,7 @@
     <string name="change_icon">Symbol ändern</string>
     <string name="reset_icon">Auf Standard zurücksetzen</string>
     <string name="bottom_widget_media">Mediensteuerung</string>
+    <string name="lawnicons_description">Lawnicons ist ein kostenloses Open-Source-Symbolpaket mit handgezeichneten Liniensymbolen. Sein klarer Umrissstil passt am besten zu inkOS, deshalb empfehlen wir es. Installiere es und wähle dann hier Lawnicons.</string>
+    <string name="get_on_google_play">Bei Google Play herunterladen</string>
+    <string name="get_on_github">Bei GitHub herunterladen</string>
 </resources>

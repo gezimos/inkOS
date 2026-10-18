@@ -9,10 +9,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageIndicator
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.rounded.FileOpen
+import com.github.gezimos.inkos.helper.IconPackUtility
 import com.github.gezimos.inkos.helper.IconUtility
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Shop
+import androidx.compose.material.icons.rounded.Code
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -2360,6 +2363,40 @@ fun InkosWallpaperInfoSheet(onDismiss: () -> Unit) {
 }
 
 @Composable
+fun LawniconsSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    SheetTitle(stringResource(R.string.lawnicons))
+    Text(
+        text = stringResource(R.string.lawnicons_description),
+        style = SettingsTheme.typography.item,
+        color = Theme.colors.text,
+        modifier = Modifier.padding(vertical = 4.dp)
+    )
+    SettingsComposable.SettingsHomeItem(
+        title = stringResource(R.string.get_on_google_play),
+        imageVector = Icons.Rounded.Shop,
+        horizontalPadding = 0.dp,
+        verticalPadding = 8.dp,
+        focusVerticalPadding = 16.dp,
+        onClick = {
+            IconPackUtility.openLawniconsOnPlay(context)
+            onDismiss()
+        }
+    )
+    SettingsComposable.SettingsHomeItem(
+        title = stringResource(R.string.get_on_github),
+        imageVector = Icons.Rounded.Code,
+        horizontalPadding = 0.dp,
+        verticalPadding = 8.dp,
+        focusVerticalPadding = 16.dp,
+        onClick = {
+            IconPackUtility.openLawniconsOnGithub(context)
+            onDismiss()
+        }
+    )
+}
+
+@Composable
 fun IconStylePickerSheet(
     currentMode: Int,
     currentIconPack: String,
@@ -2368,6 +2405,7 @@ fun IconStylePickerSheet(
     currentIconShape: Int = 0,
     onSelect: (mode: Int, packPackage: String?) -> Unit,
     onShapeSelect: ((Int) -> Unit)? = null,
+    onGetLawnicons: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -2390,31 +2428,27 @@ fun IconStylePickerSheet(
         } catch (_: Exception) { null }
     }
 
-    data class IconOption(val label: String, val mode: Int, val packPkg: String? = null)
+    data class IconOption(val label: String, val mode: Int, val packPkg: String? = null, val lawnicons: Boolean = false)
     val options = remember(iconPacks) {
+        val lawniconsPkg = iconPacks.firstOrNull { IconPackUtility.isLawnicons(it.first) }?.first
         buildList {
             add(IconOption(context.getString(R.string.icon_none), -1))
-            add(IconOption(context.getString(R.string.icon_letters), 0))
+            add(IconOption(context.getString(R.string.lawnicons), 3, lawniconsPkg, lawnicons = true))
             add(IconOption(context.getString(R.string.icon_inkos), 4))
             add(IconOption(context.getString(R.string.icon_minimal), 5))
             add(IconOption(context.getString(R.string.icon_filled), 6))
             add(IconOption(context.getString(R.string.icon_system), 2))
-            iconPacks.forEach { (pkg, name) -> add(IconOption(name, 3, pkg)) }
+            iconPacks.filterNot { IconPackUtility.isLawnicons(it.first) }.forEach { (pkg, name) -> add(IconOption(name, 3, pkg)) }
+            add(IconOption(context.getString(R.string.icon_letters), 0))
         }
     }
-    var selectedIdx by remember(currentMode, currentIconPack, showIcons) {
-        mutableIntStateOf(if (!showIcons) 0 else when (currentMode) {
-            0 -> 1
-            4 -> 2
-            5 -> 3
-            6 -> 4
-            2 -> 5
-            3 -> {
-                val packIdx = iconPacks.indexOfFirst { it.first == currentIconPack }
-                if (packIdx >= 0) 6 + packIdx else 1
-            }
-            else -> 1
-        })
+    var selectedIdx by remember(currentMode, currentIconPack, showIcons, options) {
+        mutableIntStateOf(
+            options.indexOfFirst { option ->
+                if (!showIcons) option.mode == -1
+                else option.mode == currentMode && (currentMode != 3 || option.packPkg == currentIconPack)
+            }.coerceAtLeast(0)
+        )
     }
 
     val spacing = 12.dp.scaled(screenScale)
@@ -2479,8 +2513,12 @@ fun IconStylePickerSheet(
                         interactionSource = cardInteraction,
                         indication = null
                     ) {
-                        selectedIdx = index
-                        onSelect(option.mode, option.packPkg)
+                        if (option.lawnicons && option.packPkg == null) {
+                            onGetLawnicons()
+                        } else {
+                            selectedIdx = index
+                            onSelect(option.mode, option.packPkg)
+                        }
                     }
                     .padding(12.dp.scaled(screenScale)),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -2492,7 +2530,14 @@ fun IconStylePickerSheet(
                     modifier = Modifier.size(previewSize),
                     contentAlignment = Alignment.Center
                 ) {
-                    when (option.mode) {
+                    if (option.lawnicons) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_inkos_outline),
+                            contentDescription = option.label,
+                            tint = itemFg,
+                            modifier = Modifier.size(previewSize * 0.8f)
+                        )
+                    } else when (option.mode) {
                         -1 -> {
                             // None: crossed-out icon
                             Box(
