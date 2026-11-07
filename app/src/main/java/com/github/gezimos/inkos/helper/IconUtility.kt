@@ -299,8 +299,14 @@ object IconUtility {
                     val themedPack = iconSourceMode == 3 && tintArgb != 0
                     val override = if (iconSourceMode == 3) IconOverrides.get(packageName) else null
                     val overrideIcon = override?.let { IconPackUtility.getPackDrawable(context, it.packPackage, it.drawableName) }
-                        ?: if (themedPack && IconPackUtility.isLawnicons(selectedIconPackPackage)) {
-                            lawniconsGenericName(packageName)?.let { IconPackUtility.getPackDrawable(context, selectedIconPackPackage, it) }
+                        ?: if (themedPack) {
+                            lawniconsGenericName(packageName)
+                                ?.takeIf { IconPackUtility.isLawnicons(selectedIconPackPackage) }
+                                ?.let { IconPackUtility.getPackDrawable(context, selectedIconPackPackage, it) }
+                                ?: IconPackUtility.getIconFromPack(
+                                    context, selectedIconPackPackage, packageName.removeSuffix(".debug"),
+                                    activityClass.ifEmpty { context.packageManager.getLaunchIntentForPackage(packageName)?.component?.className ?: "" }
+                                )
                         } else null
                     if (overrideIcon != null) {
                         packIconBitmap(overrideIcon, sizePx, tintArgb)
@@ -433,8 +439,8 @@ object IconUtility {
                 6 -> "synthetic:filled:$tintArgb:$packageName:$sizePx"
                 3 -> if (tintArgb != 0) {
                     val generic = if (IconPackUtility.isLawnicons(iconPackPackage)) lawniconsGenericName(packageName) else null
-                    "synthetic:line:$tintArgb:$packageName:$sizePx" + generic?.let { ":$it" }.orEmpty()
-                } else "synthetic:$packageName:$sizePx"
+                    "synthetic:line:$iconPackPackage:$tintArgb:$packageName:$sizePx" + generic?.let { ":$it" }.orEmpty()
+                } else "synthetic:pack:$iconPackPackage:$packageName:$sizePx"
                 else -> "synthetic:$packageName:$sizePx"
             }
         } else {

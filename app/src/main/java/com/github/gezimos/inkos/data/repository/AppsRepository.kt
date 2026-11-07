@@ -373,6 +373,7 @@ class AppsRepository(application: Application) {
     fun onPackageChanged() {
         cachedPrivateSpaceUser = try { profileManager.getPrivateSpaceUser() } catch (_: Exception) { null }
         refreshAppList(includeHiddenApps = false, flag = null)
+        if (prefs.hiddenApps.isNotEmpty()) refreshHiddenApps()
     }
     
     // ================================================================================
