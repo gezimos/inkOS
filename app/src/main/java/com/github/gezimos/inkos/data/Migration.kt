@@ -28,6 +28,7 @@ class Migration(val context: Context) {
         prefs.migrateKeypadBindingsIfNeeded()
         prefs.migrateDefaultKeysIfNeeded()
         prefs.migrateVolumeKeysIfNeeded()
+        com.github.gezimos.inkos.helper.AppFolders.seedInkosFolderIfNeeded(context)
         try {
             val stored = prefs.brightnessLevel
             if (stored == 20) {

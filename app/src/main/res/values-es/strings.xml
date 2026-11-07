@@ -139,7 +139,7 @@
     <string name="show_am_pm">Mostrar AM/PM</string>
     <string name="show_clock_seconds">Mostrar segundos</string>
     <string name="dual_clocks">Reloj doble</string>
-    <string name="second_clock_offset">Desfase 2º reloj</string>
+    <string name="second_clock_zone">Ciudad del segundo reloj</string>
 
     <!-- Date row -->
     <string name="date_format">Formato de fecha</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">Mostrar AM/PM</string>
     <string name="desc_show_clock_seconds">Segundos (Normal, Caja, Horizontal)</string>
     <string name="desc_dual_clocks">Segundo reloj con zona</string>
-    <string name="desc_second_clock_offset">Diferencia horaria</string>
+    <string name="desc_second_clock_zone">Ciudad o zona horaria del segundo reloj</string>
     <string name="desc_clock_alignment">Alinear el reloj</string>
     <string name="desc_show_date">Fecha en el inicio</string>
     <string name="desc_date_format">Formato de la fecha</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons es un paquete de iconos gratuito y de código abierto con iconos de línea dibujados a mano. Su estilo de contorno limpio es el que mejor encaja con inkOS, por eso lo recomendamos. Instálalo y luego elige Lawnicons aquí.</string>
     <string name="get_on_google_play">Disponible en Google Play</string>
     <string name="get_on_github">Disponible en GitHub</string>
+    <string name="app_folder_add">Añadir a carpeta</string>
+    <string name="app_folder_remove">Quitar de la carpeta</string>
+    <string name="app_folder_new">Nueva carpeta</string>
+    <string name="app_folder_edit_apps">Editar apps</string>
+    <string name="app_folder_delete">Eliminar carpeta</string>
+    <string name="app_folder_delete_confirm">¿Eliminar esta carpeta? Sus apps vuelven al cajón.</string>
+    <string name="app_folder_count_fmt">%1$d apps</string>
+    <string name="tooltip_app_folders_title">Carpetas</string>
+    <string name="tooltip_app_folders_add">Mantén pulsada una app y elige Añadir a carpeta para agrupar apps.</string>
+    <string name="tooltip_app_folders_edit">Para elegir las apps de una carpeta, mantenla pulsada y toca Editar apps, o ábrela y toca el lápiz de arriba.</string>
+    <string name="hide_row_icons">Ocultar iconos</string>
+    <string name="desc_hide_row_icons">Oculta los iconos de carga, tiempo y campana en la fila de la fecha</string>
 </resources>

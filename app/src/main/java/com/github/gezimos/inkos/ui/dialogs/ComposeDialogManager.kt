@@ -11,6 +11,7 @@ import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.MainActivity
+import com.github.gezimos.inkos.helper.AppFolders
 import com.github.gezimos.inkos.helper.loadFile
 import com.github.gezimos.inkos.helper.storeFile
 import com.github.gezimos.inkos.helper.utils.AppReloader
@@ -302,6 +303,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         context: Context,
         title: String,
         initialValue: String,
+        capitalization: androidx.compose.ui.text.input.KeyboardCapitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None,
         onValueEntered: (String) -> Unit
     ) {
         sheetHost.show {
@@ -309,7 +311,8 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 title = title,
                 initialValue = initialValue,
                 onConfirm = onValueEntered,
-                onDismiss = sheetHost::dismiss
+                onDismiss = sheetHost::dismiss,
+                capitalization = capitalization
             )
         }
     }
@@ -418,11 +421,17 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onRename: (String, String) -> Unit,
         onHideShow: (AppDrawerFlag, AppListItem) -> Unit,
         onLock: (AppListItem) -> Unit,
-        onInfo: (AppListItem) -> Unit
+        onInfo: (AppListItem) -> Unit,
+        onEditFolder: ((String) -> Unit)? = null
     ) {
         val prefs = Prefs(context)
         val pack = prefs.selectedIconPackPackage
         val canChangeIcon = prefs.iconSourceMode == 3 && pack.isNotBlank() && app.shortcutId == null
+        val folderId = AppFolders.idOf(app.activityPackage)
+        val folderContext = flag == AppDrawerFlag.LaunchApp || flag == AppDrawerFlag.AppFolder
+        val key = AppFolders.keyOf(app)
+        val canFolder = folderContext && folderId == null && AppFolders.isEligible(app) && !isPrivateSpaceApp(app)
+        val currentFolder = if (canFolder) AppFolders.folderOf(context, key) else null
         sheetHost.show {
             AppContextMenuSheet(
                 app = app,
@@ -434,8 +443,69 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 onLock = onLock,
                 onInfo = onInfo,
                 onChangeIcon = if (canChangeIcon) { a -> showIconPicker(a, pack) } else null,
+                onAddToFolder = if (canFolder && currentFolder == null) { { showAddToFolder(key) } } else null,
+                onRemoveFromFolder = if (currentFolder != null) { { AppFolders.removeApp(context, key) } } else null,
+                onEditFolder = if (folderId != null && folderContext && onEditFolder != null) { { onEditFolder(folderId) } } else null,
+                onDeleteFolder = if (folderId != null && folderContext) { { confirmDeleteFolder(folderId) } } else null,
                 onDismiss = sheetHost::dismiss
             )
+        }
+    }
+
+    private fun isPrivateSpaceApp(app: AppListItem): Boolean = try {
+        com.github.gezimos.inkos.helper.utils.ProfileManager(context).getPrivateSpaceUser() == app.user
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun showAddToFolder(key: String) {
+        val folders = AppFolders.all(context)
+        if (folders.isEmpty()) {
+            showNewFolder(key)
+            return
+        }
+        val newFolderLabel = context.getString(R.string.app_folder_new)
+        val options: List<AppFolders.AppFolder?> = folders + listOf(null)
+        val prefs = Prefs(context)
+        sheetHost.show {
+            SingleChoiceSheet(
+                title = context.getString(R.string.app_folder_add),
+                options = options,
+                selectedIndex = null,
+                optionLabel = { folder ->
+                    folder?.let { prefs.getAppAlias("app_alias_${it.packageName}").ifEmpty { it.name } } ?: newFolderLabel
+                },
+                nonSelectable = { it == null },
+                onSelect = { folder, _ ->
+                    if (folder != null) {
+                        AppFolders.addApp(context, folder.id, key)
+                    } else {
+                        sheetHost.dismiss()
+                        showNewFolder(key)
+                    }
+                },
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    private fun showNewFolder(key: String) {
+        showInputDialog(context, context.getString(R.string.app_folder_new), "", androidx.compose.ui.text.input.KeyboardCapitalization.Sentences) { name ->
+            if (name.isNotBlank()) {
+                val id = AppFolders.create(context, name)
+                AppFolders.addApp(context, id, key)
+            }
+        }
+    }
+
+    private fun confirmDeleteFolder(id: String) {
+        showConfirmSheet(
+            title = context.getString(R.string.app_folder_delete),
+            message = context.getString(R.string.app_folder_delete_confirm),
+            confirmText = context.getString(R.string.app_folder_delete),
+            cancelText = context.getString(R.string.cancel)
+        ) {
+            AppFolders.delete(context, id)
         }
     }
 
@@ -453,6 +523,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 packPackage = packPackage,
                 onDismiss = sheetHost::dismiss
             )
+        }
+    }
+
+    fun showTimeZonePicker(selectedId: String, onSelect: (String) -> Unit) {
+        sheetHost.show {
+            TimeZonePickerSheet(selectedId = selectedId, onSelect = onSelect, onDismiss = sheetHost::dismiss)
         }
     }
 

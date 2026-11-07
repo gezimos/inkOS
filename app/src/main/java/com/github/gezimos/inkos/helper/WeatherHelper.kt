@@ -30,7 +30,9 @@ object WeatherHelper {
         return null
     }
 
-    fun read(context: Context): String? = try {
+    data class Reading(val text: String, val condition: WeatherCondition?)
+
+    fun read(context: Context): Reading? = try {
         context.contentResolver.query(WidgetUri, null, null, null, null)?.use { cursor ->
             if (!cursor.moveToFirst()) {
                 null
@@ -42,7 +44,10 @@ object WeatherHelper {
                     null
                 } else {
                     val unit = strOrNull(cursor, "measurement_unit").orEmpty()
-                    context.getString(R.string.weather_temp, temperature, unit)
+                    Reading(
+                        context.getString(R.string.weather_temp, temperature, unit),
+                        WeatherCondition.fromOpenWeather(intOrNull(cursor, "weather_icon_id"), strOrNull(cursor, "weather_icon_info"))
+                    )
                 }
             }
         }

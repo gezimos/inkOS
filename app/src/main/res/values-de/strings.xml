@@ -142,7 +142,7 @@
     <string name="show_am_pm">AM/PM anzeigen</string>
     <string name="show_clock_seconds">Sekunden anzeigen</string>
     <string name="dual_clocks">Zwei Uhren</string>
-    <string name="second_clock_offset">Versatz zweite Uhr</string>
+    <string name="second_clock_zone">Stadt der zweiten Uhr</string>
 
     <!-- Date row -->
     <string name="date_format">Datumsformat</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">AM/PM auf der Uhr</string>
     <string name="desc_show_clock_seconds">Sekunden anzeigen (Standard, Kasten, Horizontal)</string>
     <string name="desc_dual_clocks">Zweite Uhr mit Zeitzone</string>
-    <string name="desc_second_clock_offset">Zeitverschiebung festlegen</string>
+    <string name="desc_second_clock_zone">Stadt oder Zeitzone der zweiten Uhr</string>
     <string name="desc_clock_alignment">Uhr ausrichten</string>
     <string name="desc_show_date">Datum auf Startseite</string>
     <string name="desc_date_format">Anzeigeformat des Datums</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons ist ein kostenloses Open-Source-Symbolpaket mit handgezeichneten Liniensymbolen. Sein klarer Umrissstil passt am besten zu inkOS, deshalb empfehlen wir es. Installiere es und wähle dann hier Lawnicons.</string>
     <string name="get_on_google_play">Bei Google Play herunterladen</string>
     <string name="get_on_github">Bei GitHub herunterladen</string>
+    <string name="app_folder_add">Zu Ordner hinzufügen</string>
+    <string name="app_folder_remove">Aus Ordner entfernen</string>
+    <string name="app_folder_new">Neuer Ordner</string>
+    <string name="app_folder_edit_apps">Apps bearbeiten</string>
+    <string name="app_folder_delete">Ordner löschen</string>
+    <string name="app_folder_delete_confirm">Diesen Ordner löschen? Seine Apps kehren in die App-Liste zurück.</string>
+    <string name="app_folder_count_fmt">%1$d Apps</string>
+    <string name="tooltip_app_folders_title">Ordner</string>
+    <string name="tooltip_app_folders_add">Halte eine App gedrückt und wähle Zu Ordner hinzufügen, um Apps zu gruppieren.</string>
+    <string name="tooltip_app_folders_edit">Um die Apps eines Ordners auszuwählen, halte ihn gedrückt und tippe auf Apps bearbeiten, oder öffne ihn und tippe oben auf den Stift.</string>
+    <string name="hide_row_icons">Symbole ausblenden</string>
+    <string name="desc_hide_row_icons">Lade-, Wetter- und Glockensymbol in der Datumszeile ausblenden</string>
 </resources>

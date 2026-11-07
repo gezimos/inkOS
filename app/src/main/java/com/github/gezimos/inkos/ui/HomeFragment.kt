@@ -303,6 +303,7 @@ class HomeFragmentCompose : Fragment() {
                     val focusZone = remember { mutableStateOf(com.github.gezimos.inkos.ui.compose.FocusZone.APPS) }
                     val selectedMediaButton = remember { mutableStateOf(0) }
                     val selectedShortcutButton = remember { mutableStateOf(0) } // 0 = left, 1 = right
+                    val selectedDateItem = remember { mutableStateOf(0) }
 
                     
                     // Observe edit mode state changes
@@ -372,6 +373,10 @@ class HomeFragmentCompose : Fragment() {
         val shortcutBothVisible = isShortcutsWidget && shortcutLeftVisible && shortcutRightVisible
         val isEventsWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Events.value
         val isMediaWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Media.value
+        val dateItems = com.github.gezimos.inkos.ui.compose.dateRowItems(fullRenderState, isEditMode)
+        LaunchedEffect(dateItems.size) {
+            selectedDateItem.value = selectedDateItem.value.coerceIn(0, maxOf(dateItems.size - 1, 0))
+        }
 
         LaunchedEffect(focusZone.value) {
             if (focusZone.value != com.github.gezimos.inkos.ui.compose.FocusZone.APPS) {
@@ -382,15 +387,19 @@ class HomeFragmentCompose : Fragment() {
             if (focusZone.value != com.github.gezimos.inkos.ui.compose.FocusZone.MEDIA_WIDGET) {
                 selectedMediaButton.value = 0
             }
+            if (focusZone.value != com.github.gezimos.inkos.ui.compose.FocusZone.DATE) {
+                selectedDateItem.value = 0
+            }
             if (focusZone.value == com.github.gezimos.inkos.ui.compose.FocusZone.QUOTE) {
                 selectedShortcutButton.value = if (shortcutLeftVisible) 0 else 1
             }
         }
 
-        LaunchedEffect(focusZone.value, dpadMode.value, shortcutBothVisible, isEventsWidget) {
+        LaunchedEffect(focusZone.value, dpadMode.value, shortcutBothVisible, isEventsWidget, dateItems.size) {
             val z = focusZone.value
             dpadZoneConsumesLeftRight = dpadMode.value && (
                 z == com.github.gezimos.inkos.ui.compose.FocusZone.MEDIA_WIDGET ||
+                (z == com.github.gezimos.inkos.ui.compose.FocusZone.DATE && dateItems.size > 1) ||
                 (z == com.github.gezimos.inkos.ui.compose.FocusZone.QUOTE && (shortcutBothVisible || isEventsWidget))
             )
         }
@@ -434,6 +443,17 @@ class HomeFragmentCompose : Fragment() {
                                     focusZone = focusZone,
                                     selectedMediaButton = selectedMediaButton,
                                     selectedShortcutButton = selectedShortcutButton,
+                                    selectedDateItem = selectedDateItem,
+                                    dateItemCount = dateItems.size,
+                                    dateItemsStacked = fullRenderState.clockStyle == 11 && dateItems.firstOrNull() == com.github.gezimos.inkos.ui.compose.DateRowItem.Date,
+                                    onDateItemActivate = { index ->
+                                        when (dateItems.getOrNull(index)) {
+                                            com.github.gezimos.inkos.ui.compose.DateRowItem.Battery -> handleBatteryClick()
+                                            com.github.gezimos.inkos.ui.compose.DateRowItem.Weather -> handleWeatherClick()
+                                            com.github.gezimos.inkos.ui.compose.DateRowItem.Notifications -> handleNotificationCountClick()
+                                            else -> handleDateClick()
+                                        }
+                                    },
                                     shortcutBothVisible = shortcutBothVisible,
                                     onShortcutActivate = if (isShortcutsWidget) {
                                         { index -> if (index == 1) activateShortcutRight() else activateShortcutLeft() }
@@ -442,7 +462,7 @@ class HomeFragmentCompose : Fragment() {
                                     onEventsPrev = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex - 1) },
                                     onEventsNext = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex + 1) },
                                     showClock = fullRenderState.showClock || isEditMode,
-                                    showDate = fullRenderState.showDate || isEditMode,
+                                    showDate = dateItems.isNotEmpty(),
                                     showMediaWidget = isMediaWidget || (fullRenderState.showMediaWidget && fullRenderState.mediaInfo != null) || (isEditMode && fullRenderState.showMediaWidget),
                                     showQuote = !isMediaWidget && (fullRenderState.bottomWidgetType != Constants.BottomWidgetType.Disabled.value || isEditMode),
                                     onClockClick = { handleClockClick() },
@@ -547,6 +567,7 @@ class HomeFragmentCompose : Fragment() {
                             onDpadActivatedHandled = { id -> if (dpadActivatedAppId.value == id) dpadActivatedAppId.value = null },
                             focusZone = focusZone.value,
                             selectedMediaButton = selectedMediaButton.value,
+                            selectedDateItem = selectedDateItem.value,
                             selectedShortcutButton = selectedShortcutButton.value,
                             showEditMode = isEditMode,
                             callbacks = HomeUiCallbacks(
@@ -669,16 +690,19 @@ class HomeFragmentCompose : Fragment() {
         if (stored != null &&
             System.currentTimeMillis() - prefs.lastWeatherAt < WEATHER_CACHE_MAX_AGE_MS
         ) {
-            viewModel.updateWeather(stored)
+            viewModel.updateWeather(stored, storedWeatherIcon())
         }
         if (!com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(requireContext())) {
             com.github.gezimos.inkos.helper.SmartspaceWeather.start(requireContext())
             weatherJob?.cancel()
             weatherJob = viewLifecycleOwner.lifecycleScope.launch {
-                com.github.gezimos.inkos.helper.SmartspaceWeather.temperature.collect { temperature ->
+                kotlinx.coroutines.flow.combine(
+                    com.github.gezimos.inkos.helper.SmartspaceWeather.temperature,
+                    com.github.gezimos.inkos.helper.SmartspaceWeather.condition
+                ) { temperature, condition -> temperature to condition }.collect { (temperature, condition) ->
                     if (temperature != null) {
-                        storeWeather(temperature)
-                        viewModel.updateWeather(temperature)
+                        storeWeather(temperature, condition)
+                        viewModel.updateWeather(temperature, condition?.icon)
                     }
                 }
             }
@@ -720,16 +744,24 @@ class HomeFragmentCompose : Fragment() {
             val weather = kotlinx.coroutines.withContext(Dispatchers.IO) {
                 com.github.gezimos.inkos.helper.WeatherHelper.read(appContext)
             }
-            storeWeather(weather)
-            viewModel.updateWeather(weather ?: freshStoredWeather())
+            if (weather != null) {
+                storeWeather(weather.text, weather.condition)
+                viewModel.updateWeather(weather.text, weather.condition?.icon)
+            } else {
+                val fresh = freshStoredWeather()
+                viewModel.updateWeather(fresh, if (fresh != null) storedWeatherIcon() else null)
+            }
         }
     }
 
-    private fun storeWeather(weather: String?) {
-        if (weather == null) return
+    private fun storeWeather(weather: String, condition: com.github.gezimos.inkos.helper.WeatherCondition?) {
         prefs.lastWeatherText = weather
+        prefs.lastWeatherCondition = condition?.name
         prefs.lastWeatherAt = System.currentTimeMillis()
     }
+
+    private fun storedWeatherIcon(): Int? =
+        com.github.gezimos.inkos.helper.WeatherCondition.fromName(prefs.lastWeatherCondition)?.icon
 
     private fun freshStoredWeather(): String? {
         val stored = prefs.lastWeatherText ?: return null
@@ -877,6 +909,10 @@ class HomeFragmentCompose : Fragment() {
             return
         }
 
+        if (Constants.isAppFolder(homeApp.activityPackage)) {
+            launchAppMaybeBiometric(homeApp)
+            return
+        }
 
         val notifications = notificationManager.notificationInfoState.value
         val notificationInfo = notifications[homeApp.activityPackage]

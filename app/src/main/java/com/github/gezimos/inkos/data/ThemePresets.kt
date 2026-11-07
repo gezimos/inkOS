@@ -31,7 +31,7 @@ data class ThemePreset(
     val showDateBatteryCombo: Boolean = true,
     val clockSize: Int = 52,
     val showSecondClock: Boolean = false,
-    val secondClockOffsetHours: Int = 0,
+    val secondClockZone: String? = null,
     val appSize: Int = 32,
     val appGap: Int = 10,                   // textPaddingSize (home)
     val appDrawerGap: Int = 8,              // gap between apps in drawer/recents
@@ -196,7 +196,7 @@ object ThemePresets {
             clockAlignment = 0,
             dateAlignment = 0,
             showSecondClock = true,
-            secondClockOffsetHours = -8,
+            secondClockZone = "America/Los_Angeles",
             homeAppsNum = 12,
             homePagesNum = 3,
             appSize = 28,

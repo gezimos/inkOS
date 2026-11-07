@@ -139,7 +139,7 @@
     <string name="show_am_pm">Показывать AM/PM</string>
     <string name="show_clock_seconds">Показывать секунды</string>
     <string name="dual_clocks">Двое часов</string>
-    <string name="second_clock_offset">Смещение вторых часов</string>
+    <string name="second_clock_zone">Город вторых часов</string>
 
     <!-- Date row -->
     <string name="date_format">Формат даты</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">Показывать AM/PM</string>
     <string name="desc_show_clock_seconds">Секунды (Обычные, Рамка, Гориз.)</string>
     <string name="desc_dual_clocks">Вторые часы с поясом</string>
-    <string name="desc_second_clock_offset">Разница во времени</string>
+    <string name="desc_second_clock_zone">Город или часовой пояс вторых часов</string>
     <string name="desc_clock_alignment">Выровнять часы</string>
     <string name="desc_show_date">Дата на главной</string>
     <string name="desc_date_format">Формат показа даты</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons — бесплатный набор значков с открытым исходным кодом, нарисованных линиями вручную. Его чистый контурный стиль лучше всего подходит inkOS, поэтому мы его рекомендуем. Установите его, затем выберите здесь Lawnicons.</string>
     <string name="get_on_google_play">Скачать в Google Play</string>
     <string name="get_on_github">Скачать на GitHub</string>
+    <string name="app_folder_add">Добавить в папку</string>
+    <string name="app_folder_remove">Убрать из папки</string>
+    <string name="app_folder_new">Новая папка</string>
+    <string name="app_folder_edit_apps">Изменить приложения</string>
+    <string name="app_folder_delete">Удалить папку</string>
+    <string name="app_folder_delete_confirm">Удалить эту папку? Её приложения вернутся в меню.</string>
+    <string name="app_folder_count_fmt">Приложений: %1$d</string>
+    <string name="tooltip_app_folders_title">Папки</string>
+    <string name="tooltip_app_folders_add">Удерживайте приложение и выберите «Добавить в папку», чтобы сгруппировать приложения.</string>
+    <string name="tooltip_app_folders_edit">Чтобы выбрать приложения папки, удерживайте её и нажмите «Изменить приложения» или откройте её и нажмите на карандаш вверху.</string>
+    <string name="hide_row_icons">Скрыть значки</string>
+    <string name="desc_hide_row_icons">Скрывает значки зарядки, погоды и колокольчика в строке даты</string>
 </resources>

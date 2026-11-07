@@ -145,7 +145,7 @@
     <string name="show_am_pm">Show AM/PM</string>
     <string name="show_clock_seconds">Show seconds</string>
     <string name="dual_clocks">Dual Clocks</string>
-    <string name="second_clock_offset">Second clock offset</string>
+    <string name="second_clock_zone">Second clock city</string>
 
     <!-- Date row -->
     <string name="date_format">Date Format</string>
@@ -720,7 +720,7 @@
     <string name="desc_show_am_pm">Display AM/PM on the clock</string>
     <string name="desc_show_clock_seconds">Show seconds on the clock (Default, Box, and Horizontal styles)</string>
     <string name="desc_dual_clocks">Dual clocks with timezone</string>
-    <string name="desc_second_clock_offset">Set time zone difference</string>
+    <string name="desc_second_clock_zone">City or time zone shown on the second clock</string>
     <string name="desc_clock_alignment">Align clock</string>
     <string name="desc_show_date">Show date on home</string>
     <string name="desc_date_format">Date display format</string>
@@ -1263,4 +1263,16 @@
     <string name="lawnicons_description">Lawnicons is a free, open source icon pack of hand-drawn line icons. Its clean outline style matches inkOS best, so it\'s the pack we recommend. Install it, then choose Lawnicons here.</string>
     <string name="get_on_google_play">Get it on Google Play</string>
     <string name="get_on_github">Get it on GitHub</string>
+    <string name="app_folder_add">Add to folder</string>
+    <string name="app_folder_remove">Remove from folder</string>
+    <string name="app_folder_new">New folder</string>
+    <string name="app_folder_edit_apps">Edit apps</string>
+    <string name="app_folder_delete">Delete folder</string>
+    <string name="app_folder_delete_confirm">Delete this folder? Its apps go back to the drawer.</string>
+    <string name="app_folder_count_fmt">%1$d apps</string>
+    <string name="tooltip_app_folders_title">Folders</string>
+    <string name="tooltip_app_folders_add">Long-press any app and choose Add to folder to group apps.</string>
+    <string name="tooltip_app_folders_edit">To choose a folder\'s apps, long-press it and tap Edit apps, or open it and tap the pencil at the top.</string>
+    <string name="hide_row_icons">Hide Icons</string>
+    <string name="desc_hide_row_icons">Hide the charging, weather and bell icons on the date row</string>
 </resources>

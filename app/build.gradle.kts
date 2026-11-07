@@ -17,6 +17,7 @@ android {
         targetSdk = 36
         versionCode = 101015
         versionName = "0.7"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     androidResources {

@@ -139,7 +139,7 @@
     <string name="show_am_pm">Afficher AM/PM</string>
     <string name="show_clock_seconds">Afficher les secondes</string>
     <string name="dual_clocks">Double horloge</string>
-    <string name="second_clock_offset">Décalage 2e horloge</string>
+    <string name="second_clock_zone">Ville de la deuxième horloge</string>
 
     <!-- Date row -->
     <string name="date_format">Format de date</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">Afficher AM/PM</string>
     <string name="desc_show_clock_seconds">Secondes (Défaut, Cadre, Horizontal)</string>
     <string name="desc_dual_clocks">Seconde horloge</string>
-    <string name="desc_second_clock_offset">Décalage horaire</string>
+    <string name="desc_second_clock_zone">Ville ou fuseau horaire de la deuxième horloge</string>
     <string name="desc_clock_alignment">Aligner l\'horloge</string>
     <string name="desc_show_date">Date sur l\'accueil</string>
     <string name="desc_date_format">Format d\'affichage</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons est un pack d\'icônes libre et gratuit, aux icônes en traits dessinées à la main. Son style épuré est celui qui s\'accorde le mieux avec inkOS, c\'est pourquoi nous le recommandons. Installez-le, puis choisissez Lawnicons ici.</string>
     <string name="get_on_google_play">Disponible sur Google Play</string>
     <string name="get_on_github">Disponible sur GitHub</string>
+    <string name="app_folder_add">Ajouter à un dossier</string>
+    <string name="app_folder_remove">Retirer du dossier</string>
+    <string name="app_folder_new">Nouveau dossier</string>
+    <string name="app_folder_edit_apps">Modifier les apps</string>
+    <string name="app_folder_delete">Supprimer le dossier</string>
+    <string name="app_folder_delete_confirm">Supprimer ce dossier ? Ses apps retournent dans le tiroir.</string>
+    <string name="app_folder_count_fmt">%1$d apps</string>
+    <string name="tooltip_app_folders_title">Dossiers</string>
+    <string name="tooltip_app_folders_add">Appuyez longuement sur une app et choisissez Ajouter à un dossier pour regrouper des apps.</string>
+    <string name="tooltip_app_folders_edit">Pour choisir les apps d\'un dossier, appuyez longuement dessus et touchez Modifier les apps, ou ouvrez-le et touchez le crayon en haut.</string>
+    <string name="hide_row_icons">Masquer les icônes</string>
+    <string name="desc_hide_row_icons">Masque les icônes de charge, de météo et de cloche sur la ligne de date</string>
 </resources>

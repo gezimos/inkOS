@@ -139,7 +139,7 @@
     <string name="show_am_pm">Mostrar AM/PM</string>
     <string name="show_clock_seconds">Mostrar segundos</string>
     <string name="dual_clocks">Dois relógios</string>
-    <string name="second_clock_offset">Fuso do 2º relógio</string>
+    <string name="second_clock_zone">Cidade do segundo relógio</string>
 
     <!-- Date row -->
     <string name="date_format">Formato de data</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">Mostrar AM/PM no relógio</string>
     <string name="desc_show_clock_seconds">Segundos (Padrão, Caixa, Horizontal)</string>
     <string name="desc_dual_clocks">Segundo relógio com fuso</string>
-    <string name="desc_second_clock_offset">Definir a diferença de fuso</string>
+    <string name="desc_second_clock_zone">Cidade ou fuso horário do segundo relógio</string>
     <string name="desc_clock_alignment">Alinhar o relógio</string>
     <string name="desc_show_date">Data na tela inicial</string>
     <string name="desc_date_format">Formato de exibição da data</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons é um pacote de ícones gratuito e de código aberto, com ícones de linha desenhados à mão. Seu estilo de contorno limpo combina melhor com o inkOS, por isso o recomendamos. Instale-o e depois escolha Lawnicons aqui.</string>
     <string name="get_on_google_play">Disponível no Google Play</string>
     <string name="get_on_github">Disponível no GitHub</string>
+    <string name="app_folder_add">Adicionar à pasta</string>
+    <string name="app_folder_remove">Remover da pasta</string>
+    <string name="app_folder_new">Nova pasta</string>
+    <string name="app_folder_edit_apps">Editar apps</string>
+    <string name="app_folder_delete">Excluir pasta</string>
+    <string name="app_folder_delete_confirm">Excluir esta pasta? Os apps voltam para a gaveta.</string>
+    <string name="app_folder_count_fmt">%1$d apps</string>
+    <string name="tooltip_app_folders_title">Pastas</string>
+    <string name="tooltip_app_folders_add">Toque e segure um app e escolha Adicionar à pasta para agrupar apps.</string>
+    <string name="tooltip_app_folders_edit">Para escolher os apps de uma pasta, toque e segure nela e toque em Editar apps, ou abra-a e toque no lápis no topo.</string>
+    <string name="hide_row_icons">Ocultar ícones</string>
+    <string name="desc_hide_row_icons">Oculta os ícones de carregamento, clima e sino na linha da data</string>
 </resources>

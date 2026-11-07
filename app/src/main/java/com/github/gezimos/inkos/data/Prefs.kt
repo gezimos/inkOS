@@ -56,6 +56,7 @@ private const val KEY_APP_PREFIX = "KEY_"
 private const val KEYPAD_MIGRATED = "KEYPAD_MIGRATED_3"
 private const val NUMBER_KEY_TAP_DIAL = "NUMBER_KEY_TAP_DIAL"
 private const val LAST_WEATHER_TEXT = "LAST_WEATHER_TEXT"
+private const val LAST_WEATHER_CONDITION = "LAST_WEATHER_CONDITION"
 private const val LAST_WEATHER_AT = "LAST_WEATHER_AT"
 private const val DIAL_MATCH_NUMBERS = "DIAL_MATCH_NUMBERS"
 private const val DIAL_MATCH_NAMES = "DIAL_MATCH_NAMES"
@@ -98,6 +99,7 @@ private const val PAGE_OPACITY_PREFIX = "PAGE_OPACITY_"
 private const val UNIVERSAL_OPACITY_ENABLED = "UNIVERSAL_OPACITY_ENABLED"
 private const val ICON_OVERRIDE_PREFIX = "icon_override_"
 const val TEXT_SHADOW_ENABLED = "TEXT_SHADOW_ENABLED"
+const val APP_FOLDERS = "APP_FOLDERS"
 private const val TEXT_COLOR = "TEXT_COLOR"
 private const val DARK_BACKGROUND_COLOR = "DARK_BACKGROUND_COLOR"
 private const val DARK_TEXT_COLOR = "DARK_TEXT_COLOR"
@@ -122,6 +124,7 @@ private const val SHOW_CLOCK_SECONDS = "SHOW_CLOCK_SECONDS"
 private const val CLOCK_MODE = "CLOCK_MODE"
 private const val CLOCK_STYLE = "CLOCK_STYLE"
 private const val SECOND_CLOCK_OFFSET_HOURS = "SECOND_CLOCK_OFFSET_HOURS"
+private const val SECOND_CLOCK_ZONE = "SECOND_CLOCK_ZONE"
 
 // App Drawer specific preferences
 private const val APP_DRAWER_APPS_PER_PAGE_CACHE = "APP_DRAWER_APPS_PER_PAGE_CACHE"
@@ -370,7 +373,7 @@ class Prefs(val context: Context) {
         "APP_DRAWER_AUTO_LAUNCH", "APP_DRAWER_AUTO_SHOW_KEYBOARD",
         "APP_DRAWER_AZ_FILTER", "APP_DRAWER_PAGER",
         SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
-        SECOND_CLOCK_OFFSET_HOURS, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER,
+        SECOND_CLOCK_OFFSET_HOURS, SECOND_CLOCK_ZONE, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER, Constants.PrefKeys.HIDE_DATE_ROW_ICONS,
         "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
         Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
         TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
@@ -474,12 +477,14 @@ class Prefs(val context: Context) {
                     is Number -> {
                         if (key in floatPrefKeys) putFloat(key, value.toFloat())
                         else if (value.toDouble() == value.toInt().toDouble()) putInt(key, value.toInt())
+                        else if (value.toDouble() == value.toLong().toDouble()) putLong(key, value.toLong())
                         else putFloat(key, value.toFloat())
                     }
                     is Collection<*> -> putStringSet(key, value.filterIsInstance<String>().toSet())
                     else -> {}
                 }
             }
+            if (SECOND_CLOCK_OFFSET_HOURS in map && SECOND_CLOCK_ZONE !in map) remove(SECOND_CLOCK_ZONE)
         }
     }
 
@@ -703,6 +708,10 @@ class Prefs(val context: Context) {
         get() = prefs.getBoolean(Constants.PrefKeys.SHOW_WEATHER, false)
         set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_WEATHER, value) }
 
+    var hideDateRowIcons: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.HIDE_DATE_ROW_ICONS, false)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.HIDE_DATE_ROW_ICONS, value) }
+
     var einkRefreshEnabled: Boolean
         get() = prefs.getBoolean(EINK_REFRESH_ENABLED, false)
         set(value) = prefs.edit { putBoolean(EINK_REFRESH_ENABLED, value) }
@@ -838,10 +847,11 @@ class Prefs(val context: Context) {
                         if (key in floatPrefKeys) {
                             putFloat(key, value.toFloat())
                         } else {
-                            if (value.toDouble() == value.toInt().toDouble()) {
-                                putInt(key, value.toInt())
-                            } else {
-                                putFloat(key, value.toFloat())
+                            val number = value.toDouble()
+                            when {
+                                number == value.toInt().toDouble() -> putInt(key, value.toInt())
+                                number == value.toLong().toDouble() -> putLong(key, value.toLong())
+                                else -> putFloat(key, value.toFloat())
                             }
                         }
                     }
@@ -856,6 +866,7 @@ class Prefs(val context: Context) {
                     }
                 }
             }
+            if (SECOND_CLOCK_OFFSET_HOURS in all && SECOND_CLOCK_ZONE !in all) remove(SECOND_CLOCK_ZONE)
         }
     }
 
@@ -875,6 +886,10 @@ class Prefs(val context: Context) {
         prefs.all.mapNotNull { (key, value) ->
             if (key.startsWith(ICON_OVERRIDE_PREFIX) && value is String) key.removePrefix(ICON_OVERRIDE_PREFIX) to value else null
         }.toMap()
+
+    var appFoldersJson: String
+        get() = prefs.getString(APP_FOLDERS, "") ?: ""
+        set(value) = prefs.edit { putString(APP_FOLDERS, value) }
 
     fun setIconOverride(packageName: String, value: String?) {
         prefs.edit {
@@ -1067,6 +1082,19 @@ class Prefs(val context: Context) {
     var secondClockOffsetHours: Int
         get() = prefs.getInt(SECOND_CLOCK_OFFSET_HOURS, 0)
         set(value) = prefs.edit { putInt(SECOND_CLOCK_OFFSET_HOURS, value.coerceIn(-12, 14)) }
+
+    var secondClockZone: String
+        get() {
+            prefs.getString(SECOND_CLOCK_ZONE, null)?.let { return it }
+            val hours = secondClockOffsetHours
+            val local = java.util.TimeZone.getDefault()
+            val zone = if (hours == 0) local.id else com.github.gezimos.inkos.helper.TimeZones.closestToOffset(
+                local.getOffset(System.currentTimeMillis()) + hours * 3_600_000
+            )
+            prefs.edit { putString(SECOND_CLOCK_ZONE, zone) }
+            return zone
+        }
+        set(value) = prefs.edit { putString(SECOND_CLOCK_ZONE, value) }
 
     var showAudioWidgetEnabled: Boolean
         get() = prefs.getBoolean(SHOW_AUDIO_WIDGET_ENABLE, false)
@@ -1437,8 +1465,14 @@ class Prefs(val context: Context) {
             if (value != null) putString(LAST_WEATHER_TEXT, value) else remove(LAST_WEATHER_TEXT)
         }
 
+    var lastWeatherCondition: String?
+        get() = prefs.getString(LAST_WEATHER_CONDITION, null)
+        set(value) = prefs.edit {
+            if (value != null) putString(LAST_WEATHER_CONDITION, value) else remove(LAST_WEATHER_CONDITION)
+        }
+
     var lastWeatherAt: Long
-        get() = prefs.getLong(LAST_WEATHER_AT, 0L)
+        get() = (prefs.all[LAST_WEATHER_AT] as? Number)?.toLong() ?: 0L
         set(value) = prefs.edit { putLong(LAST_WEATHER_AT, value) }
 
     var numberKeyTapDial: Boolean

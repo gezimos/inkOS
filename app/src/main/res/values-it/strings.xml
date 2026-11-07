@@ -139,7 +139,7 @@
     <string name="show_am_pm">Mostra AM/PM</string>
     <string name="show_clock_seconds">Mostra i secondi</string>
     <string name="dual_clocks">Due orologi</string>
-    <string name="second_clock_offset">Scarto del 2° orologio</string>
+    <string name="second_clock_zone">Città del secondo orologio</string>
 
     <!-- Date row -->
     <string name="date_format">Formato data</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">Mostra AM/PM sull\'orologio</string>
     <string name="desc_show_clock_seconds">Secondi (Predefinito, Riquadro, Orizzontale)</string>
     <string name="desc_dual_clocks">Secondo orologio con fuso</string>
-    <string name="desc_second_clock_offset">Imposta la differenza oraria</string>
+    <string name="desc_second_clock_zone">Città o fuso orario del secondo orologio</string>
     <string name="desc_clock_alignment">Allinea l\'orologio</string>
     <string name="desc_show_date">Data nella home</string>
     <string name="desc_date_format">Formato di visualizzazione</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons è un pacchetto di icone gratuito e open source con icone a linee disegnate a mano. Il suo stile pulito si abbina meglio a inkOS, per questo lo consigliamo. Installalo, poi scegli Lawnicons qui.</string>
     <string name="get_on_google_play">Disponibile su Google Play</string>
     <string name="get_on_github">Disponibile su GitHub</string>
+    <string name="app_folder_add">Aggiungi a cartella</string>
+    <string name="app_folder_remove">Rimuovi dalla cartella</string>
+    <string name="app_folder_new">Nuova cartella</string>
+    <string name="app_folder_edit_apps">Modifica app</string>
+    <string name="app_folder_delete">Elimina cartella</string>
+    <string name="app_folder_delete_confirm">Eliminare questa cartella? Le sue app tornano nel drawer.</string>
+    <string name="app_folder_count_fmt">%1$d app</string>
+    <string name="tooltip_app_folders_title">Cartelle</string>
+    <string name="tooltip_app_folders_add">Tieni premuta un\'app e scegli Aggiungi a cartella per raggruppare le app.</string>
+    <string name="tooltip_app_folders_edit">Per scegliere le app di una cartella, tienila premuta e tocca Modifica app, oppure aprila e tocca la matita in alto.</string>
+    <string name="hide_row_icons">Nascondi icone</string>
+    <string name="desc_hide_row_icons">Nasconde le icone di ricarica, meteo e campanella nella riga della data</string>
 </resources>

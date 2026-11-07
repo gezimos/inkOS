@@ -139,7 +139,7 @@
     <string name="show_am_pm">הצגת AM/PM</string>
     <string name="show_clock_seconds">הצגת שניות</string>
     <string name="dual_clocks">שני שעונים</string>
-    <string name="second_clock_offset">הפרש השעון השני</string>
+    <string name="second_clock_zone">עיר השעון השני</string>
 
     <!-- Date row -->
     <string name="date_format">תבנית תאריך</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">הצגת AM/PM בשעון</string>
     <string name="desc_show_clock_seconds">שניות (רגיל, מלבן, אופקי)</string>
     <string name="desc_dual_clocks">שעון שני עם אזור זמן</string>
-    <string name="desc_second_clock_offset">הגדרת הפרש השעות</string>
+    <string name="desc_second_clock_zone">העיר או אזור הזמן שמוצגים בשעון השני</string>
     <string name="desc_clock_alignment">יישור השעון</string>
     <string name="desc_show_date">הצגת תאריך במסך הבית</string>
     <string name="desc_date_format">תבנית הצגת התאריך</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons היא חבילת סמלים חינמית בקוד פתוח עם סמלי קו מצוירים ביד. סגנון הקווים הנקי שלה מתאים ל-inkOS יותר מכול, ולכן אנחנו ממליצים עליה. התקינו אותה ובחרו כאן Lawnicons.</string>
     <string name="get_on_google_play">הורדה מ-Google Play</string>
     <string name="get_on_github">הורדה מ-GitHub</string>
+    <string name="app_folder_add">הוספה לתיקייה</string>
+    <string name="app_folder_remove">הסרה מהתיקייה</string>
+    <string name="app_folder_new">תיקייה חדשה</string>
+    <string name="app_folder_edit_apps">עריכת אפליקציות</string>
+    <string name="app_folder_delete">מחיקת תיקייה</string>
+    <string name="app_folder_delete_confirm">למחוק את התיקייה? האפליקציות שלה יחזרו למגירה.</string>
+    <string name="app_folder_count_fmt">%1$d אפליקציות</string>
+    <string name="tooltip_app_folders_title">תיקיות</string>
+    <string name="tooltip_app_folders_add">לחיצה ארוכה על אפליקציה ובחירה ב\"הוספה לתיקייה\" מקבצת אפליקציות.</string>
+    <string name="tooltip_app_folders_edit">כדי לבחור את האפליקציות בתיקייה, לחצו עליה לחיצה ארוכה ובחרו בעריכת אפליקציות, או פתחו אותה והקישו על העיפרון למעלה.</string>
+    <string name="hide_row_icons">הסתרת סמלים</string>
+    <string name="desc_hide_row_icons">הסתרת סמלי הטעינה, מזג האוויר והפעמון בשורת התאריך</string>
 </resources>

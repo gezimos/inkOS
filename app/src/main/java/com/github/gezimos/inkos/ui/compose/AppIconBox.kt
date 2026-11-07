@@ -41,6 +41,25 @@ private val tintFilterByArgb = ConcurrentHashMap<Int, ColorFilter>()
 fun cachedTintFilter(color: Color): ColorFilter =
     tintFilterByArgb.getOrPut(color.toArgb()) { ColorFilter.tint(color) }
 
+fun themedFolderTileFilter(packageName: String, iconSourceMode: Int, tintArgb: Int, text: Color, background: Color): ColorFilter? {
+    if (!com.github.gezimos.inkos.data.Constants.isAppFolder(packageName)) return null
+    val plainTile = iconSourceMode == 2 ||
+        (iconSourceMode == 3 && tintArgb == 0 && com.github.gezimos.inkos.helper.IconOverrides.get(packageName) == null)
+    if (!plainTile) return null
+    fun row(t: Float, b: Float): FloatArray {
+        val k = t - b
+        return floatArrayOf(k * 0.2126f, k * 0.7152f, k * 0.0722f, 0f, b * 255f)
+    }
+    return ColorFilter.colorMatrix(
+        androidx.compose.ui.graphics.ColorMatrix(
+            row(text.red, background.red) +
+                row(text.green, background.green) +
+                row(text.blue, background.blue) +
+                floatArrayOf(0f, 0f, 0f, 1f, 0f)
+        )
+    )
+}
+
 @Composable
 fun rememberAppIconBitmap(
     context: Context,

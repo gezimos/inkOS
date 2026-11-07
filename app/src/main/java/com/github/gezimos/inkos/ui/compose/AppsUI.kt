@@ -35,7 +35,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.Edit
@@ -52,6 +55,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,6 +88,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -97,6 +105,7 @@ import com.github.gezimos.common.isSystemApp
 import com.github.gezimos.inkos.AppsDrawerUiState
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
+import com.github.gezimos.inkos.helper.AppFolders
 import com.github.gezimos.inkos.helper.IconUtility
 import com.github.gezimos.inkos.helper.IconShape
 import androidx.compose.ui.res.stringResource
@@ -139,6 +148,11 @@ fun AppsDrawerLayout(
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val screenScale = rememberScreenScale()
+    val notificationInfo by remember { com.github.gezimos.inkos.services.NotificationManager.getInstance(ctx).notificationInfoState }.collectAsState()
+    val notifiedPackages = remember(notificationInfo, uiState.showNotificationBadge) {
+        if (!uiState.showNotificationBadge) emptySet()
+        else notificationInfo.filterValues { it.count > 0 && it.category != android.app.Notification.CATEGORY_TRANSPORT }.keys
+    }
     // Compute after textMeasurer
     val isSearchActive = !state.isHiddenAppsMode && state.searchQuery.text.isNotBlank()
     val customPath = uiState.customFontPath
@@ -176,6 +190,17 @@ fun AppsDrawerLayout(
             lines = listOf(
                 stringResource(R.string.tooltip_edit_favorites_numbers),
                 stringResource(R.string.tooltip_edit_favorites_reorder)
+            )
+        )
+    }
+
+    if (state.flag == com.github.gezimos.inkos.data.Constants.AppDrawerFlag.LaunchApp) {
+        OneTimeTooltip(
+            key = "tooltip_app_folders_shown",
+            title = stringResource(R.string.tooltip_app_folders_title),
+            lines = listOf(
+                stringResource(R.string.tooltip_app_folders_add),
+                stringResource(R.string.tooltip_app_folders_edit)
             )
         )
     }
@@ -242,13 +267,15 @@ fun AppsDrawerLayout(
                         verticalArrangement = Arrangement.SpaceBetween,
                         userScrollEnabled = false
                     ) {
-                        if (state.flag == Constants.AppDrawerFlag.SetHomeApp || state.flag == Constants.AppDrawerFlag.HiddenApps || state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps) {
+                        if (state.flag == Constants.AppDrawerFlag.SetHomeApp || state.flag == Constants.AppDrawerFlag.HiddenApps || state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps || state.isAppFolderMode || state.isEditAppFolderMode) {
                             item(key = "title") {
                                 val titleText = when (state.flag) {
                                     Constants.AppDrawerFlag.SetHomeApp -> stringResource(R.string.apps_header_select_app)
                                     Constants.AppDrawerFlag.HiddenApps -> stringResource(R.string.apps_header_hidden_apps)
                                     Constants.AppDrawerFlag.EditFavorites -> stringResource(R.string.favorites_count_fmt, selectedFavoritesCount, maxFavorites)
                                     Constants.AppDrawerFlag.EditHiddenApps -> stringResource(R.string.hidden_count_fmt, selectedFavoritesCount)
+                                    Constants.AppDrawerFlag.AppFolder -> state.folderTitle.uppercase()
+                                    Constants.AppDrawerFlag.EditAppFolder -> stringResource(R.string.app_folder_count_fmt, selectedFavoritesCount)
                                     else -> ""
                                 }
 
@@ -256,7 +283,7 @@ fun AppsDrawerLayout(
                                 val titleClickable = onTitleClick != null
                                 // HiddenApps: title-click affordance rendered as an edit icon (no Done button)
                                 val showEditIcon = titleClickable && !hasDone
-                                val isEditTitle = state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps
+                                val isEditTitle = state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps || state.isEditAppFolderMode
                                 val isRightAlignedTitle = uiState.appDrawerAlignment == 2
                                 val titleArrangement = when {
                                     hasDone || showEditIcon -> Arrangement.SpaceBetween
@@ -429,8 +456,14 @@ fun AppsDrawerLayout(
                                     false
                                 }
                                 val isNewlyInstalled = uiState.newlyInstalledApps.contains(app.activityPackage)
+                                val hasNotification = notifiedPackages.isNotEmpty() && (
+                                    if (Constants.isAppFolder(app.activityPackage)) {
+                                        AppFolders.idOf(app.activityPackage)?.let { AppFolders.get(ctx, it) }?.apps
+                                            ?.any { notifiedPackages.contains(it.substringBefore('|')) } == true
+                                    } else notifiedPackages.contains(app.activityPackage)
+                                )
 
-                                val isSelectionMode = state.isEditFavoritesMode || state.isEditHiddenMode
+                                val isSelectionMode = state.isEditFavoritesMode || state.isMultiSelectMode
                                 val isChecked = if (isSelectionMode) isFavoriteChecked?.invoke(app) ?: false else false
                                 val dimWhenMaxAndUnselected = state.isEditFavoritesMode && selectedFavoritesCount >= maxFavorites && !isChecked
                                 val isDragging = state.isEditFavoritesMode && state.draggingIndex != null && state.selectedFavorites.getOrNull(state.draggingIndex!!)?.let { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass } == true
@@ -461,6 +494,7 @@ fun AppsDrawerLayout(
                                     showRename = (state.renameApp == app && state.showRenameOverlay),
                                     isWorkProfile = isWorkProfile,
                                     isNewlyInstalled = isNewlyInstalled,
+                                    hasNotification = hasNotification && !isSelectionMode,
                                     onClick = {
                                         if (isSelectionMode) {
                                             onFavoriteToggle?.invoke(app)
@@ -521,7 +555,7 @@ fun AppsDrawerLayout(
                                     appFontFamily = appFontFamily,
                                     isLastItem = index == paddedDisplayApps.lastIndex,
                                     iconHeight = iconHeight,
-                                    isSelectionMode = state.isEditFavoritesMode || state.isEditHiddenMode
+                                    isSelectionMode = state.isEditFavoritesMode || state.isMultiSelectMode
                                 )
                             }
                         }
@@ -768,6 +802,7 @@ fun AppItem(
     showRename: Boolean = false,
     isWorkProfile: Boolean = false,
     isNewlyInstalled: Boolean = false,
+    hasNotification: Boolean = false,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onRename: (String, String) -> Unit,
@@ -799,7 +834,24 @@ fun AppItem(
         }
     }
     val cloneLabel = if (isWorkProfile) stringResource(R.string.clone_label_fmt, finalText) else finalText
-    val labelWithCloneIndicator = remember(cloneLabel) { cloneLabel }
+    val indicator = remember(uiState.notificationIndicatorStyle) {
+        Constants.NotificationIndicator.fromOrdinal(uiState.notificationIndicatorStyle)
+    }
+    val labelWithCloneIndicator = remember(cloneLabel, hasNotification, indicator, uiState.appDrawerAlignment, uiState.appDrawerSize) {
+        buildAnnotatedString {
+            val indicatorStyle = SpanStyle(baselineShift = BaselineShift(0.15f), fontSize = (uiState.appDrawerSize * 0.75f).sp)
+            val rightAligned = uiState.appDrawerAlignment == 2
+            if (hasNotification && rightAligned) {
+                withStyle(indicatorStyle) { append(indicator.symbol) }
+                append("\u2009")
+            }
+            append(cloneLabel)
+            if (hasNotification && !rightAligned) {
+                append("\u2009")
+                withStyle(indicatorStyle) { append(indicator.symbol) }
+            }
+        }
+    }
     
     val boxAlignment = remember(uiState.appDrawerAlignment) {
         when (uiState.appDrawerAlignment) {
@@ -1404,6 +1456,11 @@ internal fun DrawerAppIconContent(
                 cachedTintFilter(iconInvertColor)
             else null
         }
+        val themeText = Theme.colors.text
+        val themeBackground = Theme.colors.background
+        val folderTileFilter = remember(packageName, iconSourceMode, tintArgb, themeText, themeBackground) {
+            themedFolderTileFilter(packageName, iconSourceMode, tintArgb, themeText, themeBackground)
+        }
 
         if (imageBitmap != null) {
             Image(
@@ -1411,7 +1468,7 @@ internal fun DrawerAppIconContent(
                 contentDescription = label,
                 modifier = Modifier.fillMaxSize().then(clipMod),
                 contentScale = ContentScale.Fit,
-                colorFilter = invertFilter
+                colorFilter = invertFilter ?: folderTileFilter
             )
         }
     }
@@ -1433,10 +1490,15 @@ fun AppContextMenuSheet(
     onLock: (AppListItem) -> Unit,
     onInfo: (AppListItem) -> Unit,
     onChangeIcon: ((AppListItem) -> Unit)? = null,
+    onAddToFolder: (() -> Unit)? = null,
+    onRemoveFromFolder: (() -> Unit)? = null,
+    onEditFolder: (() -> Unit)? = null,
+    onDeleteFolder: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     val ctx = LocalContext.current
     val appTypeFlags = computeAppTypeFlags(app, ctx)
+    val isAppFolder = Constants.isAppFolder(app.activityPackage)
 
     // Decide hide vs unhide by the app's actual hidden state, not the screen flag —
     // a hidden app can surface in the normal drawer via "search hidden apps".
@@ -1454,6 +1516,7 @@ fun AppContextMenuSheet(
 
     val menuItemsEnabled = when {
         appTypeFlags.isContact || appTypeFlags.isWebSearch -> listOf(false, false, false, false, false, true)
+        isAppFolder -> listOf(false, true, false, true, false, true)
         appTypeFlags.isPinnedShortcut -> listOf(true, true, true, true, false, true)
         appTypeFlags.isAppShortcut -> listOf(true, true, true, true, false, true)
         else -> listOf(
@@ -1486,6 +1549,26 @@ fun AppContextMenuSheet(
             stringResource(R.string.change_icon),
             { onDismiss(); onChangeIcon(app) }
         ))
+        if (onEditFolder != null) add(AppSheetAction(
+            Icons.Rounded.Checklist,
+            stringResource(R.string.app_folder_edit_apps),
+            { onDismiss(); onEditFolder() }
+        ))
+        if (onDeleteFolder != null) add(AppSheetAction(
+            Icons.Rounded.Delete,
+            stringResource(R.string.app_folder_delete),
+            { onDismiss(); onDeleteFolder() }
+        ))
+        if (onAddToFolder != null) add(AppSheetAction(
+            Icons.Rounded.CreateNewFolder,
+            stringResource(R.string.app_folder_add),
+            { onDismiss(); onAddToFolder() }
+        ))
+        if (onRemoveFromFolder != null) add(AppSheetAction(
+            Icons.Rounded.FolderOff,
+            stringResource(R.string.app_folder_remove),
+            { onDismiss(); onRemoveFromFolder() }
+        ))
         if (menuItemsEnabled[2]) add(AppSheetAction(
             if (isHidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
             if (isHidden) stringResource(R.string.unhide) else stringResource(R.string.hide),
@@ -1513,7 +1596,7 @@ fun AppContextMenuSheet(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Text(
+        if (!isAppFolder) Text(
             text = app.activityPackage,
             style = SettingsTheme.typography.title,
             fontSize = (SettingsTheme.typography.title.fontSize.value * 0.65f).sp,

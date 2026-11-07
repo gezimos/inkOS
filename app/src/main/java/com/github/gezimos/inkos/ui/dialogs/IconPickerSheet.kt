@@ -3,6 +3,8 @@ package com.github.gezimos.inkos.ui.dialogs
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Restore
@@ -27,7 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -74,6 +84,12 @@ fun IconPickerSheet(
         }
     }
     val hasOverride = remember { IconOverrides.get(packageName) != null }
+    val focusManager = LocalFocusManager.current
+    fun pickFirst() {
+        val first = filtered.firstOrNull() ?: return
+        IconOverrides.set(context, packageName, IconOverrides.Override(packPackage, first))
+        onDismiss()
+    }
     val cellPx = with(LocalDensity.current) { 40.dp.roundToPx() }
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -99,8 +115,17 @@ fun IconPickerSheet(
             textStyle = textStyle,
             cursorBrush = SolidColor(Theme.colors.text),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { pickFirst() }),
             modifier = Modifier
                 .fillMaxWidth()
+                .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (event.key) {
+                        Key.Enter, Key.NumPadEnter -> { pickFirst(); true }
+                        Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Down)
+                        else -> false
+                    }
+                }
                 .padding(vertical = 6.dp)
                 .border(1.dp, Theme.colors.text, RoundedCornerShape(4.dp))
                 .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -124,10 +149,13 @@ fun IconPickerSheet(
                             ?.let { IconUtility.packIconBitmap(it, cellPx, tintArgb) }
                     }
                 }
+                val interaction = remember { MutableInteractionSource() }
+                val focused by interaction.collectIsFocusedAsState()
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .clickable {
+                        .then(if (focused) Modifier.border(2.dp, Theme.colors.text, RoundedCornerShape(6.dp)) else Modifier)
+                        .clickable(interactionSource = interaction, indication = null) {
                             IconOverrides.set(context, packageName, IconOverrides.Override(packPackage, name))
                             onDismiss()
                         },

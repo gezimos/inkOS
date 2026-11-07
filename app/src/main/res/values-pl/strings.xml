@@ -139,7 +139,7 @@
     <string name="show_am_pm">Pokaż AM/PM</string>
     <string name="show_clock_seconds">Pokaż sekundy</string>
     <string name="dual_clocks">Dwa zegary</string>
-    <string name="second_clock_offset">Przesunięcie 2. zegara</string>
+    <string name="second_clock_zone">Miasto drugiego zegara</string>
 
     <!-- Date row -->
     <string name="date_format">Format daty</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">Pokaż AM/PM na zegarze</string>
     <string name="desc_show_clock_seconds">Sekundy (Domyślny, Ramka, Poziomy)</string>
     <string name="desc_dual_clocks">Drugi zegar ze strefą</string>
-    <string name="desc_second_clock_offset">Ustaw różnicę czasu</string>
+    <string name="desc_second_clock_zone">Miasto lub strefa czasowa drugiego zegara</string>
     <string name="desc_clock_alignment">Wyrównaj zegar</string>
     <string name="desc_show_date">Data na ekranie głównym</string>
     <string name="desc_date_format">Format wyświetlania daty</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons to darmowy pakiet ikon open source z ręcznie rysowanymi ikonami liniowymi. Jego czysty, konturowy styl najlepiej pasuje do inkOS, dlatego go polecamy. Zainstaluj go, a potem wybierz tutaj Lawnicons.</string>
     <string name="get_on_google_play">Pobierz z Google Play</string>
     <string name="get_on_github">Pobierz z GitHub</string>
+    <string name="app_folder_add">Dodaj do folderu</string>
+    <string name="app_folder_remove">Usuń z folderu</string>
+    <string name="app_folder_new">Nowy folder</string>
+    <string name="app_folder_edit_apps">Edytuj aplikacje</string>
+    <string name="app_folder_delete">Usuń folder</string>
+    <string name="app_folder_delete_confirm">Usunąć ten folder? Jego aplikacje wrócą do szuflady.</string>
+    <string name="app_folder_count_fmt">Aplikacje: %1$d</string>
+    <string name="tooltip_app_folders_title">Foldery</string>
+    <string name="tooltip_app_folders_add">Przytrzymaj aplikację i wybierz Dodaj do folderu, aby grupować aplikacje.</string>
+    <string name="tooltip_app_folders_edit">Aby wybrać aplikacje folderu, przytrzymaj go i dotknij Edytuj aplikacje albo otwórz go i dotknij ołówka u góry.</string>
+    <string name="hide_row_icons">Ukryj ikony</string>
+    <string name="desc_hide_row_icons">Ukrywa ikony ładowania, pogody i dzwonka w wierszu daty</string>
 </resources>

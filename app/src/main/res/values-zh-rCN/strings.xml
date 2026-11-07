@@ -139,7 +139,7 @@
     <string name="show_am_pm">显示上午/下午</string>
     <string name="show_clock_seconds">显示秒数</string>
     <string name="dual_clocks">双时钟</string>
-    <string name="second_clock_offset">第二时钟时差</string>
+    <string name="second_clock_zone">第二时钟城市</string>
 
     <!-- Date row -->
     <string name="date_format">日期格式</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">在时钟上显示上午/下午</string>
     <string name="desc_show_clock_seconds">显示秒数（默认、方框、横排样式）</string>
     <string name="desc_dual_clocks">带时区的第二时钟</string>
-    <string name="desc_second_clock_offset">设置时区差</string>
+    <string name="desc_second_clock_zone">第二个时钟显示的城市或时区</string>
     <string name="desc_clock_alignment">时钟对齐方式</string>
     <string name="desc_show_date">在主屏显示日期</string>
     <string name="desc_date_format">日期显示格式</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons 是一款免费开源的图标包，图标均为手绘线条风格。它简洁的线条风格与 inkOS 最为契合，因此我们推荐使用。安装后在这里选择 Lawnicons 即可。</string>
     <string name="get_on_google_play">在 Google Play 上获取</string>
     <string name="get_on_github">在 GitHub 上获取</string>
+    <string name="app_folder_add">添加到文件夹</string>
+    <string name="app_folder_remove">从文件夹移除</string>
+    <string name="app_folder_new">新建文件夹</string>
+    <string name="app_folder_edit_apps">编辑应用</string>
+    <string name="app_folder_delete">删除文件夹</string>
+    <string name="app_folder_delete_confirm">删除此文件夹？其中的应用将回到抽屉。</string>
+    <string name="app_folder_count_fmt">%1$d 个应用</string>
+    <string name="tooltip_app_folders_title">文件夹</string>
+    <string name="tooltip_app_folders_add">长按任意应用并选择“添加到文件夹”即可将应用分组。</string>
+    <string name="tooltip_app_folders_edit">要选择文件夹中的应用，请长按文件夹并点按“编辑应用”，或打开文件夹并点按顶部的铅笔。</string>
+    <string name="hide_row_icons">隐藏图标</string>
+    <string name="desc_hide_row_icons">隐藏日期行中的充电、天气和铃铛图标</string>
 </resources>

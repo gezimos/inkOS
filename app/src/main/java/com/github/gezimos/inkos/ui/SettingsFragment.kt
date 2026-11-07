@@ -1097,13 +1097,12 @@ class SettingsFragment : Fragment() {
             }
             if (homeUiState.showSecondClock && homeUiState.clockStyle in intArrayOf(0, 2, 6)) {
                 SettingsSelect(
-                    title = stringResource(R.string.second_clock_offset),
-                    option = if (homeUiState.secondClockOffsetHours >= 0) "+${homeUiState.secondClockOffsetHours}" else homeUiState.secondClockOffsetHours.toString(),
+                    title = stringResource(R.string.second_clock_zone),
+                    option = remember(homeUiState.secondClockZone) { com.github.gezimos.inkos.helper.TimeZones.city(homeUiState.secondClockZone) },
                     fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_second_clock_offset),
+                    description = stringResource(R.string.desc_second_clock_zone),
                     onClick = {
-                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.second_clock_offset),
-                            -12, 14, homeUiState.secondClockOffsetHours) { viewModel.setSecondClockOffsetHours(it) }
+                        dialogBuilder.showTimeZonePicker(homeUiState.secondClockZone) { viewModel.setSecondClockZone(it) }
                     }
                 )
             }
@@ -1140,6 +1139,9 @@ class SettingsFragment : Fragment() {
                     description = stringResource(R.string.desc_notification_style),
                     fontSize = titleFontSize, onClick = { viewModel.setNotificationCountSource((homeUiState.notificationCountSource + 1) % 4) })
             }
+            SettingsSwitch(text = stringResource(R.string.hide_row_icons), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_hide_row_icons),
+                defaultState = homeUiState.hideRowIcons, onCheckedChange = { viewModel.setHideRowIcons(it) })
             SettingsSelect(title = stringResource(R.string.home_date_alignment),
                 option = alignmentLabels.getOrElse(homeUiState.dateAlignment) { stringResource(R.string.left) },
                 optionAlignment = homeUiState.dateAlignment,

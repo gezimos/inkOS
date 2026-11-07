@@ -139,7 +139,7 @@
     <string name="show_am_pm">Показувати AM/PM</string>
     <string name="show_clock_seconds">Показувати секунди</string>
     <string name="dual_clocks">Два годинники</string>
-    <string name="second_clock_offset">Зсув другого годинника</string>
+    <string name="second_clock_zone">Місто другого годинника</string>
 
     <!-- Date row -->
     <string name="date_format">Формат дати</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">Показувати AM/PM</string>
     <string name="desc_show_clock_seconds">Секунди (Звичайний, Рамка, Гориз.)</string>
     <string name="desc_dual_clocks">Другий годинник із поясом</string>
-    <string name="desc_second_clock_offset">Різниця в часі</string>
+    <string name="desc_second_clock_zone">Місто або часовий пояс другого годинника</string>
     <string name="desc_clock_alignment">Вирівняти годинник</string>
     <string name="desc_show_date">Дата на головному</string>
     <string name="desc_date_format">Формат показу дати</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons — безкоштовний набір значків з відкритим кодом, намальованих лініями вручну. Його чистий контурний стиль найкраще пасує до inkOS, тому ми його радимо. Встановіть його, а потім виберіть тут Lawnicons.</string>
     <string name="get_on_google_play">Завантажити з Google Play</string>
     <string name="get_on_github">Завантажити з GitHub</string>
+    <string name="app_folder_add">Додати до папки</string>
+    <string name="app_folder_remove">Прибрати з папки</string>
+    <string name="app_folder_new">Нова папка</string>
+    <string name="app_folder_edit_apps">Змінити застосунки</string>
+    <string name="app_folder_delete">Видалити папку</string>
+    <string name="app_folder_delete_confirm">Видалити цю папку? Її застосунки повернуться в меню.</string>
+    <string name="app_folder_count_fmt">Застосунків: %1$d</string>
+    <string name="tooltip_app_folders_title">Папки</string>
+    <string name="tooltip_app_folders_add">Утримуйте застосунок і виберіть «Додати до папки», щоб згрупувати застосунки.</string>
+    <string name="tooltip_app_folders_edit">Щоб вибрати застосунки папки, утримуйте її й торкніться «Змінити застосунки» або відкрийте її й торкніться олівця вгорі.</string>
+    <string name="hide_row_icons">Сховати значки</string>
+    <string name="desc_hide_row_icons">Ховає значки заряджання, погоди та дзвоника в рядку дати</string>
 </resources>

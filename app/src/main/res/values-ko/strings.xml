@@ -139,7 +139,7 @@
     <string name="show_am_pm">오전/오후 표시</string>
     <string name="show_clock_seconds">초 표시</string>
     <string name="dual_clocks">시계 두 개</string>
-    <string name="second_clock_offset">두 번째 시계 시차</string>
+    <string name="second_clock_zone">두 번째 시계 도시</string>
 
     <!-- Date row -->
     <string name="date_format">날짜 형식</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">시계에 오전/오후 표시</string>
     <string name="desc_show_clock_seconds">초 표시 (기본, 상자, 가로)</string>
     <string name="desc_dual_clocks">시간대가 다른 두 번째 시계</string>
-    <string name="desc_second_clock_offset">시차 설정</string>
+    <string name="desc_second_clock_zone">두 번째 시계에 표시할 도시 또는 시간대</string>
     <string name="desc_clock_alignment">시계 정렬</string>
     <string name="desc_show_date">홈 화면에 날짜 표시</string>
     <string name="desc_date_format">날짜 표시 형식</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons는 손으로 그린 선 아이콘으로 된 무료 오픈 소스 아이콘 팩입니다. 깔끔한 선 스타일이 inkOS와 가장 잘 어울려 추천합니다. 설치한 다음 여기에서 Lawnicons를 선택하세요.</string>
     <string name="get_on_google_play">Google Play에서 받기</string>
     <string name="get_on_github">GitHub에서 받기</string>
+    <string name="app_folder_add">폴더에 추가</string>
+    <string name="app_folder_remove">폴더에서 제거</string>
+    <string name="app_folder_new">새 폴더</string>
+    <string name="app_folder_edit_apps">앱 편집</string>
+    <string name="app_folder_delete">폴더 삭제</string>
+    <string name="app_folder_delete_confirm">이 폴더를 삭제할까요? 폴더의 앱은 서랍으로 돌아갑니다.</string>
+    <string name="app_folder_count_fmt">앱 %1$d개</string>
+    <string name="tooltip_app_folders_title">폴더</string>
+    <string name="tooltip_app_folders_add">앱을 길게 누르고 폴더에 추가를 선택하면 앱을 묶을 수 있습니다.</string>
+    <string name="tooltip_app_folders_edit">폴더의 앱을 고르려면 폴더를 길게 누르고 앱 편집을 탭하거나, 폴더를 열고 위쪽의 연필을 탭하세요.</string>
+    <string name="hide_row_icons">아이콘 숨기기</string>
+    <string name="desc_hide_row_icons">날짜 줄의 충전, 날씨, 종 아이콘을 숨깁니다</string>
 </resources>

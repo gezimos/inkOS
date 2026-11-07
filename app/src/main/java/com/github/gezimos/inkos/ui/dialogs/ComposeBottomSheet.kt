@@ -1751,7 +1751,8 @@ fun InputSheet(
     title: String,
     initialValue: String,
     onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    capitalization: androidx.compose.ui.text.input.KeyboardCapitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None
 ) {
     var textValue by remember { mutableStateOf(initialValue) }
 
@@ -1777,7 +1778,7 @@ fun InputSheet(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             textStyle = SettingsTheme.typography.item.copy(color = Theme.colors.text),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, capitalization = capitalization),
             keyboardActions = KeyboardActions(onDone = { saveAndDismiss() })
         )
         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.End) {

@@ -162,7 +162,7 @@ fun ThemePresetPicker(
             viewModel.setHomeClockAlignment(preset.clockAlignment)
             viewModel.setClockStyle(preset.clockStyle)
             viewModel.setShowSecondClock(preset.showSecondClock)
-            viewModel.setSecondClockOffsetHours(preset.secondClockOffsetHours)
+            preset.secondClockZone?.let { viewModel.setSecondClockZone(it) }
             viewModel.setBottomWidgetType(preset.bottomWidgetType)
             viewModel.setShortcutHideOutline(preset.shortcutHideOutline)
             viewModel.setShowClock(preset.showClock)

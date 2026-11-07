@@ -107,6 +107,10 @@ object NavHelper {
         focusZone: MutableState<FocusZone>? = null,
         selectedMediaButton: MutableState<Int>? = null,
         selectedShortcutButton: MutableState<Int>? = null,
+        selectedDateItem: MutableState<Int>? = null,
+        dateItemCount: Int = 1,
+        dateItemsStacked: Boolean = false,
+        onDateItemActivate: ((Int) -> Unit)? = null,
         shortcutBothVisible: Boolean = false,
         onShortcutActivate: ((Int) -> Unit)? = null,
         isEventsWidget: Boolean = false,
@@ -132,7 +136,10 @@ object NavHelper {
                 if (focusZone != null && focusZone.value != FocusZone.APPS) {
                     when (focusZone.value) {
                         FocusZone.CLOCK -> onClockClick?.invoke()
-                        FocusZone.DATE -> onDateClick?.invoke()
+                        FocusZone.DATE -> {
+                            if (onDateItemActivate != null) onDateItemActivate(selectedDateItem?.value ?: 0)
+                            else onDateClick?.invoke()
+                        }
                         FocusZone.MEDIA_WIDGET -> selectedMediaButton?.value?.let { onMediaAction?.invoke(it) }
                         FocusZone.QUOTE -> {
                             if (onShortcutActivate != null) onShortcutActivate(selectedShortcutButton?.value ?: 0)
@@ -187,7 +194,9 @@ object NavHelper {
                             else if (appsOnPageSize > 0) focusZone.value = FocusZone.APPS
                         }
                         FocusZone.DATE -> {
-                            if (appsOnPageSize > 0) focusZone.value = FocusZone.APPS
+                            if (dateItemsStacked && selectedDateItem != null && selectedDateItem.value == 0 && dateItemCount > 1) {
+                                selectedDateItem.value = 1
+                            } else if (appsOnPageSize > 0) focusZone.value = FocusZone.APPS
                         }
                         FocusZone.APPS -> {
                             if (appsOnPageSize > 0) {
@@ -245,7 +254,9 @@ object NavHelper {
                             onPastTop?.invoke()
                         }
                         FocusZone.DATE -> {
-                            if (showClock) focusZone.value = FocusZone.CLOCK
+                            if (dateItemsStacked && selectedDateItem != null && selectedDateItem.value > 0) {
+                                selectedDateItem.value = 0
+                            } else if (showClock) focusZone.value = FocusZone.CLOCK
                             else onPastTop?.invoke()
                         }
                         FocusZone.APPS -> {
@@ -258,6 +269,7 @@ object NavHelper {
                                 } else {
                                     if (showDate) {
                                         focusZone.value = FocusZone.DATE
+                                        if (dateItemsStacked && dateItemCount > 1) selectedDateItem?.value = 1
                                     } else if (showClock) {
                                         focusZone.value = FocusZone.CLOCK
                                     } else {
@@ -302,6 +314,10 @@ object NavHelper {
                     focusZone?.value == FocusZone.MEDIA_WIDGET && selectedMediaButton != null -> {
                         if (selectedMediaButton.value > 0) selectedMediaButton.value = selectedMediaButton.value - 1
                     }
+                    focusZone?.value == FocusZone.DATE && selectedDateItem != null -> {
+                        val first = if (dateItemsStacked) 1 else 0
+                        if (selectedDateItem.value > first) selectedDateItem.value = selectedDateItem.value - 1
+                    }
                     focusZone?.value == FocusZone.QUOTE && shortcutBothVisible -> {
                         selectedShortcutButton?.value = 0
                     }
@@ -316,6 +332,11 @@ object NavHelper {
                 when {
                     focusZone?.value == FocusZone.MEDIA_WIDGET && selectedMediaButton != null -> {
                         if (selectedMediaButton.value < 4) selectedMediaButton.value = selectedMediaButton.value + 1
+                    }
+                    focusZone?.value == FocusZone.DATE && selectedDateItem != null -> {
+                        if ((!dateItemsStacked || selectedDateItem.value > 0) && selectedDateItem.value < dateItemCount - 1) {
+                            selectedDateItem.value = selectedDateItem.value + 1
+                        }
                     }
                     focusZone?.value == FocusZone.QUOTE && shortcutBothVisible -> {
                         selectedShortcutButton?.value = 1

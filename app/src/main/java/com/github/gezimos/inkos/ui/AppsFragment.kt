@@ -64,6 +64,7 @@ import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
+import com.github.gezimos.inkos.helper.AppFolders
 import com.github.gezimos.inkos.helper.EditModeHelper
 import com.github.gezimos.inkos.helper.getHexForOpacity
 import com.github.gezimos.inkos.helper.openAppInfo
@@ -88,7 +89,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
 
-    override fun isTranslucent(): Boolean = ::flag.isInitialized && flag == Constants.AppDrawerFlag.LaunchApp
+    override fun isTranslucent(): Boolean = ::flag.isInitialized && (flag == Constants.AppDrawerFlag.LaunchApp || flag == Constants.AppDrawerFlag.AppFolder)
 
 
     private lateinit var prefs: Prefs
@@ -101,6 +102,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
     private var currentSearchQuery: String = ""
     private var showSearchArg: Boolean = false
     private var searchMode: Int = -1 // -1=normal, 0=search (forces search bar + keyboard), 1=contacts (pre-loads all contacts)
+    private var folderId: String? = null
 
     private var pendingUninstallPackage: String? = null
     private val uninstallLauncher =
@@ -120,6 +122,23 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
             }
         }
 
+    private val contactsPermissionLauncher =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) viewModel.setAppDrawerSearchContactsEnabled(true)
+        }
+
+    private val audioPermissionLauncher =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) viewModel.setAppDrawerSearchMusicEnabled(true)
+        }
+
+    private fun showDrawerSettings() {
+        EditModeHelper.showAppDrawerSettings(
+            requireContext(), this, prefs, { }, folderPickerLauncher,
+            contactsPermissionLauncher, audioPermissionLauncher
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         viewModel = ViewModelProvider(requireActivity())[MainViewModel::class.java]
@@ -131,6 +150,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
         appPosition = arguments?.getInt("n", 0) ?: 0
         showSearchArg = arguments?.getBoolean("showSearch", false) ?: false
         searchMode = arguments?.getInt("searchMode", -1) ?: -1
+        folderId = arguments?.getString("folderId")
 
         val includeHidden = flag == Constants.AppDrawerFlag.SetHomeApp || flag == Constants.AppDrawerFlag.HiddenApps || flag == Constants.AppDrawerFlag.EditFavorites || flag == Constants.AppDrawerFlag.EditHiddenApps
 
@@ -179,9 +199,15 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                     }
                 }
 
+                val folderKeys = remember(appsDrawer.folderedApps, appsDrawer.appList) {
+                    folderId?.let { AppFolders.get(context, it)?.apps?.toSet() }.orEmpty()
+                }
                 val baseAppList = when (flag) {
                     Constants.AppDrawerFlag.HiddenApps -> appsDrawer.hiddenApps
                     Constants.AppDrawerFlag.EditHiddenApps -> appsDrawer.appList + appsDrawer.hiddenApps
+                    Constants.AppDrawerFlag.AppFolder -> appsDrawer.folderedApps.filter { AppFolders.keyOf(it) in folderKeys }
+                    Constants.AppDrawerFlag.EditAppFolder -> appsDrawer.appList.filter { AppFolders.isEligible(it) } +
+                        appsDrawer.folderedApps.filter { AppFolders.keyOf(it) in folderKeys }
                     else -> appsDrawer.appList
                 }
                 val appsForDrawer = remember(baseAppList, flag) {
@@ -234,9 +260,27 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                     }
                 }
                 
+                var folderInitialized by remember { mutableStateOf(false) }
+                LaunchedEffect(flag, appsForDrawer) {
+                    if (flag == Constants.AppDrawerFlag.EditAppFolder && !folderInitialized && appsForDrawer.isNotEmpty()) {
+                        state.selectedFolderApps.clear()
+                        state.selectedFolderApps.addAll(appsForDrawer.filter { AppFolders.keyOf(it) in folderKeys })
+                        folderInitialized = true
+                    }
+                }
+
+                LaunchedEffect(flag, folderKeys, appsDrawer.appList) {
+                    val folder = folderId?.let { AppFolders.get(context, it) }
+                    if (folder != null) {
+                        state.folderTitle = prefs.getAppAlias("app_alias_${folder.packageName}").ifEmpty { folder.name }
+                    } else if (flag == Constants.AppDrawerFlag.AppFolder) {
+                        findNavController().popBackStack()
+                    }
+                }
+
                 // Disable search for SetHomeApp/EditFavorites
                 LaunchedEffect(appsDrawer.appDrawerSearchEnabled, flag) {
-                    state.searchEnabled = (appsDrawer.appDrawerSearchEnabled || searchMode >= 0) && flag != Constants.AppDrawerFlag.SetHomeApp && flag != Constants.AppDrawerFlag.EditFavorites && flag != Constants.AppDrawerFlag.EditHiddenApps
+                    state.searchEnabled = (appsDrawer.appDrawerSearchEnabled || searchMode >= 0) && flag != Constants.AppDrawerFlag.SetHomeApp && flag != Constants.AppDrawerFlag.EditFavorites && flag != Constants.AppDrawerFlag.EditHiddenApps && !state.isAppFolderMode && !state.isEditAppFolderMode
                 }
                 
                 LaunchedEffect(state.showRenameOverlay) {
@@ -314,7 +358,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                     }
                     val headerRows = remember(appsDrawer.appDrawerSearchEnabled, state.searchEnabled, state.isHiddenAppsMode, flag) {
                         var rows = 0
-                        if (flag == Constants.AppDrawerFlag.SetHomeApp || flag == Constants.AppDrawerFlag.HiddenApps || flag == Constants.AppDrawerFlag.EditFavorites || flag == Constants.AppDrawerFlag.EditHiddenApps) {
+                        if (flag == Constants.AppDrawerFlag.SetHomeApp || flag == Constants.AppDrawerFlag.HiddenApps || flag == Constants.AppDrawerFlag.EditFavorites || flag == Constants.AppDrawerFlag.EditHiddenApps || state.isAppFolderMode || state.isEditAppFolderMode) {
                             rows++
                         }
                         if (!state.isHiddenAppsMode && state.searchEnabled) {
@@ -357,22 +401,27 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                 state.selectedHidden.any { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
                             }
                             checked.sorted() + unchecked.sorted()
+                        } else if (state.isEditAppFolderMode) {
+                            val checkedKeys = state.selectedFolderApps.mapTo(HashSet()) { AppFolders.keyOf(it) }
+                            val (checked, unchecked) = state.apps.partition { AppFolders.keyOf(it) in checkedKeys }
+                            checked.sorted() + unchecked.sorted()
                         } else {
+                            val (folderRows, apps) = state.apps.partition { Constants.isAppFolder(it.activityPackage) }
                             when (appsDrawer.appDrawerSortOrder) {
                                 1 -> { // Most Used
                                     if (usageStatsMap.isEmpty()) state.apps.sorted()
                                     else {
                                         val isInkOS = { app: AppListItem -> app.activityPackage == BuildConfig.APPLICATION_ID }
-                                        val (withStats, noStats) = state.apps.partition { !isInkOS(it) && usageStatsMap.containsKey(it.activityPackage) }
-                                        withStats.sortedByDescending { usageStatsMap[it.activityPackage]!!.second } + noStats.sorted()
+                                        val (withStats, noStats) = apps.partition { !isInkOS(it) && usageStatsMap.containsKey(it.activityPackage) }
+                                        withStats.sortedByDescending { usageStatsMap[it.activityPackage]!!.second } + noStats.sorted() + folderRows.sorted()
                                     }
                                 }
                                 2 -> { // Last Used
                                     if (usageStatsMap.isEmpty()) state.apps.sorted()
                                     else {
                                         val isInkOS = { app: AppListItem -> app.activityPackage == BuildConfig.APPLICATION_ID }
-                                        val (withStats, noStats) = state.apps.partition { !isInkOS(it) && usageStatsMap.containsKey(it.activityPackage) }
-                                        withStats.sortedByDescending { usageStatsMap[it.activityPackage]!!.first } + noStats.sorted()
+                                        val (withStats, noStats) = apps.partition { !isInkOS(it) && usageStatsMap.containsKey(it.activityPackage) }
+                                        withStats.sortedByDescending { usageStatsMap[it.activityPackage]!!.first } + noStats.sorted() + folderRows.sorted()
                                     }
                                 }
                                 else -> state.apps.sorted() // Alphabetical
@@ -512,6 +561,15 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                     if (score > 0) {
                                         score += SearchHelper.getFrequencyBoost(ctx, normalizedQuery, app.activityPackage)
                                         scored.add(app to score)
+                                    }
+                                }
+                                if (!state.isAppFolderMode) {
+                                    for (app in appsDrawer.folderedApps) {
+                                        var score = scoreApp(app)
+                                        if (score > 0) {
+                                            score += SearchHelper.getFrequencyBoost(ctx, normalizedQuery, app.activityPackage)
+                                            scored.add(app to score)
+                                        }
                                     }
                                 }
                                 if (appsDrawer.appDrawerSearchHiddenAppsEnabled) {
@@ -675,7 +733,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                 LaunchedEffect(state.searchQuery.text, displayApps.size, asyncSearchDone) {
                     if (appsDrawer.appDrawerAutoLaunch && state.searchQuery.text.isNotBlank() && asyncSearchDone) {
                         val launchableApps = filteredApps.filter { app ->
-                            app.activityPackage != Constants.INTERNAL_WEB_SEARCH
+                            app.activityPackage != Constants.INTERNAL_WEB_SEARCH && !Constants.isAppFolder(app.activityPackage)
                         }
                         if (launchableApps.size == 1) {
                             delay(150)
@@ -896,7 +954,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                                                 onInfo = { app ->
                                                                     handleInfoApp(app)
                                                                     findNavController().popBackStack(R.id.mainFragment, false)
-                                                                }
+                                                                },
+                                                                onEditFolder = { id -> openFolderEditor(id) }
                                                             )
                                                         }
                                                     }
@@ -904,7 +963,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                             },
                                             onNavigateBack = { findNavController().popBackStack() },
                                             isDpadActive = state.isDpadMode,
-                                            showAzFilter = appsDrawer.appDrawerAzFilter && !state.showRenameOverlay && !state.isHiddenAppsMode && !state.isEditFavoritesMode && !state.isEditHiddenMode,
+                                            showAzFilter = appsDrawer.appDrawerAzFilter && !state.showRenameOverlay && !state.isHiddenAppsMode && !state.isEditFavoritesMode && !state.isEditHiddenMode && !state.isAppFolderMode && !state.isEditAppFolderMode,
                                             azFilterFocused = state.azFilterFocused,
                                             onAzFilterFocusChange = { focused ->
                                                 state.azFilterFocused = focused
@@ -935,10 +994,10 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                                 } catch (_: Exception) {}
                                             },
                                             // Selection-mode DPAD support (Edit Favorites / Edit Hidden Apps)
-                                            isEditFavoritesMode = state.isEditFavoritesMode || state.isEditHiddenMode,
+                                            isEditFavoritesMode = state.isEditFavoritesMode || state.isMultiSelectMode,
                                             allowDragReorder = state.isEditFavoritesMode,
-                                            titleFocusable = flag == Constants.AppDrawerFlag.HiddenApps,
-                                            hasDoneButton = state.isEditFavoritesMode || state.isEditHiddenMode,
+                                            titleFocusable = flag == Constants.AppDrawerFlag.HiddenApps || state.isAppFolderMode,
+                                            hasDoneButton = state.isEditFavoritesMode || state.isMultiSelectMode,
                                             doneFocused = state.doneFocused,
                                             onDoneFocusChange = { focused ->
                                                 state.doneFocused = focused
@@ -946,6 +1005,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                             },
                                             onDoneActivate = {
                                                 when {
+                                                    state.isEditAppFolderMode -> saveFolderApps(state)
                                                     state.isEditHiddenMode -> {
                                                         viewModel.saveEditHiddenApps(state.selectedHidden.toList())
                                                         findNavController().popBackStack()
@@ -974,13 +1034,16 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                                             androidx.core.os.bundleOf("flag" to Constants.AppDrawerFlag.EditHiddenApps.toString())
                                                         )
                                                     }
+                                                    Constants.AppDrawerFlag.AppFolder -> openFolderEditor()
                                                     else -> {}
                                                 }
                                             },
-                                            onFavoriteToggle = if (state.isEditFavoritesMode || state.isEditHiddenMode) { { index ->
+                                            onFavoriteToggle = if (state.isEditFavoritesMode || state.isMultiSelectMode) { { index ->
                                                 val app = displayApps.getOrNull(index)
                                                 if (app != null) {
-                                                    if (state.isEditHiddenMode) {
+                                                    if (state.isEditAppFolderMode) {
+                                                        toggleFolderApp(state, app)
+                                                    } else if (state.isEditHiddenMode) {
                                                         val existingIndex = state.selectedHidden.indexOfFirst { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
                                                         if (existingIndex >= 0) state.selectedHidden.removeAt(existingIndex)
                                                         else state.selectedHidden.add(app)
@@ -1043,7 +1106,10 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                                     }
                                                 }
                                             },
-                                            isItemChecked = if (state.isEditFavoritesMode || state.isEditHiddenMode) { { index ->
+                                            isItemChecked = if (state.isEditAppFolderMode) { { index ->
+                                                val app = displayApps.getOrNull(index)
+                                                app != null && isFolderAppChecked(state, app)
+                                            } } else if (state.isEditFavoritesMode || state.isEditHiddenMode) { { index ->
                                                 val app = displayApps.getOrNull(index)
                                                 val targetList = if (state.isEditHiddenMode) state.selectedHidden else state.selectedFavorites
                                                 app != null && targetList.any {
@@ -1135,7 +1201,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                     onLongSwipeDown = {
                                         try {
                                             if (state.draggingIndex != null) return@gestureHelper
-                                            if (state.currentPage == 0 && flag != Constants.AppDrawerFlag.EditFavorites && flag != Constants.AppDrawerFlag.EditHiddenApps) {
+                                            if (state.currentPage == 0 && flag != Constants.AppDrawerFlag.EditFavorites && flag != Constants.AppDrawerFlag.EditHiddenApps && flag != Constants.AppDrawerFlag.EditAppFolder) {
                                                 vibratePage()
                                                 findNavController().popBackStack()
                                             }
@@ -1157,7 +1223,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                 },
                                 onAppLongClick = { app ->
                                     if (EditModeHelper.isEditMode()) {
-                                        EditModeHelper.showAppDrawerSettings(context, fragment, prefs, { }, folderPickerLauncher)
+                                        showDrawerSettings()
                                     } else {
                                         state.selectedItemIndex = displayApps.indexOf(app)
                                         state.isDpadMode = false
@@ -1206,7 +1272,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                                     onInfo = { a ->
                                                         handleInfoApp(a)
                                                         findNavController().popBackStack(R.id.mainFragment, false)
-                                                    }
+                                                    },
+                                                    onEditFolder = { id -> openFolderEditor(id) }
                                                 )
                                             }
                                         }
@@ -1268,6 +1335,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                             state.selectedHidden.add(app)
                                         }
                                     }
+                                    Constants.AppDrawerFlag.EditAppFolder -> { app -> toggleFolderApp(state, app) }
                                     else -> null
                                 },
                                 onDone = when (flag) {
@@ -1283,11 +1351,13 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                             findNavController().popBackStack()
                                         }
                                     }
+                                    Constants.AppDrawerFlag.EditAppFolder -> { { saveFolderApps(state) } }
                                     else -> null
                                 },
                                 selectedFavoritesCount = when (flag) {
                                     Constants.AppDrawerFlag.EditFavorites -> state.selectedFavorites.size
                                     Constants.AppDrawerFlag.EditHiddenApps -> state.selectedHidden.size
+                                    Constants.AppDrawerFlag.EditAppFolder -> state.selectedFolderApps.size
                                     else -> 0
                                 },
                                 maxFavorites = if (flag == Constants.AppDrawerFlag.EditFavorites) maxFavoritesState else 0,
@@ -1298,6 +1368,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                     Constants.AppDrawerFlag.EditHiddenApps -> { app ->
                                         state.selectedHidden.any { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
                                     }
+                                    Constants.AppDrawerFlag.EditAppFolder -> { app -> isFolderAppChecked(state, app) }
                                     else -> null
                                 },
                                 onTitleClick = when (flag) {
@@ -1316,6 +1387,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                             )
                                         }
                                     }
+                                    Constants.AppDrawerFlag.AppFolder -> { { openFolderEditor() } }
                                     else -> null
                                 },
                                 homePagesNum = prefs.homePagesNum
@@ -1323,7 +1395,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
 
                             val azLetters = appsDrawer.azLetters
 
-                            if (isCalculated && appsDrawer.appDrawerAzFilter && !state.showRenameOverlay && !state.isHiddenAppsMode && !state.isEditFavoritesMode && !state.isEditHiddenMode) {
+                            if (isCalculated && appsDrawer.appDrawerAzFilter && !state.showRenameOverlay && !state.isHiddenAppsMode && !state.isEditFavoritesMode && !state.isEditHiddenMode && !state.isAppFolderMode && !state.isEditAppFolderMode) {
                                 AZSidebar(
                                     modifier = Modifier
                                         .align(if (appsDrawer.appDrawerAlignment == 2) Alignment.CenterStart else Alignment.CenterEnd),
@@ -1405,7 +1477,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
     }
 
     private fun handleAppClick(app: AppListItem) {
-        if (flag == Constants.AppDrawerFlag.EditFavorites || flag == Constants.AppDrawerFlag.EditHiddenApps) return
+        if (flag == Constants.AppDrawerFlag.EditFavorites || flag == Constants.AppDrawerFlag.EditHiddenApps || flag == Constants.AppDrawerFlag.EditAppFolder) return
 
         // Record launch for frequency boosting
         if (currentSearchQuery.isNotBlank()) {
@@ -1413,7 +1485,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
         }
         
         if (EditModeHelper.isEditMode()) {
-            EditModeHelper.showAppDrawerSettings(requireContext(), this, prefs, { }, folderPickerLauncher)
+            showDrawerSettings()
             return
         }
         if (app.activityPackage.startsWith(Constants.INTERNAL_CONTACT_PREFIX)) {
@@ -1469,6 +1541,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
             else -> { /* Launch app */ }
         }
         
+        clearAppBadge(app.activityPackage)
         val appsRepo = com.github.gezimos.inkos.data.repository.AppsRepository.getInstance(requireContext().applicationContext as android.app.Application)
         if (viewModel.isAppLocked(app)) {
             promptBiometric(
@@ -1489,6 +1562,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
         if (appsRepo.isPinnedShortcut(app)) {
             val unpinned = appsRepo.unpinShortcut(app)
             if (unpinned) {
+                AppFolders.removeApp(requireContext(), AppFolders.keyOf(app))
                 showShortToast(getString(R.string.toast_shortcut_unpinned))
                 viewModel.refreshAppListAfterUninstall(includeHiddenApps = false)
             } else {
@@ -1508,6 +1582,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                 prefs.selectedAppShortcuts.toMutableSet()
             }
             effectiveSelected.remove(key)
+            AppFolders.removeApp(requireContext(), key)
             viewModel.setSelectedAppShortcuts(effectiveSelected)
             viewModel.refreshAppListAfterUninstall(includeHiddenApps = false)
             showShortToast(getString(R.string.toast_shortcut_removed))
@@ -1526,6 +1601,46 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
             pendingUninstallPackage = app.activityPackage
             uninstallLauncher.launch(intent)
         }
+    }
+
+    private fun clearAppBadge(packageName: String) {
+        if (Constants.isAppFolder(packageName)) return
+        val notificationManager = com.github.gezimos.inkos.services.NotificationManager.getInstance(requireContext())
+        val info = notificationManager.notificationInfoState.value[packageName] ?: return
+        if (info.category == android.app.Notification.CATEGORY_TRANSPORT) return
+        notificationManager.updateBadgeNotification(packageName, null)
+        if (prefs.clearConversationOnAppOpen) {
+            notificationManager.conversationNotificationsState.value[packageName]?.forEach { conversation ->
+                (conversation.conversationId as String?)?.let { id ->
+                    notificationManager.removeConversationNotification(packageName, id)
+                }
+            }
+        }
+    }
+
+    private fun isFolderAppChecked(state: AppsDrawerState, app: AppListItem): Boolean {
+        val key = AppFolders.keyOf(app)
+        return state.selectedFolderApps.any { AppFolders.keyOf(it) == key }
+    }
+
+    private fun toggleFolderApp(state: AppsDrawerState, app: AppListItem) {
+        val key = AppFolders.keyOf(app)
+        val index = state.selectedFolderApps.indexOfFirst { AppFolders.keyOf(it) == key }
+        if (index >= 0) state.selectedFolderApps.removeAt(index) else state.selectedFolderApps.add(app)
+    }
+
+    private fun saveFolderApps(state: AppsDrawerState) {
+        val id = folderId ?: return
+        AppFolders.setApps(requireContext(), id, state.selectedFolderApps.map { AppFolders.keyOf(it) })
+        findNavController().popBackStack()
+    }
+
+    private fun openFolderEditor(id: String? = folderId) {
+        if (id == null) return
+        findNavController().navigate(
+            R.id.appsFragment,
+            androidx.core.os.bundleOf("flag" to Constants.AppDrawerFlag.EditAppFolder.toString(), "folderId" to id)
+        )
     }
 
     private fun handleRenameApp(app: AppListItem, newName: String) {
@@ -1600,7 +1715,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
             flag == Constants.AppDrawerFlag.SetQuoteWidget ||
             flag == Constants.AppDrawerFlag.SetDoubleTap ||
             flag == Constants.AppDrawerFlag.EditFavorites ||
-            flag == Constants.AppDrawerFlag.EditHiddenApps
+            flag == Constants.AppDrawerFlag.EditHiddenApps ||
+            flag == Constants.AppDrawerFlag.EditAppFolder
         ) {
             EditModeHelper.exitEditMode()
         }

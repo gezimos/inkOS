@@ -139,7 +139,7 @@
     <string name="show_am_pm">午前/午後を表示</string>
     <string name="show_clock_seconds">秒を表示</string>
     <string name="dual_clocks">2つの時計</string>
-    <string name="second_clock_offset">2つ目の時計の時差</string>
+    <string name="second_clock_zone">2つ目の時計の都市</string>
 
     <!-- Date row -->
     <string name="date_format">日付の形式</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">時計に午前/午後を表示</string>
     <string name="desc_show_clock_seconds">秒を表示（標準、枠、横並び）</string>
     <string name="desc_dual_clocks">タイムゾーン付きの2つ目の時計</string>
-    <string name="desc_second_clock_offset">時差を設定</string>
+    <string name="desc_second_clock_zone">2つ目の時計に表示する都市またはタイムゾーン</string>
     <string name="desc_clock_alignment">時計の配置</string>
     <string name="desc_show_date">ホーム画面に日付を表示</string>
     <string name="desc_date_format">日付の表示形式</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons は手描きの線画アイコンを集めた無料のオープンソースアイコンパックです。すっきりした線のスタイルが inkOS に最も合うため、おすすめしています。インストールしてから、ここで Lawnicons を選んでください。</string>
     <string name="get_on_google_play">Google Play で入手</string>
     <string name="get_on_github">GitHub で入手</string>
+    <string name="app_folder_add">フォルダに追加</string>
+    <string name="app_folder_remove">フォルダから削除</string>
+    <string name="app_folder_new">新しいフォルダ</string>
+    <string name="app_folder_edit_apps">アプリを編集</string>
+    <string name="app_folder_delete">フォルダを削除</string>
+    <string name="app_folder_delete_confirm">このフォルダを削除しますか？アプリはドロワーに戻ります。</string>
+    <string name="app_folder_count_fmt">%1$d 個のアプリ</string>
+    <string name="tooltip_app_folders_title">フォルダ</string>
+    <string name="tooltip_app_folders_add">アプリを長押しして「フォルダに追加」を選ぶと、アプリをまとめられます。</string>
+    <string name="tooltip_app_folders_edit">フォルダのアプリを選ぶには、フォルダを長押しして「アプリを編集」をタップするか、開いて上部の鉛筆をタップします。</string>
+    <string name="hide_row_icons">アイコンを隠す</string>
+    <string name="desc_hide_row_icons">日付行の充電・天気・ベルのアイコンを非表示にします</string>
 </resources>

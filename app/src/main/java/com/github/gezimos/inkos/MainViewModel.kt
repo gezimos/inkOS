@@ -17,6 +17,7 @@ import com.github.gezimos.inkos.data.HomeAppUiState
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.style.resolveThemeColors
 import com.github.gezimos.inkos.data.Constants.PrefKeys
+import com.github.gezimos.inkos.helper.AppFolders
 import com.github.gezimos.inkos.helper.AudioWidgetHelper
 import com.github.gezimos.inkos.helper.CalendarEventsHelper
 import com.github.gezimos.inkos.helper.IconPackUtility
@@ -43,14 +44,16 @@ data class HomeUiState(
     val showDate: Boolean = true,
     val showDateBatteryCombo: Boolean = false,
     val showWeather: Boolean = false,
+    val hideRowIcons: Boolean = false,
     val weatherText: String? = null,
+    val weatherIcon: Int? = null,
     val showNotificationCount: Boolean = false,
     val notificationCountSource: Int = 0, // 0 = SimpleTray, 1 = Letters
     val showQuote: Boolean = false,
     val showAmPm: Boolean = true,
     val showSecondClock: Boolean = false,
     val showClockSeconds: Boolean = false,
-    val secondClockOffsetHours: Int = 0,
+    val secondClockZone: String = "",
     val quoteText: String = "",
     val showAudioWidget: Boolean = false,
     val homeAppsNum: Int = 8,
@@ -234,6 +237,7 @@ data class ClockState(
 data class AppsDrawerUiState(
     val appList: List<AppListItem> = emptyList(),
     val hiddenApps: List<AppListItem> = emptyList(),
+    val folderedApps: List<AppListItem> = emptyList(),
     val azLetters: List<Char> = listOf('★') + ('A'..'Z').toList(),
     // New fields for AppsUI refactor
     val appsFont: Constants.FontFamily = Constants.FontFamily.System,
@@ -398,13 +402,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showDate = prefs.showDate,
         showDateBatteryCombo = prefs.showDateBatteryCombo,
         showWeather = prefs.showWeather,
+        hideRowIcons = prefs.hideDateRowIcons,
         showNotificationCount = prefs.showNotificationCount,
         notificationCountSource = prefs.notificationCountSource,
         showQuote = prefs.showQuote,
         showAmPm = prefs.showAmPm,
         showSecondClock = prefs.showSecondClock,
         showClockSeconds = prefs.showClockSeconds,
-        secondClockOffsetHours = prefs.secondClockOffsetHours,
+        secondClockZone = prefs.secondClockZone,
         quoteText = prefs.quoteText,
         showAudioWidget = prefs.showAudioWidgetEnabled,
         homeAppsNum = prefs.homeAppsNum,
@@ -584,12 +589,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _clockState.value
     )
 
+    private fun withFolderNotifications(
+        homeApps: List<HomeAppUiState>,
+        notifications: Map<String, NotificationManager.NotificationInfo>
+    ): Map<String, NotificationManager.NotificationInfo> {
+        if (notifications.isEmpty() || homeApps.none { Constants.isAppFolder(it.activityPackage) }) return notifications
+        val folderInfos = homeApps.mapNotNull { home ->
+            val id = AppFolders.idOf(home.activityPackage) ?: return@mapNotNull null
+            val folder = AppFolders.get(appContext, id) ?: return@mapNotNull null
+            val infos = folder.apps.map { it.substringBefore('|') }.distinct()
+                .mapNotNull { notifications[it] }
+                .filter { it.category != android.app.Notification.CATEGORY_TRANSPORT && it.count > 0 }
+            val latest = infos.maxByOrNull { it.timestamp } ?: return@mapNotNull null
+            home.activityPackage to latest.copy(count = infos.sumOf { it.count }, category = null)
+        }
+        return if (folderInfos.isEmpty()) notifications else notifications + folderInfos
+    }
+
     private fun buildRenderState(values: Array<out Any?>): HomeUiRenderState {
         @Suppress("UNCHECKED_CAST")
         val homeUi = values[0] as HomeUiState
         val dailyUsageMs = values[6] as Long
         @Suppress("UNCHECKED_CAST")
-        val notifications = values[1] as Map<String, NotificationManager.NotificationInfo>
+        val notifications = withFolderNotifications(homeUi.homeApps, values[1] as Map<String, NotificationManager.NotificationInfo>)
         val mediaInfo = values[3] as? AudioWidgetHelper.MediaPlayerInfo
         @Suppress("UNCHECKED_CAST")
         val rawNotifications = values[4] as List<android.service.notification.StatusBarNotification>
@@ -654,7 +676,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             showBattery = homeUi.showDateBatteryCombo,
             batteryText = homeUi.batteryText,
             showWeather = homeUi.showWeather,
+            hideRowIcons = homeUi.hideRowIcons,
             weatherText = homeUi.weatherText,
+            weatherIcon = homeUi.weatherIcon,
             showNotificationCount = homeUi.showNotificationCount,
             notificationCount = notificationCount,
             showQuote = homeUi.showQuote,
@@ -709,7 +733,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             showSecondClock = homeUi.showSecondClock,
             secondClockText = clock.secondClockText,
             secondAmPmText = clock.secondAmPmText,
-            secondClockOffsetHours = homeUi.secondClockOffsetHours,
             allCapsApps = homeUi.allCapsApps,
             smallCapsApps = homeUi.smallCapsApps,
             showNotificationBadge = homeUi.showNotificationBadge,
@@ -878,16 +901,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             combine(
                 appsRepository.appList,
                 appsRepository.hiddenAppsList,
+                appsRepository.folderedApps,
                 appsRepository.azLetters
-            ) { appList, hiddenApps, azLetters ->
-                Triple(appList, hiddenApps, azLetters)
-            }.collect { (appList, hiddenApps, azLetters) ->
-                _appsDrawerUiState.value = _appsDrawerUiState.value.copy(
+            ) { appList, hiddenApps, folderedApps, azLetters ->
+                _appsDrawerUiState.value.copy(
                     appList = appList,
                     hiddenApps = hiddenApps,
+                    folderedApps = folderedApps,
                     azLetters = azLetters
                 )
-            }
+            }.collect { _appsDrawerUiState.value = it }
         }
         // Observe private space state separately
         viewModelScope.launch {
@@ -949,11 +972,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.SHOW_AM_PM -> currentState.copy(showAmPm = prefs.showAmPm)
             PrefKeys.SHOW_SECOND_CLOCK -> currentState.copy(showSecondClock = prefs.showSecondClock)
             PrefKeys.SHOW_CLOCK_SECONDS -> currentState.copy(showClockSeconds = prefs.showClockSeconds)
-            PrefKeys.SECOND_CLOCK_OFFSET_HOURS -> currentState.copy(secondClockOffsetHours = prefs.secondClockOffsetHours)
+            PrefKeys.SECOND_CLOCK_ZONE -> currentState.copy(secondClockZone = prefs.secondClockZone)
             PrefKeys.CLOCK_MODE -> currentState.copy(clockMode = prefs.clockMode)
             PrefKeys.CLOCK_STYLE -> currentState.copy(clockStyle = prefs.clockStyle)
             PrefKeys.SHOW_DATE_BATTERY_COMBO -> currentState.copy(showDateBatteryCombo = prefs.showDateBatteryCombo)
             PrefKeys.SHOW_WEATHER -> currentState.copy(showWeather = prefs.showWeather)
+            PrefKeys.HIDE_DATE_ROW_ICONS -> currentState.copy(hideRowIcons = prefs.hideDateRowIcons)
             PrefKeys.SHOW_NOTIFICATION_COUNT -> currentState.copy(showNotificationCount = prefs.showNotificationCount)
             PrefKeys.NOTIFICATION_COUNT_SOURCE -> currentState.copy(notificationCountSource = prefs.notificationCountSource)
             PrefKeys.BACKGROUND_OPACITY -> currentState.copy(backgroundOpacity = prefs.backgroundOpacity)
@@ -1091,15 +1115,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         var secondAmPmText = ""
         if (_homeUiState.value.showSecondClock) {
             try {
-                val cal = java.util.Calendar.getInstance()
-                cal.time = now
-                cal.add(java.util.Calendar.HOUR_OF_DAY, _homeUiState.value.secondClockOffsetHours)
-                secondClockText = timeFormatter.format(cal.time)
+                val zone = java.util.TimeZone.getTimeZone(_homeUiState.value.secondClockZone.ifEmpty { prefs.secondClockZone })
+                val zoneFormatter = (timeFormatter.clone() as java.text.SimpleDateFormat).apply { timeZone = zone }
+                secondClockText = zoneFormatter.format(now)
                 secondAmPmText = if (effectiveIs24Hour || !_homeUiState.value.showAmPm) {
                     ""
                 } else {
                     try {
-                        java.text.SimpleDateFormat("a", java.util.Locale.getDefault()).format(cal.time)
+                        java.text.SimpleDateFormat("a", java.util.Locale.getDefault()).apply { timeZone = zone }.format(now)
                     } catch (_: Exception) {
                         ""
                     }
@@ -1446,14 +1469,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         updateClockState()
     }
 
-    fun setSecondClockOffsetHours(hours: Int) {
-        val clamped = hours.coerceIn(-12, 14)
-        prefs.secondClockOffsetHours = clamped
-        _homeUiState.value = _homeUiState.value.copy(secondClockOffsetHours = clamped)
+    fun setSecondClockZone(zoneId: String) {
+        prefs.secondClockZone = zoneId
+        _homeUiState.value = _homeUiState.value.copy(secondClockZone = zoneId)
         try {
             updateClockState()
         } catch (e: Exception) {
-            android.util.Log.w("MainViewModel", "setSecondClockOffsetHours: updateClockState failed", e)
+            android.util.Log.w("MainViewModel", "setSecondClockZone: updateClockState failed", e)
         }
     }
 
@@ -1467,15 +1489,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.showDateBatteryCombo = visibility
     }
 
+    fun setHideRowIcons(hidden: Boolean) {
+        _homeUiState.value = _homeUiState.value.copy(hideRowIcons = hidden)
+        prefs.hideDateRowIcons = hidden
+    }
+
     fun setShowWeather(enabled: Boolean) {
         _homeUiState.value = _homeUiState.value.copy(showWeather = enabled)
         prefs.showWeather = enabled
     }
 
-    fun updateWeather(weatherText: String?) {
+    fun updateWeather(weatherText: String?, weatherIcon: Int? = null) {
         val current = _homeUiState.value
-        if (current.weatherText == weatherText) return
-        _homeUiState.value = current.copy(weatherText = weatherText)
+        if (current.weatherText == weatherText && current.weatherIcon == weatherIcon) return
+        _homeUiState.value = current.copy(weatherText = weatherText, weatherIcon = weatherIcon)
     }
 
     fun setShowNotificationCount(visibility: Boolean) {

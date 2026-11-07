@@ -234,6 +234,20 @@ object EditModeHelper {
                 if (customIndex != -1) {
                     val path = customFontPaths[customIndex]
                     vm.removeCustomFontPathByPath(path)
+                    prefs.customFontPathMap.filterValues { it == path }.keys.forEach { key ->
+                        vm.setCustomFontPath(key, null)
+                        when (key) {
+                            "universal" -> vm.setUniversalFont(Constants.FontFamily.System)
+                            "settings" -> vm.setFontFamily(Constants.FontFamily.System)
+                            "apps" -> vm.setAppsFont(Constants.FontFamily.System)
+                            "clock" -> vm.setClockFont(Constants.FontFamily.System)
+                            "date" -> vm.setDateFont(Constants.FontFamily.System)
+                            "quote" -> vm.setQuoteFont(Constants.FontFamily.System)
+                            "notification" -> vm.setLabelNotificationsFont(Constants.FontFamily.System)
+                            "notifications" -> vm.setNotificationsFont(Constants.FontFamily.System)
+                            "lettersTitle" -> vm.setLettersTitleFont(Constants.FontFamily.System)
+                        }
+                    }
                     onUpdate()
                     dismiss()
                 }
@@ -273,8 +287,8 @@ object EditModeHelper {
                             dialogManager.showSliderDialog(
                                 context = context,
                                 title = context.getString(R.string.clock_text_size),
-                                minValue = 10,
-                                maxValue = 200,
+                                minValue = Constants.MIN_CLOCK_SIZE,
+                                maxValue = Constants.MAX_CLOCK_SIZE,
                                 currentValue = uiState.clockSize,
                                 liveUpdate = true,
                                 onValueSelected = { value ->
@@ -359,20 +373,12 @@ object EditModeHelper {
                             }
 
                             if (uiState.showSecondClock) {
-                                SettingRow(label = stringResource(R.string.second_clock_offset), value = "${uiState.secondClockOffsetHours}h") {
+                                SettingRow(label = stringResource(R.string.second_clock_zone), value = remember(uiState.secondClockZone) { com.github.gezimos.inkos.helper.TimeZones.city(uiState.secondClockZone) }) {
                                     currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(
-                                        context = context,
-                                        title = context.getString(R.string.second_clock_offset),
-                                        minValue = -12,
-                                        maxValue = 12,
-                                        currentValue = uiState.secondClockOffsetHours,
-                                        liveUpdate = true,
-                                        onValueSelected = { value ->
-                                            vm.setSecondClockOffsetHours(value)
-                                            onUpdate()
-                                        }
-                                    )
+                                    dialogManager.showTimeZonePicker(uiState.secondClockZone) { zone ->
+                                        vm.setSecondClockZone(zone)
+                                        onUpdate()
+                                    }
                                 }
                             }
                         }
@@ -464,7 +470,7 @@ object EditModeHelper {
                                 context = context,
                                 title = context.getString(R.string.date_text_size),
                                 minValue = 10,
-                                maxValue = 100,
+                                maxValue = 64,
                                 currentValue = uiState.dateSize,
                                 liveUpdate = true,
                                 onValueSelected = { value ->
@@ -533,6 +539,11 @@ object EditModeHelper {
 
                         ToggleRow(stringResource(R.string.show_notification_count), uiState.showNotificationCount) { checked ->
                             vm.setShowNotificationCount(checked)
+                            onUpdate()
+                        }
+
+                        ToggleRow(stringResource(R.string.hide_row_icons), uiState.hideRowIcons) { checked ->
+                            vm.setHideRowIcons(checked)
                             onUpdate()
                         }
 
@@ -850,7 +861,7 @@ object EditModeHelper {
                             Constants.BottomWidgetType.Quote.value -> {
                                 SettingRow(label = stringResource(R.string.quote_size), value = "${uiState.quoteSize}") {
                                     currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.quote_size), minValue = 10, maxValue = 100, currentValue = uiState.quoteSize, liveUpdate = true) {
+                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.quote_size), minValue = 10, maxValue = 64, currentValue = uiState.quoteSize, liveUpdate = true) {
                                         vm.setQuoteSize(it)
                                         onUpdate()
                                     }
@@ -863,7 +874,7 @@ object EditModeHelper {
                             Constants.BottomWidgetType.Events.value -> {
                                 SettingRow(label = stringResource(R.string.quote_size), value = "${uiState.quoteSize}") {
                                     currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.quote_size), minValue = 10, maxValue = 100, currentValue = uiState.quoteSize, liveUpdate = true) {
+                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.quote_size), minValue = 10, maxValue = 64, currentValue = uiState.quoteSize, liveUpdate = true) {
                                         vm.setQuoteSize(it)
                                         onUpdate()
                                     }
@@ -876,7 +887,7 @@ object EditModeHelper {
                             Constants.BottomWidgetType.Shortcuts.value -> {
                                 SettingRow(label = stringResource(R.string.icon_size), value = "${uiState.quoteSize}") {
                                     currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.icon_size), minValue = 10, maxValue = 100, currentValue = uiState.quoteSize, liveUpdate = true) {
+                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.icon_size), minValue = 10, maxValue = 64, currentValue = uiState.quoteSize, liveUpdate = true) {
                                         vm.setQuoteSize(it)
                                         onUpdate()
                                     }
@@ -885,7 +896,7 @@ object EditModeHelper {
                             Constants.BottomWidgetType.TotalUsage.value -> {
                                 SettingRow(label = stringResource(R.string.text_size), value = "${uiState.quoteSize}") {
                                     currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.text_size), minValue = 10, maxValue = 100, currentValue = uiState.quoteSize, liveUpdate = true) {
+                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.text_size), minValue = 10, maxValue = 64, currentValue = uiState.quoteSize, liveUpdate = true) {
                                         vm.setQuoteSize(it)
                                         onUpdate()
                                     }
@@ -1076,24 +1087,22 @@ object EditModeHelper {
 
                         val wallpaperVis = 100 - (uiState.backgroundOpacity.coerceIn(0, 255) * 100 / 255)
                         SettingRow(label = stringResource(R.string.wallpaper_visibility), value = "$wallpaperVis%") {
-                            currentSheet?.dismiss()
-                            dialogManager.showSliderDialog(
-                                context = context,
-                                title = context.getString(R.string.wallpaper_visibility),
-                                minValue = 0,
-                                maxValue = 100,
-                                currentValue = wallpaperVis,
-                                liveUpdate = true,
-                                onValueSelected = { value ->
-                                    vm.setWallpaperOpacity(null, 255 - (value * 255 / 100))
-                                    onUpdate()
-                                }
-                            )
+                            showWallpaperVisibilitySettings(context, fragment, prefs)
                         }
 
                         SettingRow(label = stringResource(R.string.wallpaper), value = stringResource(R.string.set)) {
                             currentSheet?.dismiss()
                             fragment.findNavController().navigate(R.id.wallpaperFragment)
+                        }
+
+                        ToggleRow(stringResource(R.string.show_status_bar), uiState.showStatusBar) { checked ->
+                            vm.setShowStatusBar(checked)
+                            val activity = fragment.requireActivity()
+                            if (checked) showStatusBar(activity) else hideStatusBar(activity)
+                            onUpdate()
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                if (fragment.isAdded) showBackgroundSettings(context, fragment, prefs, onUpdate)
+                            }
                         }
                     }
                     1 -> {
@@ -1405,8 +1414,8 @@ object EditModeHelper {
                                         vm.setAppSize(value)
                                         onUpdate()
                                     },
-                                    minValue = 10,
-                                    maxValue = 100
+                                    minValue = Constants.MIN_APP_SIZE,
+                                    maxValue = Constants.MAX_APP_SIZE
                                 )
 
                                 Text(
@@ -1421,8 +1430,8 @@ object EditModeHelper {
                                         vm.setTextPaddingSize(value)
                                         onUpdate()
                                     },
-                                    minValue = 0,
-                                    maxValue = 50
+                                    minValue = Constants.MIN_TEXT_PADDING,
+                                    maxValue = Constants.MAX_TEXT_PADDING
                                 )
                             }
                         }
@@ -1432,19 +1441,19 @@ object EditModeHelper {
 
                     val appNameOptions = arrayOf(
                         context.getString(R.string.app_name_mode_normal),
-                        context.getString(R.string.app_name_mode_all_caps),
-                        context.getString(R.string.small_caps_apps)
+                        context.getString(R.string.small_caps_apps),
+                        context.getString(R.string.app_name_mode_all_caps)
                     )
                     val appNameCurrent = when {
-                        uiState.allCapsApps -> 1
-                        uiState.smallCapsApps -> 2
+                        uiState.smallCapsApps -> 1
+                        uiState.allCapsApps -> 2
                         else -> 0
                     }
                     CycleRow(label = stringResource(R.string.app_name_mode), options = appNameOptions, currentIndex = appNameCurrent) { nextIndex ->
                         when (nextIndex) {
                             0 -> { vm.setAllCapsApps(false); vm.setSmallCapsApps(false) }
-                            1 -> { vm.setAllCapsApps(true); vm.setSmallCapsApps(false) }
-                            2 -> { vm.setAllCapsApps(false); vm.setSmallCapsApps(true) }
+                            1 -> { vm.setAllCapsApps(false); vm.setSmallCapsApps(true) }
+                            2 -> { vm.setAllCapsApps(true); vm.setSmallCapsApps(false) }
                         }
                         onUpdate()
                     }
@@ -1513,6 +1522,7 @@ object EditModeHelper {
 
                     SettingRow(label = stringResource(R.string.nr_apps_pages), value = "${uiState.homeAppsNum}/${uiState.homePagesNum}") {
                         currentSheet?.dismiss()
+                        try { Constants.updateMaxHomePages(context) } catch (_: Exception) {}
                         showDialog(context, prefs) {
                             var homeApps by remember { androidx.compose.runtime.mutableIntStateOf(prefs.homeAppsNum) }
                             var homePages by remember { androidx.compose.runtime.mutableIntStateOf(prefs.homePagesNum) }
@@ -1529,6 +1539,10 @@ object EditModeHelper {
                                         homeApps = value
                                         vm.setHomeAppsNum(value)
                                         try { Constants.updateMaxHomePages(context) } catch (_: Exception) {}
+                                        if (homePages > Constants.MAX_HOME_PAGES) {
+                                            homePages = Constants.MAX_HOME_PAGES
+                                            vm.setHomePagesNum(homePages)
+                                        }
                                         onUpdate()
                                     },
                                     minValue = Constants.MIN_HOME_APPS,
@@ -1616,7 +1630,7 @@ object EditModeHelper {
                         dialogManager.showSliderDialog(
                             context = context,
                             title = context.getString(R.string.badge_character_limit),
-                            minValue = 1,
+                            minValue = 5,
                             maxValue = 50,
                             currentValue = uiState.homeAppCharLimit,
                             liveUpdate = true,
@@ -1651,6 +1665,7 @@ object EditModeHelper {
     }
     fun showHomeAppsAndPagesOnly(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
+        try { Constants.updateMaxHomePages(context) } catch (_: Exception) {}
         showDialog(context, prefs) {
             val vm = try {
                 androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
@@ -1672,6 +1687,10 @@ object EditModeHelper {
                         homeApps = value
                         if (vm != null) vm.setHomeAppsNum(value) else prefs.homeAppsNum = value
                         try { Constants.updateMaxHomePages(context) } catch (_: Exception) {}
+                        if (homePages > Constants.MAX_HOME_PAGES) {
+                            homePages = Constants.MAX_HOME_PAGES
+                            if (vm != null) vm.setHomePagesNum(homePages) else prefs.homePagesNum = homePages
+                        }
                         onUpdate()
                     },
                     minValue = Constants.MIN_HOME_APPS,
@@ -1698,10 +1717,18 @@ object EditModeHelper {
             }
         }
     }
-    fun showAppDrawerSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit, folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<android.net.Uri?>? = null) {
+    fun showAppDrawerSettings(
+        context: Context,
+        fragment: Fragment,
+        prefs: Prefs,
+        onUpdate: () -> Unit,
+        folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<android.net.Uri?>? = null,
+        contactsPermissionLauncher: androidx.activity.result.ActivityResultLauncher<String>? = null,
+        audioPermissionLauncher: androidx.activity.result.ActivityResultLauncher<String>? = null
+    ) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { if (fragment.isAdded) showAppDrawerSettings(context, fragment, prefs, onUpdate, folderPickerLauncher) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showAppDrawerSettings(context, fragment, prefs, onUpdate, folderPickerLauncher, contactsPermissionLauncher, audioPermissionLauncher) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
         showDialog(context, prefs) {
             val selectedTabIndex = remember { mutableStateOf(0) }
@@ -1803,8 +1830,12 @@ object EditModeHelper {
                             onUpdate()
                         }
                         ToggleRow(stringResource(R.string.search_contacts_2), uiState.appDrawerSearchContactsEnabled, enabled = searchEnabled) { checked ->
-                            vm.setAppDrawerSearchContactsEnabled(checked)
-                            onUpdate()
+                            if (checked && contactsPermissionLauncher != null && !ContactsHelper.hasContactsPermission(context)) {
+                                contactsPermissionLauncher.launch(android.Manifest.permission.READ_CONTACTS)
+                            } else {
+                                vm.setAppDrawerSearchContactsEnabled(checked)
+                                onUpdate()
+                            }
                         }
                         if (uiState.appDrawerSearchContactsEnabled && searchEnabled) {
                             val accounts = remember { ContactsHelper.getAvailableAccounts(context) }
@@ -1842,8 +1873,15 @@ object EditModeHelper {
                             onUpdate()
                         }
                         ToggleRow(stringResource(R.string.search_music_2), uiState.appDrawerSearchMusicEnabled, enabled = searchEnabled) { checked ->
-                            vm.setAppDrawerSearchMusicEnabled(checked)
-                            onUpdate()
+                            if (checked && audioPermissionLauncher != null && !com.github.gezimos.inkos.helper.MusicSearchHelper.hasAudioPermission(context)) {
+                                audioPermissionLauncher.launch(
+                                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) android.Manifest.permission.READ_MEDIA_AUDIO
+                                    else android.Manifest.permission.READ_EXTERNAL_STORAGE
+                                )
+                            } else {
+                                vm.setAppDrawerSearchMusicEnabled(checked)
+                                onUpdate()
+                            }
                         }
                         ToggleRow(stringResource(R.string.search_files_2), uiState.appDrawerSearchFilesEnabled, enabled = searchEnabled) { checked ->
                             vm.setAppDrawerSearchFilesEnabled(checked)
@@ -1910,16 +1948,12 @@ object EditModeHelper {
                             val allShortcuts = getAllAppShortcuts(context)
                             val settingsPairs = SettingsSearchHelper.asShortcutItems(context)
                             val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
-                            val inkosKeys = allShortcuts.filter {
-                                it.packageName == BuildConfig.APPLICATION_ID && it.shortcutId.startsWith("inkos_")
-                            }.map { it.key }.toSet()
                             val selectedRaw = prefs.selectedAppShortcuts
                             val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
                             val effectiveSelection = if (!selectionBeenSet) {
-                                allShortcuts.filter { it.isPinned }.map { it.key }.toSet() + inkosKeys
+                                com.github.gezimos.inkos.helper.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID)
                             } else {
-                                selectedRaw.filter { validKeys.contains(it) }.toSet() +
-                                    inkosKeys.filter { validKeys.contains(it) }
+                                selectedRaw.filter { validKeys.contains(it) }.toSet()
                             }
                             if (allShortcuts.isEmpty() && settingsPairs.isEmpty()) stringResource(R.string.option_none_widget)
                             else if (effectiveSelection.isEmpty()) stringResource(R.string.option_none_widget)
@@ -2120,7 +2154,7 @@ object EditModeHelper {
                         SettingRow(label = stringResource(R.string.all_notification_settings), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(R.id.settingsFragment)
+                                fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Notifications"))
                             } catch (_: Exception) {}
                         }
                         SettingRow(
@@ -2267,7 +2301,7 @@ object EditModeHelper {
                 SettingRow(label = stringResource(R.string.all_notification_settings_2), value = "") {
                     currentSheet?.dismiss()
                     try {
-                        fragment.findNavController().navigate(R.id.settingsFragment)
+                        fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Notifications"))
                     } catch (_: Exception) {}
                 }
             }
@@ -2341,7 +2375,7 @@ object EditModeHelper {
                 SettingRow(label = stringResource(R.string.all_notification_settings_2), value = "") {
                     currentSheet?.dismiss()
                     try {
-                        fragment.findNavController().navigate(R.id.settingsFragment)
+                        fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Notifications"))
                     } catch (_: Exception) {}
                 }
             }

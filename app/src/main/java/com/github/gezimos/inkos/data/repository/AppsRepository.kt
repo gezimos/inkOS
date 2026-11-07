@@ -6,14 +6,17 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.os.Build
 import android.util.Log
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.github.gezimos.inkos.BuildConfig
 import com.github.gezimos.inkos.R
+import com.github.gezimos.inkos.data.APP_FOLDERS
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
+import com.github.gezimos.inkos.helper.AppFolders
 import com.github.gezimos.inkos.helper.getAppsList
 import com.github.gezimos.inkos.helper.IconUtility
 import com.github.gezimos.inkos.helper.PinnedShortcutUtility
@@ -22,6 +25,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 class AppsRepository(application: Application) {
     private val appContext: Context = application.applicationContext
     private val prefs = Prefs(appContext)
@@ -79,6 +84,11 @@ class AppsRepository(application: Application) {
     private val _allAppsList = MutableStateFlow<List<AppListItem>>(emptyList())
     val allAppsList: StateFlow<List<AppListItem>> = _allAppsList.asStateFlow()
     
+    private val refreshMutex = Mutex()
+
+    private val _folderedApps = MutableStateFlow<List<AppListItem>>(emptyList())
+    val folderedApps: StateFlow<List<AppListItem>> = _folderedApps.asStateFlow()
+
     private val _azLetters = MutableStateFlow<List<Char>>(listOf('★') + ('A'..'Z').toList())
     val azLetters: StateFlow<List<Char>> = _azLetters.asStateFlow()
     
@@ -127,6 +137,9 @@ class AppsRepository(application: Application) {
                     prefs.newlyInstalledApps = newlyInstalled
                     // Clean up orphaned shortcut icon files
                     IconUtility.deleteShortcutIconsForPackage(context, packageName)
+                    if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+                        AppFolders.removePackage(context, packageName)
+                    }
                 }
 
                 // A reinstall or update can change the icon, so the stored one is no longer valid
@@ -214,6 +227,7 @@ class AppsRepository(application: Application) {
                     key == Constants.PrefKeys.HIDE_HOME_APPS ||
                     key == "HOME_APPS_NUM" ||
                     key == "PINNED_SHORTCUTS" ||
+                    key == APP_FOLDERS ||
                     key.startsWith("app_alias_") -> {
                         refreshAppList(includeHiddenApps = false, flag = null)
                     }
@@ -381,6 +395,7 @@ class AppsRepository(application: Application) {
     // ================================================================================
     fun refreshAppList(includeHiddenApps: Boolean = false, flag: AppDrawerFlag? = null) {
         coroutineScope.launch {
+            refreshMutex.withLock {
             try {
                 com.github.gezimos.inkos.data.AppInitials.configure(
                     com.github.gezimos.inkos.helper.systemLocaleContext(appContext)
@@ -491,19 +506,41 @@ class AppsRepository(application: Application) {
                     psApps = emptyList()
                 }
 
-                val azLetters = computeAzLetters(regularApps)
+                val folders = AppFolders.all(appContext)
+                val memberKeys = folders.flatMapTo(HashSet()) { it.apps }
+                val (foldered, unfoldered) = if (memberKeys.isEmpty()) {
+                    emptyList<AppListItem>() to regularApps
+                } else {
+                    regularApps.partition { memberKeys.contains(getAppKey(it)) }
+                }
+                val presentKeys = foldered.mapTo(HashSet()) { getAppKey(it) }
+                val folderRows = folders
+                    .filter { folder -> folder.apps.any { presentKeys.contains(it) } }
+                    .map { folder ->
+                        AppListItem(
+                            activityLabel = folder.name,
+                            activityPackage = folder.packageName,
+                            activityClass = "",
+                            user = android.os.Process.myUserHandle(),
+                            customLabel = prefs.getAppAlias("app_alias_${folder.packageName}")
+                        )
+                    }
+                    .filterNot { homeAppKeys.contains(getAppKey(it)) }
 
                 // Update State
                 if (!includeHiddenApps) {
-                    _appList.value = regularApps
-                    persistAppList(regularApps)
+                    val drawerApps = unfoldered + folderRows
+                    _folderedApps.value = foldered
+                    _appList.value = drawerApps
+                    persistAppList(drawerApps)
                     _privateSpaceApps.value = psApps
-                    _azLetters.value = azLetters
+                    _azLetters.value = computeAzLetters(drawerApps)
                 } else {
-                    _allAppsList.value = filteredApps
+                    _allAppsList.value = filteredApps + folderRows
                 }
             } catch (e: Exception) {
                 Log.e("AppsRepository", "Error refreshing app list", e)
+            }
             }
         }
     }
@@ -528,6 +565,20 @@ class AppsRepository(application: Application) {
             packageName == Constants.INTERNAL_SETTINGS -> {
                 val action = shortcutId ?: return false
                 com.github.gezimos.inkos.helper.SettingsSearchHelper.launch(context, action)
+                return true
+            }
+
+            Constants.isAppFolder(packageName) -> {
+                val id = AppFolders.idOf(packageName) ?: return true
+                if (AppFolders.get(context, id) == null) return true
+                try {
+                    fragment.findNavController().navigate(
+                        R.id.appsFragment,
+                        bundleOf("flag" to AppDrawerFlag.AppFolder.toString(), "folderId" to id)
+                    )
+                } catch (e: Exception) {
+                    Log.w("AppsRepository", "Could not open folder $id", e)
+                }
                 return true
             }
 

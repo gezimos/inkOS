@@ -88,6 +88,9 @@ object Constants {
     const val SEPARATOR_DOTS = "com.inkos.separator.dots"
     fun isSeparator(pkg: String) = pkg.startsWith("com.inkos.separator.")
 
+    const val INTERNAL_APP_FOLDER_PREFIX = "com.inkos.folder."
+    fun isAppFolder(pkg: String) = pkg.startsWith(INTERNAL_APP_FOLDER_PREFIX)
+
     // Max widget margins
     const val MAX_TOP_WIDGET_MARGIN = 200
     const val MAX_BOTTOM_WIDGET_MARGIN = 200
@@ -141,9 +144,11 @@ object Constants {
         const val CLOCK_MODE = "CLOCK_MODE"
         const val CLOCK_STYLE = "CLOCK_STYLE"
         const val SECOND_CLOCK_OFFSET_HOURS = "SECOND_CLOCK_OFFSET_HOURS"
+        const val SECOND_CLOCK_ZONE = "SECOND_CLOCK_ZONE"
         const val SHOW_CLOCK = "SHOW_CLOCK"
         const val SHOW_DATE_BATTERY_COMBO = "SHOW_DATE_BATTERY_COMBO"
         const val SHOW_WEATHER = "SHOW_WEATHER"
+        const val HIDE_DATE_ROW_ICONS = "HIDE_DATE_ROW_ICONS"
         const val SHOW_NOTIFICATION_COUNT = "SHOW_NOTIFICATION_COUNT"
         const val NOTIFICATION_COUNT_SOURCE = "NOTIFICATION_COUNT_SOURCE"
         const val BACKGROUND_OPACITY = "BACKGROUND_OPACITY"
@@ -265,7 +270,8 @@ object Constants {
         EditHiddenApps,
         SetShortcutLeft,
         SetShortcutRight,
-
+        AppFolder,
+        EditAppFolder,
     }
 
     // Slot ids for the D-pad & Keypad page. Stored as "KEY_ACTION_<slot>" / "KEY_<slot>", so these

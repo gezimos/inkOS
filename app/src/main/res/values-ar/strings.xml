@@ -139,7 +139,7 @@
     <string name="show_am_pm">إظهار ص/م</string>
     <string name="show_clock_seconds">إظهار الثواني</string>
     <string name="dual_clocks">ساعتان</string>
-    <string name="second_clock_offset">فارق الساعة الثانية</string>
+    <string name="second_clock_zone">مدينة الساعة الثانية</string>
 
     <!-- Date row -->
     <string name="date_format">صيغة التاريخ</string>
@@ -701,7 +701,7 @@
     <string name="desc_show_am_pm">عرض ص/م على الساعة</string>
     <string name="desc_show_clock_seconds">الثواني (الافتراضي، مربع، أفقي)</string>
     <string name="desc_dual_clocks">ساعة ثانية بمنطقة زمنية</string>
-    <string name="desc_second_clock_offset">تحديد فارق التوقيت</string>
+    <string name="desc_second_clock_zone">المدينة أو المنطقة الزمنية المعروضة في الساعة الثانية</string>
     <string name="desc_clock_alignment">محاذاة الساعة</string>
     <string name="desc_show_date">إظهار التاريخ في الرئيسية</string>
     <string name="desc_date_format">صيغة عرض التاريخ</string>
@@ -1222,4 +1222,16 @@
     <string name="lawnicons_description">Lawnicons حزمة أيقونات مجانية ومفتوحة المصدر بأيقونات خطية مرسومة يدويًا. أسلوبها الخطي البسيط هو الأنسب لـ inkOS، لذا نوصي بها. ثبّتها ثم اختر Lawnicons هنا.</string>
     <string name="get_on_google_play">احصل عليه من Google Play</string>
     <string name="get_on_github">احصل عليه من GitHub</string>
+    <string name="app_folder_add">إضافة إلى مجلد</string>
+    <string name="app_folder_remove">إزالة من المجلد</string>
+    <string name="app_folder_new">مجلد جديد</string>
+    <string name="app_folder_edit_apps">تعديل التطبيقات</string>
+    <string name="app_folder_delete">حذف المجلد</string>
+    <string name="app_folder_delete_confirm">هل تريد حذف هذا المجلد؟ ستعود تطبيقاته إلى درج التطبيقات.</string>
+    <string name="app_folder_count_fmt">%1$d تطبيقات</string>
+    <string name="tooltip_app_folders_title">المجلدات</string>
+    <string name="tooltip_app_folders_add">اضغط مطولًا على أي تطبيق واختر إضافة إلى مجلد لتجميع التطبيقات.</string>
+    <string name="tooltip_app_folders_edit">لاختيار تطبيقات مجلد، اضغط عليه مطولًا واختر تعديل التطبيقات، أو افتحه واضغط على القلم في الأعلى.</string>
+    <string name="hide_row_icons">إخفاء الأيقونات</string>
+    <string name="desc_hide_row_icons">إخفاء أيقونات الشحن والطقس والجرس في سطر التاريخ</string>
 </resources>

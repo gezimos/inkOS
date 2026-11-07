@@ -31,6 +31,9 @@ object SmartspaceWeather {
     private val _temperature = MutableStateFlow<String?>(null)
     val temperature: StateFlow<String?> = _temperature.asStateFlow()
 
+    private val _condition = MutableStateFlow<WeatherCondition?>(null)
+    val condition: StateFlow<WeatherCondition?> = _condition.asStateFlow()
+
     @SuppressLint("StaticFieldLeak")
     private var host: AppWidgetHost? = null
 
@@ -133,7 +136,11 @@ object SmartspaceWeather {
             widgetView.layout(0, 0, widgetView.measuredWidth, widgetView.measuredHeight)
             val texts = mutableListOf<String>()
             collectTexts(widgetView, texts)
-            WeatherHelper.parseTemperature(texts)?.let { _temperature.value = it }
+            WeatherHelper.parseTemperature(texts)?.let { temperature ->
+                val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                _condition.value = WeatherCondition.fromDescription(findConditionLabel(widgetView), hour < 6 || hour >= 19)
+                _temperature.value = temperature
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Read failed", e)
         }
@@ -146,6 +153,20 @@ object SmartspaceWeather {
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) collectTexts(view.getChildAt(i), out)
         }
+    }
+
+    private fun findConditionLabel(view: View): String? {
+        if (view !is ViewGroup) return null
+        var found: String? = null
+        for (i in 0 until view.childCount) {
+            findConditionLabel(view.getChildAt(i))?.let { found = it }
+        }
+        if (found != null) return found
+        val children = (0 until view.childCount).map { view.getChildAt(it) }
+        val hasTemperature = children.any { it is TextView && it.text?.contains('°') == true }
+        if (!hasTemperature) return null
+        return children.firstOrNull { it is android.widget.ImageView && !it.contentDescription.isNullOrBlank() }
+            ?.contentDescription?.toString()
     }
 
     private fun findWeatherClickTarget(view: View): View? {

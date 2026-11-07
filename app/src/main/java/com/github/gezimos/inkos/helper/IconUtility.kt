@@ -569,6 +569,7 @@ object IconUtility {
         packageName == Constants.INTERNAL_FILES -> "generic_files"
         packageName == Constants.INTERNAL_WEB_SEARCH -> "generic_browser"
         packageName == Constants.INTERNAL_SETTINGS -> "generic_settings"
+        Constants.isAppFolder(packageName) -> "generic_files"
         else -> null
     }
 
@@ -579,6 +580,7 @@ object IconUtility {
             packageName == Constants.INTERNAL_FILES -> R.drawable.ic_files
             packageName == Constants.INTERNAL_WEB_SEARCH -> R.drawable.ic_web
             packageName == Constants.INTERNAL_SETTINGS -> R.drawable.ic_settings
+            Constants.isAppFolder(packageName) -> R.drawable.ic_folder
             else -> null
         }
     }
