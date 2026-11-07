@@ -119,6 +119,9 @@ object NavHelper {
         showClock: Boolean = false,
         showDate: Boolean = false,
         showMediaWidget: Boolean = false,
+        mediaWidgetOnTop: Boolean = false,
+        mediaButtonCount: Int = 5,
+        onMediaSkip: ((forward: Boolean) -> Unit)? = null,
         showQuote: Boolean = false,
         onClockClick: (() -> Unit)? = null,
         onDateClick: (() -> Unit)? = null,
@@ -191,11 +194,18 @@ object NavHelper {
                     when (focusZone.value) {
                         FocusZone.CLOCK -> {
                             if (showDate) focusZone.value = FocusZone.DATE
+                            else if (showMediaWidget && mediaWidgetOnTop) {
+                                focusZone.value = FocusZone.MEDIA_WIDGET
+                                selectedMediaButton?.value = 0
+                            }
                             else if (appsOnPageSize > 0) focusZone.value = FocusZone.APPS
                         }
                         FocusZone.DATE -> {
                             if (dateItemsStacked && selectedDateItem != null && selectedDateItem.value == 0 && dateItemCount > 1) {
                                 selectedDateItem.value = 1
+                            } else if (showMediaWidget && mediaWidgetOnTop) {
+                                focusZone.value = FocusZone.MEDIA_WIDGET
+                                selectedMediaButton?.value = 0
                             } else if (appsOnPageSize > 0) focusZone.value = FocusZone.APPS
                         }
                         FocusZone.APPS -> {
@@ -208,7 +218,7 @@ object NavHelper {
                                     adjustPageBy(1)
                                     selectedIndex.value = 0
                                 } else {
-                                    if (showMediaWidget) {
+                                    if (showMediaWidget && !mediaWidgetOnTop) {
                                         focusZone.value = FocusZone.MEDIA_WIDGET
                                         selectedMediaButton?.value = 0
                                     } else if (showQuote) {
@@ -220,8 +230,10 @@ object NavHelper {
                             }
                         }
                         FocusZone.MEDIA_WIDGET -> {
-                            // Buttons are navigated with left/right; down exits the widget
-                            if (showQuote) {
+                            if (mediaWidgetOnTop && appsOnPageSize > 0) {
+                                focusZone.value = FocusZone.APPS
+                                selectedIndex.value = 0
+                            } else if (showQuote) {
                                 focusZone.value = FocusZone.QUOTE
                             } else {
                                 onPastBottom?.invoke()
@@ -267,7 +279,10 @@ object NavHelper {
                                     adjustPageBy(-1)
                                     selectedIndex.value = appsPerPage - 1
                                 } else {
-                                    if (showDate) {
+                                    if (showMediaWidget && mediaWidgetOnTop) {
+                                        focusZone.value = FocusZone.MEDIA_WIDGET
+                                        selectedMediaButton?.value = 0
+                                    } else if (showDate) {
                                         focusZone.value = FocusZone.DATE
                                         if (dateItemsStacked && dateItemCount > 1) selectedDateItem?.value = 1
                                     } else if (showClock) {
@@ -279,16 +294,21 @@ object NavHelper {
                             }
                         }
                         FocusZone.MEDIA_WIDGET -> {
-                            // Buttons are navigated with left/right; up exits the widget
-                            if (appsOnPageSize > 0) {
+                            if (mediaWidgetOnTop) {
+                                if (showDate) {
+                                    focusZone.value = FocusZone.DATE
+                                    if (dateItemsStacked && dateItemCount > 1) selectedDateItem?.value = 1
+                                } else if (showClock) focusZone.value = FocusZone.CLOCK
+                                else onPastTop?.invoke()
+                            } else if (appsOnPageSize > 0) {
                                 focusZone.value = FocusZone.APPS
                                 selectedIndex.value = appsOnPageSize - 1
                             }
                         }
                         FocusZone.QUOTE -> {
-                            if (showMediaWidget) {
+                            if (showMediaWidget && !mediaWidgetOnTop) {
                                 focusZone.value = FocusZone.MEDIA_WIDGET
-                                selectedMediaButton?.value = 4 // Last button (Stop)
+                                selectedMediaButton?.value = mediaButtonCount - 1
                             } else if (appsOnPageSize > 0) {
                                 focusZone.value = FocusZone.APPS
                                 selectedIndex.value = appsOnPageSize - 1
@@ -311,6 +331,7 @@ object NavHelper {
             Key.DirectionLeft -> {
                 dpadMode.value = true
                 when {
+                    focusZone?.value == FocusZone.MEDIA_WIDGET && onMediaSkip != null -> onMediaSkip(false)
                     focusZone?.value == FocusZone.MEDIA_WIDGET && selectedMediaButton != null -> {
                         if (selectedMediaButton.value > 0) selectedMediaButton.value = selectedMediaButton.value - 1
                     }
@@ -330,8 +351,9 @@ object NavHelper {
             Key.DirectionRight -> {
                 dpadMode.value = true
                 when {
+                    focusZone?.value == FocusZone.MEDIA_WIDGET && onMediaSkip != null -> onMediaSkip(true)
                     focusZone?.value == FocusZone.MEDIA_WIDGET && selectedMediaButton != null -> {
-                        if (selectedMediaButton.value < 4) selectedMediaButton.value = selectedMediaButton.value + 1
+                        if (selectedMediaButton.value < mediaButtonCount - 1) selectedMediaButton.value = selectedMediaButton.value + 1
                     }
                     focusZone?.value == FocusZone.DATE && selectedDateItem != null -> {
                         if ((!dateItemsStacked || selectedDateItem.value > 0) && selectedDateItem.value < dateItemCount - 1) {

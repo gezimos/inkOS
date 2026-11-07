@@ -78,6 +78,11 @@
         android:label="RecentsFragment" />
 
     <fragment
+        android:id="@+id/widgetsFragment"
+        android:name="com.github.gezimos.inkos.ui.WidgetFragment"
+        android:label="WidgetFragment" />
+
+    <fragment
         android:id="@+id/simpleTrayFragment"
         android:name="com.github.gezimos.inkos.ui.notifications.SimpleTrayFragment"
         android:label="SimpleTrayFragment" />

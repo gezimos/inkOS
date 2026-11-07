@@ -6,9 +6,18 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ApplicationInfo
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.util.SparseIntArray
+import androidx.core.graphics.ColorUtils
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.Bundle
@@ -25,6 +34,13 @@ class AppWidgetHelper private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "AppWidgetHelper"
+        const val COLORS_ORIGINAL = 0
+        const val COLORS_THEME = 1
+        const val COLORS_GRAYSCALE = 2
+        const val COLORS_HIGH_CONTRAST = 3
+        const val COLORS_INVERTED = 4
+        private val PALETTES = listOf("accent1", "accent2", "accent3", "neutral1", "neutral2")
+        private val TONES = listOf(0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
 
         @Volatile
         private var INSTANCE: AppWidgetHelper? = null
@@ -43,26 +59,83 @@ class AppWidgetHelper private constructor(private val context: Context) {
     private val _widgetView = MutableStateFlow<AppWidgetHostView?>(null)
     val widgetViewState: StateFlow<AppWidgetHostView?> = _widgetView
 
-    private var isListening = false
-    private var lastReportedSize: Triple<Int, Int, Int>? = null
+    private val _showBorders = MutableStateFlow(prefs.widgetBorders)
+    val showBorders: StateFlow<Boolean> = _showBorders
+    private val _pageShowBorders = MutableStateFlow(prefs.pageWidgetBorders)
+    val pageShowBorders: StateFlow<Boolean> = _pageShowBorders
+
+    fun bordersFlow(page: Boolean): StateFlow<Boolean> = if (page) pageShowBorders else showBorders
+
+    fun setShowBorders(page: Boolean, show: Boolean) {
+        if (page) {
+            prefs.pageWidgetBorders = show
+            _pageShowBorders.value = show
+        } else {
+            prefs.widgetBorders = show
+            _showBorders.value = show
+        }
+    }
+
+    fun colorMode(page: Boolean): Int = if (page) prefs.pageWidgetColorMode else prefs.widgetColorMode
+
+    fun setColorMode(page: Boolean, mode: Int) {
+        if (page) prefs.pageWidgetColorMode = mode else prefs.widgetColorMode = mode
+        refreshColors()
+    }
+
+    private val pageViews = java.util.WeakHashMap<AppWidgetHostView, Boolean>()
+    private fun isPage(view: AppWidgetHostView): Boolean = pageViews[view] == true
+
+    private val _pageWidgetViews = MutableStateFlow<Map<Int, AppWidgetHostView>>(emptyMap())
+    val pageWidgetViews: StateFlow<Map<Int, AppWidgetHostView>> = _pageWidgetViews
+
+    private var listeners = 0
+    private val appliedColors = java.util.WeakHashMap<AppWidgetHostView, Triple<Int, Int, Int>>()
+    private val viewNight = java.util.WeakHashMap<AppWidgetHostView, Boolean>()
+
+    private class WidgetContext(base: Context, private val night: Boolean) : ContextWrapper(base) {
+        @Suppress("unused")
+        fun createApplicationContext(application: ApplicationInfo, flags: Int): Context {
+            val packageContext = baseContext.createPackageContext(application.packageName, flags)
+            val config = Configuration(packageContext.resources.configuration)
+            config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+            return packageContext.createConfigurationContext(config)
+        }
+    }
+
+    private fun systemNight(): Boolean =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private fun widgetNight(page: Boolean): Boolean =
+        if (colorMode(page) == COLORS_ORIGINAL) systemNight()
+        else prefs.getResolvedTheme() == Constants.Theme.Dark
+
+    private fun isCurrent(view: AppWidgetHostView): Boolean = viewNight[view] == widgetNight(isPage(view))
+
+    private val lastReportedSizes = mutableMapOf<Int, Pair<Int, Int>>()
 
     fun startListening() {
-        if (!isListening) {
+        acquireListening()
+        restoreWidget()
+    }
+    fun stopListening() {
+        releaseListening()
+    }
+    fun acquireListening() {
+        if (listeners++ == 0) {
             try {
                 appWidgetHost.startListening()
-                isListening = true
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start AppWidgetHost listening", e)
             }
         }
-        // Restore previously bound widget if available
-        restoreWidget()
     }
-    fun stopListening() {
-        if (isListening) {
+    fun releaseListening() {
+        if (listeners == 0) return
+        if (--listeners == 0) {
             try {
                 appWidgetHost.stopListening()
-                isListening = false
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to stop AppWidgetHost listening", e)
             }
@@ -105,13 +178,20 @@ class AppWidgetHelper private constructor(private val context: Context) {
             false
         }
     }
-    fun createWidgetView(widgetId: Int): AppWidgetHostView? {
+    fun createWidgetView(widgetId: Int): AppWidgetHostView? =
+        createWidgetView(widgetId, prefs.androidWidgetWidthDp, prefs.androidWidgetHeight, false)
+    private fun createWidgetView(widgetId: Int, widthDp: Int, heightDp: Int, page: Boolean): AppWidgetHostView? {
         val info = getWidgetInfo(widgetId) ?: return null
+        val night = widgetNight(page)
+        val hostContext = if (colorMode(page) == COLORS_ORIGINAL) context else WidgetContext(context, night)
         return try {
-            appWidgetHost.createView(context, widgetId, info).also {
+            appWidgetHost.createView(hostContext, widgetId, info).also {
+                pageViews[it] = page
+                viewNight[it] = night
                 it.setAppWidget(widgetId, info)
                 it.setPadding(0, 0, 0, 0)
-                applyWidgetSize(it, prefs.androidWidgetWidthDp, prefs.androidWidgetHeight)
+                applyColors(it)
+                applyWidgetSize(it, widthDp, heightDp)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to create widget view for ID $widgetId", e)
@@ -123,11 +203,11 @@ class AppWidgetHelper private constructor(private val context: Context) {
         applyWidgetSize(view, widthDp, heightDp)
         if (widthDp > 0) prefs.androidWidgetWidthDp = widthDp
     }
-    private fun applyWidgetSize(view: AppWidgetHostView, widthDp: Int, heightDp: Int) {
+    fun applyWidgetSize(view: AppWidgetHostView, widthDp: Int, heightDp: Int) {
         if (widthDp <= 0 || heightDp <= 0) return
-        val size = Triple(view.appWidgetId, widthDp, heightDp)
-        if (size == lastReportedSize) return
-        lastReportedSize = size
+        val size = widthDp to heightDp
+        if (lastReportedSizes[view.appWidgetId] == size) return
+        lastReportedSizes[view.appWidgetId] = size
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 view.updateAppWidgetSize(
@@ -151,9 +231,9 @@ class AppWidgetHelper private constructor(private val context: Context) {
         val currentId = prefs.androidWidgetId
         if (currentId != -1) {
             deallocateWidgetId(currentId)
+            lastReportedSizes.remove(currentId)
             prefs.androidWidgetId = -1
         }
-        lastReportedSize = null
         _widgetView.value = null
     }
     fun getConfigureIntent(widgetId: Int): Intent? {
@@ -168,7 +248,8 @@ class AppWidgetHelper private constructor(private val context: Context) {
         val widgetId = prefs.androidWidgetId
         if (widgetId != -1 && prefs.showAndroidWidget) {
             val existing = _widgetView.value
-            if (existing != null && existing.appWidgetId == widgetId) {
+            if (existing != null && existing.appWidgetId == widgetId && isCurrent(existing)) {
+                applyColors(existing)
                 return
             }
             val view = createWidgetView(widgetId)
@@ -184,8 +265,8 @@ class AppWidgetHelper private constructor(private val context: Context) {
             _widgetView.value = null
         }
     }
-    fun getCurrentWidgetLabel(): String? {
-        val widgetId = prefs.androidWidgetId
+    fun getCurrentWidgetLabel(): String? = widgetLabel(prefs.androidWidgetId)
+    fun widgetLabel(widgetId: Int): String? {
         if (widgetId == -1) return null
         val info = getWidgetInfo(widgetId) ?: return null
         return try {
@@ -283,15 +364,24 @@ class AppWidgetHelper private constructor(private val context: Context) {
         onNeedsPermission: (widgetId: Int, intent: Intent) -> Unit,
         onNeedsConfigure: (widgetId: Int, configIntent: Intent) -> Unit
     ) {
-        // Clean up old widget
-        val oldId = prefs.androidWidgetId
-        if (oldId != -1) {
-            removeWidget()
-        }
-
+        if (prefs.androidWidgetId != -1) removeWidget()
+        bindProvider(
+            providerInfo = providerInfo,
+            onSuccess = { widgetId ->
+                onWidgetPicked(widgetId)
+                onSuccess(widgetId)
+            },
+            onNeedsPermission = onNeedsPermission,
+            onNeedsConfigure = onNeedsConfigure
+        )
+    }
+    fun bindProvider(
+        providerInfo: AppWidgetProviderInfo,
+        onSuccess: (widgetId: Int) -> Unit,
+        onNeedsPermission: (widgetId: Int, intent: Intent) -> Unit,
+        onNeedsConfigure: (widgetId: Int, configIntent: Intent) -> Unit
+    ) {
         val widgetId = allocateWidgetId()
-
-        // Try binding directly
         val bound = bindWidget(widgetId, providerInfo)
         if (!bound) {
             val bindIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
@@ -302,7 +392,6 @@ class AppWidgetHelper private constructor(private val context: Context) {
             return
         }
 
-        // Check if configure activity is needed
         val configureActivity = providerInfo.configure
         if (configureActivity != null) {
             val configIntent = Intent().apply {
@@ -313,8 +402,119 @@ class AppWidgetHelper private constructor(private val context: Context) {
             return
         }
 
-        // All good — create view and persist
-        onWidgetPicked(widgetId)
         onSuccess(widgetId)
+    }
+    fun defaultPageWidgetHeight(widgetId: Int): Int {
+        val minHeight = getWidgetInfo(widgetId)?.minHeight ?: 0
+        val dp = (minHeight / context.resources.displayMetrics.density).toInt()
+        return dp.coerceIn(Constants.MIN_ANDROID_WIDGET_HEIGHT, Constants.MAX_ANDROID_WIDGET_HEIGHT)
+    }
+    fun loadPageWidgets(widgets: List<Prefs.PageWidget>): List<Prefs.PageWidget> {
+        val valid = widgets.filter { getWidgetInfo(it.id) != null }
+        val current = _pageWidgetViews.value
+        val reusable = current.filterValues { isCurrent(it) }
+        reusable.values.forEach { applyColors(it) }
+        val views = valid.associate { w -> w.id to (reusable[w.id] ?: createWidgetView(w.id, 0, w.height, true)) }
+            .filterValues { it != null }
+            .mapValues { it.value!! }
+        if (views != current) _pageWidgetViews.value = views
+        return valid.filter { it.id in views }
+    }
+    fun refreshColors() {
+        _showBorders.value = prefs.widgetBorders
+        _pageShowBorders.value = prefs.pageWidgetBorders
+        _widgetView.value?.let { view ->
+            if (isCurrent(view)) applyColors(view)
+            else createWidgetView(view.appWidgetId)?.let { _widgetView.value = it }
+        }
+        val pages = _pageWidgetViews.value
+        if (pages.values.all { isCurrent(it) }) {
+            pages.values.forEach { applyColors(it) }
+        } else {
+            _pageWidgetViews.value = pages.mapValues { (id, view) ->
+                if (isCurrent(view)) view.also { applyColors(it) }
+                else createWidgetView(id, lastReportedSizes[id]?.first ?: 0, lastReportedSizes[id]?.second ?: 0, true) ?: view
+            }
+        }
+    }
+    private fun applyColors(view: AppWidgetHostView) {
+        val page = isPage(view)
+        val mode = colorMode(page)
+        val text = prefs.textColor
+        val background = prefs.backgroundColor
+        val key = Triple(mode, text, background)
+        if (appliedColors[view] == key) return
+        appliedColors[view] = key
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (mode == COLORS_ORIGINAL) {
+                    view.resetColorResources()
+                    view.setOnLightBackground(false)
+                } else {
+                    view.setColorResources(themePalette(text, background, page))
+                    view.setOnLightBackground(ColorUtils.calculateLuminance(background) > 0.5)
+                }
+            }
+            val outer = when (mode) {
+                COLORS_THEME -> duotone(text, background)
+                COLORS_GRAYSCALE -> ColorMatrix().apply { setSaturation(0f) }
+                COLORS_HIGH_CONTRAST -> contrast(1.8f)
+                COLORS_INVERTED -> contrast(-1.8f)
+                else -> null
+            }
+            setLayerFilter(view, outer)
+            view.setOnHierarchyChangeListener(object : android.view.ViewGroup.OnHierarchyChangeListener {
+                override fun onChildViewAdded(parent: View?, child: View?) {
+                    child?.let { setLayerFilter(it, innerFilter(page)) }
+                }
+                override fun onChildViewRemoved(parent: View?, child: View?) {}
+            })
+            val inner = innerFilter(page)
+            for (i in 0 until view.childCount) setLayerFilter(view.getChildAt(i), inner)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to apply widget colors for ID ${view.appWidgetId}", e)
+        }
+    }
+    private fun innerFilter(page: Boolean): ColorMatrix? =
+        if (colorMode(page) == COLORS_THEME) contrast(1.6f) else null
+    private fun setLayerFilter(view: View, matrix: ColorMatrix?) {
+        if (matrix == null) view.setLayerType(View.LAYER_TYPE_NONE, null)
+        else view.setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) })
+    }
+    private fun contrast(c: Float): ColorMatrix = ColorMatrix().apply {
+        setSaturation(0f)
+        val t = 128f * (1f - c)
+        postConcat(ColorMatrix(floatArrayOf(c, 0f, 0f, 0f, t, 0f, c, 0f, 0f, t, 0f, 0f, c, 0f, t, 0f, 0f, 0f, 1f, 0f)))
+    }
+    private fun duotone(text: Int, background: Int): ColorMatrix {
+        val bgLighter = ColorUtils.calculateLuminance(background) >= ColorUtils.calculateLuminance(text)
+        val dark = if (bgLighter) text else background
+        val light = if (bgLighter) background else text
+        fun row(shift: Int): FloatArray {
+            val d = (dark shr shift) and 0xFF
+            val k = (((light shr shift) and 0xFF) - d) / 255f
+            return floatArrayOf(0.299f * k, 0.587f * k, 0.114f * k, 0f, d.toFloat())
+        }
+        return ColorMatrix(row(16) + row(8) + row(0) + floatArrayOf(0f, 0f, 0f, 1f, 0f))
+    }
+    private fun themePalette(text: Int, background: Int, page: Boolean): SparseIntArray {
+        val widgetDark = widgetNight(page)
+        val res = Resources.getSystem()
+        val palette = SparseIntArray()
+        for (name in PALETTES) {
+            for (tone in TONES) {
+                @Suppress("DiscouragedApi")
+                val id = res.getIdentifier("system_${name}_$tone", "color", "android")
+                if (id == 0) continue
+                val fraction = tone / 1000f
+                palette.put(id, ColorUtils.blendARGB(background, text, if (widgetDark) 1f - fraction else fraction))
+            }
+        }
+        return palette
+    }
+    fun releasePageWidget(widgetId: Int) {
+        deallocateWidgetId(widgetId)
+        lastReportedSizes.remove(widgetId)
+        _pageWidgetViews.value = _pageWidgetViews.value - widgetId
     }
 }

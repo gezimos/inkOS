@@ -9,6 +9,11 @@
 - **Contact matching options.** Match by phone number, by keypad letters, or both.
 - **Keypad devices are detected automatically**, including phones that misreport their D-pad.
 
+### Widgets Page
+- **New Widgets page.** Stack several Android widgets on their own page, opened from a gesture or key action, or from the Widgets entry in the drawer. Widgets that don't fit move to the next page.
+- **Manage widgets from the settings icon.** Add widgets, then replace, resize, reorder or remove each one. In Edit Mode, drag the top or bottom edge to resize, as on home.
+- **Widget Colors.** Widgets can be redrawn in your theme's background and text colors and follow its light or dark mode, or be shown in grayscale, high contrast or inverted high contrast. A Widget Borders switch draws a border around each widget. Both apply to the Widgets page and the home Android widget. Edit Mode can be turned on from the Widgets settings to drag widget heights.
+
 ### Call Screen
 - **Type a number on the home screen to call.** Matching contacts are listed as you type, and the call is handed to your dialer. Also available as a gesture or key action.
 
@@ -31,12 +36,26 @@
 ### Home Screen
 - **Show Weather.** Temperature and condition icon on the date row, read from Mudita Weather or Google's At a Glance. Tapping it opens the weather app.
 - **Media Controls bottom widget.** Playback controls that stay on screen even when nothing is playing.
+- **Auto Media Widget on by default, with position and style.** New installs show media controls on playback. They can sit at the Top (under the date) or Bottom (above the bottom widget), in a Default, Minimal, Card or Cover style.
 - **Events from several calendars, up to 3 months ahead.**
 - **Starting favorites on a fresh install.** inkOS picks home apps from what is installed (phone, messages, camera and so on) instead of showing an empty home screen.
+- **Home Layout.** Pick how the clock, apps and widget sit from previews: Classic, Top, Thumb (apps at the bottom), Centered, All Top or All Bottom. Page dots sit beside the apps in Classic and Centered, and in a row under them otherwise.
+- **Reset to default.** Size and spacing sliders have a reset button in the top right.
 - **Status bar switch in Edit Mode**, under Wallpaper in the background sheet.
+- **Show on Home button in Edit Mode.** Turns the clock, date, apps, bottom widget and auto media widget on or off. Turning one back on restores the style it had. Hidden items are no longer drawn faded in Edit Mode.
+- **Edit Mode outlines what you are editing.** The clock or date row gets a dashed outline while its sheet is open.
+- **Easier editing for clocks with the date built in.** With Round, Split and Horizontal, tapping anywhere on the clock in Edit Mode opens one sheet with a Date tab.
 
 ### Clock
-- **Combo clock style.** Battery, weather and notifications sit on a smaller row under the date.
+- **Clock & Date styles.** Pick the clock and date together from previews. In Edit Mode they are one item with one sheet and one alignment. Existing clock and date settings convert automatically, keeping date format, battery, weather and notifications.
+- **Date row switches.** Show Date, Show Battery, Show Weather and Show Notifications each have their own switch.
+- **Date Style.** None, One line, Two lines (the date on its own line, the rest smaller underneath) or Next Event, for any plain clock.
+- **Hide the clock or date.** No clock shows only the date. Date Style None hides the date.
+- **Next Event date style.** Shows your next calendar event under the date instead of battery, weather and notifications.
+- **Alignment in every Edit Mode sheet.** The clock and date, apps and bottom widget sheets each have their own alignment row.
+- **Options explain why they are off.** Seconds, Second clock, Date Style and Date Alignment stay visible and say which clock styles they need.
+- **Matrix clock shows only the time**, with the date row underneath like the other plain clocks.
+- **Clock sizes that fit.** Picking a clock style or a theme sets a size that stays clear of your home apps. You can still make it bigger.
 - **Second clock uses real time zones.** Pick a city instead of an hour offset. Existing offsets move to the closest city.
 - **Show seconds** on the Default, Box and Horizontal clocks, meant for OLED/LCD screens.
 - **Hide Icons** removes the charging, weather and notification icons from the date row.
@@ -75,6 +94,7 @@
 - Edit Mode sliders, permission prompts and links now match Settings.
 - The drawer could show an outdated list after several quick changes.
 - Restoring a backup could crash the home screen.
+- The Split, Horizontal and Round clocks showed the battery and date even when they were turned off.
 - Theme and font changes apply without restarting the launcher.
 - With the theme set to System, every light/dark switch is followed, not only the first.
 - Unhiding an app shows it in the drawer again without a restart.

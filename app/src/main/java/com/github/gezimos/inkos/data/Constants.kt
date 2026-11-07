@@ -66,6 +66,7 @@ object Constants {
     const val INKOS_SHORTCUT_SIMPLE_TRAY = "inkos_simple_tray"
     const val INKOS_SHORTCUT_HUB = "inkos_hub"
     const val INKOS_SHORTCUT_RECENTS = "inkos_recents"
+    const val INKOS_SHORTCUT_WIDGETS = "inkos_widgets"
     const val INKOS_SHORTCUT_SETTINGS = "inkos_settings"
 
     const val ACTION_OPEN_APP_DRAWER = "com.github.gezimos.inkos.action.OPEN_APP_DRAWER"
@@ -73,6 +74,7 @@ object Constants {
     const val ACTION_OPEN_SIMPLE_TRAY = "com.github.gezimos.inkos.action.OPEN_SIMPLE_TRAY"
     const val ACTION_OPEN_HUB = "com.github.gezimos.inkos.action.OPEN_HUB"
     const val ACTION_OPEN_RECENTS = "com.github.gezimos.inkos.action.OPEN_RECENTS"
+    const val ACTION_OPEN_WIDGETS = "com.github.gezimos.inkos.action.OPEN_WIDGETS"
     const val ACTION_OPEN_SETTINGS = "com.github.gezimos.inkos.action.OPEN_SETTINGS"
 
 
@@ -149,6 +151,17 @@ object Constants {
         const val SHOW_DATE_BATTERY_COMBO = "SHOW_DATE_BATTERY_COMBO"
         const val SHOW_WEATHER = "SHOW_WEATHER"
         const val HIDE_DATE_ROW_ICONS = "HIDE_DATE_ROW_ICONS"
+        const val DATE_ROW_TWO_LINES = "DATE_ROW_TWO_LINES"
+        const val HOME_APPS_POSITION = "HOME_APPS_POSITION"
+        const val SHOW_DATE_ROW = "SHOW_DATE_ROW"
+        const val DATE_ROW_MODE = "DATE_ROW_MODE"
+        const val AUDIO_WIDGET_POSITION = "AUDIO_WIDGET_POSITION"
+        const val AUDIO_WIDGET_STYLE = "AUDIO_WIDGET_STYLE"
+        const val DATE_ROW_PADDING = "DATE_ROW_PADDING"
+        const val CLOCK_MODULE = "CLOCK_MODULE"
+        const val SHOW_HOME_APPS = "SHOW_HOME_APPS"
+        const val LAST_CLOCK_STYLE = "LAST_CLOCK_STYLE"
+        const val LAST_BOTTOM_WIDGET_TYPE = "LAST_BOTTOM_WIDGET_TYPE"
         const val SHOW_NOTIFICATION_COUNT = "SHOW_NOTIFICATION_COUNT"
         const val NOTIFICATION_COUNT_SOURCE = "NOTIFICATION_COUNT_SOURCE"
         const val BACKGROUND_OPACITY = "BACKGROUND_OPACITY"
@@ -247,7 +260,7 @@ object Constants {
         Theme
     }
 
-    enum class Page { Drawer, Recents, SimpleTray, Hub, Letters }
+    enum class Page { Drawer, Recents, SimpleTray, Hub, Letters, Widgets }
 
     enum class AppDrawerFlag {
         LaunchApp,
@@ -310,6 +323,7 @@ object Constants {
     OpenLettersScreen,
     OpenRecentsScreen,
     OpenSimpleTray,
+    OpenWidgetsScreen,
     EinkRefresh,
     Brightness, // New action for brightness control
     LockScreen,
@@ -333,7 +347,7 @@ object Constants {
         companion object {
             /** inkOS-related actions for gesture picker Tab 2 */
             val INKOS_ACTIONS = listOf(
-                OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen,
+                OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen, OpenWidgetsScreen,
                 OpenSimpleTray, OpenHub, OpenSettings, Search, EinkRefresh, Brightness,
                 PreviousPage, NextPage, OpenCall, OpenQuickMenu
             )
@@ -353,6 +367,7 @@ object Constants {
                 RestartApp -> context.getString(R.string.restart_launcher)
                 OpenLettersScreen -> context.getString(R.string.letters_screen_title)
                 OpenRecentsScreen -> context.getString(R.string.option_recents)
+                OpenWidgetsScreen -> context.getString(R.string.shortcut_widgets_short)
                 OpenSimpleTray -> context.getString(R.string.simple_tray_title)
                 OpenHub -> context.getString(R.string.shortcut_hub_short)
                 OpenSettings -> context.getString(R.string.settings_entry_settings)
@@ -384,6 +399,7 @@ object Constants {
                 RestartApp -> stringResource(R.string.restart_launcher)
                 OpenLettersScreen -> stringResource(R.string.letters_screen_title)
                 OpenRecentsScreen -> stringResource(R.string.option_recents)
+                OpenWidgetsScreen -> stringResource(R.string.shortcut_widgets_short)
                 OpenSimpleTray -> stringResource(R.string.simple_tray_title)
                 OpenHub -> stringResource(R.string.shortcut_hub_short)
                 OpenSettings -> stringResource(R.string.settings_entry_settings)

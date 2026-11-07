@@ -24,11 +24,15 @@ class Migration(val context: Context) {
                 }
             }
         }
+        val freshInstall = savedVersionCode == -1 && prefs.firstOpen
+        prefs.clockModule
+        prefs.migrateAudioWidgetDefaultIfNeeded(freshInstall)
         prefs.migrateGestureSplitIfNeeded()
         prefs.migrateKeypadBindingsIfNeeded()
         prefs.migrateDefaultKeysIfNeeded()
         prefs.migrateVolumeKeysIfNeeded()
         com.github.gezimos.inkos.helper.AppFolders.seedInkosFolderIfNeeded(context)
+        com.github.gezimos.inkos.helper.AppFolders.addWidgetsToInkosFolderIfNeeded(context)
         try {
             val stored = prefs.brightnessLevel
             if (stored == 20) {

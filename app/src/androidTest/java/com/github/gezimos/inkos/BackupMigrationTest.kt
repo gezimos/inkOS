@@ -1,5 +1,7 @@
 package com.github.gezimos.inkos
 
+import com.github.gezimos.inkos.data.ClockModule
+import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.data.Migration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -104,5 +106,234 @@ class BackupMigrationTest : PrefsSafeTest() {
         migrateFrom(101014)
         assertEquals("OpenQuickMenu", sp.getString("KEY_ACTION_9", null))
         assertEquals("Search", sp.getString("KEY_ACTION_1", null))
+    }
+
+    @Test
+    fun comboClockBecomesDefaultWithTwoLines() {
+        sp.edit().putInt("CLOCK_STYLE", 11).remove("DATE_ROW_TWO_LINES").commit()
+        assertEquals(0, prefs.clockStyle)
+        assertTrue(prefs.dateRowTwoLines)
+        assertEquals(0, sp.getInt("CLOCK_STYLE", -1))
+        assertEquals(0, prefs.clockStyle)
+        assertTrue(prefs.dateRowTwoLines)
+    }
+
+    @Test
+    fun otherClockStylesAreUnchanged() {
+        for (style in 0..10) {
+            sp.edit().putInt("CLOCK_STYLE", style).remove("DATE_ROW_TWO_LINES").commit()
+            assertEquals(style, prefs.clockStyle)
+            assertFalse(prefs.dateRowTwoLines)
+            assertFalse(sp.contains("DATE_ROW_TWO_LINES"))
+        }
+    }
+
+    @Test
+    fun comboClockSurvivesUpgrade() {
+        sp.edit().putInt("CLOCK_STYLE", 11).remove("DATE_ROW_TWO_LINES").commit()
+        migrateFrom(101014)
+        assertEquals(0, prefs.clockStyle)
+        assertTrue(prefs.dateRowTwoLines)
+    }
+
+    @Test
+    fun backupWithComboRestoresAsTwoLines() {
+        sp.edit().putInt("CLOCK_STYLE", 4).putBoolean("DATE_ROW_TWO_LINES", false).commit()
+        prefs.loadFromString("""{"CLOCK_STYLE":11}""")
+        assertEquals(0, sp.getInt("CLOCK_STYLE", -1))
+        assertTrue(sp.getBoolean("DATE_ROW_TWO_LINES", false))
+    }
+
+    @Test
+    fun oldBackupWithoutLayoutRestoresOneLine() {
+        sp.edit().putInt("CLOCK_STYLE", 0).putBoolean("DATE_ROW_TWO_LINES", true).commit()
+        prefs.loadFromString("""{"CLOCK_STYLE":7}""")
+        assertEquals(7, prefs.clockStyle)
+        assertFalse(prefs.dateRowTwoLines)
+    }
+
+    @Test
+    fun newBackupKeepsLayout() {
+        prefs.loadFromString("""{"CLOCK_STYLE":1,"DATE_ROW_TWO_LINES":true}""")
+        assertEquals(1, prefs.clockStyle)
+        assertTrue(prefs.dateRowTwoLines)
+        sp.edit().putBoolean("DATE_ROW_TWO_LINES", false).commit()
+        val json = prefs.saveToString()
+        prefs.loadFromString(json)
+        assertFalse(prefs.dateRowTwoLines)
+    }
+
+    @Test
+    fun backupWithoutClockStyleLeavesLayout() {
+        sp.edit().putBoolean("DATE_ROW_TWO_LINES", true).commit()
+        prefs.loadFromString("""{"QUOTE_TEXT":"x"}""")
+        assertTrue(prefs.dateRowTwoLines)
+    }
+
+    @Test
+    fun themeWithComboImportsAsTwoLines() {
+        sp.edit().putInt("CLOCK_STYLE", 3).putBoolean("DATE_ROW_TWO_LINES", false).commit()
+        prefs.loadThemeFromJson("""{"type":"inkos_theme","prefs":{"CLOCK_STYLE":11}}""")
+        assertEquals(0, prefs.clockStyle)
+        assertTrue(prefs.dateRowTwoLines)
+        assertTrue("DATE_ROW_TWO_LINES" in prefs.themeExportKeys)
+    }
+
+    @Test
+    fun clockStyleSetterRejectsCombo() {
+        prefs.clockStyle = 11
+        assertEquals(10, sp.getInt("CLOCK_STYLE", -1))
+    }
+
+    @Test
+    fun clockStyleGroupsCoverEveryStyleOnce() {
+        val all = ClockStyles.CLOCK_ONLY.toList() + ClockStyles.DATE_BUILT_IN.toList()
+        assertEquals((0..10).toSet(), all.toSet())
+        assertEquals(all.size, all.toSet().size)
+        assertTrue(ClockStyles.hasBuiltInDate(4))
+        assertFalse(ClockStyles.hasBuiltInDate(10))
+        assertTrue(ClockStyles.SECOND_CLOCK.all { ClockStyles.supportsSeconds(it) })
+    }
+
+    private fun clearModule() = sp.edit().remove("CLOCK_MODULE").commit()
+
+    @Test
+    fun legacyClockConvertsToModule() {
+        clearModule()
+        sp.edit().putBoolean("SHOW_CLOCK", true).putInt("CLOCK_STYLE", 7).putInt("HOME_CLOCK_ALIGNMENT", 2).commit()
+        assertEquals(7, prefs.clockModule)
+        assertEquals(2, prefs.homeClockAlignment)
+        assertEquals(7, sp.getInt("CLOCK_MODULE", -9))
+    }
+
+    @Test
+    fun legacyDateOnlyBecomesNoClockWithDateAlignment() {
+        clearModule()
+        sp.edit().putBoolean("SHOW_CLOCK", false).putInt("HOME_CLOCK_ALIGNMENT", 0).putInt("HOME_DATE_ALIGNMENT", 2).putBoolean("SHOW_DATE_ROW", true).commit()
+        assertEquals(ClockModule.NONE, prefs.clockModule)
+        assertEquals(2, prefs.homeClockAlignment)
+        assertTrue(prefs.showDateRow)
+    }
+
+    @Test
+    fun legacyComboBecomesDefaultWithTwoLines() {
+        clearModule()
+        sp.edit().putBoolean("SHOW_CLOCK", true).putInt("CLOCK_STYLE", 11).remove("DATE_ROW_TWO_LINES").commit()
+        assertEquals(0, prefs.clockModule)
+        assertTrue(prefs.dateRowTwoLines)
+    }
+
+    @Test
+    fun legacyConversionKeepsDateSettings() {
+        clearModule()
+        sp.edit().putBoolean("SHOW_CLOCK", true).putInt("CLOCK_STYLE", 2)
+            .putBoolean("SHOW_DATE", true).putBoolean("SHOW_DATE_BATTERY_COMBO", false).putInt("DATE_FORMAT_STYLE", 3)
+            .putBoolean("DATE_ROW_TWO_LINES", true).commit()
+        assertEquals(2, prefs.clockModule)
+        assertTrue(prefs.showDate)
+        assertFalse(prefs.showDateBatteryCombo)
+        assertEquals(3, prefs.dateFormatStyle)
+        assertTrue(prefs.dateRowTwoLines)
+    }
+
+    @Test
+    fun customValueFromDevBuildsConverts() {
+        sp.edit().putInt("CLOCK_MODULE", -1).putBoolean("SHOW_CLOCK", true).putInt("CLOCK_STYLE", 4).commit()
+        assertEquals(4, prefs.clockModule)
+    }
+
+    @Test
+    fun freshInstallStartsOnDefault() {
+        sp.edit().remove("CLOCK_MODULE").remove("SHOW_CLOCK").remove("CLOCK_STYLE").commit()
+        assertEquals(0, prefs.clockModule)
+    }
+
+    @Test
+    fun migrationKeepsChosenModule() {
+        prefs.clockModule = 8
+        migrateFrom(101014)
+        assertEquals(8, prefs.clockModule)
+    }
+
+    @Test
+    fun oldBackupConvertsFromItsClockSettings() {
+        prefs.clockModule = 4
+        prefs.loadFromString("""{"SHOW_CLOCK":true,"CLOCK_STYLE":8}""")
+        assertEquals(8, prefs.clockModule)
+        prefs.loadFromString("""{"SHOW_CLOCK":false,"HOME_DATE_ALIGNMENT":1}""")
+        assertEquals(ClockModule.NONE, prefs.clockModule)
+        assertEquals(1, prefs.homeClockAlignment)
+    }
+
+    @Test
+    fun newBackupKeepsModule() {
+        prefs.clockModule = 2
+        val json = prefs.saveToString()
+        prefs.clockModule = ClockModule.NONE
+        prefs.loadFromString(json)
+        assertEquals(2, prefs.clockModule)
+    }
+
+    @Test
+    fun oldThemeWithClockSettingsConverts() {
+        prefs.clockModule = 0
+        prefs.loadThemeFromJson("""{"type":"inkos_theme","prefs":{"SHOW_CLOCK":true,"CLOCK_STYLE":1}}""")
+        assertEquals(1, prefs.clockModule)
+    }
+
+    @Test
+    fun themeWithoutClockSettingsKeepsModule() {
+        prefs.clockModule = 2
+        prefs.loadThemeFromJson("""{"type":"inkos_theme","prefs":{"TEXT_SHADOW_ENABLED":true}}""")
+        assertEquals(2, prefs.clockModule)
+    }
+
+    @Test
+    fun themeWithModuleImportsIt() {
+        prefs.clockModule = ClockModule.NONE
+        prefs.loadThemeFromJson("""{"type":"inkos_theme","prefs":{"CLOCK_STYLE":1,"CLOCK_MODULE":5}}""")
+        assertEquals(5, prefs.clockModule)
+        assertTrue("CLOCK_MODULE" in prefs.themeExportKeys)
+    }
+
+    @Test
+    fun moduleSetterRejectsUnknownValues() {
+        prefs.clockModule = 11
+        assertEquals(0, prefs.clockModule)
+        prefs.clockModule = ClockModule.NONE
+        assertEquals(ClockModule.NONE, prefs.clockModule)
+    }
+
+    @Test
+    fun oldDateRowPaddingIsNotImported() {
+        sp.edit().remove("DATE_ROW_PADDING").commit()
+        prefs.loadFromString("""{"DATE_ROW_PADDING":40}""")
+        assertFalse(sp.contains("DATE_ROW_PADDING"))
+    }
+
+    @Test
+    fun autoMediaWidgetOnForNewInstalls() {
+        sp.edit().remove("SHOW_AUDIO_WIDGET").remove("FIRST_OPEN").commit()
+        migrateFrom(-1)
+        assertTrue(prefs.showAudioWidgetEnabled)
+    }
+
+    @Test
+    fun autoMediaWidgetStaysOffOnUpgrade() {
+        sp.edit().remove("SHOW_AUDIO_WIDGET").putBoolean("FIRST_OPEN", false).commit()
+        migrateFrom(101014)
+        assertFalse(prefs.showAudioWidgetEnabled)
+        prefs.showAudioWidgetEnabled = true
+        migrateFrom(101014)
+        assertTrue(prefs.showAudioWidgetEnabled)
+    }
+
+    @Test
+    fun oldBackupKeepsAutoMediaWidgetOff() {
+        prefs.showAudioWidgetEnabled = true
+        prefs.loadFromString("""{"QUOTE_TEXT":"x"}""")
+        assertFalse(prefs.showAudioWidgetEnabled)
+        prefs.loadFromString("""{"SHOW_AUDIO_WIDGET":true}""")
+        assertTrue(prefs.showAudioWidgetEnabled)
     }
 }

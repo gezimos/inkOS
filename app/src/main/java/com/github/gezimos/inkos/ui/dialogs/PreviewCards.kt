@@ -1,0 +1,98 @@
+package com.github.gezimos.inkos.ui.dialogs
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.github.gezimos.inkos.style.SettingsTheme
+import com.github.gezimos.inkos.style.Theme
+import com.github.gezimos.inkos.style.scaled
+import com.github.gezimos.inkos.style.rememberScreenScale
+
+internal val PREVIEW_CARD_HEIGHT = 112.dp
+
+@Composable
+internal fun previewGap(): Dp = 12.dp.scaled(rememberScreenScale())
+
+@Composable
+internal fun previewCardPadding(): Dp = 12.dp.scaled(rememberScreenScale())
+
+@Composable
+internal fun <T> PreviewGrid(items: List<T>, card: @Composable (T, Modifier) -> Unit) {
+    val gap = previewGap()
+    items.chunked(2).forEach { pair ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            pair.forEach { card(it, Modifier.weight(1f)) }
+            if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+        }
+        Spacer(modifier = Modifier.height(gap))
+    }
+}
+
+@Composable
+internal fun PreviewCard(
+    label: String,
+    selected: Boolean,
+    height: Dp?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: Dp = 10.dp,
+    preview: @Composable () -> Unit
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(10.dp)
+    val borderWidth = if (selected) 3.dp else 1.dp
+    Box(modifier = modifier) {
+        Column(horizontalAlignment = Alignment.Start) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (height != null) Modifier.height(height) else Modifier)
+                    .focusHalo(interaction, shape)
+                    .border(borderWidth, Theme.colors.text, shape)
+                    .padding(contentPadding)
+                    .clipToBounds()
+                    .focusProperties { onEnter = { cancelFocusChange() } }
+                    .focusGroup(),
+                contentAlignment = Alignment.Center
+            ) {
+                preview()
+            }
+            Text(
+                text = if (selected) "$label  \u2713" else label,
+                style = SettingsTheme.typography.item,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                color = Theme.colors.text,
+                maxLines = 1,
+                modifier = Modifier.padding(top = 6.dp, start = 6.dp)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+        )
+    }
+}

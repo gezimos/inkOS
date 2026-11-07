@@ -54,6 +54,12 @@ object GestureHelper {
 
     @Volatile var exclusionY = 0f
     @Volatile var exclusionHeight = 0f
+    @Volatile var mediaExclusionY = 0f
+    @Volatile var mediaExclusionHeight = 0f
+
+    fun isInExclusion(y: Float): Boolean =
+        (exclusionHeight > 0f && y >= exclusionY && y <= exclusionY + exclusionHeight) ||
+            (mediaExclusionHeight > 0f && y >= mediaExclusionY && y <= mediaExclusionY + mediaExclusionHeight)
 
     fun notifyElementClicked() {
         lastElementClickTime = System.currentTimeMillis()
@@ -92,6 +98,9 @@ object GestureHelper {
             }
             Action.OpenRecentsScreen -> {
                 fragment?.findNavController()?.navigate(R.id.recentsFragment)
+            }
+            Action.OpenWidgetsScreen -> {
+                fragment?.findNavController()?.navigate(R.id.widgetsFragment)
             }
             Action.OpenSimpleTray -> {
                 fragment?.findNavController()?.navigate(R.id.simpleTrayFragment)
@@ -561,8 +570,7 @@ fun Modifier.gestureHelper(
             
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 if (System.currentTimeMillis() - GestureHelper.lastElementClickTime < 350) return false
-                val exH = GestureHelper.exclusionHeight
-                if (exH > 0f && e.y >= GestureHelper.exclusionY && e.y <= GestureHelper.exclusionY + exH) return false
+                if (GestureHelper.isInExclusion(e.y)) return false
                 try { currentOnDoubleTap.value?.invoke() } catch (_: Exception) {}
                 return super.onDoubleTap(e)
             }
@@ -581,8 +589,7 @@ fun Modifier.gestureHelper(
 
                     // Directional locking from OnSwipeTouchListener
                     if (abs(diffX) > abs(diffY)) {
-                        val exH = GestureHelper.exclusionHeight
-                        if (exH > 0f && event1.y >= GestureHelper.exclusionY && event1.y <= GestureHelper.exclusionY + exH) {
+                        if (GestureHelper.isInExclusion(event1.y)) {
                             return false
                         }
                         // Horizontal swipe dominates. Long reuses the vertical long-swipe ratio.

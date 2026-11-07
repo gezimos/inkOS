@@ -115,103 +115,15 @@ fun RecentsLayout(
                 ) {
                     // Recents title
                     item(key = "recents_title") {
-                        val ctx = LocalContext.current
-                        val customPath = uiState.customFontPath
-                        val appTypefaceNullable = remember(uiState.appsFont, customPath) { uiState.appsFont.getFont(ctx, customPath) }
-                        val appFontFamily = remember(appTypefaceNullable) {
-                            if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
-                        }
-                        val textColor = Theme.colors.text
-                        val bgColor = Theme.colors.background
-                        val density = LocalDensity.current
-                        val highlightPaddingPx = with(density) { 4.dp.toPx() }
-
-                        val titleAtStart = uiState.appDrawerAlignment != 2
-
-                        val headerTitle: @Composable () -> Unit = {
-                            Text(
-                                text = (if (showStats) stringResource(R.string.option_most_used) else stringResource(R.string.shortcut_recents_short)).uppercase(),
-                                color = HighlightHelper.contentColor(uiState.highlightStyle, headerFocused && headerSelectedIndex == 0, textColor, bgColor),
-                                fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
-                                maxLines = 1,
-                                fontFamily = appFontFamily,
-                                modifier = Modifier
-                                    .graphicsLayer(clip = false)
-                                    .drawBehind {
-                                        if (headerFocused && headerSelectedIndex == 0) {
-                                            val w = size.width + highlightPaddingPx * 2
-                                            if (HighlightHelper.isUnderline(uiState.highlightStyle)) {
-                                                drawHighlight(
-                                                    highlightStyle = HighlightHelper.UNDERLINE,
-                                                    textIslandsShape = uiState.textIslandsShape,
-                                                    color = textColor,
-                                                    topLeft = Offset(-highlightPaddingPx, 0f),
-                                                    size = Size(w, size.height),
-                                                    density = density
-                                                )
-                                            } else {
-                                                drawRoundRect(
-                                                    color = textColor,
-                                                    topLeft = Offset(-highlightPaddingPx, 0f),
-                                                    size = Size(w, size.height),
-                                                    cornerRadius = CornerRadius(4.dp.toPx())
-                                                )
-                                            }
-                                        }
-                                    }
-                                    .combinedClickable(
-                                        onClick = { onStatsToggle() },
-                                        indication = null,
-                                        interactionSource = remember { MutableInteractionSource() }
-                                    )
-                            )
-                        }
-
-                        val headerCog: @Composable () -> Unit = {
-                            Box(
-                                modifier = Modifier
-                                    .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() + 8.dp })
-                                    .graphicsLayer(clip = false)
-                                    .drawBehind {
-                                        if (headerFocused && headerSelectedIndex == 1) {
-                                            drawRoundRect(
-                                                color = textColor,
-                                                cornerRadius = CornerRadius(4.dp.toPx())
-                                            )
-                                        }
-                                    }
-                                    .combinedClickable(
-                                        onClick = onSettingsClick,
-                                        indication = null,
-                                        interactionSource = remember { MutableInteractionSource() }
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Settings,
-                                    contentDescription = stringResource(R.string.cd_recents_settings),
-                                    tint = if (headerFocused && headerSelectedIndex == 1) bgColor else textColor,
-                                    modifier = Modifier
-                                        .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = uiState.appDrawerGap.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (titleAtStart) {
-                                headerTitle()
-                                headerCog()
-                            } else {
-                                headerCog()
-                                headerTitle()
-                            }
-                        }
+                        PageHeader(
+                            title = if (showStats) stringResource(R.string.option_most_used) else stringResource(R.string.shortcut_recents_short),
+                            uiState = uiState,
+                            headerFocused = headerFocused,
+                            headerSelectedIndex = headerSelectedIndex,
+                            settingsDescription = stringResource(R.string.cd_recents_settings),
+                            onTitleClick = onStatsToggle,
+                            onSettingsClick = onSettingsClick
+                        )
                     }
                     
                     itemsIndexed(
@@ -570,5 +482,116 @@ fun RecentAppPlaceholderItem(uiState: AppsDrawerUiState, isLastItem: Boolean = f
             overflow = TextOverflow.Ellipsis,
             fontFamily = placeholderFontFamily
         )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun PageHeader(
+    title: String,
+    uiState: AppsDrawerUiState,
+    headerFocused: Boolean,
+    headerSelectedIndex: Int,
+    settingsDescription: String,
+    onTitleClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
+    val screenScale = rememberScreenScale()
+    val ctx = LocalContext.current
+    val customPath = uiState.customFontPath
+    val appTypefaceNullable = remember(uiState.appsFont, customPath) { uiState.appsFont.getFont(ctx, customPath) }
+    val appFontFamily = remember(appTypefaceNullable) {
+        if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
+    }
+    val textColor = Theme.colors.text
+    val bgColor = Theme.colors.background
+    val density = LocalDensity.current
+    val highlightPaddingPx = with(density) { 4.dp.toPx() }
+
+    val titleAtStart = uiState.appDrawerAlignment != 2
+
+    val headerTitle: @Composable () -> Unit = {
+        Text(
+            text = title.uppercase(),
+            color = HighlightHelper.contentColor(uiState.highlightStyle, headerFocused && headerSelectedIndex == 0, textColor, bgColor),
+            fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
+            maxLines = 1,
+            fontFamily = appFontFamily,
+            modifier = Modifier
+                .graphicsLayer(clip = false)
+                .drawBehind {
+                    if (headerFocused && headerSelectedIndex == 0) {
+                        val w = size.width + highlightPaddingPx * 2
+                        if (HighlightHelper.isUnderline(uiState.highlightStyle)) {
+                            drawHighlight(
+                                highlightStyle = HighlightHelper.UNDERLINE,
+                                textIslandsShape = uiState.textIslandsShape,
+                                color = textColor,
+                                topLeft = Offset(-highlightPaddingPx, 0f),
+                                size = Size(w, size.height),
+                                density = density
+                            )
+                        } else {
+                            drawRoundRect(
+                                color = textColor,
+                                topLeft = Offset(-highlightPaddingPx, 0f),
+                                size = Size(w, size.height),
+                                cornerRadius = CornerRadius(4.dp.toPx())
+                            )
+                        }
+                    }
+                }
+                .combinedClickable(
+                    onClick = onTitleClick,
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                )
+        )
+    }
+
+    val headerCog: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() + 8.dp })
+                .graphicsLayer(clip = false)
+                .drawBehind {
+                    if (headerFocused && headerSelectedIndex == 1) {
+                        drawRoundRect(
+                            color = textColor,
+                            cornerRadius = CornerRadius(4.dp.toPx())
+                        )
+                    }
+                }
+                .combinedClickable(
+                    onClick = onSettingsClick,
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Settings,
+                contentDescription = settingsDescription,
+                tint = if (headerFocused && headerSelectedIndex == 1) bgColor else textColor,
+                modifier = Modifier
+                    .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
+            )
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = uiState.appDrawerGap.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (titleAtStart) {
+            headerTitle()
+            headerCog()
+        } else {
+            headerCog()
+            headerTitle()
+        }
     }
 }

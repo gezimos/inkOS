@@ -24,6 +24,7 @@ data class ThemePreset(
     val clockAlignment: Int = 1,    // 1=Center
     val dateAlignment: Int? = null, // null = same as clockAlignment
     val clockStyle: Int = 0,        // 0=Simple, 1=Flip, 2=Box Solid, 3=Round, 4=Split, 5=Horizontal, 6=Box Outline, 7=Stacked, 8=Analog, 9=Digital, 10=Matrix
+    val dateRowTwoLines: Boolean = false,
     val bottomWidgetType: String = "quote", // "quote", "events", "disabled", "search" (shortcuts), "total_usage", "page_dots"
     val shortcutHideOutline: Boolean = false,
     val showClock: Boolean = true,
@@ -412,7 +413,8 @@ object ThemePresets {
             homeAlignment = 2,
             clockAlignment = 2,
             dateAlignment = 2,
-            clockStyle = 11,
+            clockStyle = 0,
+            dateRowTwoLines = true,
             bottomWidgetType = "disabled",
             clockSize = 78,
             dateSize = 37,

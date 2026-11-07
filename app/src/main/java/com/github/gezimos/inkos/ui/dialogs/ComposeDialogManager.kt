@@ -104,6 +104,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         liveUpdate: Boolean = false,
         step: Int = 1,
         valueFormatter: (Int) -> String = { it.toString() },
+        defaultValue: Int? = null,
         onValueSelected: (Int) -> Unit
     ) {
         sheetHost.show {
@@ -112,6 +113,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 minValue = minValue,
                 maxValue = maxValue,
                 currentValue = currentValue,
+                defaultValue = defaultValue?.coerceIn(minValue, maxValue),
                 liveUpdate = liveUpdate,
                 step = step,
                 valueFormatter = valueFormatter,
@@ -529,6 +531,68 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
     fun showTimeZonePicker(selectedId: String, onSelect: (String) -> Unit) {
         sheetHost.show {
             TimeZonePickerSheet(selectedId = selectedId, onSelect = onSelect, onDismiss = sheetHost::dismiss)
+        }
+    }
+
+    fun showClockModulePicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
+        sheetHost.show {
+            ClockModulePickerSheet(
+                renderState = viewModel.homeRenderState,
+                selected = viewModel.homeUiState.value.clockModule,
+                onSelect = { module ->
+                    viewModel.setClockModule(module)
+                    if (com.github.gezimos.inkos.data.ClockModule.hasClock(module)) viewModel.suggestClockSize()
+                    onChanged()
+                },
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    fun showDateRowLayoutPicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
+        val state = viewModel.homeUiState.value
+        sheetHost.show {
+            DateRowLayoutSheet(
+                renderState = viewModel.homeRenderState,
+                selected = state.dateStyle,
+                onSelect = { option ->
+                    viewModel.setDateStyle(option)
+                    onChanged()
+                    if (option == com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT && !com.github.gezimos.inkos.helper.CalendarEventsHelper.hasCalendarPermission(context)) {
+                        (activity as? MainActivity)?.requestAppPermission(android.Manifest.permission.READ_CALENDAR) {
+                            viewModel.loadEvents(context)
+                        }
+                    }
+                },
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    fun showHomeLayoutPicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
+        sheetHost.show {
+            HomeLayoutSheet(
+                selected = viewModel.homeUiState.value.homeLayout,
+                onSelect = {
+                    viewModel.setHomeLayout(it)
+                    onChanged()
+                },
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    fun showAudioWidgetStylePicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
+        sheetHost.show {
+            AudioWidgetStyleSheet(
+                renderState = viewModel.homeRenderState,
+                selected = viewModel.homeUiState.value.audioWidgetStyle,
+                onSelect = {
+                    viewModel.setAudioWidgetStyle(it)
+                    onChanged()
+                },
+                onDismiss = sheetHost::dismiss
+            )
         }
     }
 

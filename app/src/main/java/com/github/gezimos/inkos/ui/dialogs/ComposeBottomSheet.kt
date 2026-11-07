@@ -14,6 +14,7 @@ import com.github.gezimos.inkos.helper.IconUtility
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Shop
 import androidx.compose.material.icons.rounded.Code
 import androidx.lifecycle.Lifecycle
@@ -60,6 +61,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.filled.Delete
@@ -148,6 +150,7 @@ class ComposeBottomSheetHost(private val activity: Activity) {
 
     companion object {
         private var isAnySheetShowing = false
+        val isShowing: Boolean get() = isAnySheetShowing
     }
 
     init {
@@ -579,12 +582,48 @@ fun SliderSheet(
     liveUpdate: Boolean = false,
     step: Int = 1,
     valueFormatter: (Int) -> String = { it.toString() },
+    defaultValue: Int? = null,
     onValueSelected: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     var sliderValue by remember { mutableIntStateOf(currentValue) }
 
-    SheetTitle(title)
+    if (defaultValue == null) {
+        SheetTitle(title)
+    } else {
+        val screenScale = rememberScreenScale()
+        val atDefault = sliderValue == defaultValue
+        val resetInteraction = remember { MutableInteractionSource() }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp.scaled(screenScale)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title.uppercase(),
+                style = SettingsTheme.typography.header,
+                fontWeight = FontWeight.Bold,
+                color = Theme.colors.text,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp.scaled(screenScale))
+                    .focusHalo(resetInteraction, CircleShape)
+                    .clickable(enabled = !atDefault, interactionSource = resetInteraction, indication = null) {
+                        sliderValue = defaultValue
+                        if (liveUpdate) onValueSelected(defaultValue)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RestartAlt,
+                    contentDescription = stringResource(R.string.reset),
+                    tint = Theme.colors.text.copy(alpha = if (atDefault) 0.38f else 1f),
+                    modifier = Modifier.size(22.dp.scaled(screenScale))
+                )
+            }
+        }
+    }
     Text(
         text = valueFormatter(sliderValue),
         style = SettingsTheme.typography.item,

@@ -36,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import com.github.gezimos.inkos.ui.compose.OneTimeTooltip
 import com.github.gezimos.inkos.ui.compose.TooltipBubble
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -92,8 +91,6 @@ import kotlin.math.abs
 class HomeFragmentCompose : Fragment() {
 
     companion object {
-        private const val WEATHER_CACHE_MAX_AGE_MS = 6L * 60 * 60 * 1000
-
         @JvmStatic
         var isHomeVisible: Boolean = false
 
@@ -112,8 +109,9 @@ class HomeFragmentCompose : Fragment() {
     private lateinit var prefs: Prefs
     private lateinit var viewModel: MainViewModel
     private lateinit var batteryReceiver: BatteryReceiver
-    private var weatherObserver: android.database.ContentObserver? = null
-    private var weatherJob: kotlinx.coroutines.Job? = null
+    private val weatherUpdater: HomeWeatherUpdater by lazy {
+        HomeWeatherUpdater(requireContext().applicationContext, prefs) { text, icon -> viewModel.updateWeather(text, icon) }
+    }
     private val timeTickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             try { viewModel.refreshClock() } catch (_: Exception) {}
@@ -308,6 +306,7 @@ class HomeFragmentCompose : Fragment() {
                     
                     // Observe edit mode state changes
                     val isEditMode by EditModeHelper.isEditModeFlow.collectAsState()
+                    val editOutline by EditModeHelper.editOutline.collectAsState()
 
                     // One-time edit mode tooltip — multi-step with Next button
                     val editTooltipKey = "tooltip_edit_mode_shown"
@@ -373,7 +372,7 @@ class HomeFragmentCompose : Fragment() {
         val shortcutBothVisible = isShortcutsWidget && shortcutLeftVisible && shortcutRightVisible
         val isEventsWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Events.value
         val isMediaWidget = fullRenderState.bottomWidgetType == Constants.BottomWidgetType.Media.value
-        val dateItems = com.github.gezimos.inkos.ui.compose.dateRowItems(fullRenderState, isEditMode)
+        val dateItems = com.github.gezimos.inkos.ui.compose.dateRowItems(fullRenderState)
         LaunchedEffect(dateItems.size) {
             selectedDateItem.value = selectedDateItem.value.coerceIn(0, maxOf(dateItems.size - 1, 0))
         }
@@ -420,7 +419,7 @@ class HomeFragmentCompose : Fragment() {
                                     keyPressTracker = keyPressTracker,
                                     dpadMode = dpadMode,
                                     selectedIndex = selectedIndex,
-                                    appsOnPageSize = appsOnPage.size,
+                                    appsOnPageSize = if (fullRenderState.showHomeApps) appsOnPage.size else 0,
                                     currentPage = fullRenderState.currentPage,
                                     totalPages = fullRenderState.totalPages,
                                     appsPerPage = fullRenderState.appsPerPage,
@@ -445,12 +444,13 @@ class HomeFragmentCompose : Fragment() {
                                     selectedShortcutButton = selectedShortcutButton,
                                     selectedDateItem = selectedDateItem,
                                     dateItemCount = dateItems.size,
-                                    dateItemsStacked = fullRenderState.clockStyle == 11 && dateItems.firstOrNull() == com.github.gezimos.inkos.ui.compose.DateRowItem.Date,
+                                    dateItemsStacked = (fullRenderState.dateRowTwoLines || fullRenderState.dateRowMode != 0) && !com.github.gezimos.inkos.data.ClockStyles.hasBuiltInDate(fullRenderState.clockStyle) && dateItems.firstOrNull() == com.github.gezimos.inkos.ui.compose.DateRowItem.Date,
                                     onDateItemActivate = { index ->
                                         when (dateItems.getOrNull(index)) {
                                             com.github.gezimos.inkos.ui.compose.DateRowItem.Battery -> handleBatteryClick()
                                             com.github.gezimos.inkos.ui.compose.DateRowItem.Weather -> handleWeatherClick()
                                             com.github.gezimos.inkos.ui.compose.DateRowItem.Notifications -> handleNotificationCountClick()
+                                            com.github.gezimos.inkos.ui.compose.DateRowItem.Event -> handleNextEventClick()
                                             else -> handleDateClick()
                                         }
                                     },
@@ -461,14 +461,19 @@ class HomeFragmentCompose : Fragment() {
                                     isEventsWidget = isEventsWidget,
                                     onEventsPrev = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex - 1) },
                                     onEventsNext = { viewModel.setEventsIndex(viewModel.homeUiState.value.eventsIndex + 1) },
-                                    showClock = fullRenderState.showClock || isEditMode,
+                                    showClock = fullRenderState.showClock,
                                     showDate = dateItems.isNotEmpty(),
-                                    showMediaWidget = isMediaWidget || (fullRenderState.showMediaWidget && fullRenderState.mediaInfo != null) || (isEditMode && fullRenderState.showMediaWidget),
-                                    showQuote = !isMediaWidget && (fullRenderState.bottomWidgetType != Constants.BottomWidgetType.Disabled.value || isEditMode),
+                                    showMediaWidget = isMediaWidget || (fullRenderState.showMediaWidget && fullRenderState.mediaInfo != null),
+                                    mediaWidgetOnTop = !isMediaWidget && fullRenderState.audioWidgetPosition == 1,
+                                    mediaButtonCount = if (fullRenderState.audioWidgetStyle == 3) 1 else 5,
+                                    onMediaSkip = if (fullRenderState.audioWidgetStyle == 3 && !isEditMode) {
+                                        { forward -> handleMediaAction(if (forward) HomeMediaAction.Next else HomeMediaAction.Previous) }
+                                    } else null,
+                                    showQuote = !isMediaWidget && fullRenderState.bottomWidgetType != Constants.BottomWidgetType.Disabled.value,
                                     onClockClick = { handleClockClick() },
                                     onDateClick = { handleDateClick() },
                                     onMediaAction = { buttonIndex ->
-                                        val action = when (buttonIndex) {
+                                        val action = if (fullRenderState.audioWidgetStyle == 3) HomeMediaAction.PlayPause else when (buttonIndex) {
                                             0 -> HomeMediaAction.Open
                                             1 -> HomeMediaAction.Previous
                                             2 -> HomeMediaAction.PlayPause
@@ -570,10 +575,12 @@ class HomeFragmentCompose : Fragment() {
                             selectedDateItem = selectedDateItem.value,
                             selectedShortcutButton = selectedShortcutButton.value,
                             showEditMode = isEditMode,
+                            editOutline = editOutline,
                             callbacks = HomeUiCallbacks(
                                 onAppClick = { handleHomeAppClick(it) },
                                 onAppLongClick = { handleHomeAppLongClick(it) },
                                 onClockClick = { handleClockClick() },
+                                onNextEventClick = { handleNextEventClick() },
                                 onDateClick = { handleDateClick() },
                                 onBatteryClick = { handleBatteryClick() },
                                 onWeatherClick = { handleWeatherClick() },
@@ -599,9 +606,18 @@ class HomeFragmentCompose : Fragment() {
                                 onAndroidWidgetMarginEndChange = { margin -> viewModel.setAndroidWidgetMarginEnd(margin) },
                                 onTopMarginDrag = { viewModel.setTopWidgetMargin(it) },
                                 onAppsYOffsetDrag = { viewModel.setHomeAppsYOffset(it) },
-                                onBottomMarginDrag = { viewModel.setBottomWidgetMargin(it) }
+                                onBottomMarginDrag = { viewModel.setBottomWidgetMargin(it) },
+                                onHomeVisibilityClick = {
+                                    EditModeHelper.showHomeVisibilitySettings(requireContext(), this@HomeFragmentCompose, prefs) {
+                                        viewModel.refreshHomeAppsUiState(requireContext())
+                                    }
+                                }
                             ),
-                            onHomeAppsBoundsChanged = { homeAppsBoundsState.value = it },
+                            onHomeAppsBoundsChanged = {
+                                homeAppsBoundsState.value = it
+                                it?.let { bounds -> viewModel.updateHomeLayout(appsTopPx = bounds.top) }
+                            },
+                            onHeaderTopChanged = { viewModel.updateHomeLayout(headerTopPx = it) },
                             onBottomWidgetHeightChanged = { viewModel.updateBottomWidgetHeightPx(it) }
                         )
                     }
@@ -627,7 +643,7 @@ class HomeFragmentCompose : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
                 viewModel.homeUiState
-                    .map { it.showClockSeconds && it.clockStyle in intArrayOf(0, 2, 5, 6) }
+                    .map { it.showClockSeconds && com.github.gezimos.inkos.data.ClockStyles.supportsSeconds(it.effectiveClockStyle) }
                     .distinctUntilChanged()
                     .collectLatest { secondsActive ->
                         if (secondsActive) {
@@ -646,7 +662,7 @@ class HomeFragmentCompose : Fragment() {
                     .map { it.showWeather }
                     .distinctUntilChanged()
                     .collect { enabled ->
-                        if (enabled) startWeatherUpdates() else stopWeatherUpdates()
+                        if (enabled) weatherUpdater.start(viewLifecycleOwner.lifecycleScope) else weatherUpdater.stop()
                     }
             }
         }
@@ -684,95 +700,6 @@ class HomeFragmentCompose : Fragment() {
         }
     }
 
-    private fun startWeatherUpdates() {
-        if (!com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())) return
-        val stored = prefs.lastWeatherText
-        if (stored != null &&
-            System.currentTimeMillis() - prefs.lastWeatherAt < WEATHER_CACHE_MAX_AGE_MS
-        ) {
-            viewModel.updateWeather(stored, storedWeatherIcon())
-        }
-        if (!com.github.gezimos.inkos.helper.WeatherHelper.isInstalled(requireContext())) {
-            com.github.gezimos.inkos.helper.SmartspaceWeather.start(requireContext())
-            weatherJob?.cancel()
-            weatherJob = viewLifecycleOwner.lifecycleScope.launch {
-                kotlinx.coroutines.flow.combine(
-                    com.github.gezimos.inkos.helper.SmartspaceWeather.temperature,
-                    com.github.gezimos.inkos.helper.SmartspaceWeather.condition
-                ) { temperature, condition -> temperature to condition }.collect { (temperature, condition) ->
-                    if (temperature != null) {
-                        storeWeather(temperature, condition)
-                        viewModel.updateWeather(temperature, condition?.icon)
-                    }
-                }
-            }
-            return
-        }
-        refreshWeatherText()
-        if (weatherObserver != null) return
-        try {
-            val observer = object : android.database.ContentObserver(
-                android.os.Handler(android.os.Looper.getMainLooper())
-            ) {
-                override fun onChange(selfChange: Boolean) {
-                    refreshWeatherText()
-                }
-            }
-            weatherObserver = observer
-            requireContext().contentResolver.registerContentObserver(
-                com.github.gezimos.inkos.helper.WeatherHelper.WidgetUri, false, observer
-            )
-        } catch (_: Exception) {
-            weatherObserver = null
-        }
-    }
-
-    private fun stopWeatherUpdates() {
-        weatherJob?.cancel()
-        weatherJob = null
-        val observer = weatherObserver ?: return
-        weatherObserver = null
-        try {
-            requireContext().contentResolver.unregisterContentObserver(observer)
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun refreshWeatherText() {
-        val appContext = context?.applicationContext ?: return
-        viewLifecycleOwner.lifecycleScope.launch {
-            val weather = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                com.github.gezimos.inkos.helper.WeatherHelper.read(appContext)
-            }
-            if (weather != null) {
-                storeWeather(weather.text, weather.condition)
-                viewModel.updateWeather(weather.text, weather.condition?.icon)
-            } else {
-                val fresh = freshStoredWeather()
-                viewModel.updateWeather(fresh, if (fresh != null) storedWeatherIcon() else null)
-            }
-        }
-    }
-
-    private fun storeWeather(weather: String, condition: com.github.gezimos.inkos.helper.WeatherCondition?) {
-        prefs.lastWeatherText = weather
-        prefs.lastWeatherCondition = condition?.name
-        prefs.lastWeatherAt = System.currentTimeMillis()
-    }
-
-    private fun storedWeatherIcon(): Int? =
-        com.github.gezimos.inkos.helper.WeatherCondition.fromName(prefs.lastWeatherCondition)?.icon
-
-    private fun freshStoredWeather(): String? {
-        val stored = prefs.lastWeatherText ?: return null
-        return if (System.currentTimeMillis() - prefs.lastWeatherAt < WEATHER_CACHE_MAX_AGE_MS) {
-            stored
-        } else {
-            null
-        }
-    }
-
-
     override fun onStop() {
         super.onStop()
         // Stop listening for AppWidget updates
@@ -787,7 +714,7 @@ class HomeFragmentCompose : Fragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        stopWeatherUpdates()
+        weatherUpdater.stop()
     }
 
     override fun onResume() {
@@ -804,7 +731,7 @@ class HomeFragmentCompose : Fragment() {
             viewModel.setCurrentPage(0)
         }
 
-        if (prefs.bottomWidgetType == Constants.BottomWidgetType.Events.value) {
+        if (prefs.bottomWidgetType == Constants.BottomWidgetType.Events.value || viewModel.showsNextEvent()) {
             viewModel.refreshEvents(requireContext())
         }
 
@@ -965,9 +892,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleDateClick() {
         if (EditModeHelper.isEditMode()) {
-            EditModeHelper.showDateSettings(requireContext(), this, prefs) {
-                viewModel.refreshHomeAppsUiState(requireContext())
-            }
+            handleClockClick()
             return
         }
         GestureHelper.handleDateClick(requireContext(), this, viewModel, prefs)
@@ -975,9 +900,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleWeatherClick() {
         if (EditModeHelper.isEditMode()) {
-            EditModeHelper.showDateSettings(requireContext(), this, prefs) {
-                viewModel.refreshHomeAppsUiState(requireContext())
-            }
+            handleClockClick()
             return
         }
         if (com.github.gezimos.inkos.helper.WeatherHelper.openApp(requireContext())) return
@@ -986,9 +909,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleBatteryClick() {
         if (EditModeHelper.isEditMode()) {
-            EditModeHelper.showDateSettings(requireContext(), this, prefs) {
-                viewModel.refreshHomeAppsUiState(requireContext())
-            }
+            handleClockClick()
             return
         }
 
@@ -1013,6 +934,18 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleEventsGrantPermissionClick() {
         calendarPermissionLauncher.launch(android.Manifest.permission.READ_CALENDAR)
+    }
+
+    private fun handleNextEventClick() {
+        if (EditModeHelper.isEditMode()) {
+            handleDateClick()
+            return
+        }
+        if (!com.github.gezimos.inkos.helper.CalendarEventsHelper.hasCalendarPermission(requireContext())) {
+            handleEventsGrantPermissionClick()
+            return
+        }
+        viewModel.homeUiState.value.eventsList.firstOrNull()?.let { requireContext().launchCalendarEvent(it.eventId) }
     }
 
     private fun handleBottomWidgetClick() {
@@ -1073,9 +1006,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleNotificationCountClick() {
         if (EditModeHelper.isEditMode()) {
-            EditModeHelper.showDateSettings(requireContext(), this, prefs) {
-                viewModel.refreshHomeAppsUiState(requireContext())
-            }
+            handleClockClick()
             return
         }
 
@@ -1149,8 +1080,14 @@ class HomeFragmentCompose : Fragment() {
     }
 
     private fun handleMediaAction(action: HomeMediaAction) {
-        if (EditModeHelper.isEditMode() && prefs.bottomWidgetType == Constants.BottomWidgetType.Media.value) {
-            handleBottomWidgetClick()
+        if (EditModeHelper.isEditMode()) {
+            if (prefs.bottomWidgetType == Constants.BottomWidgetType.Media.value) {
+                handleBottomWidgetClick()
+            } else {
+                EditModeHelper.showAudioWidgetSettings(requireContext(), this, prefs) {
+                    viewModel.refreshHomeAppsUiState(requireContext())
+                }
+            }
             return
         }
         val vibrate = { vibrateForWidget() }

@@ -4,6 +4,11 @@ import android.app.Application
 import android.app.Notification
 import android.os.Process
 import androidx.test.platform.app.InstrumentationRegistry
+import com.github.gezimos.inkos.data.ClockModule
+import com.github.gezimos.inkos.data.ClockStyles
+import com.github.gezimos.inkos.data.DateRowMode
+import com.github.gezimos.inkos.data.DateStyle
+import com.github.gezimos.inkos.data.HomeLayout
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.ThemePresets
 import com.github.gezimos.inkos.helper.AudioWidgetHelper
@@ -28,20 +33,86 @@ class UiLogicTest : PrefsSafeTest() {
     private fun renderState(): HomeUiRenderState {
         var state: HomeUiRenderState? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            state = MainViewModel(context.applicationContext as Application).homeRenderState.value
+            val store = androidx.lifecycle.ViewModelStore()
+            val factory = androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.getInstance(context.applicationContext as Application)
+            state = androidx.lifecycle.ViewModelProvider(store, factory)[MainViewModel::class.java].homeRenderState.value
+            store.clear()
         }
         return state!!
+    }
+
+    private fun withViewModel(block: (MainViewModel) -> Unit) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val store = androidx.lifecycle.ViewModelStore()
+            val factory = androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.getInstance(context.applicationContext as Application)
+            block(androidx.lifecycle.ViewModelProvider(store, factory)[MainViewModel::class.java])
+            store.clear()
+        }
+    }
+
+    @Test
+    fun showOnHomeTogglesRestorePreviousChoices() {
+        withViewModel { vm ->
+            vm.setClockModule(7)
+            vm.setClockVisible(false)
+            assertEquals(ClockModule.NONE, prefs.clockModule)
+            vm.setClockVisible(true)
+            assertEquals(7, prefs.clockModule)
+
+            vm.setDateStyle(DateStyle.TWO_LINES)
+            vm.setDateVisible(false)
+            assertFalse(prefs.showDateRow)
+            vm.setDateVisible(true)
+            assertTrue(prefs.showDateRow)
+            assertTrue(prefs.dateRowTwoLines)
+
+            vm.setBottomWidgetType(Constants.BottomWidgetType.Events.value)
+            vm.setBottomWidgetVisible(false)
+            assertEquals(Constants.BottomWidgetType.Disabled.value, prefs.bottomWidgetType)
+            vm.setBottomWidgetVisible(true)
+            assertEquals(Constants.BottomWidgetType.Events.value, prefs.bottomWidgetType)
+
+            vm.setShowHomeApps(false)
+            assertFalse(prefs.showHomeApps)
+            assertFalse(vm.homeUiState.value.showHomeApps)
+        }
+    }
+
+    @Test
+    fun showOnHomeDefaults() {
+        prefs.sharedPrefs.edit().remove(Constants.PrefKeys.SHOW_HOME_APPS).remove(Constants.PrefKeys.LAST_BOTTOM_WIDGET_TYPE).remove(Constants.PrefKeys.LAST_CLOCK_STYLE).commit()
+        assertTrue(prefs.showHomeApps)
+        assertEquals(Constants.BottomWidgetType.Quote.value, prefs.lastBottomWidgetType)
+        prefs.lastBottomWidgetType = Constants.BottomWidgetType.Disabled.value
+        assertEquals(Constants.BottomWidgetType.Quote.value, prefs.lastBottomWidgetType)
+        prefs.sharedPrefs.edit().putInt("CLOCK_STYLE", 6).commit()
+        assertEquals(6, prefs.lastClockStyle)
+        assertTrue(Constants.PrefKeys.SHOW_HOME_APPS in prefs.themeExportKeys)
     }
 
     @Test
     fun dateRowItemsFollowSettings() {
         val base = renderState()
-        val all = base.copy(showDate = true, showBattery = true, showWeather = true, weatherText = "21°C", showNotificationCount = true)
-        assertEquals(listOf(DateRowItem.Date, DateRowItem.Battery, DateRowItem.Weather, DateRowItem.Notifications), dateRowItems(all, false))
+        val all = base.copy(clockStyle = 0, clockModule = 0, showDateRow = true, dateRowMode = DateRowMode.ITEMS, showDate = true, showBattery = true, showWeather = true, weatherText = "21°C", showNotificationCount = true)
+        assertEquals(listOf(DateRowItem.Date, DateRowItem.Battery, DateRowItem.Weather, DateRowItem.Notifications), dateRowItems(all))
         val none = all.copy(showDate = false, showBattery = false, showWeather = false, showNotificationCount = false)
-        assertEquals(emptyList<DateRowItem>(), dateRowItems(none, false))
-        assertEquals(listOf(DateRowItem.Date, DateRowItem.Battery, DateRowItem.Notifications), dateRowItems(none, true))
-        assertEquals(listOf(DateRowItem.Date), dateRowItems(none.copy(showDate = true, showWeather = true, weatherText = null), false))
+        assertEquals(emptyList<DateRowItem>(), dateRowItems(none))
+        assertEquals(listOf(DateRowItem.Date), dateRowItems(none.copy(showDate = true, showWeather = true, weatherText = null)))
+        assertEquals(emptyList<DateRowItem>(), dateRowItems(all.copy(showDateRow = false)))
+        assertEquals(listOf(DateRowItem.Date, DateRowItem.Event), dateRowItems(all.copy(dateRowMode = 1)))
+        assertEquals(listOf(DateRowItem.Event), dateRowItems(all.copy(dateRowMode = 1, showDate = false)))
+        assertFalse(DateRowItem.Event in dateRowItems(all.copy(dateRowMode = 1, clockStyle = 5)))
+        assertEquals(DateStyle.NONE, DateStyle.of(false, true, 1))
+        assertEquals(DateStyle.ONE_LINE, DateStyle.of(true, false, 0))
+        assertEquals(DateStyle.TWO_LINES, DateStyle.of(true, true, 0))
+        assertEquals(DateStyle.NEXT_EVENT, DateStyle.of(true, true, 1))
+        assertEquals(DateStyle.NEXT_EVENT, HomeUiState(showDateRow = true, dateRowMode = 1).dateStyle)
+        assertEquals(4, dateRowItems(all.copy(showDateRow = false, clockStyle = 4)).size)
+        prefs.showDateRow = false
+        assertFalse(prefs.showDateRow)
+        prefs.sharedPrefs.edit().remove(Constants.PrefKeys.SHOW_DATE_ROW).commit()
+        assertTrue(prefs.showDateRow)
+        assertTrue(Constants.PrefKeys.SHOW_DATE_ROW in prefs.themeExportKeys)
     }
 
     private fun config(allCaps: Boolean = false, charLimit: Int = 30, showBadge: Boolean = true) = NotificationBadgeConfig(
@@ -97,7 +168,9 @@ class UiLogicTest : PrefsSafeTest() {
         assertEquals(0, morph.pageOpacityFor(true))
         assertEquals(230, morph.pageOpacityFor(false))
         assertTrue(morph.textShadow)
-        assertEquals(11, morph.clockStyle)
+        assertEquals(0, morph.clockStyle)
+        assertTrue(morph.dateRowTwoLines)
+        presets.forEach { assertTrue(it.name, it.clockStyle in 0..10) }
         assertEquals(R.drawable.morph, morph.wallpaperResourceId)
         val journal = presets.first { it.name == "Journal" }
         assertTrue(journal.showSecondClock)
@@ -215,5 +288,141 @@ class UiLogicTest : PrefsSafeTest() {
         assertEquals(android.os.Build.VERSION.SDK_INT >= 28, profiles.isWorkProfileSupported())
         assertEquals(android.os.Build.VERSION.SDK_INT >= 35, profiles.isPrivateSpaceSupported())
         assertTrue(Process.myUserHandle() != profiles.getPrivateSpaceUser())
+    }
+
+    @Test
+    fun suggestedClockSizeFitsAvailableSpace() {
+        for (style in 0..10) {
+            val fit = ClockStyles.fittingClockSize(style, 48, 150f, 1.08f, 1f, 24f)
+            assertTrue("style $style", fit in Constants.MIN_CLOCK_SIZE..48)
+            if (fit > Constants.MIN_CLOCK_SIZE) {
+                assertTrue("style $style", ClockStyles.clockHeightDp(style, fit * 1.08f, 1f) + 10f + 24f <= 150f)
+            }
+            assertEquals(48, ClockStyles.fittingClockSize(style, 48, 2000f, 1.08f, 1f, 24f))
+        }
+        assertTrue(ClockStyles.fittingClockSize(8, 48, 150f, 1.08f, 1f, 0f) < ClockStyles.fittingClockSize(0, 48, 150f, 1.08f, 1f, 0f))
+    }
+
+    @Test
+    fun audioWidgetSettings() {
+        assertTrue(Constants.PrefKeys.AUDIO_WIDGET_POSITION in prefs.themeExportKeys)
+        assertTrue(Constants.PrefKeys.AUDIO_WIDGET_STYLE in prefs.themeExportKeys)
+        prefs.audioWidgetPosition = 7
+        assertEquals(1, prefs.audioWidgetPosition)
+        prefs.audioWidgetStyle = 9
+        assertEquals(3, prefs.audioWidgetStyle)
+        prefs.dateRowMode = 8
+        assertEquals(1, prefs.dateRowMode)
+        prefs.sharedPrefs.edit().putInt(Constants.PrefKeys.DATE_ROW_MODE, 2).commit()
+        assertEquals(0, prefs.dateRowMode)
+        assertFalse(Constants.PrefKeys.DATE_ROW_PADDING in prefs.themeExportKeys)
+        prefs.sharedPrefs.edit().remove(Constants.PrefKeys.AUDIO_WIDGET_POSITION).remove(Constants.PrefKeys.AUDIO_WIDGET_STYLE).remove(Constants.PrefKeys.DATE_ROW_MODE).commit()
+        assertEquals(0, prefs.audioWidgetPosition)
+        assertEquals(0, prefs.audioWidgetStyle)
+        assertEquals(0, prefs.dateRowMode)
+    }
+
+    @Test
+    fun appsPositionSetting() {
+        assertTrue(Constants.PrefKeys.HOME_APPS_POSITION in prefs.themeExportKeys)
+        prefs.homeLayout = 9
+        assertEquals(HomeLayout.ALL_BOTTOM, prefs.homeLayout)
+        prefs.homeLayout = HomeLayout.CENTERED
+        assertEquals(HomeLayout.CENTERED, prefs.homeLayout)
+        prefs.homeLayout = HomeLayout.TOP
+        assertEquals(HomeLayout.TOP, prefs.homeLayout)
+        prefs.sharedPrefs.edit().remove(Constants.PrefKeys.HOME_APPS_POSITION).commit()
+        assertEquals(HomeLayout.CLASSIC, prefs.homeLayout)
+    }
+
+    @Test
+    fun stateDerivesClockFromModule() {
+        val flip = HomeUiState(clockModule = 1)
+        assertEquals(1, flip.effectiveClockStyle)
+        assertTrue(flip.hasClock)
+        val none = HomeUiState(clockModule = ClockModule.NONE)
+        assertEquals(0, none.effectiveClockStyle)
+        assertFalse(none.hasClock)
+        assertEquals((0..10).toSet() + ClockModule.NONE, ClockModule.ORDER.toSet())
+    }
+
+    @Test
+    fun renderStateFollowsModule() {
+        prefs.clockModule = 2
+        prefs.homeClockAlignment = 2
+        prefs.showSecondClock = true
+        val boxed = renderState()
+        assertTrue(boxed.showClock)
+        assertEquals(2, boxed.clockStyle)
+        assertEquals(2, boxed.dateAlignment)
+        assertTrue(boxed.showSecondClock)
+        prefs.clockModule = 1
+        assertFalse(renderState().showSecondClock)
+        prefs.clockModule = ClockModule.NONE
+        val noClock = renderState()
+        assertFalse(noClock.showClock)
+        assertEquals(0, noClock.clockStyle)
+    }
+
+    @Test
+    fun presetsMapToModules() {
+        val byName = ThemePresets.PRESETS.associateBy { it.name }
+        fun module(name: String): Int = byName.getValue(name).let { ClockModule.fromLegacy(it.showClock, it.clockStyle) }
+        assertEquals(0, module("Classic"))
+        assertEquals(1, module("Graphite"))
+        assertEquals(0, module("Morph"))
+        assertEquals(ClockModule.NONE, module("Lite"))
+    }
+
+    @Test
+    fun sliderDefaultsComeFromPrefsAndIgnoreUserValues() {
+        val defaults = com.github.gezimos.inkos.data.Prefs.defaults(context)
+        prefs.clockSize = 99
+        prefs.homeAppsYOffset = 42
+        assertEquals(prefs.defaultClockSize, defaults.clockSize)
+        assertEquals(0, defaults.homeAppsYOffset)
+        assertEquals(99, prefs.clockSize)
+        assertEquals(HomeLayout.CLASSIC, defaults.homeLayout)
+    }
+
+    @Test
+    fun homeLayoutsCoverEveryPosition() {
+        assertEquals((0..5).toSet(), HomeLayout.ORDER.toSet())
+        assertEquals(6, HomeLayout.ORDER.size)
+        assertEquals(HomeLayout.CLASSIC, HomeLayout.ORDER.first())
+        assertEquals(listOf(HomeLayout.CLASSIC), HomeLayout.ORDER.filter { HomeLayout.appsOffsetAdjustable(it) })
+        assertEquals(setOf(HomeLayout.CENTERED, HomeLayout.ALL_TOP), HomeLayout.ORDER.filter { HomeLayout.widgetFollowsApps(it) }.toSet())
+        assertEquals(setOf(HomeLayout.CENTERED, HomeLayout.ALL_BOTTOM), HomeLayout.ORDER.filterNot { HomeLayout.headerFixedTop(it) }.toSet())
+        HomeLayout.ORDER.forEach { assertFalse(HomeLayout.appsAnchorTop(it) && HomeLayout.appsAnchorBottom(it)) }
+        assertEquals(setOf(HomeLayout.CLASSIC, HomeLayout.CENTERED), HomeLayout.ORDER.filter { HomeLayout.pageDotsBeside(it) }.toSet())
+    }
+
+    private fun layoutAt(layout: Int, appsHeight: Float = 300f, homeHeight: Float = 1000f) = HomeLayout.positions(
+        layout = layout, homeHeight = homeHeight, topOffset = 40f, headerHeight = 100f, appsHeight = appsHeight,
+        appsGap = 16f, widgetHeight = 50f, widgetGap = 4f, widgetBottomPadding = 20f
+    )
+
+    @Test
+    fun homeLayoutPositions() {
+        assertEquals(40f, layoutAt(HomeLayout.CLASSIC).headerTop, 0.01f)
+        assertNull(layoutAt(HomeLayout.CLASSIC).widgetTop)
+        assertNull(layoutAt(HomeLayout.THUMB).widgetTop)
+        val centered = layoutAt(HomeLayout.CENTERED)
+        assertEquals(275f, centered.headerTop, 0.01f)
+        assertEquals(695f, centered.widgetTop!!, 0.01f)
+        val allTop = layoutAt(HomeLayout.ALL_TOP)
+        assertEquals(40f, allTop.headerTop, 0.01f)
+        assertEquals(460f, allTop.widgetTop!!, 0.01f)
+        assertEquals(498f, layoutAt(HomeLayout.ALL_BOTTOM).headerTop, 0.01f)
+        val overflow = layoutAt(HomeLayout.CENTERED, appsHeight = 2000f)
+        assertEquals(40f, overflow.headerTop, 0.01f)
+        assertEquals(930f, overflow.widgetTop!!, 0.01f)
+        assertEquals(40f, layoutAt(HomeLayout.ALL_BOTTOM, appsHeight = 2000f).headerTop, 0.01f)
+        assertEquals(40f, layoutAt(HomeLayout.CENTERED, homeHeight = 0f).headerTop, 0.01f)
+    }
+
+    @Test
+    fun clockDateGapIsFixed() {
+        assertEquals(10f, com.github.gezimos.inkos.ui.compose.CLOCK_DATE_GAP, 0.01f)
     }
 }

@@ -104,6 +104,8 @@ import com.github.gezimos.inkos.BuildConfig
 import com.github.gezimos.inkos.EinkHelper
 import com.github.gezimos.inkos.MainViewModel
 import com.github.gezimos.inkos.R
+import com.github.gezimos.inkos.data.ClockModule
+import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
@@ -139,6 +141,7 @@ import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSelectWith
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSwitch
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsTitle
 import com.github.gezimos.inkos.style.Theme
+import com.github.gezimos.inkos.ui.dialogs.clockStylesNote
 import com.github.gezimos.inkos.ui.dialogs.SheetTabRow
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import com.github.gezimos.inkos.ui.compose.getChosenThemeDisplayName
@@ -832,6 +835,7 @@ class SettingsFragment : Fragment() {
                         context = requireContext(), title = getString(R.string.eink_refresh_delay),
                         minValue = Constants.MIN_EINK_REFRESH_DELAY, maxValue = Constants.MAX_EINK_REFRESH_DELAY,
                         currentValue = uiState.einkRefreshDelay.toInt(),
+                                defaultValue = Prefs.defaults(requireContext()).einkRefreshDelay,
                         onValueSelected = { newDelay -> viewModel.setEinkRefreshDelay(((newDelay + 12) / 25) * 25) }
                     )
                 }
@@ -983,7 +987,7 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_app_padding),
                 onClick = {
                     dialogBuilder.showSliderDialog(requireContext(), getString(R.string.app_padding_size),
-                        Constants.MIN_TEXT_PADDING, Constants.MAX_TEXT_PADDING, homeUiState.textPaddingSize) { viewModel.setTextPaddingSize(it) }
+                        Constants.MIN_TEXT_PADDING, Constants.MAX_TEXT_PADDING, homeUiState.textPaddingSize, defaultValue = Prefs.defaults(requireContext()).textPaddingSize) { viewModel.setTextPaddingSize(it) }
                 }
             )
             SettingsSelect(
@@ -991,7 +995,7 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_home_y_offset),
                 onClick = {
                     dialogBuilder.showSliderDialog(requireContext(), getString(R.string.home_apps_y_offset),
-                        Constants.MIN_HOME_APPS_Y_OFFSET, homeUiState.maxHomeAppsYOffset, homeUiState.homeAppsYOffset) { viewModel.setHomeAppsYOffset(it) }
+                        Constants.MIN_HOME_APPS_Y_OFFSET, homeUiState.maxHomeAppsYOffset, homeUiState.homeAppsYOffset, defaultValue = Prefs.defaults(requireContext()).homeAppsYOffset) { viewModel.setHomeAppsYOffset(it) }
                 }
             )
             SettingsSelect(
@@ -999,7 +1003,7 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_top_widget_margin),
                 onClick = {
                     dialogBuilder.showSliderDialog(requireContext(), getString(R.string.top_widget_margin),
-                        0, Constants.MAX_TOP_WIDGET_MARGIN, homeUiState.topWidgetMargin) { viewModel.setTopWidgetMargin(it) }
+                        0, Constants.MAX_TOP_WIDGET_MARGIN, homeUiState.topWidgetMargin, defaultValue = Prefs.defaults(requireContext()).topWidgetMargin) { viewModel.setTopWidgetMargin(it) }
                 }
             )
             SettingsSelect(
@@ -1007,7 +1011,7 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_bottom_widget_margin),
                 onClick = {
                     dialogBuilder.showSliderDialog(requireContext(), getString(R.string.bottom_widget_margin),
-                        0, Constants.MAX_BOTTOM_WIDGET_MARGIN, homeUiState.bottomWidgetMargin) { viewModel.setBottomWidgetMargin(it) }
+                        0, Constants.MAX_BOTTOM_WIDGET_MARGIN, homeUiState.bottomWidgetMargin, defaultValue = Prefs.defaults(requireContext()).bottomWidgetMargin) { viewModel.setBottomWidgetMargin(it) }
                 }
             )
             SettingsTitle(text = stringResource(R.string.home_apps), fontSize = titleFontSize)
@@ -1016,7 +1020,7 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_home_apps_num),
                 onClick = {
                     dialogBuilder.showSliderDialog(requireContext(), getString(R.string.apps_on_home_screen),
-                        Constants.MIN_HOME_APPS, Constants.MAX_HOME_APPS, homeUiState.homeAppsNum) { newHomeAppsNum ->
+                        Constants.MIN_HOME_APPS, Constants.MAX_HOME_APPS, homeUiState.homeAppsNum, defaultValue = Prefs.defaults(requireContext()).homeAppsNum) { newHomeAppsNum ->
                         viewModel.setHomeAppsNum(newHomeAppsNum)
                         Constants.updateMaxHomePages(requireContext())
                         if (homeUiState.homePagesNum > Constants.MAX_HOME_PAGES) viewModel.setHomePagesNum(Constants.MAX_HOME_PAGES)
@@ -1029,7 +1033,7 @@ class SettingsFragment : Fragment() {
                 onClick = {
                     Constants.updateMaxHomePages(requireContext())
                     dialogBuilder.showSliderDialog(requireContext(), getString(R.string.pages_on_home_screen),
-                        Constants.MIN_HOME_PAGES, Constants.MAX_HOME_PAGES, homeUiState.homePagesNum) { viewModel.setHomePagesNum(it) }
+                        Constants.MIN_HOME_PAGES, Constants.MAX_HOME_PAGES, homeUiState.homePagesNum, defaultValue = Prefs.defaults(requireContext()).homePagesNum) { viewModel.setHomePagesNum(it) }
                 }
             )
             SettingsSwitch(text = stringResource(R.string.enable_home_pager), fontSize = titleFontSize,
@@ -1038,6 +1042,8 @@ class SettingsFragment : Fragment() {
             SettingsSwitch(text = stringResource(R.string.home_page_reset), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_page_reset),
                 defaultState = homeUiState.homeReset, onCheckedChange = { viewModel.setHomeReset(it) })
+            SettingsSwitch(text = stringResource(R.string.show_home_apps), fontSize = titleFontSize,
+                defaultState = homeUiState.showHomeApps, onCheckedChange = { viewModel.setShowHomeApps(it) })
             SettingsSelect(
                 title = stringResource(R.string.home_apps_alignment),
                 option = alignmentLabels.getOrElse(homeUiState.homeAlignment) { stringResource(R.string.left) },
@@ -1046,11 +1052,26 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_home_alignment),
                 onClick = { viewModel.setHomeAlignment((homeUiState.homeAlignment + 1) % 3) }
             )
+            SettingsSelect(
+                title = stringResource(R.string.home_layout),
+                option = stringResource(com.github.gezimos.inkos.data.HomeLayout.nameRes(homeUiState.homeLayout)),
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_home_layout),
+                onClick = { dialogBuilder.showHomeLayoutPicker(viewModel) }
+            )
+            val effectiveClockStyle = homeUiState.effectiveClockStyle
+            SettingsTitle(text = stringResource(R.string.clock_date_section), fontSize = titleFontSize)
+            SettingsSelect(title = stringResource(R.string.tab_style),
+                option = stringResource(ClockModule.nameRes(homeUiState.clockModule)),
+                description = stringResource(R.string.desc_clock_date_style),
+                fontSize = titleFontSize, onClick = { dialogBuilder.showClockModulePicker(viewModel) })
+            SettingsSelect(title = stringResource(R.string.tab_alignment),
+                option = alignmentLabels.getOrElse(homeUiState.clockAlignment) { stringResource(R.string.left) },
+                optionAlignment = homeUiState.clockAlignment,
+                fontSize = titleFontSize, onClick = { viewModel.setHomeClockAlignment((homeUiState.clockAlignment + 1) % 3) })
+            if (homeUiState.hasClock) {
             // Clock Section
             SettingsTitle(text = stringResource(R.string.clock_section), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.show_clock), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_show_clock),
-                defaultState = homeUiState.showClock, onCheckedChange = { viewModel.setShowClock(it) })
             val clockModeLabels = listOf(
                 stringResource(R.string.option_system), stringResource(R.string.option_24_hour),
                 stringResource(R.string.option_12_hour), stringResource(R.string.option_12_hour_alt)
@@ -1059,43 +1080,20 @@ class SettingsFragment : Fragment() {
                 option = clockModeLabels.getOrElse(homeUiState.clockMode) { stringResource(R.string.option_system) },
                 description = stringResource(R.string.desc_clock_format),
                 fontSize = titleFontSize, onClick = { viewModel.setClockMode((homeUiState.clockMode + 1) % 4) })
-            val clockStyleOrder = intArrayOf(0, 11, 2, 6, 1, 3, 8, 9, 10, 4, 5, 7)
-            val clockStyleNameByValue = mapOf(
-                0 to stringResource(R.string.option_default),
-                1 to stringResource(R.string.option_flip),
-                2 to stringResource(R.string.option_box_solid),
-                3 to stringResource(R.string.option_round),
-                4 to stringResource(R.string.option_split),
-                5 to stringResource(R.string.option_horizontal),
-                6 to stringResource(R.string.option_box_outline),
-                8 to stringResource(R.string.option_analog),
-                9 to stringResource(R.string.option_digital),
-                10 to stringResource(R.string.option_matrix),
-                7 to stringResource(R.string.option_stacked),
-                11 to stringResource(R.string.option_combo)
-            )
-            val currentStyleDisplayIndex = clockStyleOrder.indexOf(homeUiState.clockStyle).coerceAtLeast(0)
-            SettingsSelect(title = stringResource(R.string.clock_style),
-                option = clockStyleNameByValue[homeUiState.clockStyle] ?: stringResource(R.string.option_default),
-                description = stringResource(R.string.desc_clock_style),
-                fontSize = titleFontSize, onClick = {
-                    val nextDisplayIndex = (currentStyleDisplayIndex + 1) % clockStyleOrder.size
-                    viewModel.setClockStyle(clockStyleOrder[nextDisplayIndex])
-                })
             SettingsSwitch(text = stringResource(R.string.show_am_pm), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_show_am_pm),
                 defaultState = homeUiState.showAmPm, onCheckedChange = { viewModel.setShowAmPm(it) })
-            if (homeUiState.clockStyle in intArrayOf(0, 2, 5, 6)) {
-                SettingsSwitch(text = stringResource(R.string.show_clock_seconds), fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_show_clock_seconds),
-                    defaultState = homeUiState.showClockSeconds, onCheckedChange = { viewModel.setShowClockSeconds(it) })
-            }
-            if (homeUiState.clockStyle in intArrayOf(0, 2, 6)) {
+            val secondsSupported = ClockStyles.supportsSeconds(effectiveClockStyle)
+            SettingsSwitch(text = stringResource(R.string.show_clock_seconds), fontSize = titleFontSize,
+                description = if (secondsSupported) stringResource(R.string.desc_show_clock_seconds) else clockStylesNote(requireContext(), ClockStyles.SECONDS),
+                enabled = secondsSupported,
+                defaultState = homeUiState.showClockSeconds && secondsSupported, onCheckedChange = { viewModel.setShowClockSeconds(it) })
+            val secondClockSupported = ClockStyles.supportsSecondClock(effectiveClockStyle)
             SettingsSwitch(text = stringResource(R.string.dual_clocks), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_dual_clocks),
-                defaultState = homeUiState.showSecondClock, onCheckedChange = { viewModel.setShowSecondClock(it) })
-            }
-            if (homeUiState.showSecondClock && homeUiState.clockStyle in intArrayOf(0, 2, 6)) {
+                description = if (secondClockSupported) stringResource(R.string.desc_dual_clocks) else clockStylesNote(requireContext(), ClockStyles.SECOND_CLOCK),
+                enabled = secondClockSupported,
+                defaultState = homeUiState.showSecondClock && secondClockSupported, onCheckedChange = { viewModel.setShowSecondClock(it) })
+            if (homeUiState.showSecondClock && secondClockSupported) {
                 SettingsSelect(
                     title = stringResource(R.string.second_clock_zone),
                     option = remember(homeUiState.secondClockZone) { com.github.gezimos.inkos.helper.TimeZones.city(homeUiState.secondClockZone) },
@@ -1106,32 +1104,42 @@ class SettingsFragment : Fragment() {
                     }
                 )
             }
-            SettingsSelect(title = stringResource(R.string.home_clock_alignment),
-                option = alignmentLabels.getOrElse(homeUiState.clockAlignment) { stringResource(R.string.left) },
-                optionAlignment = homeUiState.clockAlignment,
-                description = stringResource(R.string.desc_clock_alignment),
-                fontSize = titleFontSize, onClick = { viewModel.setHomeClockAlignment((homeUiState.clockAlignment + 1) % 3) })
+            }
             // Date Row Section
             SettingsTitle(text = stringResource(R.string.date_row_section), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.show_date), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_show_date),
-                defaultState = homeUiState.showDate, onCheckedChange = { viewModel.setShowDate(it) })
-            val dateFormatLabels = listOf(stringResource(R.string.option_date_format_1), stringResource(R.string.option_date_format_2), stringResource(R.string.option_date_format_3), stringResource(R.string.option_date_format_4), stringResource(R.string.option_date_format_5))
-            SettingsSelect(title = stringResource(R.string.date_format),
-                option = dateFormatLabels.getOrElse(homeUiState.dateFormatStyle) { dateFormatLabels[0] },
-                description = stringResource(R.string.desc_date_format),
-                fontSize = titleFontSize, onClick = { viewModel.setDateFormatStyle((homeUiState.dateFormatStyle + 1) % 5) })
+            val dateBuiltIn = homeUiState.hasClock && ClockStyles.hasBuiltInDate(effectiveClockStyle)
+            val clockStyleName = stringResource(ClockStyles.nameRes(effectiveClockStyle))
+            if (dateBuiltIn) {
+                SettingsBody(text = stringResource(R.string.date_row_built_in, clockStyleName), fontSize = titleFontSize)
+            }
+            SettingsSelect(title = stringResource(R.string.date_row_layout),
+                option = stringResource(homeUiState.dateStyle.labelRes),
+                description = if (dateBuiltIn) stringResource(R.string.date_row_set_by_clock, clockStyleName) else null,
+                enabled = !dateBuiltIn,
+                fontSize = titleFontSize, onClick = { dialogBuilder.showDateRowLayoutPicker(viewModel) })
+            SettingsSwitch(text = stringResource(R.string.show_date_row_date), fontSize = titleFontSize,
+                defaultState = homeUiState.showDate, onCheckedChange = {
+                    viewModel.setShowDate(it)
+                    viewModel.refreshDateBattery(requireContext())
+                })
             SettingsSwitch(text = stringResource(R.string.show_battery), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_show_battery),
-                defaultState = homeUiState.showDateBatteryCombo, onCheckedChange = { viewModel.setShowDateBatteryCombo(it) })
+                defaultState = homeUiState.showDateBatteryCombo, onCheckedChange = {
+                    viewModel.setShowDateBatteryCombo(it)
+                    viewModel.refreshDateBattery(requireContext())
+                })
             if (hasWeatherSource) {
                 SettingsSwitch(text = stringResource(R.string.show_weather), fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_show_weather),
                     defaultState = homeUiState.showWeather, onCheckedChange = { viewModel.setShowWeather(it) })
             }
-            SettingsSwitch(text = stringResource(R.string.show_notification_count), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_notification_count),
+            SettingsSwitch(text = stringResource(R.string.show_date_row_notifications), fontSize = titleFontSize,
                 defaultState = homeUiState.showNotificationCount, onCheckedChange = { viewModel.setShowNotificationCount(it) })
+            if (homeUiState.showDate) {
+                val dateFormatLabels = listOf(stringResource(R.string.option_date_format_1), stringResource(R.string.option_date_format_2), stringResource(R.string.option_date_format_3), stringResource(R.string.option_date_format_4), stringResource(R.string.option_date_format_5))
+                SettingsSelect(title = stringResource(R.string.date_format),
+                    option = dateFormatLabels.getOrElse(homeUiState.dateFormatStyle) { dateFormatLabels[0] },
+                    description = stringResource(R.string.desc_date_format),
+                    fontSize = titleFontSize, onClick = { viewModel.setDateFormatStyle((homeUiState.dateFormatStyle + 1) % 5) })
+            }
             if (homeUiState.showNotificationCount) {
                 val countSourceLabels = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub), stringResource(R.string.option_android))
                 SettingsSelect(title = stringResource(R.string.notification_count_origin),
@@ -1139,21 +1147,37 @@ class SettingsFragment : Fragment() {
                     description = stringResource(R.string.desc_notification_style),
                     fontSize = titleFontSize, onClick = { viewModel.setNotificationCountSource((homeUiState.notificationCountSource + 1) % 4) })
             }
-            SettingsSwitch(text = stringResource(R.string.hide_row_icons), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_hide_row_icons),
-                defaultState = homeUiState.hideRowIcons, onCheckedChange = { viewModel.setHideRowIcons(it) })
-            SettingsSelect(title = stringResource(R.string.home_date_alignment),
-                option = alignmentLabels.getOrElse(homeUiState.dateAlignment) { stringResource(R.string.left) },
-                optionAlignment = homeUiState.dateAlignment,
-                description = stringResource(R.string.desc_date_alignment),
-                fontSize = titleFontSize, onClick = { viewModel.setHomeDateAlignment((homeUiState.dateAlignment + 1) % 3) })
-            // Bottom Widgets Section
-            SettingsTitle(text = stringResource(R.string.bottom_widgets), fontSize = titleFontSize)
+            SettingsSelect(title = stringResource(R.string.date_row_icons),
+                option = stringResource(if (homeUiState.hideRowIcons) R.string.hide else R.string.option_show),
+                fontSize = titleFontSize, onClick = { viewModel.setHideRowIcons(!homeUiState.hideRowIcons) })
+            @Composable
+            fun AudioWidgetStyleRow() {
+                val styleLabels = listOf(stringResource(R.string.option_default), stringResource(R.string.audio_widget_style_minimal), stringResource(R.string.audio_widget_style_card), stringResource(R.string.audio_widget_style_cover))
+                SettingsSelect(
+                    title = stringResource(R.string.audio_widget_style),
+                    option = styleLabels.getOrElse(homeUiState.audioWidgetStyle) { styleLabels[0] },
+                    fontSize = titleFontSize,
+                    onClick = { dialogBuilder.showAudioWidgetStylePicker(viewModel) }
+                )
+            }
             if (homeUiState.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
+                SettingsTitle(text = stringResource(R.string.auto_media_widget_section), fontSize = titleFontSize)
                 SettingsSwitch(text = stringResource(R.string.show_audio_widget), fontSize = titleFontSize,
                     description = stringResource(R.string.desc_audio_widget),
                     defaultState = homeUiState.showAudioWidget, onCheckedChange = { viewModel.setShowAudioWidget(it) })
+                if (homeUiState.showAudioWidget) {
+                    val positionLabels = listOf(stringResource(R.string.audio_widget_above_bottom), stringResource(R.string.audio_widget_under_date))
+                    SettingsSelect(
+                        title = stringResource(R.string.audio_widget_position),
+                        option = positionLabels.getOrElse(homeUiState.audioWidgetPosition) { positionLabels[0] },
+                        fontSize = titleFontSize,
+                        onClick = { viewModel.setAudioWidgetPosition((homeUiState.audioWidgetPosition + 1) % 2) }
+                    )
+                    AudioWidgetStyleRow()
+                }
             }
+            // Bottom Widgets Section
+            SettingsTitle(text = stringResource(R.string.bottom_widgets), fontSize = titleFontSize)
             val bottomWidgetLabels = listOf(
                 stringResource(R.string.bottom_widget_disabled), stringResource(R.string.bottom_widget_quote),
                 stringResource(R.string.bottom_widget_events), stringResource(R.string.bottom_widget_android),
@@ -1183,6 +1207,9 @@ class SettingsFragment : Fragment() {
                     )
                 }
             )
+            if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.Media.value) {
+                AudioWidgetStyleRow()
+            }
             if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.Shortcuts.value) {
 
                 val shortcutActions = remember {
@@ -1308,6 +1335,24 @@ class SettingsFragment : Fragment() {
                     fontSize = titleFontSize, onClick = { viewModel.setHomeQuoteAlignment((homeUiState.quoteAlignment + 1) % 3) })
             }
             if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.AndroidWidget.value) {
+                var widgetColorMode by remember { mutableStateOf(prefs.widgetColorMode) }
+                val widgetColorOptions = listOf(
+                    stringResource(R.string.widget_colors_original),
+                    stringResource(R.string.widget_colors_theme),
+                    stringResource(R.string.widget_colors_grayscale),
+                    stringResource(R.string.widget_colors_high_contrast),
+                    stringResource(R.string.widget_colors_inverted)
+                )
+                SettingsSelect(
+                    title = stringResource(R.string.widget_colors), option = widgetColorOptions[widgetColorMode], fontSize = titleFontSize,
+                    onClick = {
+                        widgetColorMode = (widgetColorMode + 1) % widgetColorOptions.size
+                        com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext()).setColorMode(false, widgetColorMode)
+                    }
+                )
+                SettingsSwitch(text = stringResource(R.string.widget_borders), fontSize = titleFontSize,
+                    defaultState = prefs.widgetBorders,
+                    onCheckedChange = { com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext()).setShowBorders(false, it) })
                 val noneLabel = stringResource(R.string.option_none_widget)
                 val widgetLabel = remember(homeUiState.androidWidgetId, noneLabel) {
                     com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext())
@@ -1364,7 +1409,7 @@ class SettingsFragment : Fragment() {
                     onClick = {
                         dialogBuilder.showSliderDialog(requireContext(), getString(R.string.android_widget_height),
                             Constants.MIN_ANDROID_WIDGET_HEIGHT, Constants.MAX_ANDROID_WIDGET_HEIGHT, homeUiState.androidWidgetHeight,
-                            liveUpdate = true) { viewModel.setAndroidWidgetHeight(it) }
+                            liveUpdate = true, defaultValue = Prefs.defaults(requireContext()).androidWidgetHeight) { viewModel.setAndroidWidgetHeight(it) }
                     }
                 )
                 SettingsSelect(
@@ -1373,7 +1418,7 @@ class SettingsFragment : Fragment() {
                     onClick = {
                         dialogBuilder.showSliderDialog(requireContext(), getString(R.string.android_widget_margin_start),
                             0, Constants.MAX_ANDROID_WIDGET_MARGIN, homeUiState.androidWidgetMarginStart,
-                            liveUpdate = true) { viewModel.setAndroidWidgetMarginStart(it) }
+                            liveUpdate = true, defaultValue = Prefs.defaults(requireContext()).androidWidgetMarginStart) { viewModel.setAndroidWidgetMarginStart(it) }
                     }
                 )
                 SettingsSelect(
@@ -1382,7 +1427,7 @@ class SettingsFragment : Fragment() {
                     onClick = {
                         dialogBuilder.showSliderDialog(requireContext(), getString(R.string.android_widget_margin_end),
                             0, Constants.MAX_ANDROID_WIDGET_MARGIN, homeUiState.androidWidgetMarginEnd,
-                            liveUpdate = true) { viewModel.setAndroidWidgetMarginEnd(it) }
+                            liveUpdate = true, defaultValue = Prefs.defaults(requireContext()).androidWidgetMarginEnd) { viewModel.setAndroidWidgetMarginEnd(it) }
                     }
                 )
                 if (homeUiState.androidWidgetId != -1) {
@@ -1500,7 +1545,7 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_drawer_gap),
                 onClick = {
                     dialogBuilder.showSliderDialog(requireContext(), getString(R.string.app_padding_size),
-                        Constants.MIN_TEXT_PADDING, Constants.MAX_TEXT_PADDING, uiState.appDrawerGap) { viewModel.setAppDrawerGap(it) }
+                        Constants.MIN_TEXT_PADDING, Constants.MAX_TEXT_PADDING, uiState.appDrawerGap, defaultValue = Prefs.defaults(requireContext()).appDrawerGap) { viewModel.setAppDrawerGap(it) }
                 }
             )
             SettingsSelect(
@@ -1513,7 +1558,7 @@ class SettingsFragment : Fragment() {
             SettingsSwitch(text = stringResource(R.string.show_icons), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_drawer_icons),
                 defaultState = drawerState.drawerShowIcons, onCheckedChange = { viewModel.setDrawerShowIcons(it) })
-            SettingsTitle(text = stringResource(R.string.filtring), fontSize = titleFontSize)
+            SettingsTitle(text = stringResource(R.string.filtering), fontSize = titleFontSize)
             SettingsSwitch(text = stringResource(R.string.az_filter), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_az_filter),
                 defaultState = uiState.appDrawerAzFilter, onCheckedChange = { viewModel.setAppDrawerAzFilter(it) })
@@ -1841,6 +1886,7 @@ class SettingsFragment : Fragment() {
                                 title = getString(R.string.icon_tint_contrast),
                                 minValue = 0, maxValue = 30,
                                 currentValue = uiState.iconTintContrast,
+                                defaultValue = Prefs.defaults(requireContext()).iconTintContrast,
                                 onValueSelected = { v -> viewModel.setIconTintContrast(v) }
                             )
                         }
@@ -1879,7 +1925,8 @@ class SettingsFragment : Fragment() {
                             uiState.vibrationScale,
                             liveUpdate = true,
                             step = 25,
-                            valueFormatter = vibrationFormatter
+                            valueFormatter = vibrationFormatter,
+                        defaultValue = Prefs.defaults(requireContext()).vibrationScale
                         ) { value ->
                             viewModel.setVibrationScale(value)
                             try { VibrationHelper.trigger(VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
@@ -1975,12 +2022,13 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun showSwipeRatioSlider(titleRes: Int, currentValue: Float, minValue: Float, maxValue: Float, onValueSelected: (Float) -> Unit) {
+    private fun showSwipeRatioSlider(titleRes: Int, currentValue: Float, minValue: Float, maxValue: Float, defaultValue: Float, onValueSelected: (Float) -> Unit) {
         val multiplier = 100
         dialogBuilder.showSliderDialog(
             context = requireContext(), title = getString(titleRes),
             minValue = (minValue * multiplier).toInt(), maxValue = (maxValue * multiplier).toInt(),
             currentValue = (currentValue * multiplier).toInt(),
+            defaultValue = kotlin.math.round(defaultValue * multiplier).toInt(),
             onValueSelected = { newValue -> onValueSelected(newValue / multiplier.toFloat()) }
         )
     }
@@ -2217,14 +2265,14 @@ class SettingsFragment : Fragment() {
                 option = stringResource(R.string.swipe_ratio_display_format, uiState.shortSwipeThresholdRatio),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_short_swipe),
-                onClick = { showSwipeRatioSlider(R.string.short_swipe_ratio, uiState.shortSwipeThresholdRatio, Constants.MIN_SHORT_SWIPE_RATIO, Constants.MAX_SHORT_SWIPE_RATIO) { viewModel.setShortSwipeThresholdRatio(it) } }
+                onClick = { showSwipeRatioSlider(R.string.short_swipe_ratio, uiState.shortSwipeThresholdRatio, Constants.MIN_SHORT_SWIPE_RATIO, Constants.MAX_SHORT_SWIPE_RATIO, Prefs.defaults(requireContext()).shortSwipeThresholdRatio) { viewModel.setShortSwipeThresholdRatio(it) } }
             )
             SettingsSelect(
                 title = stringResource(R.string.long_swipe_ratio),
                 option = stringResource(R.string.swipe_ratio_display_format, uiState.longSwipeThresholdRatio),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_long_swipe),
-                onClick = { showSwipeRatioSlider(R.string.long_swipe_ratio, uiState.longSwipeThresholdRatio, Constants.MIN_LONG_SWIPE_RATIO, Constants.MAX_LONG_SWIPE_RATIO) { viewModel.setLongSwipeThresholdRatio(it) } }
+                onClick = { showSwipeRatioSlider(R.string.long_swipe_ratio, uiState.longSwipeThresholdRatio, Constants.MIN_LONG_SWIPE_RATIO, Constants.MAX_LONG_SWIPE_RATIO, Prefs.defaults(requireContext()).longSwipeThresholdRatio) { viewModel.setLongSwipeThresholdRatio(it) } }
             )
             SettingsSwitch(text = stringResource(R.string.edge_swipe_back), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_edge_swipe),
@@ -2641,7 +2689,7 @@ class SettingsFragment : Fragment() {
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.settings_text_size), option = homeUiState.settingsSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_settings_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.settings_text_size), Constants.MIN_SETTINGS_TEXT_SIZE, Constants.MAX_SETTINGS_TEXT_SIZE, homeUiState.settingsSize) { viewModel.setSettingsSize(it) } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.settings_text_size), Constants.MIN_SETTINGS_TEXT_SIZE, Constants.MAX_SETTINGS_TEXT_SIZE, homeUiState.settingsSize, defaultValue = Prefs.defaults(requireContext()).settingsSize) { viewModel.setSettingsSize(it) } })
             SettingsTitle(text = stringResource(R.string.home_fonts), fontSize = titleFontSize)
             SettingsSelect(title = stringResource(R.string.apps_font), option = getFontDisplayName(homeUiState.appsFont, "apps"), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_apps_font),
@@ -2649,10 +2697,10 @@ class SettingsFragment : Fragment() {
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.app_text_size), option = homeUiState.appSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_apps_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.app_text_size), Constants.MIN_APP_SIZE, Constants.MAX_APP_SIZE, homeUiState.appSize) { viewModel.setAppSize(it) } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.app_text_size), Constants.MIN_APP_SIZE, Constants.MAX_APP_SIZE, homeUiState.appSize, defaultValue = Prefs.defaults(requireContext()).appSize) { viewModel.setAppSize(it) } })
             SettingsSelect(title = stringResource(R.string.app_drawer_size), option = homeUiState.appDrawerSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_drawer_font_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.app_drawer_size), Constants.MIN_APP_SIZE, Constants.MAX_APP_SIZE, homeUiState.appDrawerSize) { viewModel.setAppDrawerSize(it) } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.app_drawer_size), Constants.MIN_APP_SIZE, Constants.MAX_APP_SIZE, homeUiState.appDrawerSize, defaultValue = Prefs.defaults(requireContext()).appDrawerSize) { viewModel.setAppDrawerSize(it) } })
             val appNameModeLabels = listOf(stringResource(R.string.app_name_mode_normal), stringResource(R.string.small_caps_apps), stringResource(R.string.app_name_mode_all_caps))
             SettingsSelect(title = stringResource(R.string.app_name_mode), option = appNameModeLabels[appNameMode], fontSize = titleFontSize,
                 description = stringResource(R.string.desc_app_name_mode),
@@ -2663,21 +2711,21 @@ class SettingsFragment : Fragment() {
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.clock_text_size), option = homeUiState.clockSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_clock_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.clock_text_size), Constants.MIN_CLOCK_SIZE, Constants.MAX_CLOCK_SIZE, homeUiState.clockSize) { viewModel.setClockSize(it) } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.clock_text_size), Constants.MIN_CLOCK_SIZE, Constants.MAX_CLOCK_SIZE, homeUiState.clockSize, defaultValue = Prefs.defaults(requireContext()).clockSize) { viewModel.setClockSize(it) } })
             SettingsSelect(title = stringResource(R.string.date_font), option = getFontDisplayName(homeUiState.dateFont, "date"), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_date_font),
                 onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.date_font, "date") { newFont, customPath -> viewModel.setDateFont(newFont); customPath?.let { viewModel.setCustomFontPath("date", it) } } } },
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.date_text_size), option = homeUiState.dateSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_date_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.date_text_size), 10, 64, homeUiState.dateSize) { viewModel.setDateSize(it) } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.date_text_size), 10, 64, homeUiState.dateSize, defaultValue = Prefs.defaults(requireContext()).dateSize) { viewModel.setDateSize(it) } })
             SettingsSelect(title = stringResource(R.string.quote_font), option = getFontDisplayName(homeUiState.quoteFont, "quote"), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_quote_font),
                 onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.quote_font, "quote") { newFont, customPath -> viewModel.setQuoteFont(newFont); customPath?.let { viewModel.setCustomFontPath("quote", it) } } } },
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.quote_text_size), option = homeUiState.quoteSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_quote_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.quote_text_size), 10, 64, homeUiState.quoteSize) { viewModel.setQuoteSize(it) } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.quote_text_size), 10, 64, homeUiState.quoteSize, defaultValue = Prefs.defaults(requireContext()).quoteSize) { viewModel.setQuoteSize(it) } })
             SettingsTitle(text = stringResource(R.string.label_notifications), fontSize = titleFontSize)
             SettingsSelect(title = stringResource(R.string.label_notifications_font),
                 option = if (homeUiState.notificationFont == Constants.FontFamily.Custom) getFontDisplayName(homeUiState.notificationFont, "notification") else homeUiState.notificationFont.name,
@@ -2687,7 +2735,7 @@ class SettingsFragment : Fragment() {
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.label_notifications_size), option = labelnotificationsFontSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_noti_label_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.label_notifications_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, prefs.labelnotificationsTextSize) { newSize -> viewModel.setLabelNotificationsTextSize(newSize); labelnotificationsFontSize = newSize } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.label_notifications_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, prefs.labelnotificationsTextSize, defaultValue = Prefs.defaults(requireContext()).labelnotificationsTextSize) { newSize -> viewModel.setLabelNotificationsTextSize(newSize); labelnotificationsFontSize = newSize } })
             SettingsTitle(text = stringResource(R.string.letters_window), fontSize = titleFontSize)
             SettingsSelect(title = stringResource(R.string.letters_window), option = notificationsTitle, fontSize = titleFontSize,
                 description = stringResource(R.string.desc_letters_title),
@@ -2700,7 +2748,7 @@ class SettingsFragment : Fragment() {
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.title_size), option = notificationsTitleSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_letters_title_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.title_size), 10, 60, notificationsTitleSize) { newSize -> viewModel.setLettersTitleSize(newSize); notificationsTitleSize = newSize } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.title_size), 10, 60, notificationsTitleSize, defaultValue = Prefs.defaults(requireContext()).lettersTitleSize) { newSize -> viewModel.setLettersTitleSize(newSize); notificationsTitleSize = newSize } })
             SettingsSelect(title = stringResource(R.string.body_font),
                 option = if (universalFontEnabledState) { val uf = prefs.universalFont; if (uf == Constants.FontFamily.Custom) getFontDisplayName(uf, "universal") else uf.name }
                 else if (homeUiState.notificationsFont == Constants.FontFamily.Custom) getFontDisplayName(homeUiState.notificationsFont, "notifications") else homeUiState.notificationsFont.name,
@@ -2710,7 +2758,7 @@ class SettingsFragment : Fragment() {
                 fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
             SettingsSelect(title = stringResource(R.string.body_text_size), option = notificationsTextSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_noti_body_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.body_text_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, notificationsTextSize) { newSize -> viewModel.setNotificationsTextSize(newSize); notificationsTextSize = newSize } })
+                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.body_text_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, notificationsTextSize, defaultValue = Prefs.defaults(requireContext()).notificationsTextSize) { newSize -> viewModel.setNotificationsTextSize(newSize); notificationsTextSize = newSize } })
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
@@ -2949,7 +2997,7 @@ class SettingsFragment : Fragment() {
                 fontSize = titleFontSize, enabled = pushNotificationsEnabled,
                 description = stringResource(R.string.desc_noti_char_limit),
                 onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.badge_character_limit), 5, 50, uiState.homeAppCharLimit) { viewModel.setHomeAppCharLimit(it) }
+                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.badge_character_limit), 5, 50, uiState.homeAppCharLimit, defaultValue = Prefs.defaults(requireContext()).homeAppCharLimit) { viewModel.setHomeAppCharLimit(it) }
                 })
             SettingsTitle(text = stringResource(R.string.letters_window), fontSize = titleFontSize)
 

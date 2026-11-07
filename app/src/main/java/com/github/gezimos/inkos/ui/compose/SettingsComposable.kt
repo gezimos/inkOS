@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -599,7 +600,9 @@ object SettingsComposable {
                         text = option,
                         style = SettingsTheme.typography.item,
                         fontSize = fontSize,
-                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, fontColor, prefBackgroundColor)
+                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, fontColor, prefBackgroundColor),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        modifier = Modifier.rowValueWidth()
                     )
                 }
             }
@@ -712,3 +715,11 @@ object SettingsComposable {
         }
     }
 }
+
+fun Modifier.rowValueWidth(): Modifier = this
+    .padding(start = 12.dp)
+    .layout { measurable, constraints ->
+        val cap = (constraints.maxWidth * 0.45f).toInt().coerceAtLeast(0)
+        val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = cap))
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }

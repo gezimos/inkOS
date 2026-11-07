@@ -152,6 +152,11 @@ private const val SELECTED_ICON_PACK_PACKAGE = "SELECTED_ICON_PACK_PACKAGE"
 private const val INKOS_WALLPAPER_PATH = "INKOS_WALLPAPER_PATH"
 private const val INKOS_WALLPAPER_RESOURCE_ID = "INKOS_WALLPAPER_RESOURCE_ID"
 private const val PINNED_SHORTCUTS = "PINNED_SHORTCUTS"
+private const val WIDGET_PAGE_WIDGETS = "WIDGET_PAGE_WIDGETS"
+const val WIDGET_COLOR_MODE = "WIDGET_COLOR_MODE"
+const val WIDGET_BORDERS = "WIDGET_BORDERS"
+const val PAGE_WIDGET_COLOR_MODE = "PAGE_WIDGET_COLOR_MODE"
+const val PAGE_WIDGET_BORDERS = "PAGE_WIDGET_BORDERS"
 
 // Recents screen preferences
 private const val RECENTS_DEFAULT_VIEW  = "RECENTS_DEFAULT_VIEW"
@@ -162,7 +167,7 @@ private const val RECENTS_UNIT_CURRENCY     = "RECENTS_UNIT_CURRENCY"
 private const val RECENTS_UNIT_COFFEE_PRICE = "RECENTS_UNIT_COFFEE_PRICE"
 private const val RECENTS_UNIT_EMOJI        = "RECENTS_UNIT_EMOJI"
 
-class Prefs(val context: Context) {
+class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME) {
     /** UI scale override. 0 = auto-detect from screen width. See UiScaleMode enum. */
     var uiScaleMode: Int
         get() = prefs.getInt("ui_scale_mode", 0)
@@ -261,10 +266,72 @@ class Prefs(val context: Context) {
         set(value) = prefs.edit { putInt(CLOCK_MODE, value.coerceIn(0, 3)) }
 
     var clockStyle: Int
-        get() = prefs.getInt(CLOCK_STYLE, 0)
-        set(value) = prefs.edit { putInt(CLOCK_STYLE, value.coerceIn(0, 11)) }
+        get() {
+            val style = prefs.getInt(CLOCK_STYLE, 0)
+            if (style != ClockStyles.LEGACY_COMBO) return style
+            prefs.edit {
+                putInt(CLOCK_STYLE, 0)
+                putBoolean(Constants.PrefKeys.DATE_ROW_TWO_LINES, true)
+            }
+            return 0
+        }
+        set(value) = prefs.edit { putInt(CLOCK_STYLE, value.coerceIn(0, 10)) }
 
-    private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_FILENAME, 0)
+    var clockModule: Int
+        get() {
+            val stored = prefs.getInt(Constants.PrefKeys.CLOCK_MODULE, Int.MIN_VALUE)
+            if (ClockModule.isValid(stored)) return stored
+            val module = ClockModule.fromLegacy(showClock, clockStyle)
+            val alignment = if (module == ClockModule.NONE) homeDateAlignment else homeClockAlignment
+            prefs.edit {
+                putInt(Constants.PrefKeys.CLOCK_MODULE, module)
+                putInt(Constants.PrefKeys.HOME_CLOCK_ALIGNMENT, alignment)
+            }
+            return module
+        }
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.CLOCK_MODULE, if (ClockModule.isValid(value)) value else 0) }
+
+    var showHomeApps: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.SHOW_HOME_APPS, true)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_HOME_APPS, value) }
+
+    var lastClockStyle: Int
+        get() = (if (prefs.contains(Constants.PrefKeys.LAST_CLOCK_STYLE)) prefs.getInt(Constants.PrefKeys.LAST_CLOCK_STYLE, 0) else clockStyle).coerceIn(0, 10)
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.LAST_CLOCK_STYLE, value.coerceIn(0, 10)) }
+
+    var lastBottomWidgetType: String
+        get() = prefs.getString(Constants.PrefKeys.LAST_BOTTOM_WIDGET_TYPE, null)
+            ?.takeIf { type -> Constants.BottomWidgetType.entries.any { it.value == type } && type != Constants.BottomWidgetType.Disabled.value }
+            ?: Constants.BottomWidgetType.Quote.value
+        set(value) = prefs.edit { putString(Constants.PrefKeys.LAST_BOTTOM_WIDGET_TYPE, value) }
+
+    fun migrateAudioWidgetDefaultIfNeeded(freshInstall: Boolean) {
+        if (freshInstall || prefs.contains(SHOW_AUDIO_WIDGET_ENABLE)) return
+        prefs.edit { putBoolean(SHOW_AUDIO_WIDGET_ENABLE, false) }
+    }
+
+
+    var showDateRow: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.SHOW_DATE_ROW, true)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_DATE_ROW, value) }
+
+    var audioWidgetPosition: Int
+        get() = prefs.getInt(Constants.PrefKeys.AUDIO_WIDGET_POSITION, 0)
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.AUDIO_WIDGET_POSITION, value.coerceIn(0, 1)) }
+
+    var audioWidgetStyle: Int
+        get() = prefs.getInt(Constants.PrefKeys.AUDIO_WIDGET_STYLE, 0)
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.AUDIO_WIDGET_STYLE, value.coerceIn(0, 3)) }
+
+    var dateRowMode: Int
+        get() = prefs.getInt(Constants.PrefKeys.DATE_ROW_MODE, DateRowMode.ITEMS).let { if (it == DateRowMode.EVENT) it else DateRowMode.ITEMS }
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.DATE_ROW_MODE, value.coerceIn(DateRowMode.ITEMS, DateRowMode.EVENT)) }
+
+    var dateRowTwoLines: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.DATE_ROW_TWO_LINES, false)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.DATE_ROW_TWO_LINES, value) }
+
+    private val prefs: SharedPreferences = context.getSharedPreferences(fileName, 0)
 
     private val _preferenceChangeFlow get() = Shared.preferenceChanges
     val preferenceChangeFlow = Shared.preferenceChanges.asSharedFlow()
@@ -311,7 +378,7 @@ class Prefs(val context: Context) {
     }
 
     init {
-        registerSharedListenerOnce()
+        if (fileName == PREFS_FILENAME) registerSharedListenerOnce()
         if (!prefs.contains(BACKGROUND_OPACITY)) {
             prefs.edit { putInt(BACKGROUND_OPACITY, 255) }
         }
@@ -336,7 +403,7 @@ class Prefs(val context: Context) {
     private val floatPrefKeys = setOf(SHORT_SWIPE_THRESHOLD_RATIO, LONG_SWIPE_THRESHOLD_RATIO)
 
     private val deprecatedImportKeys = setOf(
-        "SHOW_BATTERY",
+        "SHOW_BATTERY", Constants.PrefKeys.DATE_ROW_PADDING,
         "APP_COLOR","CLOCK_COLOR","BATTERY_COLOR","DATE_COLOR","QUOTE_COLOR","AUDIO_WIDGET_COLOR",
         "HOME_BACKGROUND_IMAGE_URI","HOME_BACKGROUND_IMAGE_OPACITY",
         // battery-related legacy keys from v0.2
@@ -353,6 +420,10 @@ class Prefs(val context: Context) {
     )
 
     val themeExportKeys: Set<String> = setOf(
+        WIDGET_COLOR_MODE,
+        WIDGET_BORDERS,
+        PAGE_WIDGET_COLOR_MODE,
+        PAGE_WIDGET_BORDERS,
         APP_THEME, BACKGROUND_COLOR, BACKGROUND_OPACITY, TEXT_COLOR,
         *Constants.Page.entries.map { PAGE_OPACITY_PREFIX + it.name }.toTypedArray(), UNIVERSAL_OPACITY_ENABLED, TEXT_SHADOW_ENABLED,
         DARK_BACKGROUND_COLOR, DARK_TEXT_COLOR,
@@ -373,7 +444,7 @@ class Prefs(val context: Context) {
         "APP_DRAWER_AUTO_LAUNCH", "APP_DRAWER_AUTO_SHOW_KEYBOARD",
         "APP_DRAWER_AZ_FILTER", "APP_DRAWER_PAGER",
         SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
-        SECOND_CLOCK_OFFSET_HOURS, SECOND_CLOCK_ZONE, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER, Constants.PrefKeys.HIDE_DATE_ROW_ICONS,
+        SECOND_CLOCK_OFFSET_HOURS, SECOND_CLOCK_ZONE, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER, Constants.PrefKeys.HIDE_DATE_ROW_ICONS, Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.HOME_APPS_POSITION, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE, Constants.PrefKeys.AUDIO_WIDGET_POSITION, Constants.PrefKeys.AUDIO_WIDGET_STYLE, Constants.PrefKeys.CLOCK_MODULE, Constants.PrefKeys.SHOW_HOME_APPS,
         "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
         Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
         TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
@@ -485,6 +556,23 @@ class Prefs(val context: Context) {
                 }
             }
             if (SECOND_CLOCK_OFFSET_HOURS in map && SECOND_CLOCK_ZONE !in map) remove(SECOND_CLOCK_ZONE)
+            migrateImportedClockStyle(map, fullBackup = false)
+        }
+    }
+
+    private val clockHeaderKeys = setOf(
+        CLOCK_STYLE, SHOW_CLOCK, Constants.PrefKeys.HOME_CLOCK_ALIGNMENT, Constants.PrefKeys.HOME_DATE_ALIGNMENT,
+        Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE
+    )
+
+    private fun SharedPreferences.Editor.migrateImportedClockStyle(map: Map<String, Any?>, fullBackup: Boolean) {
+        if (Constants.PrefKeys.CLOCK_MODULE !in map && (fullBackup || clockHeaderKeys.any { it in map })) {
+            remove(Constants.PrefKeys.CLOCK_MODULE)
+        }
+        val style = (map[CLOCK_STYLE] as? Number)?.toInt() ?: return
+        if (style == ClockStyles.LEGACY_COMBO) putInt(CLOCK_STYLE, 0)
+        if (Constants.PrefKeys.DATE_ROW_TWO_LINES !in map) {
+            putBoolean(Constants.PrefKeys.DATE_ROW_TWO_LINES, style == ClockStyles.LEGACY_COMBO)
         }
     }
 
@@ -867,6 +955,8 @@ class Prefs(val context: Context) {
                 }
             }
             if (SECOND_CLOCK_OFFSET_HOURS in all && SECOND_CLOCK_ZONE !in all) remove(SECOND_CLOCK_ZONE)
+            migrateImportedClockStyle(all, fullBackup = true)
+            if (SHOW_AUDIO_WIDGET_ENABLE !in all) putBoolean(SHOW_AUDIO_WIDGET_ENABLE, false)
         }
     }
 
@@ -890,6 +980,33 @@ class Prefs(val context: Context) {
     var appFoldersJson: String
         get() = prefs.getString(APP_FOLDERS, "") ?: ""
         set(value) = prefs.edit { putString(APP_FOLDERS, value) }
+
+    data class PageWidget(val id: Int, val height: Int)
+
+    var pageWidgetBorders: Boolean
+        get() = prefs.getBoolean(PAGE_WIDGET_BORDERS, true)
+        set(value) = prefs.edit { putBoolean(PAGE_WIDGET_BORDERS, value) }
+
+    var pageWidgetColorMode: Int
+        get() = prefs.getInt(PAGE_WIDGET_COLOR_MODE, 1).coerceIn(0, 4)
+        set(value) = prefs.edit { putInt(PAGE_WIDGET_COLOR_MODE, value.coerceIn(0, 4)) }
+
+    var widgetBorders: Boolean
+        get() = prefs.getBoolean(WIDGET_BORDERS, false)
+        set(value) = prefs.edit { putBoolean(WIDGET_BORDERS, value) }
+
+    var widgetColorMode: Int
+        get() = prefs.getInt(WIDGET_COLOR_MODE, 1).coerceIn(0, 4)
+        set(value) = prefs.edit { putInt(WIDGET_COLOR_MODE, value.coerceIn(0, 4)) }
+
+    var widgetPageWidgets: List<PageWidget>
+        get() = (prefs.getString(WIDGET_PAGE_WIDGETS, "") ?: "").split(",").mapNotNull { entry ->
+            val parts = entry.split(":")
+            val id = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+            val height = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+            PageWidget(id, height)
+        }
+        set(value) = prefs.edit { putString(WIDGET_PAGE_WIDGETS, value.joinToString(",") { "${it.id}:${it.height}" }) }
 
     fun setIconOverride(packageName: String, value: String?) {
         prefs.edit {
@@ -1032,7 +1149,7 @@ class Prefs(val context: Context) {
 
     fun pageOpacityKey(page: Constants.Page): String = PAGE_OPACITY_PREFIX + page.name
 
-    fun getPageOpacity(page: Constants.Page): Int = prefs.getInt(pageOpacityKey(page), 255)
+    fun getPageOpacity(page: Constants.Page): Int = prefs.getInt(pageOpacityKey(page), if (universalOpacityEnabled) backgroundOpacity else 255)
 
     fun setPageOpacity(page: Constants.Page, value: Int) = prefs.edit { putInt(pageOpacityKey(page), value.coerceIn(0, 255)) }
 
@@ -1097,7 +1214,7 @@ class Prefs(val context: Context) {
         set(value) = prefs.edit { putString(SECOND_CLOCK_ZONE, value) }
 
     var showAudioWidgetEnabled: Boolean
-        get() = prefs.getBoolean(SHOW_AUDIO_WIDGET_ENABLE, false)
+        get() = prefs.getBoolean(SHOW_AUDIO_WIDGET_ENABLE, true)
         set(value) = prefs.edit { putBoolean(SHOW_AUDIO_WIDGET_ENABLE, value) }
 
     var bottomWidgetType: String
@@ -2117,6 +2234,12 @@ class Prefs(val context: Context) {
         get() = prefs.getInt(HOME_ALIGNMENT, 0)
         set(value) = prefs.edit { putInt(HOME_ALIGNMENT, value.coerceIn(0, 2)) }
 
+    var homeLayout: Int
+        get() = HomeLayout.coerce(prefs.getInt(Constants.PrefKeys.HOME_APPS_POSITION, HomeLayout.CLASSIC))
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.HOME_APPS_POSITION, HomeLayout.coerce(value)) }
+
+    val defaultClockSize: Int get() = dimenSp(R.dimen.default_clock_size)
+
     var homeClockAlignment: Int
         get() {
             val v = prefs.getInt(Constants.PrefKeys.HOME_CLOCK_ALIGNMENT, -1)
@@ -2319,6 +2442,16 @@ class Prefs(val context: Context) {
         set(value) = prefs.edit { putInt(INKOS_WALLPAPER_RESOURCE_ID, value) }
 
     companion object {
+        private const val DEFAULTS_FILENAME = "com.github.gezimos.inkos.defaults"
+        @Volatile private var defaultsInstance: Prefs? = null
+
+        fun defaults(context: Context): Prefs = defaultsInstance ?: synchronized(this) {
+            defaultsInstance ?: run {
+                context.applicationContext.getSharedPreferences(DEFAULTS_FILENAME, 0).edit().clear().commit()
+                Prefs(context.applicationContext, DEFAULTS_FILENAME).also { defaultsInstance = it }
+            }
+        }
+
 
         @Volatile
         private var sharedListener: SharedPreferences.OnSharedPreferenceChangeListener? = null

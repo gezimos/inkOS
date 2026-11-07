@@ -601,6 +601,8 @@ class AppsRepository(application: Application) {
                             fragment.findNavController().navigate(R.id.hubFragment)
                         Constants.INKOS_SHORTCUT_RECENTS ->
                             fragment.findNavController().navigate(R.id.recentsFragment)
+                        Constants.INKOS_SHORTCUT_WIDGETS ->
+                            fragment.findNavController().navigate(R.id.widgetsFragment)
                         Constants.INKOS_SHORTCUT_SETTINGS ->
                             fragment.findNavController().navigate(R.id.settingsFragment)
                         else -> return false

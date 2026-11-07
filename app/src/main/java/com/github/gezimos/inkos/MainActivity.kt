@@ -448,6 +448,10 @@ class MainActivity : AppCompatActivity() {
                 try { navController.navigate(R.id.recentsFragment) } catch (_: Exception) {}
                 return
             }
+            Constants.ACTION_OPEN_WIDGETS -> {
+                try { navController.navigate(R.id.widgetsFragment) } catch (_: Exception) {}
+                return
+            }
             Constants.ACTION_OPEN_SETTINGS -> {
                 try { navController.navigate(R.id.settingsFragment) } catch (_: Exception) {}
                 return

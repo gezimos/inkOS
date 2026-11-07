@@ -11,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import com.github.gezimos.common.CrashHandler
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.data.AppListItem
+import com.github.gezimos.inkos.data.ClockModule
+import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.HomeAppUiState
@@ -37,254 +39,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-data class HomeUiState(
-    val homeApps: List<HomeAppUiState> = emptyList(),
-    val showClock: Boolean = true,
-    val showDate: Boolean = true,
-    val showDateBatteryCombo: Boolean = false,
-    val showWeather: Boolean = false,
-    val hideRowIcons: Boolean = false,
-    val weatherText: String? = null,
-    val weatherIcon: Int? = null,
-    val showNotificationCount: Boolean = false,
-    val notificationCountSource: Int = 0, // 0 = SimpleTray, 1 = Letters
-    val showQuote: Boolean = false,
-    val showAmPm: Boolean = true,
-    val showSecondClock: Boolean = false,
-    val showClockSeconds: Boolean = false,
-    val secondClockZone: String = "",
-    val quoteText: String = "",
-    val showAudioWidget: Boolean = false,
-    val homeAppsNum: Int = 8,
-    val homePagesNum: Int = 1,
-    val appTheme: Constants.Theme = Constants.Theme.Light,
-    val textColor: Int = 0,
-    val backgroundColor: Int = 0,
-    val appsFont: Constants.FontFamily = Constants.FontFamily.System,
-    val clockFont: Constants.FontFamily = Constants.FontFamily.System,
-    val quoteFont: Constants.FontFamily = Constants.FontFamily.System,
-    val notificationsFont: Constants.FontFamily = Constants.FontFamily.System,
-    val notificationFont: Constants.FontFamily = Constants.FontFamily.System,
-    val statusFont: Constants.FontFamily = Constants.FontFamily.System,
-    val lettersFont: Constants.FontFamily = Constants.FontFamily.System,
-    val lettersTitleFont: Constants.FontFamily = Constants.FontFamily.System,
-    val lettersTitle: String = "Letters",
-    val lettersTitleSize: Int = 36,
-    val notificationsTextSize: Int = 18,
-    val textPaddingSize: Int = 0,
-    val appSize: Int = 0,
-    val clockSize: Int = 0,
-    val quoteSize: Int = 0,
-    val settingsSize: Int = 16,
-    val showStatusBar: Boolean = false,
-    val showNavigationBar: Boolean = false,
-    val backgroundOpacity: Int = 0,
-    val dateText: String = "",
-    val batteryText: String = "",
-    val isCharging: Boolean = false,
-    // New fields for HomeUI refactor
-    val homeAlignment: Int = 0,
-    val clockAlignment: Int = 0,
-    val dateAlignment: Int = 0,
-    val quoteAlignment: Int = 0,
-    val homeAppsYOffset: Int = 0,
-
-    val bottomWidgetHeightPx: Int = 0,
-    val screenHeightDp: Int = 0,
-    val topWidgetMargin: Int = 0,
-    val bottomWidgetMargin: Int = 0,
-    val hideHomeApps: Boolean = false,
-    val dateFont: Constants.FontFamily = Constants.FontFamily.System,
-    val dateSize: Int = 0,
-    val allCapsApps: Boolean = false,
-    val smallCapsApps: Boolean = false,
-    val showNotificationBadge: Boolean = false,
-    val notificationIndicatorStyle: Int = 0,
-    val hapticFeedback: Boolean = false,
-    val vibrationScale: Int = 100,
-    val pageIndicatorVisible: Boolean = false,
-    val textIslands: Boolean = false,
-    val textIslandsInverted: Boolean = false,
-    val textIslandsShape: Int = 0,
-    val highlightStyle: Int = 0,
-    val showIcons: Boolean = false,
-    val iconSourceMode: Int = 0,
-    val iconShape: Int = 0,
-    val iconTintContrast: Int = 10,
-    val selectedIconPackPackage: String = "",
-    // Notification Settings
-    val pushNotificationsEnabled: Boolean = false,
-    val showNotificationText: Boolean = false,
-    val showMediaIndicator: Boolean = false,
-    val showMediaName: Boolean = false,
-    val showNotificationSenderName: Boolean = false,
-    val showNotificationGroupName: Boolean = false,
-    val showNotificationMessage: Boolean = false,
-    val notificationsEnabled: Boolean = false,
-    val homeAppCharLimit: Int = 0,
-    val clearConversationOnAppOpen: Boolean = false,
-    val allowedBadgeNotificationApps: Set<String> = emptySet(),
-    val allowedNotificationApps: Set<String> = emptySet(),
-    val allowedSimpleTrayApps: Set<String> = emptySet(),
-    // SimpleTray Settings
-    val notificationsPerPage: Int = 3,
-    val enableBottomNav: Boolean = true,
-    val showBrightnessSlider: Boolean = true,
-    // Extras Settings
-    val einkRefreshEnabled: Boolean = false,
-    val einkRefreshHomeButtonOnly: Boolean = false,
-    val einkRefreshDelay: Int = 0,
-    val useVolumeKeysForPages: Boolean = false,
-    val selectedAppShortcuts: Set<String>? = null, // null means all selected by default
-    val einkHelperMode: Int = 0,
-    // Advanced Settings
-    val homeLocked: Boolean = false,
-    val settingsLocked: Boolean = false,
-    val longPressAppInfoEnabled: Boolean = false,
-    val homeReset: Boolean = false,
-    val bottomSwipeDeadzone: Boolean = false,
-    val extendHomeAppsArea: Boolean = false,
-    val bottomWidgetType: String = "quote",
-    val shortcutLeftIcon: Constants.ShortcutIcon = Constants.ShortcutIcon.Search,
-    val shortcutLeftAction: Constants.Action = Constants.Action.Search,
-    val shortcutRightIcon: Constants.ShortcutIcon = Constants.ShortcutIcon.Phone,
-    val shortcutRightAction: Constants.Action = Constants.Action.OpenApp,
-    val shortcutPageDots: Boolean = false,
-    val shortcutHideOutline: Boolean = false,
-    // Android AppWidget hosting
-    val showAndroidWidget: Boolean = false,
-    val androidWidgetId: Int = -1,
-    val androidWidgetHeight: Int = 120,
-    val androidWidgetMarginStart: Int = 0,
-    val androidWidgetMarginEnd: Int = 0,
-    // Gesture Settings
-    val shortSwipeThresholdRatio: Float = 0f,
-    val longSwipeThresholdRatio: Float = 0f,
-    val doubleTapAction: Constants.Action = Constants.Action.Disabled,
-    val clickClockAction: Constants.Action = Constants.Action.Disabled,
-    val clickDateAction: Constants.Action = Constants.Action.Disabled,
-    val longSwipeLeftAction: Constants.Action = Constants.Action.Disabled,
-    val longSwipeRightAction: Constants.Action = Constants.Action.Disabled,
-    val longSwipeUpAction: Constants.Action = Constants.Action.Disabled,
-    val longSwipeDownAction: Constants.Action = Constants.Action.Disabled,
-    val shortSwipeLeftAction: Constants.Action = Constants.Action.Disabled,
-    val shortSwipeRightAction: Constants.Action = Constants.Action.Disabled,
-    val shortSwipeUpAction: Constants.Action = Constants.Action.Disabled,
-    val shortSwipeDownAction: Constants.Action = Constants.Action.Disabled,
-    val quoteAction: Constants.Action = Constants.Action.Disabled,
-    val edgeSwipeBackEnabled: Boolean = true,
-
-    // D-pad & Keypad Settings
-    val keyActions: Map<String, Constants.Action> = emptyMap(),
-    // Bumped whenever an app is assigned to a gesture or key slot. The settings pages read those
-    // app labels straight from prefs, so without this the state would dedupe and never recompose.
-    val gestureAppsRevision: Int = 0,
-
-    // Drawer Settings
-    val appDrawerSize: Int = Constants.DEFAULT_APP_DRAWER_SIZE,
-    val appDrawerGap: Int = Constants.DEFAULT_APP_DRAWER_GAP,
-    val appDrawerAlignment: Int = 0, // 0: Left, 1: Center, 2: Right
-    val appDrawerAzFilter: Boolean = false,
-    val appDrawerSearchEnabled: Boolean = true,
-    val appDrawerAutoLaunch: Boolean = true,
-    val appDrawerAutoShowKeyboard: Boolean = false,
-    val appDrawerSearchContactsEnabled: Boolean = false,
-    val appDrawerSearchContactAccounts: Set<String>? = null,
-    val appDrawerSearchWebEnabled: Boolean = false,
-    val appDrawerSearchSettingsEnabled: Boolean = false,
-    val appDrawerSearchMusicEnabled: Boolean = false,
-    val appDrawerSearchFilesEnabled: Boolean = false,
-    val appDrawerSearchHiddenAppsEnabled: Boolean = false,
-
-    val labelnotificationsTextSize: Int = 0,
-    val clockCustomFontPath: String? = null,
-    val dateCustomFontPath: String? = null,
-    val quoteCustomFontPath: String? = null,
-    val notificationCustomFontPath: String? = null,
-    val currentPage: Int = 0,
-    
-    // Runtime clock data (updated by ticker)
-    val clockText: String = "",
-    val amPmText: String = "",
-    val is24Hour: Boolean = false,
-    val dateFormatStyle: Int = 0,
-    val clockMode: Int = 0,
-    val clockStyle: Int = 0,
-    val secondClockText: String = "",
-    val secondAmPmText: String = "",
-    // Events widget
-    val eventsList: List<CalendarEventsHelper.CalendarEvent> = emptyList(),
-    val eventsIndex: Int = 0,
-    val hasCalendarPermission: Boolean = false,
-    val eventsHideControls: Boolean = false,
-    val maxHomeAppsYOffset: Int = Constants.MAX_HOME_APPS_Y_OFFSET
-)
-
-/**
- * Separate clock state so the 60-second ticker doesn't mutate the 140-field HomeUiState,
- * avoiding unnecessary recompositions in settings/drawer that observe HomeUiState.
- */
-data class ClockState(
-    val clockText: String = "",
-    val amPmText: String = "",
-    val is24Hour: Boolean = false,
-    val secondClockText: String = "",
-    val secondAmPmText: String = ""
-)
-
-@androidx.compose.runtime.Stable
-data class AppsDrawerUiState(
-    val appList: List<AppListItem> = emptyList(),
-    val hiddenApps: List<AppListItem> = emptyList(),
-    val folderedApps: List<AppListItem> = emptyList(),
-    val azLetters: List<Char> = listOf('★') + ('A'..'Z').toList(),
-    // New fields for AppsUI refactor
-    val appsFont: Constants.FontFamily = Constants.FontFamily.System,
-    val appDrawerSize: Int = 0,
-    val appDrawerGap: Int = Constants.DEFAULT_APP_DRAWER_GAP,
-    val appDrawerAlignment: Int = 0,
-    val allCapsApps: Boolean = false,
-    val smallCapsApps: Boolean = false,
-    val showNotificationBadge: Boolean = false,
-    val notificationIndicatorStyle: Int = 0,
-    val hapticFeedback: Boolean = false,
-
-    val lockedApps: Set<String> = emptySet(),
-    val newlyInstalledApps: Set<String> = emptySet(),
-    val appTheme: Constants.Theme = Constants.Theme.Light,
-    val appDrawerAzFilter: Boolean = false,
-    val customFontPath: String? = null,
-    val appDrawerSearchEnabled: Boolean = true,
-    val appDrawerAutoLaunch: Boolean = true,
-    val appDrawerAutoShowKeyboard: Boolean = false,
-    val appDrawerSearchContactsEnabled: Boolean = false,
-    val appDrawerSearchContactAccounts: Set<String>? = null,
-    val appDrawerSearchWebEnabled: Boolean = false,
-    val appDrawerSearchSettingsEnabled: Boolean = false,
-    val appDrawerSearchMusicEnabled: Boolean = false,
-    val appDrawerSearchFilesEnabled: Boolean = false,
-    val appDrawerSearchHiddenAppsEnabled: Boolean = false,
-    val extendHomeAppsArea: Boolean = false,
-    val textIslandsShape: Int = 0,
-    val highlightStyle: Int = 0,
-    val drawerShowIcons: Boolean = false,
-    val iconSourceMode: Int = 0,
-    val iconShape: Int = 0,
-    val iconTintContrast: Int = 10,
-    val selectedIconPackPackage: String = "",
-    // Recents screen preferences
-    val recentsDefaultView: Int = 0,
-    val recentsUsageFilter: Int = 1,
-    val recentsUsageUnit: Int = 0,
-    val recentsUnitCost: Int = 10,
-    val recentsUnitCurrencyChar: String = "$",
-    val recentsUnitCoffeePrice: Int = 3,
-    val recentsUnitEmojiChar: String = "☕",
-    val appDrawerSortOrder: Int = 0,
-    val privateSpaceApps: List<AppListItem> = emptyList(),
-    val hasPrivateSpace: Boolean = false
-)
 
 private fun readKeyActions(prefs: Prefs): Map<String, Constants.Action> {
     return Constants.KeySlot.ALL.associateWith { prefs.getKeyAction(it) }
@@ -398,11 +152,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ================================================================================
 
     private val _homeUiState = MutableStateFlow(HomeUiState(
-        showClock = prefs.showClock,
         showDate = prefs.showDate,
         showDateBatteryCombo = prefs.showDateBatteryCombo,
         showWeather = prefs.showWeather,
         hideRowIcons = prefs.hideDateRowIcons,
+        dateRowTwoLines = prefs.dateRowTwoLines,
+        showDateRow = prefs.showDateRow,
+        dateRowMode = prefs.dateRowMode,
+        audioWidgetPosition = prefs.audioWidgetPosition,
+        audioWidgetStyle = prefs.audioWidgetStyle,
         showNotificationCount = prefs.showNotificationCount,
         notificationCountSource = prefs.notificationCountSource,
         showQuote = prefs.showQuote,
@@ -438,8 +196,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showNavigationBar = prefs.showNavigationBar,
         // Initialize new fields
         homeAlignment = prefs.homeAlignment,
+        homeLayout = prefs.homeLayout,
         clockAlignment = prefs.homeClockAlignment,
-        dateAlignment = prefs.homeDateAlignment,
         quoteAlignment = prefs.homeQuoteAlignment,
         homeAppsYOffset = prefs.homeAppsYOffset,
         screenHeightDp = (appContext.resources.displayMetrics.heightPixels / appContext.resources.displayMetrics.density).toInt(),
@@ -557,7 +315,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         currentPage = 0,
         dateFormatStyle = prefs.dateFormatStyle,
         clockMode = prefs.clockMode,
-        clockStyle = prefs.clockStyle
+        clockModule = prefs.clockModule,
+        showHomeApps = prefs.showHomeApps
     ))
     val homeUiState: StateFlow<HomeUiState> = _homeUiState.asStateFlow()
 
@@ -671,12 +430,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             amPmText = clock.amPmText,
             is24Hour = clock.is24Hour,
             isCharging = homeUi.isCharging,
-            showClock = homeUi.showClock,
+            showClock = homeUi.hasClock,
             showDate = homeUi.showDate,
             showBattery = homeUi.showDateBatteryCombo,
             batteryText = homeUi.batteryText,
             showWeather = homeUi.showWeather,
             hideRowIcons = homeUi.hideRowIcons,
+            dateRowTwoLines = homeUi.dateRowTwoLines,
+            showDateRow = homeUi.showDateRow,
+            dateRowMode = homeUi.dateRowMode,
+            audioWidgetPosition = homeUi.audioWidgetPosition,
+            audioWidgetStyle = homeUi.audioWidgetStyle,
             weatherText = homeUi.weatherText,
             weatherIcon = homeUi.weatherIcon,
             showNotificationCount = homeUi.showNotificationCount,
@@ -702,10 +466,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             dateFont = homeUi.dateFont,
             dateSize = homeUi.dateSize,
             clockMode = homeUi.clockMode,
-            clockStyle = homeUi.clockStyle,
+            clockStyle = homeUi.effectiveClockStyle,
+            clockModule = homeUi.clockModule,
+            showHomeApps = homeUi.showHomeApps,
             homeAlignment = homeUi.homeAlignment,
+            homeLayout = homeUi.homeLayout,
             clockAlignment = homeUi.clockAlignment,
-            dateAlignment = homeUi.dateAlignment,
+            dateAlignment = homeUi.clockAlignment,
             quoteAlignment = homeUi.quoteAlignment,
             homeAppsYOffset = homeUi.homeAppsYOffset,
             maxHomeAppsYOffset = homeUi.maxHomeAppsYOffset,
@@ -730,7 +497,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             hideHomeApps = homeUi.hideHomeApps,
             appDrawerGap = homeUi.appDrawerGap,
             showAmPm = homeUi.showAmPm,
-            showSecondClock = homeUi.showSecondClock,
+            showSecondClock = homeUi.showSecondClock && ClockStyles.supportsSecondClock(homeUi.effectiveClockStyle),
             secondClockText = clock.secondClockText,
             secondAmPmText = clock.secondAmPmText,
             allCapsApps = homeUi.allCapsApps,
@@ -968,23 +735,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.ANDROID_WIDGET_MARGIN_START -> currentState.copy(androidWidgetMarginStart = prefs.androidWidgetMarginStart)
             PrefKeys.ANDROID_WIDGET_MARGIN_END -> currentState.copy(androidWidgetMarginEnd = prefs.androidWidgetMarginEnd)
             PrefKeys.SHOW_DATE -> currentState.copy(showDate = prefs.showDate)
-            PrefKeys.SHOW_CLOCK -> currentState.copy(showClock = prefs.showClock)
             PrefKeys.SHOW_AM_PM -> currentState.copy(showAmPm = prefs.showAmPm)
             PrefKeys.SHOW_SECOND_CLOCK -> currentState.copy(showSecondClock = prefs.showSecondClock)
             PrefKeys.SHOW_CLOCK_SECONDS -> currentState.copy(showClockSeconds = prefs.showClockSeconds)
             PrefKeys.SECOND_CLOCK_ZONE -> currentState.copy(secondClockZone = prefs.secondClockZone)
             PrefKeys.CLOCK_MODE -> currentState.copy(clockMode = prefs.clockMode)
-            PrefKeys.CLOCK_STYLE -> currentState.copy(clockStyle = prefs.clockStyle)
+            PrefKeys.CLOCK_MODULE -> currentState.copy(clockModule = prefs.clockModule)
+            PrefKeys.SHOW_HOME_APPS -> currentState.copy(showHomeApps = prefs.showHomeApps)
             PrefKeys.SHOW_DATE_BATTERY_COMBO -> currentState.copy(showDateBatteryCombo = prefs.showDateBatteryCombo)
             PrefKeys.SHOW_WEATHER -> currentState.copy(showWeather = prefs.showWeather)
             PrefKeys.HIDE_DATE_ROW_ICONS -> currentState.copy(hideRowIcons = prefs.hideDateRowIcons)
+            PrefKeys.DATE_ROW_TWO_LINES -> currentState.copy(dateRowTwoLines = prefs.dateRowTwoLines)
+            PrefKeys.SHOW_DATE_ROW -> currentState.copy(showDateRow = prefs.showDateRow)
+            PrefKeys.DATE_ROW_MODE -> currentState.copy(dateRowMode = prefs.dateRowMode)
+            PrefKeys.AUDIO_WIDGET_POSITION -> currentState.copy(audioWidgetPosition = prefs.audioWidgetPosition)
+            PrefKeys.AUDIO_WIDGET_STYLE -> currentState.copy(audioWidgetStyle = prefs.audioWidgetStyle)
             PrefKeys.SHOW_NOTIFICATION_COUNT -> currentState.copy(showNotificationCount = prefs.showNotificationCount)
             PrefKeys.NOTIFICATION_COUNT_SOURCE -> currentState.copy(notificationCountSource = prefs.notificationCountSource)
             PrefKeys.BACKGROUND_OPACITY -> currentState.copy(backgroundOpacity = prefs.backgroundOpacity)
             // Update new fields
             PrefKeys.HOME_ALIGNMENT -> currentState.copy(homeAlignment = prefs.homeAlignment)
+            PrefKeys.HOME_APPS_POSITION -> currentState.copy(homeLayout = prefs.homeLayout)
             PrefKeys.HOME_CLOCK_ALIGNMENT -> currentState.copy(clockAlignment = prefs.homeClockAlignment)
-            PrefKeys.HOME_DATE_ALIGNMENT -> currentState.copy(dateAlignment = prefs.homeDateAlignment)
             PrefKeys.HOME_QUOTE_ALIGNMENT -> currentState.copy(quoteAlignment = prefs.homeQuoteAlignment)
             PrefKeys.HOME_APPS_Y_OFFSET -> currentState.copy(homeAppsYOffset = prefs.homeAppsYOffset)
             PrefKeys.TOP_WIDGET_MARGIN -> currentState.copy(topWidgetMargin = prefs.topWidgetMargin)
@@ -1091,7 +863,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else -> is24HourSystem
         }
         val showSeconds = _homeUiState.value.showClockSeconds &&
-                _homeUiState.value.clockStyle in intArrayOf(0, 2, 5, 6)
+                ClockStyles.supportsSeconds(_homeUiState.value.effectiveClockStyle)
         val sec = if (showSeconds) ":ss" else ""
         val clockPattern = when {
             effectiveIs24Hour -> "HH:mm$sec"
@@ -1277,7 +1049,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         refreshAudioWidgetState(context)
 
-        if (_homeUiState.value.bottomWidgetType == Constants.BottomWidgetType.Events.value) {
+        if (_homeUiState.value.bottomWidgetType == Constants.BottomWidgetType.Events.value || showsNextEvent()) {
             loadEvents(context)
         }
     }
@@ -1412,11 +1184,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         getHiddenApps()
     }
 
-    fun setShowClock(visibility: Boolean) {
-        _homeUiState.value = _homeUiState.value.copy(showClock = visibility)
-        prefs.showClock = visibility
-    }
-
     fun setShowAmPm(enabled: Boolean) {
         _homeUiState.value = _homeUiState.value.copy(showAmPm = enabled)
         prefs.showAmPm = enabled
@@ -1455,18 +1222,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun setClockStyle(style: Int) {
-        val clamped = style.coerceIn(0, 11)
-        prefs.clockStyle = clamped
-        // Auto-disable dual clocks for incompatible styles
-        val dualClockStyles = intArrayOf(0, 2, 6, 11)
-        if (clamped !in dualClockStyles && prefs.showSecondClock) {
-            prefs.showSecondClock = false
-            _homeUiState.value = _homeUiState.value.copy(clockStyle = clamped, showSecondClock = false)
-        } else {
-            _homeUiState.value = _homeUiState.value.copy(clockStyle = clamped)
-        }
+    fun setClockModule(module: Int) {
+        prefs.clockModule = module
+        if (ClockModule.hasClock(prefs.clockModule)) prefs.lastClockStyle = prefs.clockModule
+        _homeUiState.value = _homeUiState.value.copy(clockModule = prefs.clockModule)
         updateClockState()
+        if (showsNextEvent()) loadEvents(appContext)
     }
 
     fun setSecondClockZone(zoneId: String) {
@@ -1494,6 +1255,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.hideDateRowIcons = hidden
     }
 
+    fun setHomeLayout(layout: Int) {
+        val defaults = Prefs.defaults(appContext)
+        setHomeAppsYOffset(defaults.homeAppsYOffset)
+        setTopWidgetMargin(defaults.topWidgetMargin)
+        setBottomWidgetMargin(defaults.bottomWidgetMargin)
+        prefs.homeLayout = layout
+        _homeUiState.value = _homeUiState.value.copy(homeLayout = prefs.homeLayout)
+    }
+
+    fun setDateStyle(style: com.github.gezimos.inkos.data.DateStyle) {
+        val none = style == com.github.gezimos.inkos.data.DateStyle.NONE
+        prefs.showDateRow = !none
+        if (!none) {
+            prefs.dateRowTwoLines = style == com.github.gezimos.inkos.data.DateStyle.TWO_LINES
+            prefs.dateRowMode = if (style == com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT) com.github.gezimos.inkos.data.DateRowMode.EVENT else com.github.gezimos.inkos.data.DateRowMode.ITEMS
+        }
+        _homeUiState.value = _homeUiState.value.copy(
+            showDateRow = prefs.showDateRow,
+            dateRowTwoLines = prefs.dateRowTwoLines,
+            dateRowMode = prefs.dateRowMode
+        )
+        if (showsNextEvent()) loadEvents(appContext)
+    }
+
+    fun setAudioWidgetPosition(position: Int) {
+        prefs.audioWidgetPosition = position
+        _homeUiState.value = _homeUiState.value.copy(audioWidgetPosition = prefs.audioWidgetPosition)
+    }
+
+    fun setAudioWidgetStyle(style: Int) {
+        prefs.audioWidgetStyle = style
+        _homeUiState.value = _homeUiState.value.copy(audioWidgetStyle = prefs.audioWidgetStyle)
+    }
+
+    fun showsNextEvent(): Boolean {
+        val state = _homeUiState.value
+        return state.showDateRow && state.dateRowMode == com.github.gezimos.inkos.data.DateRowMode.EVENT && !ClockStyles.hasBuiltInDate(state.effectiveClockStyle)
+    }
+
     fun setShowWeather(enabled: Boolean) {
         _homeUiState.value = _homeUiState.value.copy(showWeather = enabled)
         prefs.showWeather = enabled
@@ -1515,6 +1315,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.notificationCountSource = source
     }
 
+    fun setClockVisible(visible: Boolean) {
+        if (visible == _homeUiState.value.hasClock) return
+        setClockModule(if (visible) prefs.lastClockStyle else ClockModule.NONE)
+    }
+
+    fun setDateVisible(visible: Boolean) {
+        val state = _homeUiState.value
+        setDateStyle(
+            if (visible) com.github.gezimos.inkos.data.DateStyle.of(true, state.dateRowTwoLines, state.dateRowMode)
+            else com.github.gezimos.inkos.data.DateStyle.NONE
+        )
+    }
+
+    fun setShowHomeApps(visible: Boolean) {
+        prefs.showHomeApps = visible
+        _homeUiState.value = _homeUiState.value.copy(showHomeApps = visible)
+    }
+
+    fun setBottomWidgetVisible(visible: Boolean) {
+        setBottomWidgetType(if (visible) prefs.lastBottomWidgetType else Constants.BottomWidgetType.Disabled.value)
+    }
+
     fun setShowAudioWidget(visibility: Boolean) {
         _homeUiState.value = _homeUiState.value.copy(showAudioWidget = visibility)
         prefs.showAudioWidgetEnabled = visibility
@@ -1522,6 +1344,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setBottomWidgetType(type: String) {
         prefs.bottomWidgetType = type
+        if (type != Constants.BottomWidgetType.Disabled.value) prefs.lastBottomWidgetType = type
         _homeUiState.value = _homeUiState.value.copy(
             bottomWidgetType = type,
             showQuote = type == Constants.BottomWidgetType.Quote.value,
@@ -2270,11 +2093,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(clockAlignment = alignment)
     }
 
-    fun setHomeDateAlignment(alignment: Int) {
-        prefs.homeDateAlignment = alignment
-        _homeUiState.value = _homeUiState.value.copy(dateAlignment = alignment)
-    }
-
     fun setHomeQuoteAlignment(alignment: Int) {
         prefs.homeQuoteAlignment = alignment
         _homeUiState.value = _homeUiState.value.copy(quoteAlignment = alignment)
@@ -2636,8 +2454,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setClockSize(size: Int) {
+        pendingClockFit = false
+        applyClockSize(size)
+    }
+
+    private fun applyClockSize(size: Int) {
         prefs.clockSize = size
         _homeUiState.value = _homeUiState.value.copy(clockSize = prefs.clockSize)
+    }
+
+    private var homeHeaderTopPx = -1f
+    private var homeAppsTopPx = -1f
+    private var pendingClockFit = false
+
+    fun suggestClockSize(cap: Int = prefs.defaultClockSize, waitForLayout: Boolean = false) {
+        applyClockSize(cap)
+        pendingClockFit = true
+        if (!waitForLayout) fitClockSizeIfPending()
+    }
+
+    fun updateHomeLayout(headerTopPx: Float? = null, appsTopPx: Float? = null) {
+        headerTopPx?.let { homeHeaderTopPx = it }
+        appsTopPx?.let { homeAppsTopPx = it }
+        fitClockSizeIfPending()
+    }
+
+    private fun fitClockSizeIfPending() {
+        if (!pendingClockFit || homeHeaderTopPx < 0f || homeAppsTopPx < 0f) return
+        pendingClockFit = false
+        val state = _homeUiState.value
+        if (!com.github.gezimos.inkos.data.HomeLayout.fitsClockAboveApps(state.homeLayout)) return
+        val res = appContext.resources
+        val density = res.displayMetrics.density
+        val fontScale = res.configuration.fontScale
+        val scaleMode = prefs.uiScaleMode
+        val scale = if (scaleMode != 0) com.github.gezimos.inkos.style.UiScaleMode.fromId(scaleMode).scale
+            else com.github.gezimos.inkos.style.detectScaleMode(appContext).scale
+        val availableDp = (homeAppsTopPx - homeHeaderTopPx) / density - 12f
+        val hasDateRow = !ClockStyles.hasBuiltInDate(state.effectiveClockStyle) && state.showDateRow &&
+            (state.showDate || state.showDateBatteryCombo || state.showWeather || state.showNotificationCount)
+        val dateLine = state.dateSize * scale * fontScale * 1.25f + 4f
+        val dateRowDp = (com.github.gezimos.inkos.ui.compose.CLOCK_DATE_GAP * scale - 10f) + when {
+            !hasDateRow -> 0f
+            state.dateRowTwoLines || state.dateRowMode != 0 -> dateLine * 1.65f + 2f
+            else -> dateLine
+        }
+        val size = ClockStyles.fittingClockSize(state.effectiveClockStyle, state.clockSize, availableDp, scale, fontScale, dateRowDp)
+        if (size < state.clockSize) applyClockSize(size)
     }
 
     fun setDateSize(size: Int) {
