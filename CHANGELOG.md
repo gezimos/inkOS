@@ -34,6 +34,7 @@
 - **Edit icon on the favorites count**, showing that it opens the home apps settings.
 
 ### Home Screen
+- **Two columns of home apps.** A Dual Columns switch next to the number of apps and pages, in Settings and the Edit Favorites sheet.
 - **Long-pressing a home app opens the Quick Menu.** Replace App (or Select App on an empty slot) is the first entry, followed by settings, Edit Mode and the rest. Long-pressing the bottom widget or the Clock & Date opens the Quick Menu too.
 - **Show Weather.** Temperature and condition icon on the date row, read from Mudita Weather or Google's At a Glance. Tapping it opens the weather app.
 - **Media Controls bottom widget.** Playback controls that stay on screen even when nothing is playing.

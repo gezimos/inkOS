@@ -1425,7 +1425,7 @@ internal fun HomeHeader(
                             .then(
                                 when {
                                     isClockFillFocused && !isBoxed && showTextIslands -> {
-                                        Modifier.focusIsland(focusBackgroundColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = 8.dp)
+                                        Modifier.focusIsland(focusBackgroundColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = 12.dp)
                                     }
                                     isClockFillFocused && !isBoxed -> {
                                         Modifier.inkHighlight(
@@ -1458,7 +1458,7 @@ internal fun HomeHeader(
                                         Modifier.border(width = 2.dp, color = Theme.colors.text, shape = bgShape).padding(horizontal = boxPad)
                                     }
                                     showTextIslands -> {
-                                        Modifier.background(islandBackgroundColor, bgShape).padding(horizontal = 8.dp)
+                                        Modifier.background(islandBackgroundColor, bgShape).padding(horizontal = 12.dp)
                                     }
                                     else -> Modifier
                                 }
@@ -1473,7 +1473,13 @@ internal fun HomeHeader(
                             modifier = Modifier
                                 .onPlaced { mainTextTop = it.positionInParent().y }
                                 .wrapContentHeight()
-                                .then(if (isBoxed) Modifier.inkPadding(ink, boxPad) else Modifier.trimBelowBaseline(ink.bottom)),
+                                .then(
+                                    when {
+                                        isBoxed -> Modifier.inkPadding(ink, boxPad)
+                                        showTextIslands -> Modifier.inkPadding(ink, 8.dp)
+                                        else -> Modifier.trimBelowBaseline(ink.bottom)
+                                    }
+                                ),
                             style = TextStyle(
                                 color = defaultTextColor,
                                 fontSize = scaledClockSize.sp,

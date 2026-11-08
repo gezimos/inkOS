@@ -1036,6 +1036,9 @@ class SettingsFragment : Fragment() {
                         Constants.MIN_HOME_PAGES, Constants.MAX_HOME_PAGES, homeUiState.homePagesNum, defaultValue = Prefs.defaults(requireContext()).homePagesNum) { viewModel.setHomePagesNum(it) }
                 }
             )
+            SettingsSwitch(text = stringResource(R.string.home_apps_columns), fontSize = titleFontSize,
+                defaultState = homeUiState.homeAppsColumns == 2,
+                onCheckedChange = { viewModel.setHomeAppsColumns(if (it) 2 else 1) })
             SettingsSwitch(text = stringResource(R.string.enable_home_pager), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_page_indicator),
                 defaultState = homeUiState.pageIndicatorVisible, onCheckedChange = { viewModel.setPageIndicatorVisible(it) })

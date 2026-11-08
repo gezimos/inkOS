@@ -1278,5 +1278,5 @@
     <string name="widget_colors_inverted">反色高对比度</string>
     <string name="widget_borders">小组件边框</string>
     <string name="replace_app">替换应用</string>
-    <string name="home_apps_columns">列数</string>
+    <string name="home_apps_columns">双列</string>
 </resources>

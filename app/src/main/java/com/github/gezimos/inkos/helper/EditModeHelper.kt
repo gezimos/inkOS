@@ -1672,6 +1672,12 @@ object EditModeHelper {
                                     maxValue = Constants.MAX_HOME_PAGES
                                 )
 
+                                var dualColumns by remember { mutableStateOf(prefs.homeAppsColumns == 2) }
+                                ToggleRow(stringResource(R.string.home_apps_columns), dualColumns) { checked ->
+                                    dualColumns = checked
+                                    vm.setHomeAppsColumns(if (checked) 2 else 1)
+                                    onUpdate()
+                                }
                             }
                         }
                     }
@@ -1838,8 +1844,11 @@ object EditModeHelper {
                     maxValue = Constants.MAX_HOME_PAGES
                 )
 
-                CycleRow(stringResource(R.string.home_apps_columns), arrayOf("1", "2"), prefs.homeAppsColumns - 1) { next ->
-                    if (vm != null) vm.setHomeAppsColumns(next + 1) else prefs.homeAppsColumns = next + 1
+                var dualColumns by remember { mutableStateOf(prefs.homeAppsColumns == 2) }
+                ToggleRow(stringResource(R.string.home_apps_columns), dualColumns) { checked ->
+                    dualColumns = checked
+                    val columns = if (checked) 2 else 1
+                    if (vm != null) vm.setHomeAppsColumns(columns) else prefs.homeAppsColumns = columns
                     onUpdate()
                 }
             }

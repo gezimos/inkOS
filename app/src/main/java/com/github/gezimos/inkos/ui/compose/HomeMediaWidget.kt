@@ -416,6 +416,10 @@ private fun CoverMediaWidget(
     val rightAligned = alignment == 2
     val playIcon = rememberVectorPainter(if (state.mediaInfo?.isPlaying == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow)
     val textAlign = if (rightAligned) TextAlign.End else TextAlign.Start
+    val islandFill = if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text
+    val islandShape = remember(textIslandsShape) {
+        ShapeHelper.getRoundedCornerShape(textIslandsShape = textIslandsShape, pillRadius = 50.dp)
+    }
 
     val cover: @Composable () -> Unit = {
         Box(
@@ -468,12 +472,16 @@ private fun CoverMediaWidget(
             horizontalAlignment = if (rightAligned) Alignment.End else Alignment.Start
         ) {
             val textColor = tintColor
+            val islandModifier = if (showTextIslands) {
+                Modifier.background(islandFill, islandShape).padding(horizontal = 8.dp, vertical = 2.dp)
+            } else Modifier
             if (artist.isNotEmpty()) {
                 Text(
                     text = artist,
                     style = TextStyle(color = textColor, fontSize = 17.sp, fontFamily = fontFamily, textAlign = textAlign),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = islandModifier
                 )
                 Spacer(modifier = Modifier.height(4.dp))
             }
@@ -481,7 +489,8 @@ private fun CoverMediaWidget(
                 text = title.ifEmpty { stringResource(R.string.open_music_app) },
                 style = TextStyle(color = textColor, fontSize = 20.sp, fontFamily = fontFamily, textAlign = textAlign),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = islandModifier
             )
         }
     }
