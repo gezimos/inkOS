@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d h %2$d min</string>
     <string name="usage_hours">%1$d h</string>
     <string name="usage_minutes">%1$d min</string>
+    <string name="screen_time_split">Dividir en línea / sin conexión</string>
+    <string name="screen_time_show_unlocks">Mostrar desbloqueos</string>
+    <string name="screen_time">Tiempo de pantalla</string>
+    <string name="desc_screen_time">Mira cuánto de tu tiempo con el teléfono va a apps en línea frente a apps sin conexión, y cuántas veces lo desbloqueas. Se muestra en el widget de uso total de inicio y en Más usadas dentro de Recientes.</string>
+    <string name="screen_time_format">Formato de tiempo</string>
+    <string name="option_time_hours_minutes">Hrs y min</string>
+    <string name="option_time_hours">Hrs redondeadas</string>
+    <string name="option_time_minutes">Solo min</string>
+    <string name="online_apps">Apps en línea</string>
+    <string name="online_count_fmt">%1$d en línea</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">Contraste</string>
     <string name="eink_mode_reading">Lectura</string>

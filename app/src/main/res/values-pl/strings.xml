@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d godz. %2$d min</string>
     <string name="usage_hours">%1$d godz.</string>
     <string name="usage_minutes">%1$d min</string>
+    <string name="screen_time_split">Podziel online / offline</string>
+    <string name="screen_time_show_unlocks">Pokaż odblokowania</string>
+    <string name="screen_time">Czas przed ekranem</string>
+    <string name="desc_screen_time">Zobacz, ile czasu z telefonem przypada na aplikacje online, a ile na offline, i jak często go odblokowujesz. Widoczne w widżecie Łączne użycie na ekranie głównym i w sekcji Najczęściej używane w Ostatnich.</string>
+    <string name="screen_time_format">Format czasu</string>
+    <string name="option_time_hours_minutes">Godz. i min</string>
+    <string name="option_time_hours">Zaokr. godz.</string>
+    <string name="option_time_minutes">Tylko min</string>
+    <string name="online_apps">Aplikacje online</string>
+    <string name="online_count_fmt">%1$d online</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">Kontrast</string>
     <string name="eink_mode_reading">Czytanie</string>

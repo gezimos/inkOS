@@ -13,7 +13,7 @@ object LanguageHelper {
     // Keep in sync with res/xml/locales_config.xml. Names stay in their own language.
     val TAGS: List<String> =
         listOf(
-            "", "en", "de", "es", "fr", "it", "pl", "pt-BR",
+            "", "en", "de", "es", "fr", "it", "nl", "pl", "pt-BR",
             "ru", "uk", "ar", "he", "zh-CN", "ja", "ko"
         )
 
@@ -24,6 +24,7 @@ object LanguageHelper {
         "es" -> "Español (Spanish)"
         "fr" -> "Français (French)"
         "it" -> "Italiano (Italian)"
+        "nl" -> "Nederlands (Dutch)"
         "pl" -> "Polski (Polish)"
         "pt-BR" -> "Português (Brazilian Portuguese)"
         "ru" -> "Русский (Russian)"

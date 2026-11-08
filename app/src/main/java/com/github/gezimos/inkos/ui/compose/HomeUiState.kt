@@ -128,7 +128,7 @@ data class HomeUiRenderState(
     val shortcutPageDots: Boolean = false,
     val shortcutHideOutline: Boolean = false,
     // Total Usage widget
-    val screenTime: ScreenTimeDisplay = ScreenTimeDisplay()
+    val usageLine: com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine = com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine()
 )
 data class HomeUiCallbacks(
     val onAppClick: (HomeAppUiState) -> Unit,

@@ -848,6 +848,13 @@ class SettingsFragment : Fragment() {
                     )
                 }
             )
+            SettingsSelect(
+                title = stringResource(R.string.screen_time),
+                option = if (uiState.showScreenTimeSplit || uiState.showUnlockCount) stringResource(R.string.enabled) else stringResource(R.string.disabled),
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_screen_time),
+                onClick = { com.github.gezimos.inkos.helper.EditModeHelper.showScreenTimeSettings(requireContext(), this@SettingsFragment, prefs) }
+            )
         }
     }
 

@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d h %2$d min</string>
     <string name="usage_hours">%1$d h</string>
     <string name="usage_minutes">%1$d min</string>
+    <string name="screen_time_split">Dividi online / offline</string>
+    <string name="screen_time_show_unlocks">Mostra sblocchi</string>
+    <string name="screen_time">Tempo di utilizzo</string>
+    <string name="desc_screen_time">Vedi quanto del tempo al telefono va alle app online rispetto a quelle offline e quante volte lo sblocchi. Mostrato nel widget Utilizzo totale della home e sotto Più usate in Recenti.</string>
+    <string name="screen_time_format">Formato del tempo</string>
+    <string name="option_time_hours_minutes">Ore e min</string>
+    <string name="option_time_hours">Ore arrotondate</string>
+    <string name="option_time_minutes">Solo min</string>
+    <string name="online_apps">App online</string>
+    <string name="online_count_fmt">%1$d online</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">Contrasto</string>
     <string name="eink_mode_reading">Lettura</string>

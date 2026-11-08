@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d 小时 %2$d 分</string>
     <string name="usage_hours">%1$d 小时</string>
     <string name="usage_minutes">%1$d 分钟</string>
+    <string name="screen_time_split">区分在线 / 离线</string>
+    <string name="screen_time_show_unlocks">显示解锁次数</string>
+    <string name="screen_time">屏幕使用时间</string>
+    <string name="desc_screen_time">查看手机使用时间中在线应用和离线应用各占多少，以及解锁次数。显示在主屏幕的总使用时间小部件和最近使用中的最常用里。</string>
+    <string name="screen_time_format">时间格式</string>
+    <string name="option_time_hours_minutes">时·分</string>
+    <string name="option_time_hours">整小时</string>
+    <string name="option_time_minutes">仅分钟</string>
+    <string name="online_apps">在线应用</string>
+    <string name="online_count_fmt">%1$d 个在线</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">对比</string>
     <string name="eink_mode_reading">阅读</string>

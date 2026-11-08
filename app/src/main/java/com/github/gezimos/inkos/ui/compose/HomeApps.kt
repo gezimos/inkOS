@@ -268,6 +268,7 @@ internal fun HomeAppsPager(
                 isSelected = measuring || (selectedAppId != null && app.id == selectedAppId),
                 showDpadMode = measuring || showDpadMode,
                 dpadActivatedAppId = if (measuring) null else dpadActivatedAppId,
+                ignoreNotifications = measuring,
                 onDpadActivatedHandled = onDpadActivatedHandled,
                 onClick = { callbacks.onAppClick(app) },
                 onLongClick = { callbacks.onAppLongClick(app) },
@@ -481,7 +482,8 @@ private fun HomeAppButton(
     islandBackgroundColor: Color,
     islandTextColor: Color,
     focusBackgroundColor: Color,
-    focusTextColor: Color
+    focusTextColor: Color,
+    ignoreNotifications: Boolean = false
 ) {
     val screenScale = rememberScreenScale()
     val scaledAppTextSize = state.appTextSize * screenScale
@@ -493,7 +495,8 @@ private fun HomeAppButton(
     val placeholderLabel = stringResource(id = R.string.select_app)
     val isOtherProfile = app.user != null && app.user != android.os.Process.myUserHandle()
     val rawLabel = (app.label.ifBlank { placeholderLabel }).let { if (isOtherProfile) "$it^" else it }
-    val notificationInfo = state.notifications[app.activityPackage]
+    val notificationInfo = if (ignoreNotifications) null else state.notifications[app.activityPackage]
+    val badgeMediaInfo = if (ignoreNotifications) null else state.mediaInfo
     val fallbackMessage = stringResource(id = R.string.notification_received_fallback)
 
     // Use pre-computed badgeConfig from pager
@@ -501,7 +504,7 @@ private fun HomeAppButton(
         rawLabel,
         app.activityPackage,
         notificationInfo,
-        state.mediaInfo,
+        badgeMediaInfo,
         badgeConfig,
         fallbackMessage
     ) {
@@ -509,7 +512,7 @@ private fun HomeAppButton(
             label = rawLabel,
             packageName = app.activityPackage,
             notificationInfo = notificationInfo,
-            mediaInfo = state.mediaInfo,
+            mediaInfo = badgeMediaInfo,
             config = badgeConfig,
             fallbackMessage = fallbackMessage
         )

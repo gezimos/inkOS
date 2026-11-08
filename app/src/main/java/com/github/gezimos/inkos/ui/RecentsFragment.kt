@@ -29,7 +29,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -64,7 +63,7 @@ import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.data.screentime.ScreenTimeReader
+import com.github.gezimos.inkos.helper.ScreenTimeHelper
 import com.github.gezimos.inkos.helper.getHexForOpacity
 import com.github.gezimos.inkos.helper.openAppInfo
 import com.github.gezimos.inkos.helper.utils.VibrationHelper
@@ -79,11 +78,8 @@ import com.github.gezimos.inkos.ui.compose.horizontal
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import com.github.gezimos.inkos.ui.compose.RecentAppItem
 import com.github.gezimos.inkos.ui.compose.RecentsLayout
-import com.github.gezimos.inkos.ui.compose.ScreenTimeDisplay
 import com.github.gezimos.inkos.ui.compose.gestureHelper
 import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
 
     override fun isTranslucent(): Boolean = true
@@ -214,22 +210,15 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                 var headerSelectedIndex by remember { mutableStateOf(0) } // 0=Title, 1=Cog
                 
                 var localRefreshTrigger by remember { mutableStateOf(0) }
-                val recentApps by remember(localRefreshTrigger, showStats, appsDrawer.recentsUsageFilter, appsDrawer.recentsUsageUnit, appsDrawer.recentsUnitCost, appsDrawer.recentsUnitCoffeePrice, appsDrawer.recentsUnitEmojiChar) {
-                    derivedStateOf {
-                        getRecentApps(context, appsDrawer.appList, showStats, appsDrawer.recentsUsageFilter)
-                    }
-                }
-                
                 val homeUi by viewModel.homeUiState.collectAsState()
-                val screenTime by produceState<ScreenTimeDisplay?>(
-                    null, localRefreshTrigger, showStats, appsDrawer.recentsUsageFilter,
-                    homeUi.showScreenTimeSplit, homeUi.showUnlockCount
-                ) {
-                    value = if (!showStats) null else withContext(Dispatchers.IO) {
-                        getScreenTimeDisplay(context, appsDrawer.recentsUsageFilter, homeUi.showScreenTimeSplit, homeUi.showUnlockCount)
+                val showUsageRow = showStats && (homeUi.showScreenTimeSplit || (homeUi.showUnlockCount && ScreenTimeHelper.unlocksSupported))
+                val recentsData by remember(localRefreshTrigger, showStats, appsDrawer.recentsUsageFilter, appsDrawer.recentsUsageUnit, appsDrawer.recentsUnitCost, appsDrawer.recentsUnitCoffeePrice, appsDrawer.recentsUnitEmojiChar, showUsageRow, homeUi.showScreenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat) {
+                    derivedStateOf {
+                        getRecentApps(context, appsDrawer.appList, showStats, appsDrawer.recentsUsageFilter, showUsageRow, homeUi.showScreenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat)
                     }
                 }
-
+                val recentApps = recentsData.first
+                
                 LaunchedEffect(refreshTriggerCounter) {
                     localRefreshTrigger++
                 }
@@ -288,7 +277,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                 val rowHeightPx = remember(rowTextHeightPx, gapPx) {
                     ((rowTextHeightPx * 0.95f) + (gapPx * 2)).toInt().coerceAtLeast(1)
                 }
-                val headerRows = if (showStats && screenTime != null) 2 else 1
+                val headerRows = if (showUsageRow) 2 else 1
                 val appsPerPageCalculated = remember(containerSize.height, rowHeightPx, headerRows) {
                     val h = containerSize.height
                     if (h <= 0) 1
@@ -434,17 +423,25 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                                     state.selectedItemIndex = 0
                                                     return@onPreviewKeyEvent true
                                                 }
-                                                Key.DirectionLeft -> {
-                                                    headerSelectedIndex = if (titleAtStart) 0 else 1
-                                                    return@onPreviewKeyEvent true
-                                                }
-                                                Key.DirectionRight -> {
-                                                    headerSelectedIndex = if (titleAtStart) 1 else 0
+                                                Key.DirectionLeft, Key.DirectionRight -> {
+                                                    val order = when {
+                                                        showStats && titleAtStart -> listOf(0, 2, 1)
+                                                        showStats -> listOf(1, 2, 0)
+                                                        titleAtStart -> listOf(0, 1)
+                                                        else -> listOf(1, 0)
+                                                    }
+                                                    val pos = order.indexOf(headerSelectedIndex).coerceAtLeast(0)
+                                                    val step = if (keyEvent.key.horizontal(isRtl) == Key.DirectionLeft) -1 else 1
+                                                    headerSelectedIndex = order[(pos + step).coerceIn(0, order.lastIndex)]
                                                     return@onPreviewKeyEvent true
                                                 }
                                                 Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> {
                                                     when (headerSelectedIndex) {
-                                                        0 -> { showStats = !showStats }
+                                                        0 -> {
+                                                            showStats = !showStats
+                                                            if (!showStats && headerSelectedIndex == 2) headerSelectedIndex = 0
+                                                        }
+                                                        2 -> viewModel.setRecentsUsageFilter((appsDrawer.recentsUsageFilter + 1) % 4)
                                                         1 -> {
                                                             EditModeHelper.showRecentsSettings(
                                                                 requireContext(), this@RecentsFragment, prefs
@@ -570,7 +567,15 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                 paddedRecentApps = paddedDisplayRecentApps,
                                 isCalculated = isCalculated,
                                 showStats = showStats,
-                                screenTime = screenTime,
+                                usageLine = if (showUsageRow) recentsData.second else null,
+                                usagePeriod = appsDrawer.recentsUsageFilter,
+                                onPeriodClick = {
+                                    if (isEditMode) {
+                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
+                                    } else {
+                                        viewModel.setRecentsUsageFilter((appsDrawer.recentsUsageFilter + 1) % 4)
+                                    }
+                                },
                                 hasPermission = hasPermission,
                                 onStatsToggle = {
                                     if (isEditMode) {
@@ -651,36 +656,20 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
         }
     }
 
-    private fun usageFilterStart(usageFilter: Int, endTime: Long): Long = when (usageFilter) {
-        0 -> ScreenTimeReader.startOfToday() // Today — from midnight
-        1 -> endTime - (7L * 24 * 60 * 60 * 1000)   // This Week (7 days)
-        2 -> endTime - (30L * 24 * 60 * 60 * 1000)  // This Month (30 days)
-        else -> endTime - (365L * 24 * 60 * 60 * 1000) // All Time (~1 year)
-    }
-
-    private fun getScreenTimeDisplay(context: Context, usageFilter: Int, showSplit: Boolean, showUnlockCount: Boolean): ScreenTimeDisplay? {
-        val showUnlocks = showUnlockCount && ScreenTimeReader.unlocksSupported
-        if (!showSplit && !showUnlocks) return null
-        return try {
-            val reader = ScreenTimeReader(context)
-            val categories = reader.categories(prefs)
-            val summary = if (usageFilter == 0) {
-                reader.today(categories)
-            } else {
-                val endTime = System.currentTimeMillis()
-                reader.period(usageFilterStart(usageFilter, endTime), endTime, categories)
-            }
-            ScreenTimeDisplay(summary, includeTotal = false, showSplit = showSplit, showUnlocks = showUnlocks)
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    private fun getRecentApps(context: Context, installedApps: List<AppListItem>, showStats: Boolean = false, usageFilter: Int = 1): List<RecentAppItem> {
+    private fun getRecentApps(
+        context: Context,
+        installedApps: List<AppListItem>,
+        showStats: Boolean,
+        usageFilter: Int,
+        withUsageLine: Boolean,
+        showSplit: Boolean,
+        showUnlocks: Boolean,
+        timeFormat: Int
+    ): Pair<List<RecentAppItem>, ScreenTimeHelper.UsageLine?> {
         return try {
             val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val endTime = System.currentTimeMillis()
-            val startTime = usageFilterStart(usageFilter, endTime)
+            val startTime = ScreenTimeHelper.periodStart(usageFilter, endTime)
 
             val usageStatsList = usageStatsManager.queryUsageStats(
                 UsageStatsManager.INTERVAL_DAILY,
@@ -702,7 +691,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                 }
                 .filterValues { (lastUsed, totalTime) -> lastUsed > 0 && totalTime > 0 }
 
-            installedApps
+            val items = installedApps
                 .filterNot { app ->
                     // Exclude inkOS and inkOS debug from recents
                     app.activityPackage == "app.inkos" ||
@@ -718,9 +707,22 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                     }
                 }
                 .sortedByDescending { if (showStats) it.totalUsageTime else it.lastUsedTime }
-                .take(20) // Top 20 most recently used apps
+            val usageLine = if (withUsageLine) {
+                val perApp = items.distinctBy { it.app.activityPackage }
+                val onlineApps = prefs.screenTimeOnlineApps
+                ScreenTimeHelper.usageLine(
+                    context,
+                    totalMs = perApp.sumOf { it.totalUsageTime },
+                    offlineMs = perApp.filterNot { it.app.activityPackage in onlineApps }.sumOf { it.totalUsageTime },
+                    unlocks = if (showUnlocks) ScreenTimeHelper.countUnlocks(usageStatsManager, startTime, endTime) else 0,
+                    showSplit = showSplit,
+                    showUnlocks = showUnlocks,
+                    format = timeFormat
+                )
+            } else null
+            items.take(20) to usageLine
         } catch (_: Exception) {
-            emptyList()
+            emptyList<RecentAppItem>() to null
         }
     }
 

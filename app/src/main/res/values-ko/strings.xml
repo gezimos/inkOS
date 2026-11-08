@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d시간 %2$d분</string>
     <string name="usage_hours">%1$d시간</string>
     <string name="usage_minutes">%1$d분</string>
+    <string name="screen_time_split">온라인 / 오프라인 구분</string>
+    <string name="screen_time_show_unlocks">잠금 해제 횟수 표시</string>
+    <string name="screen_time">스크린 타임</string>
+    <string name="desc_screen_time">휴대폰 사용 시간 중 온라인 앱과 오프라인 앱의 비중과 잠금 해제 횟수를 확인합니다. 홈의 총 사용 시간 위젯과 최근 항목의 자주 사용에 표시됩니다.</string>
+    <string name="screen_time_format">시간 형식</string>
+    <string name="option_time_hours_minutes">시간·분</string>
+    <string name="option_time_hours">시간 반올림</string>
+    <string name="option_time_minutes">분만</string>
+    <string name="online_apps">온라인 앱</string>
+    <string name="online_count_fmt">온라인 %1$d</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">대비</string>
     <string name="eink_mode_reading">읽기</string>

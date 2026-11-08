@@ -45,7 +45,6 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
@@ -107,9 +106,7 @@ import com.github.gezimos.inkos.AppsDrawerUiState
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.helper.AppFolders
-import android.os.Process
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.data.screentime.ScreenTimeCategory
 import com.github.gezimos.inkos.helper.IconUtility
 import com.github.gezimos.inkos.helper.IconShape
 import androidx.compose.ui.res.stringResource
@@ -271,13 +268,14 @@ fun AppsDrawerLayout(
                         verticalArrangement = Arrangement.SpaceBetween,
                         userScrollEnabled = false
                     ) {
-                        if (state.flag == Constants.AppDrawerFlag.SetHomeApp || state.flag == Constants.AppDrawerFlag.HiddenApps || state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps || state.isAppFolderMode || state.isEditAppFolderMode) {
+                        if (state.flag == Constants.AppDrawerFlag.SetHomeApp || state.flag == Constants.AppDrawerFlag.HiddenApps || state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps || state.isEditOnlineMode || state.isAppFolderMode || state.isEditAppFolderMode) {
                             item(key = "title") {
                                 val titleText = when (state.flag) {
                                     Constants.AppDrawerFlag.SetHomeApp -> stringResource(R.string.apps_header_select_app)
                                     Constants.AppDrawerFlag.HiddenApps -> stringResource(R.string.apps_header_hidden_apps)
                                     Constants.AppDrawerFlag.EditFavorites -> stringResource(R.string.favorites_count_fmt, selectedFavoritesCount, maxFavorites)
                                     Constants.AppDrawerFlag.EditHiddenApps -> stringResource(R.string.hidden_count_fmt, selectedFavoritesCount)
+                                    Constants.AppDrawerFlag.EditOnlineApps -> stringResource(R.string.online_count_fmt, selectedFavoritesCount)
                                     Constants.AppDrawerFlag.AppFolder -> state.folderTitle.uppercase()
                                     Constants.AppDrawerFlag.EditAppFolder -> stringResource(R.string.app_folder_count_fmt, selectedFavoritesCount)
                                     else -> ""
@@ -287,7 +285,7 @@ fun AppsDrawerLayout(
                                 val titleClickable = onTitleClick != null
                                 // HiddenApps: title-click affordance rendered as an edit icon (no Done button)
                                 val showEditIcon = titleClickable && !hasDone
-                                val isEditTitle = state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps || state.isEditAppFolderMode
+                                val isEditTitle = state.flag == Constants.AppDrawerFlag.EditFavorites || state.flag == Constants.AppDrawerFlag.EditHiddenApps || state.isEditOnlineMode || state.isEditAppFolderMode
                                 val isRightAlignedTitle = uiState.appDrawerAlignment == 2
                                 val titleArrangement = when {
                                     hasDone || showEditIcon -> Arrangement.SpaceBetween
@@ -1533,21 +1531,6 @@ fun AppContextMenuSheet(
         )
     }
 
-    val prefs = remember(ctx) { Prefs(ctx) }
-    val tracksScreenTime = !(appTypeFlags.isContact || appTypeFlags.isWebSearch ||
-        appTypeFlags.isPinnedShortcut || appTypeFlags.isAppShortcut) &&
-        !app.activityPackage.startsWith("com.inkos.internal.") &&
-        app.user == Process.myUserHandle()
-    var screenTimeCategory by remember(app.activityPackage) {
-        mutableStateOf(prefs.getScreenTimeCategory(app.activityPackage))
-    }
-    val screenTimeCategoryLabel = stringResource(
-        when (screenTimeCategory) {
-            ScreenTimeCategory.Online -> R.string.screen_time_category_online
-            ScreenTimeCategory.Offline -> R.string.screen_time_category_offline
-            ScreenTimeCategory.Uncounted -> R.string.screen_time_category_uncounted
-        }
-    )
 
     val deleteOrUnpinIcon = if (appTypeFlags.isPinnedShortcut || appTypeFlags.isAppShortcut)
         Icons.Rounded.PushPin else Icons.Rounded.Delete
@@ -1598,15 +1581,6 @@ fun AppContextMenuSheet(
             if (isLocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
             if (isLocked) stringResource(R.string.unlock) else stringResource(R.string.lock),
             { onLock(app); onDismiss() }
-        ))
-        if (tracksScreenTime) add(AppSheetAction(
-            Icons.Rounded.HourglassBottom,
-            stringResource(R.string.screen_time_category, screenTimeCategoryLabel),
-            {
-                val next = ScreenTimeCategory.entries[(screenTimeCategory.ordinal + 1) % ScreenTimeCategory.entries.size]
-                prefs.setScreenTimeCategory(app.activityPackage, next)
-                screenTimeCategory = next
-            }
         ))
         if (menuItemsEnabled[4]) add(AppSheetAction(
             Icons.Rounded.Info,

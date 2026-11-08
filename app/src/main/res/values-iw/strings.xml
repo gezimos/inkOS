@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d ש\' %2$d ד\'</string>
     <string name="usage_hours">%1$d ש\'</string>
     <string name="usage_minutes">%1$d ד\'</string>
+    <string name="screen_time_split">פיצול מקוון / לא מקוון</string>
+    <string name="screen_time_show_unlocks">הצג פתיחות נעילה</string>
+    <string name="screen_time">זמן מסך</string>
+    <string name="desc_screen_time">ראה כמה מזמן הטלפון שלך הולך לאפליקציות מקוונות לעומת לא מקוונות, וכמה פעמים אתה פותח אותו. מוצג בווידג׳ט השימוש הכולל במסך הבית ותחת הכי בשימוש באחרונים.</string>
+    <string name="screen_time_format">תבנית זמן</string>
+    <string name="option_time_hours_minutes">שעות ודקות</string>
+    <string name="option_time_hours">שעות מעוגלות</string>
+    <string name="option_time_minutes">דקות בלבד</string>
+    <string name="online_apps">אפליקציות מקוונות</string>
+    <string name="online_count_fmt">%1$d מקוונות</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">ניגודיות</string>
     <string name="eink_mode_reading">קריאה</string>

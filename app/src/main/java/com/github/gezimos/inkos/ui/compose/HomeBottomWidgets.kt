@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -44,6 +45,9 @@ import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.PublicOff
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +81,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Constants
@@ -179,6 +184,39 @@ internal fun QuoteBlock(
 }
 
 @Composable
+internal fun rememberUsageLineText(
+    line: com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine,
+    tint: androidx.compose.ui.graphics.Color
+): Pair<androidx.compose.ui.text.AnnotatedString, Map<String, androidx.compose.foundation.text.InlineTextContent>> {
+    val text = remember(line) {
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(line.total)
+            listOf("online" to line.online, "offline" to line.offline, "unlocks" to line.unlocks).forEach { (key, value) ->
+                if (value != null) {
+                    append(" · ")
+                    appendInlineContent(key, key)
+                    append("\u00A0$value")
+                }
+            }
+        }
+    }
+    val icons = remember(tint) {
+        mapOf(
+            "online" to Icons.Rounded.Public,
+            "offline" to Icons.Rounded.PublicOff,
+            "unlocks" to Icons.Rounded.LockOpen
+        ).mapValues { (_, icon) ->
+            androidx.compose.foundation.text.InlineTextContent(
+                androidx.compose.ui.text.Placeholder(1.em, 1.em, androidx.compose.ui.text.PlaceholderVerticalAlign.TextCenter)
+            ) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+    return text to icons
+}
+
+@Composable
 internal fun TotalUsageBlock(
     state: HomeUiRenderState,
     onClick: () -> Unit,
@@ -226,18 +264,24 @@ internal fun TotalUsageBlock(
             .graphicsLayer(alpha = if (showEditMode && state.bottomWidgetType != Constants.BottomWidgetType.TotalUsage.value) 0.5f else 1f),
         horizontalAlignment = blockAlignment
     ) {
-        val textColor = when {
+        val usageTextColor = when {
             isFillFocused && showTextIslands -> focusTextColor
             isFillFocused -> Theme.colors.background
             showTextIslands -> islandTextColor
             else -> Theme.colors.text
         }
-        val screenTimeLine = screenTimeLine(state.screenTime, iconTint = textColor)
+        val (usageText, usageIcons) = rememberUsageLineText(state.usageLine, usageTextColor)
         Text(
-            text = screenTimeLine.text,
-            inlineContent = screenTimeLine.inlineContent,
+            text = usageText,
+            inlineContent = usageIcons,
+            maxLines = 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                minFontSize = 6.sp,
+                maxFontSize = scaledQuoteSize.sp,
+                stepSize = 0.5.sp
+            ),
             style = TextStyle(
-                color = textColor,
+                color = usageTextColor,
                 fontSize = scaledQuoteSize.sp,
                 fontFamily = quoteFontFamily,
                 textAlign = textAlign

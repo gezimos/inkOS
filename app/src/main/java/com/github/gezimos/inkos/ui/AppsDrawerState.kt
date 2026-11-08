@@ -45,7 +45,9 @@ class AppsDrawerState(
     val isEditHiddenMode = flag == Constants.AppDrawerFlag.EditHiddenApps
     val isAppFolderMode = flag == Constants.AppDrawerFlag.AppFolder
     val isEditAppFolderMode = flag == Constants.AppDrawerFlag.EditAppFolder
-    val isMultiSelectMode = isEditHiddenMode || isEditAppFolderMode
+    val isEditOnlineMode = flag == Constants.AppDrawerFlag.EditOnlineApps
+    val isCheckListMode = isEditHiddenMode || isEditOnlineMode
+    val isMultiSelectMode = isCheckListMode || isEditAppFolderMode
 
     var searchEnabled: Boolean = false
 

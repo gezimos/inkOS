@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d س %2$d د</string>
     <string name="usage_hours">%1$d س</string>
     <string name="usage_minutes">%1$d د</string>
+    <string name="screen_time_split">فصل متصل / غير متصل</string>
+    <string name="screen_time_show_unlocks">إظهار مرات فتح القفل</string>
+    <string name="screen_time">وقت الشاشة</string>
+    <string name="desc_screen_time">اعرف كم من وقت هاتفك يذهب إلى التطبيقات المتصلة مقابل غير المتصلة، وكم مرة تفتح قفله. يظهر في أداة إجمالي الاستخدام على الشاشة الرئيسية وتحت الأكثر استخدامًا في الحديثة.</string>
+    <string name="screen_time_format">تنسيق الوقت</string>
+    <string name="option_time_hours_minutes">ساعات ودقائق</string>
+    <string name="option_time_hours">ساعات مقربة</string>
+    <string name="option_time_minutes">دقائق فقط</string>
+    <string name="online_apps">التطبيقات المتصلة</string>
+    <string name="online_count_fmt">%1$d متصل</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">تباين</string>
     <string name="eink_mode_reading">قراءة</string>

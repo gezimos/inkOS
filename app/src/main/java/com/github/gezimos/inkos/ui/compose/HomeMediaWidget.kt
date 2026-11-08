@@ -277,6 +277,25 @@ private fun HomeMediaWidgetContent(
 private fun rememberAlbumArt(state: HomeUiRenderState): android.graphics.Bitmap? =
     state.mediaInfo?.albumArt?.takeIf { !it.isRecycled }
 
+private class CappedSpaceBetween(private val maxGap: androidx.compose.ui.unit.Dp) : Arrangement.Horizontal {
+    override fun androidx.compose.ui.unit.Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        outPositions: IntArray
+    ) {
+        val content = sizes.sum()
+        val gap = if (sizes.size > 1) minOf((totalSize - content) / (sizes.size - 1), maxGap.roundToPx()).coerceAtLeast(0) else 0
+        val used = content + gap * (sizes.size - 1)
+        var x = ((totalSize - used) / 2).coerceAtLeast(0)
+        val order = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) sizes.indices.reversed() else sizes.indices
+        order.forEach { i ->
+            outPositions[i] = x
+            x += sizes[i] + gap
+        }
+    }
+}
+
 @Composable
 private fun MinimalMediaWidget(
     state: HomeUiRenderState,
@@ -294,7 +313,7 @@ private fun MinimalMediaWidget(
             .fillMaxWidth()
             .graphicsLayer(alpha = alpha)
             .padding(vertical = 7.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = CappedSpaceBetween(32.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(

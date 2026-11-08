@@ -165,13 +165,6 @@
     <string name="shortcut_right_icon">Right Icon</string>
     <string name="shortcut_right_action">Right Action</string>
     <string name="hide_outline">Hide Outline</string>
-    <string name="screen_time_split">Split Online / Offline</string>
-    <string name="screen_time_show_unlocks">Show Unlocks</string>
-    <string name="screen_time_unlocks">Unlocks</string>
-    <string name="screen_time_category">Screen time: %1$s</string>
-    <string name="screen_time_category_online">Online</string>
-    <string name="screen_time_category_offline">Offline</string>
-    <string name="screen_time_category_uncounted">Not counted</string>
 
     <!-- Android widget -->
     <string name="android_widget_height">Widget Height</string>
@@ -1225,6 +1218,16 @@
     <string name="usage_hours_minutes">%1$dh %2$dmin</string>
     <string name="usage_hours">%1$dh</string>
     <string name="usage_minutes">%1$dmin</string>
+    <string name="screen_time_split">Split Online / Offline</string>
+    <string name="screen_time_show_unlocks">Show Unlocks</string>
+    <string name="screen_time">Screen Time</string>
+    <string name="desc_screen_time">See how much of your phone time goes to online apps versus offline ones, and how often you unlock it. Shown on the Total Usage home widget and under Most Used in Recents.</string>
+    <string name="screen_time_format">Time Format</string>
+    <string name="option_time_hours_minutes">Hrs &amp; Mins</string>
+    <string name="option_time_hours">Round Hrs</string>
+    <string name="option_time_minutes">Mins Only</string>
+    <string name="online_apps">Online Apps</string>
+    <string name="online_count_fmt">%1$d online</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="weather_temp">%1$d°%2$s</string>
     <string name="show_weather">Show Weather</string>

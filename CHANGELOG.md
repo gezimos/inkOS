@@ -14,6 +14,12 @@
 - **Manage widgets from the settings icon.** Add widgets, then replace, resize, reorder or remove each one. In Edit Mode, drag the top or bottom edge to resize, as on home.
 - **Widget Colors.** Widgets can be redrawn in your theme's background and text colors and follow its light or dark mode, or be shown in grayscale, high contrast or inverted high contrast. A Widget Borders switch draws a border around each widget. Both apply to the Widgets page and the home Android widget. Edit Mode can be turned on from the Widgets settings to drag widget heights.
 
+### Screen Time
+- **Online / Offline split.** A new Screen Time section in Extras splits your time into online apps (the phone pulling you in) and offline apps (the phone as a tool: calls, maps, notes, reader). Pick your online apps from a checklist; every other app counts as offline. Shown with icons on the Total Usage widget and in a row under Most Used in Recents. Thanks to Andrei Gladkov.
+- **Unlock count.** Show Unlocks adds how many times the phone was unlocked. Android 9 and later.
+- **Usage period.** The Total Usage widget can show Today, Week, Month or All Time, set from its settings. In Recents, a button next to the Most Used title cycles the same periods.
+- The usage line shrinks to stay on one line when it gets too long.
+
 ### Dialer
 - **Type a number on the home screen to call.** Matching contacts are listed as you type, and the call is handed to your dialer. Also available as a gesture or key action.
 - Numbers stored with + now match when typed with 00, and the other way round.
@@ -95,7 +101,8 @@
 - **The wallpaper is kept in memory** instead of being decoded every time you return home.
 
 ### Localization
-- **13 languages** with a language picker in Settings.
+- **14 languages** with a language picker in Settings.
+- **Dutch.** New Nederlands translation, started by Rudi Timmermans.
 - **App names follow your phone's language**, not inkOS's.
 - **A-Z filter works in every script.** Non-Latin app names are filed under a Latin letter.
 - **Right-to-left support.** In Arabic and Hebrew, D-pad left/right follows the screen, and clipped Arabic text is fixed.
@@ -103,6 +110,8 @@
 
 ### Fixes
 - Media widget cover now updates when the track changes, without leaving the home screen.
+- Theme presets now reset dual columns, the home layout and weather, instead of keeping your previous choice.
+- The last app in the drawer could be cut in half, after a theme preset or in Edit Favorites, Hidden Apps and folders.
 - Edit Mode sliders, permission prompts and links now match Settings.
 - The drawer could show an outdated list after several quick changes.
 - Restoring a backup could crash the home screen.

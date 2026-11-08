@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d時間%2$d分</string>
     <string name="usage_hours">%1$d時間</string>
     <string name="usage_minutes">%1$d分</string>
+    <string name="screen_time_split">オンライン / オフラインを分ける</string>
+    <string name="screen_time_show_unlocks">ロック解除回数を表示</string>
+    <string name="screen_time">スクリーンタイム</string>
+    <string name="desc_screen_time">スマートフォンの使用時間のうちオンラインアプリとオフラインアプリの割合と、ロック解除の回数を確認できます。ホームの合計使用時間ウィジェットと、履歴のよく使うアプリに表示されます。</string>
+    <string name="screen_time_format">時間の表示形式</string>
+    <string name="option_time_hours_minutes">時間・分</string>
+    <string name="option_time_hours">時間（概数）</string>
+    <string name="option_time_minutes">分のみ</string>
+    <string name="online_apps">オンラインアプリ</string>
+    <string name="online_count_fmt">オンライン %1$d</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">コントラスト</string>
     <string name="eink_mode_reading">読書</string>

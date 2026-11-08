@@ -21,6 +21,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -69,7 +74,9 @@ fun RecentsLayout(
     paddedRecentApps: List<RecentAppItem?>,
     isCalculated: Boolean,
     showStats: Boolean = false,
-    screenTime: ScreenTimeDisplay? = null,
+    usageLine: com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine? = null,
+    usagePeriod: Int = 0,
+    onPeriodClick: () -> Unit = {},
     onStatsToggle: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     headerFocused: Boolean = false,
@@ -124,27 +131,102 @@ fun RecentsLayout(
                             headerSelectedIndex = headerSelectedIndex,
                             settingsDescription = stringResource(R.string.cd_recents_settings),
                             onTitleClick = onStatsToggle,
-                            onSettingsClick = onSettingsClick
+                            onSettingsClick = onSettingsClick,
+                            extra = if (showStats) {
+                                {
+                                    UsagePeriodButton(
+                                        period = usagePeriod,
+                                        uiState = uiState,
+                                        selected = headerFocused && headerSelectedIndex == 2,
+                                        onClick = onPeriodClick
+                                    )
+                                }
+                            } else null
                         )
                     }
-                    
-                    if (showStats && screenTime != null) {
-                        item(key = "recents_screen_time") {
+
+                    if (usageLine != null) {
+                        item(key = "recents_usage_line") {
                             val ctx = LocalContext.current
-                            val appTypefaceNullable = remember(uiState.appsFont, uiState.customFontPath) { uiState.appsFont.getFont(ctx, uiState.customFontPath) }
-                            val screenTimeLine = screenTimeLine(screenTime, iconTint = Theme.colors.text)
-                            Text(
-                                text = screenTimeLine.text,
-                                inlineContent = screenTimeLine.inlineContent,
-                                color = Theme.colors.text,
-                                fontSize = (uiState.appDrawerSize * 0.6f).sp.scaled(screenScale),
-                                fontFamily = appTypefaceNullable?.let { FontFamily(it) } ?: FontFamily.Default,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                            val typeface = remember(uiState.appsFont, uiState.customFontPath) { uiState.appsFont.getFont(ctx, uiState.customFontPath) }
+                            val (text, icons) = rememberUsageLineText(usageLine, Theme.colors.text)
+                            val rowFontFamily = typeface?.let { FontFamily(it) } ?: FontFamily.Default
+                            val rowTextMeasurer = rememberTextMeasurer()
+                            val rowDensity = LocalDensity.current
+                            val rowHeight = remember(uiState.appDrawerSize, rowFontFamily, screenScale, rowTextMeasurer) {
+                                val px = rowTextMeasurer.measure(
+                                    text = AnnotatedString("Ag"),
+                                    style = TextStyle(fontSize = uiState.appDrawerSize.sp.scaled(screenScale), fontFamily = rowFontFamily)
+                                ).size.height
+                                with(rowDensity) { px.toDp() }
+                            }
+                            val iconSize = rowHeight * 1.25f
+                            val recentsLabel = stringResource(R.string.shortcut_recents_short)
+                            val rowIconShape = remember(uiState.iconShape) { IconShape.fromPreference(uiState.iconShape) }
+                            val rowIcon: @Composable (Dp, Dp) -> Unit = { start, end ->
+                                AppIconBox(
+                                    iconSourceMode = uiState.iconSourceMode,
+                                    iconShape = rowIconShape,
+                                    size = iconSize,
+                                    showBackground = false,
+                                    backgroundColor = Theme.colors.text,
+                                    showBorder = true,
+                                    borderColor = Theme.colors.text,
+                                    paddingStart = start,
+                                    paddingEnd = end
+                                ) {
+                                    DrawerAppIconContent(
+                                        packageName = com.github.gezimos.inkos.BuildConfig.APPLICATION_ID,
+                                        label = recentsLabel,
+                                        iconSourceMode = uiState.iconSourceMode,
+                                        selectedIconPackPackage = uiState.selectedIconPackPackage,
+                                        appNameHeight = iconSize,
+                                        appTextSize = uiState.appDrawerSize.toFloat() * screenScale,
+                                        labelColor = Theme.colors.text,
+                                        labelFontFamily = rowFontFamily,
+                                        iconShape = if (IconShapeUtility.shouldClipBitmap(uiState.iconSourceMode))
+                                            IconShapeUtility.getComposeShape(rowIconShape, pillRadius = iconSize / 2)
+                                        else null,
+                                        iconShapeId = uiState.iconShape,
+                                        user = android.os.Process.myUserHandle(),
+                                        shortcutId = com.github.gezimos.inkos.data.Constants.INKOS_SHORTCUT_RECENTS,
+                                        iconTintColor = Theme.colors.text,
+                                        iconTintContrast = uiState.iconTintContrast,
+                                        iconBgColor = Theme.colors.background
+                                    )
+                                }
+                            }
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(bottom = uiState.appDrawerGap.dp)
-                            )
+                                    .padding(top = uiState.appDrawerGap.dp, bottom = uiState.appDrawerGap.dp)
+                                    .height(rowHeight),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = when (uiState.appDrawerAlignment) {
+                                    1 -> Arrangement.Center
+                                    2 -> Arrangement.End
+                                    else -> Arrangement.Start
+                                }
+                            ) {
+                                if (uiState.drawerShowIcons && uiState.appDrawerAlignment == 0) rowIcon(0.dp, 10.dp)
+                                Text(
+                                    text = text,
+                                    inlineContent = icons,
+                                    color = Theme.colors.text,
+                                    fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
+                                    fontFamily = rowFontFamily,
+                                    maxLines = 1,
+                                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                                        minFontSize = 6.sp,
+                                        maxFontSize = uiState.appDrawerSize.sp.scaled(screenScale),
+                                        stepSize = 0.5.sp
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f, fill = false)
+                                        .wrapContentHeight(unbounded = true)
+                                )
+                                if (uiState.drawerShowIcons && uiState.appDrawerAlignment == 2) rowIcon(10.dp, 0.dp)
+                            }
                         }
                     }
 
@@ -508,6 +590,56 @@ fun RecentAppPlaceholderItem(uiState: AppsDrawerUiState, isLastItem: Boolean = f
 }
 
 @OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun UsagePeriodButton(
+    period: Int,
+    uiState: AppsDrawerUiState,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val screenScale = rememberScreenScale()
+    val density = LocalDensity.current
+    val textColor = Theme.colors.text
+    val bgColor = Theme.colors.background
+    val icon = when (period) {
+        0 -> Icons.Rounded.Today
+        1 -> Icons.Rounded.DateRange
+        2 -> Icons.Rounded.CalendarMonth
+        else -> Icons.Rounded.AllInclusive
+    }
+    val label = stringResource(
+        when (period) {
+            0 -> R.string.option_today
+            1 -> R.string.option_this_week
+            2 -> R.string.option_this_month
+            else -> R.string.option_all_time
+        }
+    )
+    Box(
+        modifier = Modifier
+            .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() + 8.dp })
+            .graphicsLayer(clip = false)
+            .drawBehind {
+                if (selected) {
+                    drawRoundRect(color = textColor, cornerRadius = CornerRadius(4.dp.toPx()))
+                }
+            }
+            .combinedClickable(
+                onClick = onClick,
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (selected) bgColor else textColor,
+            modifier = Modifier.size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
+        )
+    }
+}
+
 @Composable
 fun PageHeader(
     title: String,

@@ -577,10 +577,7 @@ fun HomeUI(
                 modifier = Modifier
                     .align(if (state.homeAlignment == 2) Alignment.BottomStart else Alignment.BottomEnd)
                     .padding(horizontal = 32.dp.scaled(screenScale))
-                    .padding(
-                        bottom = widgetBottomPadding + 16.dp.scaled(screenScale) +
-                            if (HomeLayout.widgetFollowsApps(homeLayout)) 0.dp else with(density) { state.bottomWidgetHeightPx.toDp() }
-                    ),
+                    .padding(bottom = navBarPadding + 16.dp.scaled(screenScale)),
                 verticalArrangement = Arrangement.spacedBy(12.dp.scaled(screenScale))
             ) {
                 HomeVisibilityButton(

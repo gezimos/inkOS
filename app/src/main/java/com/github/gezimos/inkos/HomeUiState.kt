@@ -23,6 +23,8 @@ data class HomeUiState(
     val notificationCountSource: Int = 0, // 0 = SimpleTray, 1 = Letters
     val showScreenTimeSplit: Boolean = false,
     val showUnlockCount: Boolean = false,
+    val screenTimeFormat: Int = 0,
+    val totalUsagePeriod: Int = 0,
     val showQuote: Boolean = false,
     val showAmPm: Boolean = true,
     val showSecondClock: Boolean = false,

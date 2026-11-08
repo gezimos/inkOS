@@ -165,6 +165,8 @@ object Constants {
         const val SHOW_NOTIFICATION_COUNT = "SHOW_NOTIFICATION_COUNT"
         const val SHOW_SCREEN_TIME_SPLIT = "SHOW_SCREEN_TIME_SPLIT"
         const val SHOW_UNLOCK_COUNT = "SHOW_UNLOCK_COUNT"
+        const val SCREEN_TIME_FORMAT = "SCREEN_TIME_FORMAT"
+        const val TOTAL_USAGE_PERIOD = "TOTAL_USAGE_PERIOD"
         const val NOTIFICATION_COUNT_SOURCE = "NOTIFICATION_COUNT_SOURCE"
         const val BACKGROUND_OPACITY = "BACKGROUND_OPACITY"
         const val HOME_ALIGNMENT = "HOME_ALIGNMENT"
@@ -283,6 +285,7 @@ object Constants {
         SetQuoteWidget,
         EditFavorites,
         EditHiddenApps,
+        EditOnlineApps,
         SetShortcutLeft,
         SetShortcutRight,
         AppFolder,

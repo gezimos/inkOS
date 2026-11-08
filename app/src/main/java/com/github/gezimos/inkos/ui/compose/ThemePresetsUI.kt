@@ -192,7 +192,10 @@ fun ThemePresetPicker(
             viewModel.setBottomWidgetMargin(preset.bottomWidgetMargin ?: defaultBottomMargin)
             preset.dateSize?.let { viewModel.setDateSize(kotlin.math.round(it * screenScale).toInt()) }
             preset.dateFormatStyle?.let { viewModel.setDateFormatStyle(it) }
-            preset.showWeather?.let { viewModel.setShowWeather(it) }
+            viewModel.setShowWeather(preset.showWeather)
+            viewModel.setHomeAppsColumns(preset.homeAppsColumns)
+            viewModel.setHomeAppsColumnGap(com.github.gezimos.inkos.data.Prefs.defaults(context).homeAppsColumnGap)
+            viewModel.setHomeLayout(preset.homeLayout)
         }
         // Wallpaper and opacity
         if (applyWallpaper.value) {
@@ -294,7 +297,10 @@ fun ThemePresetPicker(
                 viewModel.setBottomWidgetMargin(preset.bottomWidgetMargin ?: defaultBottomMargin)
                 preset.dateSize?.let { viewModel.setDateSize(kotlin.math.round(it * screenScale).toInt()) }
                 preset.dateFormatStyle?.let { viewModel.setDateFormatStyle(it) }
-                preset.showWeather?.let { viewModel.setShowWeather(it) }
+                viewModel.setShowWeather(preset.showWeather)
+                viewModel.setHomeAppsColumns(preset.homeAppsColumns)
+                viewModel.setHomeAppsColumnGap(com.github.gezimos.inkos.data.Prefs.defaults(context).homeAppsColumnGap)
+                viewModel.setHomeLayout(preset.homeLayout)
             }
             if (applyWallpaper.value) {
                 viewModel.setBackgroundOpacity(preset.backgroundOpacityFor(effectiveIsDark) ?: 255)

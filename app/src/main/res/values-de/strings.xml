@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d Std %2$d Min</string>
     <string name="usage_hours">%1$d Std</string>
     <string name="usage_minutes">%1$d Min</string>
+    <string name="screen_time_split">Online / Offline aufteilen</string>
+    <string name="screen_time_show_unlocks">Entsperrungen anzeigen</string>
+    <string name="screen_time">Bildschirmzeit</string>
+    <string name="desc_screen_time">Sieh, wie viel deiner Handyzeit auf Online- und Offline-Apps entfällt und wie oft du es entsperrst. Wird im Gesamtnutzung-Widget auf dem Startbildschirm und unter Meistgenutzt in Zuletzt verwendet angezeigt.</string>
+    <string name="screen_time_format">Zeitformat</string>
+    <string name="option_time_hours_minutes">Std. &amp; Min.</string>
+    <string name="option_time_hours">Runde Std.</string>
+    <string name="option_time_minutes">Nur Min.</string>
+    <string name="online_apps">Online-Apps</string>
+    <string name="online_count_fmt">%1$d online</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">Kontrast</string>
     <string name="eink_mode_reading">Lesen</string>

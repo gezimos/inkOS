@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -72,7 +73,6 @@ import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.ui.compose.EditOutline
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.data.screentime.ScreenTimeReader
 import com.github.gezimos.inkos.helper.utils.ProfileManager
 import com.github.gezimos.inkos.helper.utils.VibrationHelper
 import com.github.gezimos.inkos.style.SettingsTheme
@@ -966,6 +966,10 @@ object EditModeHelper {
                                 }
                             }
                             Constants.BottomWidgetType.TotalUsage.value -> {
+                                val periodOptions = arrayOf(stringResource(R.string.option_today), stringResource(R.string.option_this_week), stringResource(R.string.option_this_month), stringResource(R.string.option_all_time))
+                                CycleRow(stringResource(R.string.usage_period), periodOptions, uiState.totalUsagePeriod) { next ->
+                                    vm.setTotalUsagePeriod(next)
+                                }
                                 ScreenTimeToggles(vm, uiState)
                             }
                             else -> {}
@@ -2687,6 +2691,57 @@ object EditModeHelper {
         }
     }
 
+    fun showScreenTimeSettings(context: Context, fragment: Fragment, prefs: Prefs) {
+        currentSheet?.dismiss()
+        val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showScreenTimeSettings(context, fragment, prefs) }
+        val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
+        showDialog(context, prefs) {
+            val homeUiState by vm.homeUiState.collectAsState()
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(0.dp)
+            ) {
+                Title(text = stringResource(R.string.screen_time))
+                Text(
+                    text = stringResource(R.string.desc_screen_time),
+                    color = Theme.colors.text,
+                    style = SettingsTheme.typography.item,
+                    fontSize = SettingsTheme.typography.item.fontSize * 0.7f,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+                ScreenTimeToggles(vm, homeUiState)
+                val formatOptions = arrayOf(
+                    stringResource(R.string.option_time_hours_minutes),
+                    stringResource(R.string.option_time_hours),
+                    stringResource(R.string.option_time_minutes)
+                )
+                val formatIndex = homeUiState.screenTimeFormat.coerceIn(0, formatOptions.size - 1)
+                SettingRow(stringResource(R.string.screen_time_format), formatOptions[formatIndex]) {
+                    currentSheet?.dismiss()
+                    dialogManager.showSingleChoiceDialog(
+                        context = context,
+                        options = formatOptions,
+                        titleResId = R.string.screen_time_format,
+                        selectedIndex = formatIndex,
+                        onItemSelected = { label -> vm.setScreenTimeFormat(formatOptions.indexOf(label).coerceAtLeast(0)) }
+                    )
+                }
+                if (homeUiState.showScreenTimeSplit) {
+                    SettingRow(stringResource(R.string.online_apps), prefs.screenTimeOnlineApps.size.toString()) {
+                        currentSheet?.dismiss()
+                        fragment.findNavController().navigate(
+                            R.id.appsFragment,
+                            androidx.core.os.bundleOf("flag" to Constants.AppDrawerFlag.EditOnlineApps.toString())
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun showRecentsSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
@@ -2995,7 +3050,7 @@ object EditModeHelper {
         ToggleRow(stringResource(R.string.screen_time_split), uiState.showScreenTimeSplit) { checked ->
             vm.setShowScreenTimeSplit(checked)
         }
-        if (ScreenTimeReader.unlocksSupported) {
+        if (ScreenTimeHelper.unlocksSupported) {
             ToggleRow(stringResource(R.string.screen_time_show_unlocks), uiState.showUnlockCount) { checked ->
                 vm.setShowUnlockCount(checked)
             }

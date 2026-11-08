@@ -1181,6 +1181,16 @@
     <string name="usage_hours_minutes">%1$d год %2$d хв</string>
     <string name="usage_hours">%1$d год</string>
     <string name="usage_minutes">%1$d хв</string>
+    <string name="screen_time_split">Розділити онлайн / офлайн</string>
+    <string name="screen_time_show_unlocks">Показувати розблокування</string>
+    <string name="screen_time">Екранний час</string>
+    <string name="desc_screen_time">Дізнайтеся, скільки часу з телефоном припадає на онлайн- і офлайн-застосунки та як часто ви його розблоковуєте. Показується у віджеті загального використання на головному екрані та в розділі Найчастіше використовувані в Нещодавніх.</string>
+    <string name="screen_time_format">Формат часу</string>
+    <string name="option_time_hours_minutes">Год і хв</string>
+    <string name="option_time_hours">Округл. год</string>
+    <string name="option_time_minutes">Лише хв</string>
+    <string name="online_apps">Онлайн-застосунки</string>
+    <string name="online_count_fmt">%1$d онлайн</string>
     <string name="battery_level_percent">%1$d%%</string>
     <string name="eink_mode_contrast">Контраст</string>
     <string name="eink_mode_reading">Читання</string>

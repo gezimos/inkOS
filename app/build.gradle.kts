@@ -21,7 +21,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "iw", "ja", "ko", "pl", "pt-rBR", "ru", "uk", "zh-rCN")
+        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "iw", "ja", "ko", "nl", "pl", "pt-rBR", "ru", "uk", "zh-rCN")
     }
 
     dependenciesInfo {
@@ -165,8 +165,6 @@ dependencies {
 
     // Biometric support
     implementation(libs.biometric)
-
-    testImplementation(libs.junit)
 
     // AndroidX Test - Espresso
     androidTestImplementation(libs.espresso.core)
