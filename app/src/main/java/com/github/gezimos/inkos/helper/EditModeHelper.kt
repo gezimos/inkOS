@@ -72,6 +72,7 @@ import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.ui.compose.EditOutline
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
+import com.github.gezimos.inkos.data.screentime.ScreenTimeReader
 import com.github.gezimos.inkos.helper.utils.ProfileManager
 import com.github.gezimos.inkos.helper.utils.VibrationHelper
 import com.github.gezimos.inkos.style.SettingsTheme
@@ -963,6 +964,9 @@ object EditModeHelper {
                                 ToggleRow(stringResource(R.string.hide_outline), uiState.shortcutHideOutline) { checked ->
                                     vm.setShortcutHideOutline(checked)
                                 }
+                            }
+                            Constants.BottomWidgetType.TotalUsage.value -> {
+                                ScreenTimeToggles(vm, uiState)
                             }
                             else -> {}
                         }
@@ -2712,6 +2716,9 @@ object EditModeHelper {
                     onUpdate()
                 }
 
+                val homeUiState by vm.homeUiState.collectAsState()
+                ScreenTimeToggles(vm, homeUiState)
+
                 if (uiState.recentsUsageUnit == 1) { // Money
                     SettingRow(stringResource(R.string.currency_symbol), uiState.recentsUnitCurrencyChar) {
                         currentSheet?.dismiss()
@@ -2980,6 +2987,18 @@ object EditModeHelper {
                 liveUpdate = true,
                 onValueSelected = { value -> vm.setWallpaperOpacity(page, 255 - (value * 255 / 100)) }
             )
+        }
+    }
+
+    @Composable
+    private fun ScreenTimeToggles(vm: com.github.gezimos.inkos.MainViewModel, uiState: com.github.gezimos.inkos.HomeUiState) {
+        ToggleRow(stringResource(R.string.screen_time_split), uiState.showScreenTimeSplit) { checked ->
+            vm.setShowScreenTimeSplit(checked)
+        }
+        if (ScreenTimeReader.unlocksSupported) {
+            ToggleRow(stringResource(R.string.screen_time_show_unlocks), uiState.showUnlockCount) { checked ->
+                vm.setShowUnlockCount(checked)
+            }
         }
     }
 

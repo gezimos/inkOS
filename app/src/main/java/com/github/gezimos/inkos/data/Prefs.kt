@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.UserHandle
 import com.github.gezimos.inkos.R
+import com.github.gezimos.inkos.data.screentime.ScreenTimeCategory
 import android.util.Log
 import androidx.core.content.edit
 import com.github.gezimos.inkos.helper.getUserHandleFromString
@@ -70,6 +71,8 @@ private const val LONG_SWIPE_THRESHOLD_RATIO = "LONG_SWIPE_THRESHOLD_RATIO"
 private const val DOUBLE_TAP_ACTION = "DOUBLE_TAP_ACTION"
 private const val HIDDEN_APPS = "HIDDEN_APPS"
 private const val LOCKED_APPS = "LOCKED_APPS"
+private const val SCREEN_TIME_OFFLINE_APPS = "SCREEN_TIME_OFFLINE_APPS"
+private const val SCREEN_TIME_UNCOUNTED_APPS = "SCREEN_TIME_UNCOUNTED_APPS"
 private const val LAUNCHER_FONT = "LAUNCHER_FONT"
 private const val APP_NAME = "APP_NAME"
 private const val APP_PACKAGE = "APP_PACKAGE"
@@ -243,6 +246,14 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var showNotificationCount: Boolean
         get() = prefs.getBoolean("SHOW_NOTIFICATION_COUNT", true)
         set(value) = prefs.edit { putBoolean("SHOW_NOTIFICATION_COUNT", value) }
+
+    var showScreenTimeSplit: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, false)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, value) }
+
+    var showUnlockCount: Boolean
+        get() = prefs.getBoolean(Constants.PrefKeys.SHOW_UNLOCK_COUNT, false)
+        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_UNLOCK_COUNT, value) }
 
     var notificationCountSource: Int
         get() = prefs.getInt("NOTIFICATION_COUNT_SOURCE", 0)
@@ -448,6 +459,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
         SECOND_CLOCK_OFFSET_HOURS, SECOND_CLOCK_ZONE, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER, Constants.PrefKeys.HIDE_DATE_ROW_ICONS, Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.HOME_APPS_POSITION, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE, Constants.PrefKeys.AUDIO_WIDGET_POSITION, Constants.PrefKeys.AUDIO_WIDGET_STYLE, Constants.PrefKeys.CLOCK_MODULE, Constants.PrefKeys.SHOW_HOME_APPS,
         "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
+        Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, Constants.PrefKeys.SHOW_UNLOCK_COUNT,
         Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
         TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
         "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
@@ -898,7 +910,8 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             for ((key, value) in all) {
                 if (key in deprecatedImportKeys) continue
                 if (key == "allowed_notification_apps" || key == "allowed_badge_notification_apps" ||
-                    key == HIDDEN_APPS || key == LOCKED_APPS
+                    key == HIDDEN_APPS || key == LOCKED_APPS ||
+                    key == SCREEN_TIME_OFFLINE_APPS || key == SCREEN_TIME_UNCOUNTED_APPS
                 ) {
                     val set = when (value) {
                         is Collection<*> -> value.filterIsInstance<String>().toMutableSet()
@@ -1968,6 +1981,27 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var lockedApps: MutableSet<String>
         get() = prefs.getStringSet(LOCKED_APPS, mutableSetOf()) as MutableSet<String>
         set(value) = prefs.edit { putStringSet(LOCKED_APPS, value) }
+
+    val screenTimeOfflineApps: Set<String>
+        get() = prefs.getStringSet(SCREEN_TIME_OFFLINE_APPS, emptySet()).orEmpty()
+
+    val screenTimeUncountedApps: Set<String>
+        get() = prefs.getStringSet(SCREEN_TIME_UNCOUNTED_APPS, emptySet()).orEmpty()
+
+    fun getScreenTimeCategory(packageName: String): ScreenTimeCategory = when (packageName) {
+        in screenTimeUncountedApps -> ScreenTimeCategory.Uncounted
+        in screenTimeOfflineApps -> ScreenTimeCategory.Offline
+        else -> ScreenTimeCategory.Online
+    }
+
+    fun setScreenTimeCategory(packageName: String, category: ScreenTimeCategory) {
+        val offline = screenTimeOfflineApps - packageName
+        val uncounted = screenTimeUncountedApps - packageName
+        prefs.edit {
+            putStringSet(SCREEN_TIME_OFFLINE_APPS, if (category == ScreenTimeCategory.Offline) offline + packageName else offline)
+            putStringSet(SCREEN_TIME_UNCOUNTED_APPS, if (category == ScreenTimeCategory.Uncounted) uncounted + packageName else uncounted)
+        }
+    }
     fun notifyPinnedShortcutsChanged() {
         try { _preferenceChangeFlow.tryEmit(PINNED_SHORTCUTS) } catch (e: Exception) { Log.w("Prefs", "notifyPinnedShortcutsChanged emit failed", e) }
     }

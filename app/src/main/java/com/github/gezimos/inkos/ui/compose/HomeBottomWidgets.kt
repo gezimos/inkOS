@@ -226,15 +226,18 @@ internal fun TotalUsageBlock(
             .graphicsLayer(alpha = if (showEditMode && state.bottomWidgetType != Constants.BottomWidgetType.TotalUsage.value) 0.5f else 1f),
         horizontalAlignment = blockAlignment
     ) {
+        val textColor = when {
+            isFillFocused && showTextIslands -> focusTextColor
+            isFillFocused -> Theme.colors.background
+            showTextIslands -> islandTextColor
+            else -> Theme.colors.text
+        }
+        val screenTimeLine = screenTimeLine(state.screenTime, iconTint = textColor)
         Text(
-            text = state.totalUsageText,
+            text = screenTimeLine.text,
+            inlineContent = screenTimeLine.inlineContent,
             style = TextStyle(
-                color = when {
-                    isFillFocused && showTextIslands -> focusTextColor
-                    isFillFocused -> Theme.colors.background
-                    showTextIslands -> islandTextColor
-                    else -> Theme.colors.text
-                },
+                color = textColor,
                 fontSize = scaledQuoteSize.sp,
                 fontFamily = quoteFontFamily,
                 textAlign = textAlign

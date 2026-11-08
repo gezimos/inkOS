@@ -21,6 +21,8 @@ data class HomeUiState(
     val weatherIcon: Int? = null,
     val showNotificationCount: Boolean = false,
     val notificationCountSource: Int = 0, // 0 = SimpleTray, 1 = Letters
+    val showScreenTimeSplit: Boolean = false,
+    val showUnlockCount: Boolean = false,
     val showQuote: Boolean = false,
     val showAmPm: Boolean = true,
     val showSecondClock: Boolean = false,

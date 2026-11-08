@@ -128,7 +128,7 @@ data class HomeUiRenderState(
     val shortcutPageDots: Boolean = false,
     val shortcutHideOutline: Boolean = false,
     // Total Usage widget
-    val totalUsageText: String = "0min"
+    val screenTime: ScreenTimeDisplay = ScreenTimeDisplay()
 )
 data class HomeUiCallbacks(
     val onAppClick: (HomeAppUiState) -> Unit,
