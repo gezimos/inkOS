@@ -172,6 +172,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showAudioWidget = prefs.showAudioWidgetEnabled,
         homeAppsNum = prefs.homeAppsNum,
         homePagesNum = prefs.homePagesNum,
+        homeAppsColumns = prefs.homeAppsColumns,
         appTheme = prefs.appTheme,
         textColor = try { resolveThemeColors(appContext).first } catch (_: Exception) { android.graphics.Color.BLACK },
         backgroundColor = try { resolveThemeColors(appContext).second } catch (_: Exception) { android.graphics.Color.WHITE },
@@ -452,6 +453,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             textColor = homeUi.textColor,
             appsPerPage = appsPerPage,
             totalPages = homeUi.homePagesNum,
+            homeAppsColumns = homeUi.homeAppsColumns,
             currentPage = homeUi.currentPage,
             notifications = notifications,
             mediaInfo = mediaInfo,
@@ -542,6 +544,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setHomeAppsNum(value: Int) {
         prefs.homeAppsNum = value
         _homeUiState.value = _homeUiState.value.copy(homeAppsNum = value)
+    }
+
+    fun setHomeAppsColumns(value: Int) {
+        prefs.homeAppsColumns = value
+        _homeUiState.value = _homeUiState.value.copy(homeAppsColumns = value.coerceIn(1, 2))
     }
 
     fun setHomePagesNum(value: Int) {

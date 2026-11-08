@@ -1277,4 +1277,6 @@
     <string name="widget_colors_high_contrast">高コントラスト</string>
     <string name="widget_colors_inverted">高コントラスト（反転）</string>
     <string name="widget_borders">ウィジェットの枠線</string>
+    <string name="replace_app">アプリを置き換え</string>
+    <string name="home_apps_columns">列数</string>
 </resources>

@@ -1277,4 +1277,6 @@
     <string name="widget_colors_high_contrast">ניגודיות גבוהה</string>
     <string name="widget_colors_inverted">ניגודיות גבוהה הפוכה</string>
     <string name="widget_borders">מסגרות לווידג׳טים</string>
+    <string name="replace_app">החלפת אפליקציה</string>
+    <string name="home_apps_columns">עמודות</string>
 </resources>

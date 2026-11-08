@@ -164,6 +164,7 @@ fun ThemePresetPicker(
             viewModel.setShowSecondClock(preset.showSecondClock)
             preset.secondClockZone?.let { viewModel.setSecondClockZone(it) }
             viewModel.setBottomWidgetType(preset.bottomWidgetType)
+            preset.audioWidgetStyle?.let { viewModel.setAudioWidgetStyle(it) }
             viewModel.setShortcutHideOutline(preset.shortcutHideOutline)
             viewModel.setShowDate(preset.showDate)
             viewModel.setShowDateBatteryCombo(preset.showDateBatteryCombo)
@@ -267,6 +268,7 @@ fun ThemePresetPicker(
                 viewModel.setHomeClockAlignment(preset.clockAlignment)
                 viewModel.setDateStyle(if (preset.dateRowTwoLines) com.github.gezimos.inkos.data.DateStyle.TWO_LINES else com.github.gezimos.inkos.data.DateStyle.ONE_LINE)
                 viewModel.setBottomWidgetType(preset.bottomWidgetType)
+                preset.audioWidgetStyle?.let { viewModel.setAudioWidgetStyle(it) }
                 viewModel.setShowDate(preset.showDate)
                 viewModel.setShowDateBatteryCombo(preset.showDateBatteryCombo)
                 viewModel.setClockModule(com.github.gezimos.inkos.data.ClockModule.fromLegacy(preset.showClock, preset.clockStyle))

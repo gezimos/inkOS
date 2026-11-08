@@ -1277,4 +1277,6 @@
     <string name="widget_colors_high_contrast">Высокий контраст</string>
     <string name="widget_colors_inverted">Инвертированный высокий контраст</string>
     <string name="widget_borders">Рамки виджетов</string>
+    <string name="replace_app">Заменить приложение</string>
+    <string name="home_apps_columns">Столбцы</string>
 </resources>

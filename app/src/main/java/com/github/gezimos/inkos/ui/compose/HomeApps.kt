@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import com.github.gezimos.inkos.style.scaled
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -258,14 +259,7 @@ internal fun HomeAppsPager(
         if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text
     } else Theme.colors.background
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer(clip = false),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = horizontalAlignment
-    ) {
-        appsOnPage.forEach { app ->
+    val appButton: @Composable (HomeAppUiState) -> Unit = { app ->
             HomeAppButton(
                 app = app,
                 state = state,
@@ -288,6 +282,34 @@ internal fun HomeAppsPager(
                 focusBackgroundColor = focusBackgroundColor,
                 focusTextColor = focusTextColor
             )
+    }
+    if (state.homeAppsColumns == 2 && appsOnPage.size > 1) {
+        val half = (appsOnPage.size + 1) / 2
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .graphicsLayer(clip = false),
+            horizontalArrangement = Arrangement.spacedBy(16.dp.scaled(screenScale))
+        ) {
+            listOf(appsOnPage.take(half), appsOnPage.drop(half)).forEach { columnApps ->
+                Column(
+                    modifier = Modifier.weight(1f).graphicsLayer(clip = false),
+                    verticalArrangement = Arrangement.Top,
+                    horizontalAlignment = horizontalAlignment
+                ) {
+                    columnApps.forEach { appButton(it) }
+                }
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .graphicsLayer(clip = false),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = horizontalAlignment
+        ) {
+            appsOnPage.forEach { appButton(it) }
         }
     }
 }

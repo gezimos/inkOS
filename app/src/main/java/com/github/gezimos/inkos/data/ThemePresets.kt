@@ -27,6 +27,7 @@ data class ThemePreset(
     val dateRowTwoLines: Boolean = false,
     val bottomWidgetType: String = "quote", // "quote", "events", "disabled", "search" (shortcuts), "total_usage", "page_dots"
     val shortcutHideOutline: Boolean = false,
+    val audioWidgetStyle: Int? = null,
     val showClock: Boolean = true,
     val showDate: Boolean = true,
     val showDateBatteryCombo: Boolean = true,
@@ -222,6 +223,8 @@ object ThemePresets {
             clockAlignment = 0,
             dateAlignment = 0,
             clockStyle = 7,         // Stacked
+            bottomWidgetType = "media",
+            audioWidgetStyle = 3,
             appSize = 26,
             appDrawerSize = 26,
             homeAppsNum = 5,

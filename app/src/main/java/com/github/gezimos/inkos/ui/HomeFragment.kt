@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -579,6 +581,10 @@ class HomeFragmentCompose : Fragment() {
                             callbacks = HomeUiCallbacks(
                                 onAppClick = { handleHomeAppClick(it) },
                                 onAppLongClick = { handleHomeAppLongClick(it) },
+                                onWidgetLongPress = {
+                                    vibratePaging()
+                                    showQuickMenuWithAuth()
+                                },
                                 onClockClick = { handleClockClick() },
                                 onNextEventClick = { handleNextEventClick() },
                                 onDateClick = { handleDateClick() },
@@ -877,7 +883,7 @@ class HomeFragmentCompose : Fragment() {
             }
             return
         }
-        showAppList(AppDrawerFlag.SetHomeApp, includeHiddenApps = true, n = app.id)
+        showQuickMenuWithAuth(app)
     }
 
     private fun handleClockClick() {
@@ -1158,8 +1164,12 @@ class HomeFragmentCompose : Fragment() {
         }
     }
 
-    private fun showQuickMenu() {
+    private fun showQuickMenu(slotApp: HomeAppUiState? = null) {
+        val slotHasApp = slotApp != null && prefs.getHomeAppModel(slotApp.id).activityPackage.isNotEmpty()
         dialogManager.showQuickMenu(
+            slotTitle = slotApp?.let { getString(if (slotHasApp) R.string.replace_app else R.string.select_app) },
+            slotIcon = if (slotHasApp) Icons.Rounded.SwapHoriz else Icons.Rounded.Add,
+            onSlotAction = slotApp?.let { { showAppList(AppDrawerFlag.SetHomeApp, includeHiddenApps = true, n = it.id) } },
             onInkOSSettings = { sendToSettingFragment() },
             onEditMode = {
                 EditModeHelper.toggleEditMode()
@@ -1171,11 +1181,11 @@ class HomeFragmentCompose : Fragment() {
         )
     }
 
-    private fun showQuickMenuWithAuth() {
+    private fun showQuickMenuWithAuth(slotApp: HomeAppUiState? = null) {
         if (prefs.settingsLocked) {
             biometricHelper.startBiometricSettingsAuth(object : BiometricHelper.CallbackSettings {
                 override fun onAuthenticationSucceeded() {
-                    showQuickMenu()
+                    showQuickMenu(slotApp)
                 }
                 override fun onAuthenticationFailed() {
                     android.util.Log.e("Authentication", getString(R.string.text_authentication_failed))
@@ -1187,7 +1197,7 @@ class HomeFragmentCompose : Fragment() {
                 }
             })
         } else {
-            showQuickMenu()
+            showQuickMenu(slotApp)
         }
     }
 

@@ -1277,4 +1277,6 @@
     <string name="widget_colors_high_contrast">تباين عالٍ</string>
     <string name="widget_colors_inverted">تباين عالٍ معكوس</string>
     <string name="widget_borders">حدود الأدوات</string>
+    <string name="replace_app">استبدال التطبيق</string>
+    <string name="home_apps_columns">الأعمدة</string>
 </resources>

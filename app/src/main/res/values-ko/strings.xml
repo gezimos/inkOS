@@ -1277,4 +1277,6 @@
     <string name="widget_colors_high_contrast">고대비</string>
     <string name="widget_colors_inverted">고대비 반전</string>
     <string name="widget_borders">위젯 테두리</string>
+    <string name="replace_app">앱 교체</string>
+    <string name="home_apps_columns">열</string>
 </resources>

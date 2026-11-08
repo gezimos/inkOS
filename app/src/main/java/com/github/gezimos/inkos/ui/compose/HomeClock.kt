@@ -1,5 +1,8 @@
 package com.github.gezimos.inkos.ui.compose
 
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import android.graphics.Bitmap
@@ -423,6 +426,7 @@ internal fun HomeHeader(
     modifier: Modifier = Modifier,
     onWeatherClick: () -> Unit = {},
     onNextEventClick: () -> Unit = {},
+    onLongPress: () -> Unit = {},
     isClockFocused: Boolean = false,
     isDateFocused: Boolean = false,
     selectedDateItem: Int = 0,
@@ -554,6 +558,7 @@ internal fun HomeHeader(
                 .wrapContentHeight()
                 .editOutline(editOutline == EditOutline.Header, editOutlineColor)
                 .then(if (showEditMode) Modifier.clickableNoRipple(onClockClick) else Modifier)
+                .longPressOverWidget(enabled = !showEditMode, onLongPress = onLongPress)
         } else Modifier.fillMaxWidth().wrapContentHeight(),
         horizontalAlignment = headerAlign
     ) {
@@ -1412,19 +1417,33 @@ internal fun HomeHeader(
                     }
                     val isBoxed = isBoxSolid || isBoxOutline
                     val boxPad = 16.dp
-                    val boxVertical = if (isBoxed) 0.dp else 4.dp
+                    var mainTextTop by remember { mutableFloatStateOf(0f) }
+                    var mainBaseline by remember { mutableFloatStateOf(0f) }
                     Row(
                         modifier = Modifier
                             .wrapContentSize()
                             .then(
                                 when {
+                                    isClockFillFocused && !isBoxed && showTextIslands -> {
+                                        Modifier.focusIsland(focusBackgroundColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = 8.dp)
+                                    }
+                                    isClockFillFocused && !isBoxed -> {
+                                        Modifier.inkHighlight(
+                                            color = highlightColor,
+                                            shape = bgShape,
+                                            top = { mainTextTop + mainBaseline + ink.top },
+                                            bottom = { mainTextTop + mainBaseline + ink.bottom },
+                                            padH = 10.dp,
+                                            padV = 8.dp
+                                        )
+                                    }
                                     isClockFillFocused || (isBoxSolid && showTextIslands) -> {
                                         val bgColor = when {
                                             isClockFillFocused && showTextIslands -> focusBackgroundColor
                                             isClockFillFocused -> highlightColor
                                             else -> islandBackgroundColor
                                         }
-                                        Modifier.focusIsland(bgColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = boxPad, vertical = boxVertical)
+                                        Modifier.focusIsland(bgColor, bgShape, if (clockUnderlined) focusUnderlineColor else null).padding(horizontal = boxPad)
                                     }
                                     clockUnderlined && !isBoxSolid && !isBoxOutline -> Modifier.underlineHighlight(focusUnderlineColor)
                                     isBoxSolid -> {
@@ -1450,7 +1469,9 @@ internal fun HomeHeader(
                     ) {
                         Text(
                             text = state.clockText,
+                            onTextLayout = { mainBaseline = it.firstBaseline },
                             modifier = Modifier
+                                .onPlaced { mainTextTop = it.positionInParent().y }
                                 .wrapContentHeight()
                                 .then(if (isBoxed) Modifier.inkPadding(ink, boxPad) else Modifier.trimBelowBaseline(ink.bottom)),
                             style = TextStyle(
@@ -1901,6 +1922,23 @@ internal fun Modifier.trimVertical(top: Float, bottom: Float): Modifier = layout
     val t = top.roundToInt().coerceIn(0, placeable.height)
     val b = bottom.roundToInt().coerceIn(0, placeable.height - t)
     layout(placeable.width, placeable.height - t - b) { placeable.place(0, -t) }
+}
+
+internal fun Modifier.inkHighlight(
+    color: Color,
+    shape: androidx.compose.ui.graphics.Shape,
+    top: () -> Float,
+    bottom: () -> Float,
+    padH: Dp,
+    padV: Dp
+): Modifier = drawBehind {
+    val ph = padH.toPx()
+    val pv = padV.toPx()
+    val t = top() - pv
+    val h = bottom() + pv - t
+    if (h <= 0f) return@drawBehind
+    val outline = shape.createOutline(Size(size.width + ph * 2, h), layoutDirection, this)
+    translate(-ph, t) { drawOutline(outline, color) }
 }
 
 internal fun Modifier.trimBelowBaseline(inkBottom: Float): Modifier = layout { measurable, constraints ->

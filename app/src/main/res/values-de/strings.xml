@@ -1277,4 +1277,6 @@
     <string name="widget_colors_high_contrast">Hoher Kontrast</string>
     <string name="widget_colors_inverted">Hoher Kontrast invertiert</string>
     <string name="widget_borders">Widget-Rahmen</string>
+    <string name="replace_app">App ersetzen</string>
+    <string name="home_apps_columns">Spalten</string>
 </resources>

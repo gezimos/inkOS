@@ -30,6 +30,7 @@ data class HomeUiState(
     val showAudioWidget: Boolean = false,
     val homeAppsNum: Int = 8,
     val homePagesNum: Int = 1,
+    val homeAppsColumns: Int = 1,
     val appTheme: Constants.Theme = Constants.Theme.Light,
     val textColor: Int = 0,
     val backgroundColor: Int = 0,

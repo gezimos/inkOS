@@ -1277,4 +1277,6 @@
     <string name="widget_colors_high_contrast">Висока контрастність</string>
     <string name="widget_colors_inverted">Інвертована висока контрастність</string>
     <string name="widget_borders">Рамки віджетів</string>
+    <string name="replace_app">Замінити застосунок</string>
+    <string name="home_apps_columns">Стовпці</string>
 </resources>

@@ -1317,4 +1317,6 @@
     <string name="widget_colors_high_contrast">High Contrast</string>
     <string name="widget_colors_inverted">Inverted High Contrast</string>
     <string name="widget_borders">Widget Borders</string>
+    <string name="replace_app">Replace App</string>
+    <string name="home_apps_columns">Columns</string>
 </resources>

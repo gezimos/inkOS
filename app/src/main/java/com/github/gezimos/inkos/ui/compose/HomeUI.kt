@@ -293,6 +293,7 @@ fun HomeUI(
                         onWeatherClick = callbacks.onWeatherClick,
                         onNextEventClick = callbacks.onNextEventClick,
                         onNotificationCountClick = callbacks.onNotificationCountClick,
+                        onLongPress = callbacks.onWidgetLongPress,
                         modifier = Modifier,
                         isClockFocused = showDpadMode && focusZone == FocusZone.CLOCK,
                         isDateFocused = showDpadMode && focusZone == FocusZone.DATE,
@@ -413,103 +414,113 @@ fun HomeUI(
                         )
                     }
 
-                    when (state.bottomWidgetType) {
-                        Constants.BottomWidgetType.Quote.value -> {
-                            if ((state.quoteText.isNotBlank()) || showEditMode) {
-                                Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                                QuoteBlock(
-                                    state = state,
-                                    onClick = callbacks.onBottomWidgetClick,
-                                    isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
-                                    showTextIslands = state.textIslands,
-                                    showEditMode = showEditMode
-                                )
+                    Column(
+                        modifier = Modifier.longPressOverWidget(
+                            enabled = !showEditMode &&
+                                state.bottomWidgetType != Constants.BottomWidgetType.Events.value &&
+                                state.bottomWidgetType != Constants.BottomWidgetType.Media.value,
+                            onLongPress = callbacks.onWidgetLongPress
+                        ),
+                        horizontalAlignment = alignment
+                    ) {
+                        when (state.bottomWidgetType) {
+                            Constants.BottomWidgetType.Quote.value -> {
+                                if ((state.quoteText.isNotBlank()) || showEditMode) {
+                                    Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                                    QuoteBlock(
+                                        state = state,
+                                        onClick = callbacks.onBottomWidgetClick,
+                                        isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
+                                        showTextIslands = state.textIslands,
+                                        showEditMode = showEditMode
+                                    )
+                                }
                             }
-                        }
-                        Constants.BottomWidgetType.Events.value -> {
-                            Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                            EventsBlock(
-                                state = state,
-                                callbacks = callbacks,
-                                onBottomWidgetClick = callbacks.onBottomWidgetClick,
-                                isEditMode = showEditMode,
-                                isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
-                                showTextIslands = state.textIslands
-                            )
-                        }
-                        Constants.BottomWidgetType.AndroidWidget.value -> {
-                            Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                            HomeAndroidWidget(
-                                widgetHeight = state.androidWidgetHeight,
-                                marginStart = state.androidWidgetMarginStart,
-                                marginEnd = state.androidWidgetMarginEnd,
-                                hasWidget = state.androidWidgetId != -1,
-                                isEditMode = showEditMode,
-                                onClick = callbacks.onBottomWidgetClick,
-                                onHeightChange = callbacks.onAndroidWidgetHeightChange,
-                                onMarginStartChange = callbacks.onAndroidWidgetMarginStartChange,
-                                onMarginEndChange = callbacks.onAndroidWidgetMarginEndChange
-                            )
-                        }
-                        Constants.BottomWidgetType.Shortcuts.value -> {
-                            Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                            ShortcutsBlock(
-                                state = state,
-                                onLeftClick = callbacks.onShortcutLeftClick,
-                                onRightClick = callbacks.onShortcutRightClick,
-                                onBottomWidgetClick = callbacks.onBottomWidgetClick,
-                                isEditMode = showEditMode,
-                                isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
-                                selectedIndex = selectedShortcutButton,
-                                showTextIslands = state.textIslands
-                            )
-                        }
-                        Constants.BottomWidgetType.TotalUsage.value -> {
-                            Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                            TotalUsageBlock(
-                                state = state,
-                                onClick = callbacks.onBottomWidgetClick,
-                                isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
-                                showTextIslands = state.textIslands,
-                                showEditMode = showEditMode
-                            )
-                        }
-                        Constants.BottomWidgetType.PageDots.value -> {
-                            if (state.totalPages > 1 || showEditMode) {
+                            Constants.BottomWidgetType.Events.value -> {
                                 Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                                PageDotsBlock(
+                                EventsBlock(
                                     state = state,
-                                    onClick = callbacks.onBottomWidgetClick,
+                                    callbacks = callbacks,
+                                    onBottomWidgetClick = callbacks.onBottomWidgetClick,
                                     isEditMode = showEditMode,
+                                    isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
                                     showTextIslands = state.textIslands
                                 )
                             }
-                        }
-                        Constants.BottomWidgetType.Media.value -> {
-                            Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                            HomeMediaWidget(
-                                state = state,
-                                callbacks = callbacks,
-                                selectedButtonIndex = if (showDpadMode && focusZone == FocusZone.MEDIA_WIDGET) selectedMediaButton else null,
-                                showTextIslands = state.textIslands,
-                                textIslandsInverted = state.textIslandsInverted,
-                                textIslandsShape = state.textIslandsShape,
-                                showEditMode = showEditMode,
-                                alwaysOn = true,
-                                widgetAlignment = state.quoteAlignment
-                            )
-                        }
-                        Constants.BottomWidgetType.Disabled.value -> {}
-                        else -> {
-                            if ((state.quoteText.isNotBlank()) || showEditMode) {
+                            Constants.BottomWidgetType.AndroidWidget.value -> {
                                 Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
-                                QuoteBlock(
+                                HomeAndroidWidget(
+                                    widgetHeight = state.androidWidgetHeight,
+                                    marginStart = state.androidWidgetMarginStart,
+                                    marginEnd = state.androidWidgetMarginEnd,
+                                    hasWidget = state.androidWidgetId != -1,
+                                    isEditMode = showEditMode,
+                                    onClick = callbacks.onBottomWidgetClick,
+                                    onHeightChange = callbacks.onAndroidWidgetHeightChange,
+                                    onMarginStartChange = callbacks.onAndroidWidgetMarginStartChange,
+                                    onMarginEndChange = callbacks.onAndroidWidgetMarginEndChange
+                                )
+                            }
+                            Constants.BottomWidgetType.Shortcuts.value -> {
+                                Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                                ShortcutsBlock(
+                                    state = state,
+                                    onLeftClick = callbacks.onShortcutLeftClick,
+                                    onRightClick = callbacks.onShortcutRightClick,
+                                    onBottomWidgetClick = callbacks.onBottomWidgetClick,
+                                    isEditMode = showEditMode,
+                                    isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
+                                    selectedIndex = selectedShortcutButton,
+                                    showTextIslands = state.textIslands
+                                )
+                            }
+                            Constants.BottomWidgetType.TotalUsage.value -> {
+                                Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                                TotalUsageBlock(
                                     state = state,
                                     onClick = callbacks.onBottomWidgetClick,
                                     isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
                                     showTextIslands = state.textIslands,
                                     showEditMode = showEditMode
                                 )
+                            }
+                            Constants.BottomWidgetType.PageDots.value -> {
+                                if (state.totalPages > 1 || showEditMode) {
+                                    Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                                    PageDotsBlock(
+                                        state = state,
+                                        onClick = callbacks.onBottomWidgetClick,
+                                        isEditMode = showEditMode,
+                                        showTextIslands = state.textIslands
+                                    )
+                                }
+                            }
+                            Constants.BottomWidgetType.Media.value -> {
+                                Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                                HomeMediaWidget(
+                                    state = state,
+                                    callbacks = callbacks,
+                                    selectedButtonIndex = if (showDpadMode && focusZone == FocusZone.MEDIA_WIDGET) selectedMediaButton else null,
+                                    showTextIslands = state.textIslands,
+                                    textIslandsInverted = state.textIslandsInverted,
+                                    textIslandsShape = state.textIslandsShape,
+                                    showEditMode = showEditMode,
+                                    alwaysOn = true,
+                                    widgetAlignment = state.quoteAlignment
+                                )
+                            }
+                            Constants.BottomWidgetType.Disabled.value -> {}
+                            else -> {
+                                if ((state.quoteText.isNotBlank()) || showEditMode) {
+                                    Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                                    QuoteBlock(
+                                        state = state,
+                                        onClick = callbacks.onBottomWidgetClick,
+                                        isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
+                                        showTextIslands = state.textIslands,
+                                        showEditMode = showEditMode
+                                    )
+                                }
                             }
                         }
                     }
@@ -676,7 +687,8 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             batteryText = "75%",
             showNotificationCount = preset.showNotificationCount,
             notificationCount = if (preset.showNotificationCount) 3 else 0,
-            showQuote = !isEvents,
+            showQuote = !isEvents && preset.bottomWidgetType != Constants.BottomWidgetType.Media.value,
+            audioWidgetStyle = preset.audioWidgetStyle ?: 0,
             quoteText = preset.quoteTextRes?.let { context.getString(it) } ?: "stay inspired",
             backgroundColor = bgColorInt,
             backgroundOpacity = preset.backgroundOpacityFor(isDark) ?: 255,
@@ -685,7 +697,15 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             totalPages = pagesNum,
             currentPage = 0,
             notifications = emptyMap(),
-            mediaInfo = null,
+            mediaInfo = if (preset.bottomWidgetType == Constants.BottomWidgetType.Media.value) {
+                com.github.gezimos.inkos.helper.AudioWidgetHelper.MediaPlayerInfo(
+                    packageName = "",
+                    isPlaying = false,
+                    title = "Morning Walk",
+                    artist = "Quiet Hours",
+                    controller = null
+                )
+            } else null,
             mediaWidgetColor = textColorInt,
             showMediaWidget = false,
             showMediaIndicator = false,
@@ -822,6 +842,9 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
 }
 @Composable
 fun QuickMenuSheet(
+    slotTitle: String? = null,
+    slotIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    onSlotAction: (() -> Unit)? = null,
     onInkOSSettings: () -> Unit,
     onEditMode: () -> Unit,
     onEditFavorites: () -> Unit,
@@ -835,6 +858,19 @@ fun QuickMenuSheet(
     SheetTitle(stringResource(R.string.quick_menu))
 
     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        if (slotTitle != null && onSlotAction != null) {
+            SettingsComposable.SettingsHomeItem(
+                title = slotTitle,
+                imageVector = slotIcon,
+                horizontalPadding = 0.dp,
+                verticalPadding = 8.dp,
+                focusVerticalPadding = 16.dp,
+                onClick = {
+                    onDismiss()
+                    onSlotAction()
+                }
+            )
+        }
         // inkOS Settings
         SettingsComposable.SettingsHomeItem(
             title = stringResource(R.string.inkos_settings),

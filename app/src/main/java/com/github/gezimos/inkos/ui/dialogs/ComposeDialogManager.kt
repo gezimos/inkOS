@@ -34,10 +34,16 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onEditMode: () -> Unit,
         onEditFavorites: () -> Unit,
         onLookFeel: () -> Unit,
-        onAbout: () -> Unit
+        onAbout: () -> Unit,
+        slotTitle: String? = null,
+        slotIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+        onSlotAction: (() -> Unit)? = null
     ) {
         sheetHost.show {
             QuickMenuSheet(
+                slotTitle = slotTitle,
+                slotIcon = slotIcon,
+                onSlotAction = onSlotAction,
                 onInkOSSettings = onInkOSSettings,
                 onEditMode = onEditMode,
                 onEditFavorites = onEditFavorites,

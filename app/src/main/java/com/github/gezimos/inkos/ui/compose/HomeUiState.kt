@@ -39,6 +39,7 @@ data class HomeUiRenderState(
     val textColor: Int,
     val appsPerPage: Int,
     val totalPages: Int,
+    val homeAppsColumns: Int = 1,
     val currentPage: Int,
     val notifications: Map<String, NotificationManager.NotificationInfo>,
     val mediaInfo: AudioWidgetHelper.MediaPlayerInfo?,
@@ -159,7 +160,8 @@ data class HomeUiCallbacks(
     val onTopMarginDrag: (Int) -> Unit = {},
     val onAppsYOffsetDrag: (Int) -> Unit = {},
     val onBottomMarginDrag: (Int) -> Unit = {},
-    val onHomeVisibilityClick: () -> Unit = {}
+    val onHomeVisibilityClick: () -> Unit = {},
+    val onWidgetLongPress: () -> Unit = {}
 )
 
 enum class HomeMediaAction { Open, Previous, PlayPause, Next, Stop }

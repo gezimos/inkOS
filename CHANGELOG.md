@@ -34,6 +34,7 @@
 - **Edit icon on the favorites count**, showing that it opens the home apps settings.
 
 ### Home Screen
+- **Long-pressing a home app opens the Quick Menu.** Replace App (or Select App on an empty slot) is the first entry, followed by settings, Edit Mode and the rest. Long-pressing the bottom widget or the Clock & Date opens the Quick Menu too.
 - **Show Weather.** Temperature and condition icon on the date row, read from Mudita Weather or Google's At a Glance. Tapping it opens the weather app.
 - **Media Controls bottom widget.** Playback controls that stay on screen even when nothing is playing.
 - **Auto Media Widget on by default, with position and style.** New installs show media controls on playback. They can sit at the Top (under the date) or Bottom (above the bottom widget), in a Default, Minimal, Card or Cover style.

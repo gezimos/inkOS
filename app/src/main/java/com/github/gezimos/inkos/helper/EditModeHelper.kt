@@ -1838,6 +1838,10 @@ object EditModeHelper {
                     maxValue = Constants.MAX_HOME_PAGES
                 )
 
+                CycleRow(stringResource(R.string.home_apps_columns), arrayOf("1", "2"), prefs.homeAppsColumns - 1) { next ->
+                    if (vm != null) vm.setHomeAppsColumns(next + 1) else prefs.homeAppsColumns = next + 1
+                    onUpdate()
+                }
             }
         }
     }
