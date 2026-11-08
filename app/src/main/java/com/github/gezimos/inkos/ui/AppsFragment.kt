@@ -340,8 +340,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                 }
 
                 val iconTextMeasurer = rememberTextMeasurer()
-                val iconTypefaceNullable = remember(appsDrawer.appsFont, appsDrawer.customFontPath) {
-                    try { appsDrawer.appsFont.getFont(context, appsDrawer.customFontPath) } catch (_: Exception) { null }
+                val iconTypefaceNullable = remember(appsDrawer.appsFont, appsDrawer.customFontPath, appsDrawer.appsFontWeight) {
+                    try { appsDrawer.appsFont.getFont(context, appsDrawer.customFontPath, appsDrawer.appsFontWeight) } catch (_: Exception) { null }
                 }
                 val iconFontFamily = remember(iconTypefaceNullable) {
                     if (iconTypefaceNullable != null) FontFamily(iconTypefaceNullable) else FontFamily.Default

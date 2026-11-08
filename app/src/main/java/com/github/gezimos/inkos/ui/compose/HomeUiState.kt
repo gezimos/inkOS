@@ -106,6 +106,7 @@ data class HomeUiRenderState(
     val dateCustomFontPath: String?,
     val quoteCustomFontPath: String?,
     val notificationCustomFontPath: String?,
+    val fontWeights: Map<String, Int> = emptyMap(),
     val extendHomeAppsArea: Boolean,
     val bottomWidgetType: String = "quote",
     // Android AppWidget hosting

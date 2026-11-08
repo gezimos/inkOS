@@ -2673,6 +2673,7 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.app_name_mode), option = appNameModeLabels[appNameMode], fontSize = titleFontSize,
                 description = stringResource(R.string.desc_app_name_mode),
                 onClick = { val nextMode = (appNameMode + 1) % 3; viewModel.setSmallCapsApps(nextMode == 1); viewModel.setAllCapsApps(nextMode == 2) })
+            FontWeightRow(R.string.app_weight, "apps", titleFontSize, homeUiState.fontWeights["apps"])
             SettingsSelect(title = stringResource(R.string.clock_font), option = getFontDisplayName(homeUiState.clockFont, "clock"), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_clock_font),
                 onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.clock_font, "clock") { newFont, customPath -> viewModel.setClockFont(newFont); customPath?.let { viewModel.setCustomFontPath("clock", it) } } } },
@@ -2680,6 +2681,7 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.clock_text_size), option = homeUiState.clockSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_clock_size),
                 onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.clock_text_size), Constants.MIN_CLOCK_SIZE, Constants.MAX_CLOCK_SIZE, homeUiState.clockSize, defaultValue = Prefs.defaults(requireContext()).clockSize) { viewModel.setClockSize(it) } })
+            FontWeightRow(R.string.clock_weight, "clock", titleFontSize, homeUiState.fontWeights["clock"])
             SettingsSelect(title = stringResource(R.string.date_font), option = getFontDisplayName(homeUiState.dateFont, "date"), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_date_font),
                 onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.date_font, "date") { newFont, customPath -> viewModel.setDateFont(newFont); customPath?.let { viewModel.setCustomFontPath("date", it) } } } },
@@ -2687,6 +2689,7 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.date_text_size), option = homeUiState.dateSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_date_size),
                 onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.date_text_size), 10, 64, homeUiState.dateSize, defaultValue = Prefs.defaults(requireContext()).dateSize) { viewModel.setDateSize(it) } })
+            FontWeightRow(R.string.date_weight, "date", titleFontSize, homeUiState.fontWeights["date"])
             SettingsSelect(title = stringResource(R.string.quote_font), option = getFontDisplayName(homeUiState.quoteFont, "quote"), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_quote_font),
                 onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.quote_font, "quote") { newFont, customPath -> viewModel.setQuoteFont(newFont); customPath?.let { viewModel.setCustomFontPath("quote", it) } } } },
@@ -2694,6 +2697,7 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.quote_text_size), option = homeUiState.quoteSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_quote_size),
                 onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.quote_text_size), 10, 64, homeUiState.quoteSize, defaultValue = Prefs.defaults(requireContext()).quoteSize) { viewModel.setQuoteSize(it) } })
+            FontWeightRow(R.string.quote_weight, "quote", titleFontSize, homeUiState.fontWeights["quote"])
             SettingsTitle(text = stringResource(R.string.label_notifications), fontSize = titleFontSize)
             SettingsSelect(title = stringResource(R.string.label_notifications_font),
                 option = if (homeUiState.notificationFont == Constants.FontFamily.Custom) getFontDisplayName(homeUiState.notificationFont, "notification") else homeUiState.notificationFont.name,
@@ -2704,6 +2708,7 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.label_notifications_size), option = labelnotificationsFontSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_noti_label_size),
                 onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.label_notifications_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, prefs.labelnotificationsTextSize, defaultValue = Prefs.defaults(requireContext()).labelnotificationsTextSize) { newSize -> viewModel.setLabelNotificationsTextSize(newSize); labelnotificationsFontSize = newSize } })
+            FontWeightRow(R.string.label_notifications_weight, "notification", titleFontSize, homeUiState.fontWeights["notification"])
             SettingsTitle(text = stringResource(R.string.letters_window), fontSize = titleFontSize)
             SettingsSelect(title = stringResource(R.string.letters_window), option = notificationsTitle, fontSize = titleFontSize,
                 description = stringResource(R.string.desc_letters_title),
@@ -2717,6 +2722,7 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.title_size), option = notificationsTitleSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_letters_title_size),
                 onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.title_size), 10, 60, notificationsTitleSize, defaultValue = Prefs.defaults(requireContext()).lettersTitleSize) { newSize -> viewModel.setLettersTitleSize(newSize); notificationsTitleSize = newSize } })
+            FontWeightRow(R.string.title_weight, "lettersTitle", titleFontSize, homeUiState.fontWeights["lettersTitle"])
             SettingsSelect(title = stringResource(R.string.body_font),
                 option = if (universalFontEnabledState) { val uf = prefs.universalFont; if (uf == Constants.FontFamily.Custom) getFontDisplayName(uf, "universal") else uf.name }
                 else if (homeUiState.notificationsFont == Constants.FontFamily.Custom) getFontDisplayName(homeUiState.notificationsFont, "notifications") else homeUiState.notificationsFont.name,
@@ -2727,8 +2733,38 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.body_text_size), option = notificationsTextSize.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_noti_body_size),
                 onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.body_text_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, notificationsTextSize, defaultValue = Prefs.defaults(requireContext()).notificationsTextSize) { newSize -> viewModel.setNotificationsTextSize(newSize); notificationsTextSize = newSize } })
+            FontWeightRow(R.string.body_weight, "notifications", titleFontSize, homeUiState.fontWeights["notifications"])
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    @Composable
+    private fun FontWeightRow(titleRes: Int, fontContext: String, titleFontSize: TextUnit, weight: Int?) {
+        val font = prefs.getFontForContext(fontContext)
+        val path = prefs.getCustomFontPathForContext(fontContext)
+        val range = remember(font, path) {
+            com.github.gezimos.inkos.helper.VariableFonts.weightRange(requireContext(), font, path)
+        } ?: return
+        val fontDefault = com.github.gezimos.inkos.helper.VariableFonts.defaultWeight(font).coerceIn(range)
+        val current = (weight ?: fontDefault).coerceIn(range)
+        SettingsSelect(
+            title = stringResource(titleRes),
+            option = current.toString(),
+            fontSize = titleFontSize,
+            description = stringResource(R.string.desc_font_weight),
+            onClick = {
+                dialogBuilder.showSliderDialog(
+                    context = requireContext(),
+                    title = getString(titleRes),
+                    minValue = range.first,
+                    maxValue = range.last,
+                    currentValue = current,
+                    liveUpdate = true,
+                    step = 50,
+                    defaultValue = fontDefault
+                ) { viewModel.setFontWeight(fontContext, it) }
+            }
+        )
     }
 
     // --- Font helpers ---

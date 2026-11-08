@@ -246,6 +246,14 @@
     <string name="title_size">Rozmiar tytułu</string>
     <string name="body_font">Czcionka treści</string>
     <string name="body_text_size">Rozmiar treści</string>
+    <string name="app_weight">Grubość aplikacji</string>
+    <string name="clock_weight">Grubość zegara</string>
+    <string name="date_weight">Grubość daty</string>
+    <string name="quote_weight">Grubość widżetu</string>
+    <string name="label_notifications_weight">Grubość powiadomień etykiet</string>
+    <string name="title_weight">Grubość tytułu</string>
+    <string name="body_weight">Grubość treści</string>
+    <string name="desc_font_weight">Grubość tekstu. Tylko dla czcionek zmiennych.</string>
     <string name="home_fonts">Czcionki ekranu</string>
     <string name="reset_all">Zresetuj wszystko</string>
     <string name="add_custom_font">Dodaj czcionkę…</string>

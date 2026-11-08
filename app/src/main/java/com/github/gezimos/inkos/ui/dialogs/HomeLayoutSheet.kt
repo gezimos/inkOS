@@ -72,7 +72,7 @@ private fun MiniHomeLayout(layout: Int, scale: Float) {
     Column(modifier = Modifier.fillMaxSize()) {
         @Composable
         fun clock() {
-            Text(text = "10:42", style = base, fontSize = (20 * scale).sp, lineHeight = (20 * scale).sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1)
+            Text(text = "10:42", style = base, fontSize = (20 * scale).sp, lineHeight = (20 * scale).sp, color = ink, maxLines = 1)
             Text(text = "Sat 7 Nov", style = base, fontSize = (9 * scale).sp, lineHeight = (11 * scale).sp, color = ink, maxLines = 1)
             Spacer(modifier = Modifier.height(8.dp * scale))
         }

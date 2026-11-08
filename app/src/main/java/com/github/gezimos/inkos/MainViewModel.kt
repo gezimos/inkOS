@@ -45,6 +45,8 @@ private fun readKeyActions(prefs: Prefs): Map<String, Constants.Action> {
     return Constants.KeySlot.ALL.associateWith { prefs.getKeyAction(it) }
 }
 
+private val FONT_WEIGHT_KEYS = com.github.gezimos.inkos.data.FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }.toSet()
+
 private data class DailyUsage(val totalMs: Long = 0L, val offlineMs: Long = 0L, val unlocks: Int = 0)
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -173,6 +175,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         textColor = try { resolveThemeColors(appContext).first } catch (_: Exception) { android.graphics.Color.BLACK },
         backgroundColor = try { resolveThemeColors(appContext).second } catch (_: Exception) { android.graphics.Color.WHITE },
         appsFont = prefs.appsFont,
+        fontWeights = prefs.fontWeights(),
         clockFont = prefs.clockFont,
         quoteFont = prefs.quoteFont,
         notificationsFont = prefs.notificationsFont,
@@ -514,6 +517,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             dateCustomFontPath = homeUi.dateCustomFontPath,
             quoteCustomFontPath = homeUi.quoteCustomFontPath,
             notificationCustomFontPath = homeUi.notificationCustomFontPath,
+            fontWeights = homeUi.fontWeights,
             extendHomeAppsArea = homeUi.extendHomeAppsArea,
             bottomWidgetType = homeUi.bottomWidgetType,
             showAndroidWidget = homeUi.showAndroidWidget,
@@ -572,6 +576,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _appsDrawerUiState = MutableStateFlow(AppsDrawerUiState(
         appsFont = prefs.appsFont,
+        appsFontWeight = prefs.getFontWeight("apps"),
         customFontPath = try { prefs.getCustomFontPathForContext("apps") } catch (_: Exception) { null },
         appDrawerSize = prefs.appDrawerSize,
         appDrawerGap = prefs.appDrawerGap,
@@ -726,6 +731,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.NAVIGATION_BAR -> currentState.copy(showNavigationBar = prefs.showNavigationBar)
             PrefKeys.TEXT_SIZE_SETTINGS -> currentState.copy(settingsSize = prefs.settingsSize)
             PrefKeys.APPS_FONT -> currentState.copy(appsFont = prefs.appsFont)
+            in FONT_WEIGHT_KEYS -> currentState.copy(fontWeights = prefs.fontWeights())
             PrefKeys.CLOCK_FONT -> currentState.copy(clockFont = prefs.clockFont)
             PrefKeys.QUOTE_FONT -> currentState.copy(quoteFont = prefs.quoteFont)
             PrefKeys.NOTIFICATIONS_FONT -> currentState.copy(notificationsFont = prefs.notificationsFont)
@@ -820,6 +826,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 clearAppsPerPageCache()
                 currentAppsState.copy(appDrawerSize = prefs.appDrawerSize)
             }
+            "FONT_WEIGHT_apps" -> currentAppsState.copy(appsFontWeight = prefs.getFontWeight("apps"))
             PrefKeys.APP_DRAWER_GAP -> {
                 clearAppsPerPageCache()
                 currentAppsState.copy(appDrawerGap = prefs.appDrawerGap)
@@ -1021,7 +1028,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val textColor = try { resolveThemeColors(context).first } catch (_: Exception) { android.graphics.Color.BLACK }
         val backgroundColor = try { resolveThemeColors(context).second } catch (_: Exception) { android.graphics.Color.WHITE }
         val appFont = prefs.getFontForContext("apps")
-            .getFont(context, prefs.getCustomFontPathForContext("apps"))
+            .getFont(context, prefs.getCustomFontPathForContext("apps"), prefs.getFontWeight("apps"))
         // The stored label is frozen at whatever locale was active when the app was assigned, so
         // prefer the live one off the installed list and keep the stored string as the fallback.
         val installedLabels = appsRepository.appList.value.associateBy(
@@ -1805,7 +1812,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val textSizePx = scaledSp * dm.scaledDensity
                 val paint = android.text.TextPaint().apply {
                     textSize = textSizePx
-                    try { typeface = prefs.appsFont.getFont(appContext, customFontPath) } catch (_: Exception) {}
+                    try { typeface = prefs.appsFont.getFont(appContext, customFontPath, prefs.getFontWeight("apps")) } catch (_: Exception) {}
                 }
                 val layout = android.text.StaticLayout.Builder
                     .obtain("Ag", 0, 2, paint, Int.MAX_VALUE)
@@ -2380,6 +2387,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setFontFamily(font: Constants.FontFamily) {
         prefs.fontFamily = font
         updateStateFromPreference(PrefKeys.APPS_FONT)
+    }
+
+    fun applyPresetFontWeights(clockWeight: Int) {
+        prefs.clearFontWeights()
+        prefs.setFontWeight("clock", clockWeight)
+        _homeUiState.value = _homeUiState.value.copy(fontWeights = prefs.fontWeights())
+        _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appsFontWeight = null)
+    }
+
+    fun setFontWeight(context: String, weight: Int) {
+        prefs.setFontWeight(context, weight)
+        _homeUiState.value = _homeUiState.value.copy(fontWeights = prefs.fontWeights())
+        if (context == "apps") _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appsFontWeight = weight)
     }
 
     fun setUniversalFont(font: Constants.FontFamily) {

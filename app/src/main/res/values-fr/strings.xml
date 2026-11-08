@@ -246,6 +246,14 @@
     <string name="title_size">Taille du titre</string>
     <string name="body_font">Police du texte</string>
     <string name="body_text_size">Taille du texte</string>
+    <string name="app_weight">Graisse des apps</string>
+    <string name="clock_weight">Graisse de l\'horloge</string>
+    <string name="date_weight">Graisse de la date</string>
+    <string name="quote_weight">Graisse du widget</string>
+    <string name="label_notifications_weight">Graisse des notifications d\'étiquette</string>
+    <string name="title_weight">Graisse du titre</string>
+    <string name="body_weight">Graisse du corps</string>
+    <string name="desc_font_weight">Épaisseur du texte. Uniquement pour les polices variables.</string>
     <string name="home_fonts">Polices d\'accueil</string>
     <string name="reset_all">Tout réinitialiser</string>
     <string name="add_custom_font">Ajouter une police…</string>

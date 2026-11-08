@@ -246,6 +246,14 @@
     <string name="title_size">제목 크기</string>
     <string name="body_font">본문 글꼴</string>
     <string name="body_text_size">본문 크기</string>
+    <string name="app_weight">앱 두께</string>
+    <string name="clock_weight">시계 두께</string>
+    <string name="date_weight">날짜 두께</string>
+    <string name="quote_weight">위젯 두께</string>
+    <string name="label_notifications_weight">라벨 알림 두께</string>
+    <string name="title_weight">제목 두께</string>
+    <string name="body_weight">본문 두께</string>
+    <string name="desc_font_weight">글자 두께입니다. 가변 글꼴에서만 표시됩니다.</string>
     <string name="home_fonts">홈 화면 글꼴</string>
     <string name="reset_all">모두 초기화</string>
     <string name="add_custom_font">글꼴 추가…</string>

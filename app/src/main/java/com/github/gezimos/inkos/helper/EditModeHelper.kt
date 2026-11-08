@@ -28,6 +28,8 @@ import com.github.gezimos.inkos.ui.dialogs.IconStylePickerSheet
 import com.github.gezimos.inkos.ui.dialogs.SheetTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.Add
@@ -1440,8 +1442,7 @@ object EditModeHelper {
                         listOf(R.string.short_swipes_section to false, R.string.long_swipes_section to true).forEach { (titleRes, long) ->
                             Text(
                                 text = stringResource(titleRes),
-                                style = SettingsTheme.typography.item,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                style = SettingsTheme.typography.title,
                                 color = Theme.colors.text,
                                 modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
                             )
@@ -2712,6 +2713,7 @@ object EditModeHelper {
                     fontSize = SettingsTheme.typography.item.fontSize * 0.7f,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
+                UsagePermissionRow(context)
                 ScreenTimeToggles(vm, homeUiState)
                 val formatOptions = arrayOf(
                     stringResource(R.string.option_time_hours_minutes),
@@ -2772,7 +2774,12 @@ object EditModeHelper {
                 }
 
                 val homeUiState by vm.homeUiState.collectAsState()
-                ScreenTimeToggles(vm, homeUiState)
+                SettingRow(
+                    stringResource(R.string.screen_time),
+                    stringResource(if (homeUiState.showScreenTimeSplit || homeUiState.showUnlockCount) R.string.enabled else R.string.disabled)
+                ) {
+                    showScreenTimeSettings(context, fragment, prefs)
+                }
 
                 if (uiState.recentsUsageUnit == 1) { // Money
                     SettingRow(stringResource(R.string.currency_symbol), uiState.recentsUnitCurrencyChar) {
@@ -2841,12 +2848,7 @@ object EditModeHelper {
                     }
                 }
 
-                SettingRow(stringResource(R.string.usage_permission), "") {
-                    currentSheet?.dismiss()
-                    try {
-                        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                    } catch (_: Exception) {}
-                }
+                UsagePermissionRow(context)
             }
         }
     }
@@ -2979,7 +2981,6 @@ object EditModeHelper {
             Text(
                 text = text.uppercase(),
                 style = SettingsTheme.typography.header,
-                fontWeight = FontWeight.Bold,
                 color = Theme.colors.text,
                 modifier = Modifier.weight(1f)
             )
@@ -3019,7 +3020,6 @@ object EditModeHelper {
         Text(
             text = text.uppercase(),
             style = SettingsTheme.typography.header,
-            fontWeight = FontWeight.Bold,
             color = Theme.colors.text,
             textAlign = TextAlign.Start,
             modifier = Modifier
@@ -3058,7 +3058,7 @@ object EditModeHelper {
     }
 
     @Composable
-    private fun SettingRow(label: String, value: String, enabled: Boolean = true, note: String? = null, onClick: () -> Unit) {
+    private fun SettingRow(label: String, value: String, enabled: Boolean = true, note: String? = null, trailingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
         val interactionSource = remember { MutableInteractionSource() }
         val isFocused = interactionSource.collectIsFocusedAsState().value
         val isHighlighted = enabled && isFocused
@@ -3085,13 +3085,37 @@ object EditModeHelper {
             verticalAlignment = Alignment.CenterVertically
         ) {
             RowLabel(label, note, SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor), Modifier.weight(1f))
-            Text(
-                text = value,
-                color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
-                style = SettingsTheme.typography.item,
-                textAlign = TextAlign.End,
-                modifier = Modifier.rowValueWidth()
-            )
+            if (trailingIcon != null) {
+                Icon(
+                    imageVector = trailingIcon,
+                    contentDescription = value.ifEmpty { null },
+                    tint = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
+                    modifier = Modifier.size(20.dp)
+                )
+            } else {
+                Text(
+                    text = value,
+                    color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor),
+                    style = SettingsTheme.typography.item,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.rowValueWidth()
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun UsagePermissionRow(context: Context) {
+        val granted = ScreenTimeHelper.hasUsageAccess(context)
+        SettingRow(
+            label = stringResource(R.string.usage_permission),
+            value = stringResource(if (granted) R.string.enabled else R.string.disabled),
+            trailingIcon = if (granted) androidx.compose.material.icons.Icons.Rounded.Check else androidx.compose.material.icons.Icons.Rounded.Close
+        ) {
+            currentSheet?.dismiss()
+            try {
+                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            } catch (_: Exception) {}
         }
     }
 
@@ -3307,7 +3331,6 @@ internal fun WidgetAppListContent(
     Text(
         text = stringResource(R.string.choose_app),
         style = SettingsTheme.typography.header,
-        fontWeight = FontWeight.Bold,
         color = Theme.colors.text,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         textAlign = TextAlign.Start
@@ -3372,7 +3395,7 @@ internal fun WidgetAppListContent(
     }
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.End) {
         androidx.compose.material3.TextButton(onClick = onClose) {
-            Text(stringResource(R.string.close), color = Theme.colors.text)
+            Text(stringResource(R.string.close), color = Theme.colors.text, style = SettingsTheme.typography.button)
         }
     }
 }
@@ -3406,7 +3429,6 @@ internal fun WidgetListContent(
         Text(
             text = app.appLabel.uppercase(),
             style = SettingsTheme.typography.header,
-            fontWeight = FontWeight.Bold,
             color = Theme.colors.text,
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Start
@@ -3447,8 +3469,7 @@ internal fun WidgetListContent(
             ) {
                 Text(
                     text = label,
-                    style = SettingsTheme.typography.item,
-                    fontWeight = FontWeight.Medium,
+                    style = SettingsTheme.typography.title,
                     color = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
                 )
                 if (preview != null) {
@@ -3481,7 +3502,7 @@ internal fun WidgetListContent(
     }
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.End) {
         androidx.compose.material3.TextButton(onClick = onBack) {
-            Text(stringResource(R.string.btn_back), color = Theme.colors.text)
+            Text(stringResource(R.string.btn_back), color = Theme.colors.text, style = SettingsTheme.typography.button)
         }
     }
 }

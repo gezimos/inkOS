@@ -246,6 +246,14 @@
     <string name="title_size">タイトルのサイズ</string>
     <string name="body_font">本文のフォント</string>
     <string name="body_text_size">本文のサイズ</string>
+    <string name="app_weight">アプリの太さ</string>
+    <string name="clock_weight">時計の太さ</string>
+    <string name="date_weight">日付の太さ</string>
+    <string name="quote_weight">ウィジェットの太さ</string>
+    <string name="label_notifications_weight">ラベル通知の太さ</string>
+    <string name="title_weight">タイトルの太さ</string>
+    <string name="body_weight">本文の太さ</string>
+    <string name="desc_font_weight">文字の太さ。可変フォントのみ表示されます。</string>
     <string name="home_fonts">ホームのフォント</string>
     <string name="reset_all">すべてリセット</string>
     <string name="add_custom_font">フォントを追加…</string>

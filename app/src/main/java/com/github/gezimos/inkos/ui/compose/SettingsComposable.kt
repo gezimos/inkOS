@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -287,7 +286,7 @@ object SettingsComposable {
             Column {
                 Text(
                     text = title,
-                    style = SettingsTheme.typography.title,
+                    style = SettingsTheme.typography.item,
                     fontSize = titleFontSize,
                     color = titleColor
                 )
@@ -295,7 +294,7 @@ object SettingsComposable {
                     val descFontSize = if (titleFontSize.isSpecified) (titleFontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
                     Text(
                         text = description,
-                        style = SettingsTheme.typography.title,
+                        style = SettingsTheme.typography.description,
                         fontSize = descFontSize,
                         color = titleColor
                     )
@@ -327,7 +326,6 @@ object SettingsComposable {
                 text = "• ${text.uppercase()}",
                 style = SettingsTheme.typography.header,
                 fontSize = effectiveFontSize,
-                fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = horizontalPadding)
             )
 
@@ -352,7 +350,7 @@ object SettingsComposable {
         }
         Text(
             text = text,
-            style = SettingsTheme.typography.title,
+            style = SettingsTheme.typography.description,
             fontSize = effectiveFontSize,
             color = Theme.colors.text,
             modifier = modifier
@@ -383,7 +381,6 @@ object SettingsComposable {
                 text = text.uppercase(),
                 style = SettingsTheme.typography.header,
                 fontSize = effectiveFontSize,
-                fontWeight = FontWeight.Bold,
             )
         }
     }
@@ -518,7 +515,7 @@ object SettingsComposable {
                         val descFontSize = if (fontSize.isSpecified) (fontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
                         Text(
                             text = description,
-                            style = SettingsTheme.typography.title,
+                            style = SettingsTheme.typography.description,
                             fontSize = descFontSize,
                             color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor
                         )
@@ -583,7 +580,7 @@ object SettingsComposable {
                         val descFontSize = if (fontSize.isSpecified) (fontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
                         Text(
                             text = description,
-                            style = SettingsTheme.typography.title,
+                            style = SettingsTheme.typography.description,
                             fontSize = descFontSize,
                             color = textColor
                         )
@@ -657,7 +654,7 @@ object SettingsComposable {
                         val descFontSize = if (fontSize.isSpecified) (fontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
                         Text(
                             text = description,
-                            style = SettingsTheme.typography.title,
+                            style = SettingsTheme.typography.description,
                             fontSize = descFontSize,
                             color = highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
                         )

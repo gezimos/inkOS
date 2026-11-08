@@ -529,7 +529,7 @@ fun HubScreen(
     }
 
     val notifTypefaceGlobal = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamilyGlobal = remember(notifTypefaceGlobal) { notifTypefaceGlobal?.let { FontFamily(it) } ?: FontFamily.Default }
@@ -1002,13 +1002,13 @@ private fun HubNotificationItem(
     val message: String? = remember(notif.message) { notif.message?.takeIf { it.isNotBlank() } }
 
     val notifTypeface = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamily = remember(notifTypeface) { notifTypeface?.let { FontFamily(it) } ?: FontFamily.Default }
 
     val appsTypeface = remember(prefs.appsFont, prefs.getCustomFontPathForContext("apps")) {
-        try { prefs.getFontForContext("apps").getFont(context, prefs.getCustomFontPathForContext("apps")) }
+        try { prefs.getFontForContext("apps").getFont(context, prefs.getCustomFontPathForContext("apps"), prefs.getFontWeight("apps")) }
         catch (_: Exception) { null }
     }
     val appsFontFamily = remember(appsTypeface) { appsTypeface?.let { FontFamily(it) } ?: FontFamily.Default }
@@ -1113,8 +1113,7 @@ private fun HubNotificationItem(
                         text = letterCode,
                         color = Theme.colors.text,
                         fontSize = if (letterCode.length > 1) (prefs.notificationsTextSize - 3).sp.scaled(screenScale) else prefs.notificationsTextSize.sp.scaled(screenScale),
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = appsFontFamily,
+                        fontFamily = notificationRoleFamily("apps", com.github.gezimos.inkos.helper.FontRole.Emphasis),
                         textAlign = TextAlign.Center
                     )
                 } else if (imageBitmap != null) {
@@ -1139,8 +1138,7 @@ private fun HubNotificationItem(
                             text = title,
                             color = Theme.colors.text.copy(alpha = textAlpha),
                             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = notifFontFamily,
+                            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1241,8 +1239,7 @@ private fun HubActionPill(
             text = label,
             color = Theme.colors.text,
             fontSize = (prefs.notificationsTextSize - 4).sp.scaled(screenScale),
-            fontWeight = FontWeight.Medium,
-            fontFamily = fontFamily,
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
             maxLines = 1,
             modifier = Modifier
                 .border(1.5.dp, Theme.colors.text, pillShape)
@@ -1278,16 +1275,14 @@ private fun HubClearAllRow(
                 text = "$categoryLabel ($total)",
                 color = Theme.colors.text,
                 fontSize = (prefs.notificationsTextSize - 2).sp.scaled(screenScale),
-                fontWeight = FontWeight.Bold,
-                fontFamily = fontFamily
+                fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis)
             )
         }
         Text(
             text = if (isAllTab) stringResource(R.string.hub_clear_all) else stringResource(R.string.hub_clear),
             color = textColor,
             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-            fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
             modifier = Modifier
                 .then(
                     if (isFocused) {
@@ -1896,7 +1891,7 @@ fun SimpleTrayScreen(
     val density = LocalDensity.current
 
     val notifTypefaceGlobal = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamilyGlobal = remember(notifTypefaceGlobal) { notifTypefaceGlobal?.let { FontFamily(it) } ?: FontFamily.Default }
@@ -2796,8 +2791,7 @@ private fun SimpleTrayClearAllRow(
             text = stringResource(R.string.hub_clear_all),
             color = textColor,
             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-            fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
             modifier = Modifier
                 .then(
                     if (isFocused) {
@@ -2827,8 +2821,7 @@ private fun SimpleTrayClearAllRow(
                     text = "$total",
                     color = Theme.colors.text,
                     fontSize = (prefs.notificationsTextSize - 2).sp.scaled(screenScale),
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = fontFamily
+                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis)
                 )
             }
         }
@@ -2983,7 +2976,7 @@ private fun NotificationCardItem(
     val message: String? = remember(notif.message) { notif.message?.takeIf { it.isNotBlank() } }
 
     val notifTypeface = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamily = remember(notifTypeface) { notifTypeface?.let { FontFamily(it) } ?: FontFamily.Default }
@@ -3069,8 +3062,7 @@ private fun NotificationCardItem(
                     text = title,
                     color = Theme.colors.text,
                     fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = notifFontFamily,
+                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -3168,4 +3160,14 @@ private fun NotificationCardItem(
             )
         }
     }
+}
+
+@androidx.compose.runtime.Composable
+internal fun notificationRoleFamily(fontContext: String, role: com.github.gezimos.inkos.helper.FontRole): androidx.compose.ui.text.font.FontFamily {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = androidx.compose.runtime.remember(context) { com.github.gezimos.inkos.data.Prefs(context) }
+    val path = if (fontContext == "lettersTitle") prefs.getCustomFontPath("lettersTitle") else prefs.getCustomFontPathForContext(fontContext)
+    return com.github.gezimos.inkos.ui.compose.rememberRoleFontFamily(
+        prefs.getFontForContext(fontContext), path, prefs.getFontWeight(fontContext), role
+    )
 }

@@ -26,6 +26,7 @@ data class ReplacementTypography(
     val item: TextStyle,
     val button: TextStyle,
     val buttonDisabled: TextStyle,
+    val description: TextStyle,
 )
 
 @Immutable
@@ -45,6 +46,7 @@ val LocalReplacementTypography = staticCompositionLocalOf {
         item = TextStyle.Default,
         button = TextStyle.Default,
         buttonDisabled = TextStyle.Default,
+        description = TextStyle.Default,
     )
 }
 val LocalReplacementColor = staticCompositionLocalOf {
@@ -86,19 +88,25 @@ fun SettingsTheme(
             val screenScale = rememberScreenScale()
 
             val replacementTypography = remember(fontFamily, customPath, settingsSizePref, color, screenScale) {
-                val currentFont = fontFamily.getFont(context, customPath) ?: getTrueSystemFont()
-                val fontFam = androidx.compose.ui.text.font.FontFamily(currentFont)
+                fun roleFamily(role: com.github.gezimos.inkos.helper.FontRole) = androidx.compose.ui.text.font.FontFamily(
+                    fontFamily.getFont(context, customPath, null, role) ?: getTrueSystemFont()
+                )
+                val fontFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Body)
+                val titleFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Title)
+                val emphasisFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Emphasis)
+                val secondaryFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Secondary)
                 val baseSizeValue = (settingsSizePref - 3).toFloat() * screenScale
                 val itemSize = (baseSizeValue * 1.5f).sp
                 val sectionSize = (itemSize.value * 0.8f).sp
 
                 ReplacementTypography(
-                    header = TextStyle(fontSize = sectionSize, color = color, fontFamily = fontFam),
-                    title = TextStyle(fontSize = itemSize, color = color, fontFamily = fontFam),
+                    header = TextStyle(fontSize = sectionSize, color = color, fontFamily = titleFam),
+                    title = TextStyle(fontSize = itemSize, color = color, fontFamily = emphasisFam),
                     body = TextStyle(fontSize = itemSize, color = color, fontFamily = fontFam),
                     item = TextStyle(fontSize = itemSize, color = color, fontFamily = fontFam),
-                    button = TextStyle(fontSize = itemSize, color = color, fontFamily = fontFam),
-                    buttonDisabled = TextStyle(fontSize = itemSize, color = color.copy(alpha = 0.5f), fontFamily = fontFam),
+                    button = TextStyle(fontSize = itemSize, color = color, fontFamily = emphasisFam),
+                    buttonDisabled = TextStyle(fontSize = itemSize, color = color.copy(alpha = 0.5f), fontFamily = emphasisFam),
+                    description = TextStyle(fontSize = itemSize, color = color, fontFamily = secondaryFam),
                 )
             }
             val replacementColor = remember(color, screenScale) {

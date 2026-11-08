@@ -40,6 +40,7 @@ data class HomeUiState(
     val textColor: Int = 0,
     val backgroundColor: Int = 0,
     val appsFont: Constants.FontFamily = Constants.FontFamily.System,
+    val fontWeights: Map<String, Int> = emptyMap(),
     val clockFont: Constants.FontFamily = Constants.FontFamily.System,
     val quoteFont: Constants.FontFamily = Constants.FontFamily.System,
     val notificationsFont: Constants.FontFamily = Constants.FontFamily.System,

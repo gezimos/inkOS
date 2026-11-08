@@ -248,8 +248,8 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                 
                 // Robust appsPerPage calculation for recents:
                 val textMeasurer = rememberTextMeasurer()
-                val appTypefaceNullable = remember(appsDrawer.appsFont, appsDrawer.customFontPath) {
-                    try { appsDrawer.appsFont.getFont(context, appsDrawer.customFontPath) } catch (_: Exception) { null }
+                val appTypefaceNullable = remember(appsDrawer.appsFont, appsDrawer.customFontPath, appsDrawer.appsFontWeight) {
+                    try { appsDrawer.appsFont.getFont(context, appsDrawer.customFontPath, appsDrawer.appsFontWeight) } catch (_: Exception) { null }
                 }
                 val appFontFamily = remember(appTypefaceNullable) {
                     if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default

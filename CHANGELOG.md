@@ -93,7 +93,10 @@
 - **Text Shadow.** A soft shadow behind light text, for readability over a wallpaper.
 - **Underline highlight style.** Draws a line under the selected item instead of a filled shape.
 - **Morph theme** with a colour grain wallpaper, and the **Lato Medium** font.
-- **Themes can set more**, including date size and format, weather, wallpaper visibility and Text Shadow.
+- **Archivo font**, a variable font with weights from 100 to 900. **Public Sans**, **Zalando Sans Expanded**, **Vollkorn**, **Manrope** and **Space Grotesk** are now variable too.
+- **Font weight for variable fonts.** Apps, clock, date, widget, label notifications and Letters each get a Weight setting in Typography when their font is variable, including variable fonts you import.
+- **Text hierarchy with variable fonts.** Titles in sheets, settings, Recents, Widgets, the drawer and Letters are drawn heavier, settings labels and notification titles a step heavier, and descriptions and artist names lighter. Song titles stand out from artists in the music widgets. Fonts with a single weight stay at that weight, with no fake bold.
+- **Themes can set more**, including date size and format, weather, wallpaper visibility and Text Shadow. Every theme now uses a bold clock when its font has weights.
 
 ### Startup
 - **No blank home screen on launch.** Home is drawn with your settings on the first frame instead of redrawing a moment later.
@@ -109,8 +112,9 @@
 - **Recents header follows the drawer alignment**, and the language list no longer fills the screen.
 
 ### Fixes
+- Clocks no longer shift sideways as digits change, including the dual clock with seconds. Digits keep a fixed width in every font.
 - Media widget cover now updates when the track changes, without leaving the home screen.
-- Theme presets now reset dual columns, the home layout and weather, instead of keeping your previous choice.
+- Theme presets now reset dual columns, the home layout, weather, date size and format, and the media widget style, instead of keeping your previous choice.
 - The last app in the drawer could be cut in half, after a theme preset or in Edit Favorites, Hidden Apps and folders.
 - Edit Mode sliders, permission prompts and links now match Settings.
 - The drawer could show an outdated list after several quick changes.

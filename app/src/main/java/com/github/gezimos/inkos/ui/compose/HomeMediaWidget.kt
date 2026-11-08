@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -129,7 +130,7 @@ private fun HomeMediaWidgetContent(
     val widgetAlpha = if (showEditMode && !alwaysOn && !state.showMediaWidget) 0.5f else 1f
     when (state.audioWidgetStyle) {
         1 -> {
-            MinimalMediaWidget(state, callbacks, selectedButtonIndex, tintColor, highlightColor, showTextIslands, textIslandsShape, widgetAlpha)
+            MinimalMediaWidget(state, callbacks, selectedButtonIndex, tintColor, highlightColor, showTextIslands, textIslandsShape, widgetAlpha, widgetAlignment)
             return
         }
         2 -> {
@@ -277,7 +278,13 @@ private fun HomeMediaWidgetContent(
 private fun rememberAlbumArt(state: HomeUiRenderState): android.graphics.Bitmap? =
     state.mediaInfo?.albumArt?.takeIf { !it.isRecycled }
 
-private class CappedSpaceBetween(private val maxGap: androidx.compose.ui.unit.Dp) : Arrangement.Horizontal {
+internal fun minimalMediaOrder(alignment: Int): List<Int> = when (alignment) {
+    0 -> listOf(2, 0, 1, 3, 4)
+    2 -> listOf(0, 1, 3, 4, 2)
+    else -> listOf(0, 1, 2, 3, 4)
+}
+
+private class CappedSpaceBetween(private val maxGap: androidx.compose.ui.unit.Dp, private val alignment: Int) : Arrangement.Horizontal {
     override fun androidx.compose.ui.unit.Density.arrange(
         totalSize: Int,
         sizes: IntArray,
@@ -287,8 +294,14 @@ private class CappedSpaceBetween(private val maxGap: androidx.compose.ui.unit.Dp
         val content = sizes.sum()
         val gap = if (sizes.size > 1) minOf((totalSize - content) / (sizes.size - 1), maxGap.roundToPx()).coerceAtLeast(0) else 0
         val used = content + gap * (sizes.size - 1)
-        var x = ((totalSize - used) / 2).coerceAtLeast(0)
-        val order = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) sizes.indices.reversed() else sizes.indices
+        val free = (totalSize - used).coerceAtLeast(0)
+        val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        var x = when (alignment) {
+            1 -> free / 2
+            2 -> if (rtl) 0 else free
+            else -> if (rtl) free else 0
+        }
+        val order = if (rtl) sizes.indices.reversed() else sizes.indices
         order.forEach { i ->
             outPositions[i] = x
             x += sizes[i] + gap
@@ -305,89 +318,105 @@ private fun MinimalMediaWidget(
     highlightColor: Color,
     showTextIslands: Boolean,
     textIslandsShape: Int,
-    alpha: Float
+    alpha: Float,
+    alignment: Int
 ) {
     val playSize = 42.dp
+    val order = minimalMediaOrder(alignment)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer(alpha = alpha)
             .padding(vertical = 7.dp),
-        horizontalArrangement = CappedSpaceBetween(32.dp),
+        horizontalArrangement = CappedSpaceBetween(32.dp, alignment),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clickableNoRippleGestureAware { callbacks.onMediaAction(HomeMediaAction.Open) },
-            contentAlignment = Alignment.CenterStart
-        ) {
-            MediaButton(
-                iconRes = R.drawable.ic_audio_open,
-                tint = tintColor,
-                contentDescription = stringResource(id = R.string.open_music_app),
-                isSelected = selectedButtonIndex == 0,
-                highlightColor = highlightColor,
-                showTextIslands = showTextIslands,
-                textIslandsShape = textIslandsShape,
-                size = 16.dp
-            ) { callbacks.onMediaAction(HomeMediaAction.Open) }
-        }
-        MediaButton(
-            imageVector = Icons.Rounded.SkipPrevious,
-            tint = tintColor,
-            contentDescription = stringResource(id = R.string.previous_track),
-            isSelected = selectedButtonIndex == 1,
-            highlightColor = highlightColor,
-            showTextIslands = showTextIslands,
-            textIslandsShape = textIslandsShape,
-            size = 32.dp
-        ) { callbacks.onMediaAction(HomeMediaAction.Previous) }
-        val playSelected = selectedButtonIndex == 2
-        Box(
-            modifier = Modifier
-                .size(playSize)
-                .drawBehind {
-                    if (playSelected) {
-                        drawCircle(
-                            color = tintColor,
-                            radius = size.minDimension / 2f + 4.dp.toPx(),
-                            style = Stroke(width = 2.dp.toPx())
+        order.forEach { button ->
+            when (button) {
+                0 -> {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clickableNoRippleGestureAware { callbacks.onMediaAction(HomeMediaAction.Open) },
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        MediaButton(
+                            iconRes = R.drawable.ic_audio_open,
+                            tint = tintColor,
+                            contentDescription = stringResource(id = R.string.open_music_app),
+                            isSelected = selectedButtonIndex == order.indexOf(0),
+                            highlightColor = highlightColor,
+                            showTextIslands = showTextIslands,
+                            textIslandsShape = textIslandsShape,
+                            size = 16.dp
+                        ) { callbacks.onMediaAction(HomeMediaAction.Open) }
+                    }
+                }
+                1 -> {
+                    MediaButton(
+                        imageVector = Icons.Rounded.SkipPrevious,
+                        tint = tintColor,
+                        contentDescription = stringResource(id = R.string.previous_track),
+                        isSelected = selectedButtonIndex == order.indexOf(1),
+                        highlightColor = highlightColor,
+                        showTextIslands = showTextIslands,
+                        textIslandsShape = textIslandsShape,
+                        size = 32.dp
+                    ) { callbacks.onMediaAction(HomeMediaAction.Previous) }
+                }
+                2 -> {
+                    val playSelected = selectedButtonIndex == order.indexOf(2)
+                    Box(
+                        modifier = Modifier
+                            .size(playSize)
+                            .drawBehind {
+                                if (playSelected) {
+                                    drawCircle(
+                                        color = tintColor,
+                                        radius = size.minDimension / 2f + 4.dp.toPx(),
+                                        style = Stroke(width = 2.dp.toPx())
+                                    )
+                                }
+                                drawCircle(color = tintColor)
+                            }
+                            .clickableNoRippleGestureAware { callbacks.onMediaAction(HomeMediaAction.PlayPause) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (state.mediaInfo?.isPlaying == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = stringResource(id = R.string.play_or_pause),
+                            tint = if (showTextIslands) Theme.colors.text else Theme.colors.background,
+                            modifier = Modifier.size(26.dp)
                         )
                     }
-                    drawCircle(color = tintColor)
                 }
-                .clickableNoRippleGestureAware { callbacks.onMediaAction(HomeMediaAction.PlayPause) },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = if (state.mediaInfo?.isPlaying == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = stringResource(id = R.string.play_or_pause),
-                tint = if (showTextIslands) Theme.colors.text else Theme.colors.background,
-                modifier = Modifier.size(26.dp)
-            )
-        }
-        MediaButton(
-            imageVector = Icons.Rounded.SkipNext,
-            tint = tintColor,
-            contentDescription = stringResource(id = R.string.next_track),
-            isSelected = selectedButtonIndex == 3,
-            highlightColor = highlightColor,
-            showTextIslands = showTextIslands,
-            textIslandsShape = textIslandsShape,
-            size = 32.dp
-        ) { callbacks.onMediaAction(HomeMediaAction.Next) }
-        Box {
-            MediaButton(
-                imageVector = Icons.Rounded.Stop,
-                tint = tintColor,
-                contentDescription = stringResource(id = R.string.stop_playback),
-                isSelected = selectedButtonIndex == 4,
-                highlightColor = highlightColor,
-                showTextIslands = showTextIslands,
-                textIslandsShape = textIslandsShape,
-                size = 32.dp
-            ) { callbacks.onMediaAction(HomeMediaAction.Stop) }
+                3 -> {
+                    MediaButton(
+                        imageVector = Icons.Rounded.SkipNext,
+                        tint = tintColor,
+                        contentDescription = stringResource(id = R.string.next_track),
+                        isSelected = selectedButtonIndex == order.indexOf(3),
+                        highlightColor = highlightColor,
+                        showTextIslands = showTextIslands,
+                        textIslandsShape = textIslandsShape,
+                        size = 32.dp
+                    ) { callbacks.onMediaAction(HomeMediaAction.Next) }
+                }
+                4 -> {
+                    Box {
+                        MediaButton(
+                            imageVector = Icons.Rounded.Stop,
+                            tint = tintColor,
+                            contentDescription = stringResource(id = R.string.stop_playback),
+                            isSelected = selectedButtonIndex == order.indexOf(4),
+                            highlightColor = highlightColor,
+                            showTextIslands = showTextIslands,
+                            textIslandsShape = textIslandsShape,
+                            size = 32.dp
+                        ) { callbacks.onMediaAction(HomeMediaAction.Stop) }
+                    }
+                }
+            }
         }
     }
 }
@@ -410,12 +439,14 @@ private fun CoverMediaWidget(
     val tileShape = remember(textIslandsShape) {
         ShapeHelper.getRoundedCornerShape(textIslandsShape = textIslandsShape, pillRadius = tileSize / 2, roundedRadius = 12.dp)
     }
-    val fontFamily = remember(state.dateFont, state.dateCustomFontPath) {
-        state.dateFont.getFont(context, state.dateCustomFontPath)?.let { FontFamily(it) } ?: FontFamily.Default
+    val fontFamily = remember(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"]) {
+        state.dateFont.getFont(context, state.dateCustomFontPath, state.fontWeights["date"])?.let { FontFamily(it) } ?: FontFamily.Default
     }
     val albumArt = rememberAlbumArt(state)
     val artist = state.mediaInfo?.artist?.trim().orEmpty()
     val title = state.mediaInfo?.title?.trim().orEmpty()
+    val titleFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Emphasis)
+    val artistFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Secondary)
     val outlineColor = if (showTextIslands) Theme.colors.text else Theme.colors.background
     val rightAligned = alignment == 2
     val playIcon = rememberVectorPainter(if (state.mediaInfo?.isPlaying == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow)
@@ -482,7 +513,7 @@ private fun CoverMediaWidget(
             if (artist.isNotEmpty()) {
                 Text(
                     text = artist,
-                    style = TextStyle(color = textColor, fontSize = 17.sp, fontFamily = fontFamily, textAlign = textAlign),
+                    style = TextStyle(color = textColor, fontSize = 17.sp, fontFamily = artistFontFamily, textAlign = textAlign),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = islandModifier
@@ -491,7 +522,7 @@ private fun CoverMediaWidget(
             }
             Text(
                 text = title.ifEmpty { stringResource(R.string.open_music_app) },
-                style = TextStyle(color = textColor, fontSize = 20.sp, fontFamily = fontFamily, textAlign = textAlign),
+                style = TextStyle(color = textColor, fontSize = 20.sp, fontFamily = titleFontFamily, textAlign = textAlign),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = islandModifier
@@ -566,14 +597,23 @@ private fun CardMediaWidget(
     val cardShape = remember(textIslandsShape) {
         ShapeHelper.getRoundedCornerShape(textIslandsShape = textIslandsShape, pillRadius = 24.dp, roundedRadius = 16.dp)
     }
-    val fontFamily = remember(state.dateFont, state.dateCustomFontPath) {
-        state.dateFont.getFont(context, state.dateCustomFontPath)?.let { FontFamily(it) } ?: FontFamily.Default
+    val fontFamily = remember(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"]) {
+        state.dateFont.getFont(context, state.dateCustomFontPath, state.fontWeights["date"])?.let { FontFamily(it) } ?: FontFamily.Default
     }
     val albumArt = rememberAlbumArt(state)
-    val songLabel = listOfNotNull(
-        state.mediaInfo?.title?.trim()?.takeIf { it.isNotBlank() },
-        state.mediaInfo?.artist?.trim()?.takeIf { it.isNotBlank() }
-    ).joinToString(" - ")
+    val songTitle = state.mediaInfo?.title?.trim()?.takeIf { it.isNotBlank() }
+    val songArtist = state.mediaInfo?.artist?.trim()?.takeIf { it.isNotBlank() }
+    val titleFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Emphasis)
+    val artistFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Secondary)
+    val openLabel = stringResource(R.string.open_music_app)
+    val songLabel = remember(songTitle, songArtist, titleFontFamily, artistFontFamily, openLabel) {
+        androidx.compose.ui.text.buildAnnotatedString {
+            if (songTitle == null && songArtist == null) append(openLabel)
+            songTitle?.let { withStyle(androidx.compose.ui.text.SpanStyle(fontFamily = titleFontFamily)) { append(it) } }
+            if (songTitle != null && songArtist != null) append(" - ")
+            songArtist?.let { withStyle(androidx.compose.ui.text.SpanStyle(fontFamily = artistFontFamily)) { append(it) } }
+        }
+    }
     val lineWidth = 2.dp
     Column(
         modifier = Modifier
@@ -593,7 +633,7 @@ private fun CardMediaWidget(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = songLabel.ifEmpty { stringResource(R.string.open_music_app) },
+                text = songLabel,
                 style = TextStyle(color = tintColor, fontSize = 16.sp, fontFamily = fontFamily),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

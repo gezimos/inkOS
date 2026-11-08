@@ -82,8 +82,7 @@ internal fun PreviewCard(
             }
             Text(
                 text = label,
-                style = SettingsTheme.typography.item,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                style = if (selected) SettingsTheme.typography.title else SettingsTheme.typography.item,
                 color = Theme.colors.text,
                 maxLines = 1,
                 modifier = Modifier.padding(top = 6.dp, start = 6.dp)

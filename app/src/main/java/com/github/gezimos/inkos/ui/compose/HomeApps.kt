@@ -198,8 +198,9 @@ internal fun HomeAppsPager(
     val pagerAppsCustomFontPath = remember(pagerPrefs) {
         try { pagerPrefs.getCustomFontPathForContext("apps") } catch (_: Exception) { null }
     }
-    val pagerAppsTypeface = remember(pagerAppsFont, pagerAppsCustomFontPath) {
-        try { pagerAppsFont.getFont(pagerContext, pagerAppsCustomFontPath) } catch (_: Exception) { null }
+    val pagerAppsWeight = state.fontWeights["apps"]
+    val pagerAppsTypeface = remember(pagerAppsFont, pagerAppsCustomFontPath, pagerAppsWeight) {
+        try { pagerAppsFont.getFont(pagerContext, pagerAppsCustomFontPath, pagerAppsWeight) } catch (_: Exception) { null }
     }
     val pagerAppsFontFamily = remember(pagerAppsTypeface) {
         if (pagerAppsTypeface != null) FontFamily(pagerAppsTypeface) else FontFamily.Default
@@ -243,8 +244,8 @@ internal fun HomeAppsPager(
     }
     
     val context = LocalContext.current
-    val notificationTypeface = remember(state.notificationFont, state.notificationCustomFontPath) {
-        state.notificationFont.getFont(context, state.notificationCustomFontPath)
+    val notificationTypeface = remember(state.notificationFont, state.notificationCustomFontPath, state.fontWeights["notification"]) {
+        state.notificationFont.getFont(context, state.notificationCustomFontPath, state.fontWeights["notification"])
     }
     val notificationFontFamily = remember(notificationTypeface) {
         notificationTypeface?.let { FontFamily(it) } ?: FontFamily.Default

@@ -466,16 +466,34 @@ object Constants {
         Manrope,
         Hoog,
         Lato,
+        Archivo,
         System,
         Custom;
 
-        fun getFont(context: Context, customPath: String? = null): Typeface? {
+        fun getFont(context: Context, customPath: String?, weight: Int?, role: com.github.gezimos.inkos.helper.FontRole): Typeface? {
+            if (role == com.github.gezimos.inkos.helper.FontRole.Body) return getFont(context, customPath, weight)
+            val resolved = com.github.gezimos.inkos.helper.FontCoverage.resolve(this)
+            val path = if (resolved == Custom) customPath ?: Prefs(context).customFontPath else null
+            val range = com.github.gezimos.inkos.helper.VariableFonts.weightRange(context, resolved, path)
+                ?: return getFont(context, customPath, weight)
+            val base = weight ?: com.github.gezimos.inkos.helper.VariableFonts.defaultWeight(resolved)
+            return com.github.gezimos.inkos.helper.VariableFonts.typeface(context, resolved, path, (base + role.weightOffset).coerceIn(range))
+                ?: getFont(context, customPath, weight)
+        }
+
+        fun getFont(context: Context, customPath: String? = null, weight: Int? = null): Typeface? {
             val prefs = Prefs(context)
-            return when (com.github.gezimos.inkos.helper.FontCoverage.resolve(this)) {
+            val resolved = com.github.gezimos.inkos.helper.FontCoverage.resolve(this)
+            if (weight != null && resolved == Custom) {
+                val path = customPath ?: prefs.customFontPath
+                com.github.gezimos.inkos.helper.VariableFonts.typeface(context, Custom, path, weight)?.let { return it }
+            }
+            return when (resolved) {
                 System -> getTrueSystemFont()
+                Archivo, PublicSans, ZalandoExp, Vollkorn, Manrope, SpaceGrotesk -> com.github.gezimos.inkos.helper.VariableFonts.typeface(
+                    context, resolved, null, weight ?: com.github.gezimos.inkos.helper.VariableFonts.defaultWeight(resolved)
+                ) ?: getTrueSystemFont()
                 Shortstack -> ResourcesCompat.getFont(context, R.font.shortstack)
-                PublicSans -> ResourcesCompat.getFont(context, R.font.publicsans)
-                Vollkorn -> ResourcesCompat.getFont(context, R.font.vollkorn)
                 Custom -> {
                     val path = customPath ?: prefs.customFontPath
                     if (!path.isNullOrBlank()) {
@@ -492,14 +510,11 @@ object Constants {
                     } else getTrueSystemFont()
                 }
 
-                SpaceGrotesk -> ResourcesCompat.getFont(context, R.font.spacegrotesk)
                 PlusJakarta -> ResourcesCompat.getFont(context, R.font.plusjakartasansaitalic)
                 Merriweather -> ResourcesCompat.getFont(context, R.font.merriweather)
-                Manrope -> ResourcesCompat.getFont(context, R.font.manropemedium)
                 Lato -> ResourcesCompat.getFont(context, R.font.latomedium)
                 Hoog -> ResourcesCompat.getFont(context, R.font.hoog)
                 Iosevka -> ResourcesCompat.getFont(context, R.font.iosevka)
-                ZalandoExp -> ResourcesCompat.getFont(context, R.font.zalandosansexpandedregular)
             }
         }
 
@@ -515,6 +530,7 @@ object Constants {
                 Manrope -> context.getString(R.string.settings_font_manrope_medium)
                 Lato -> context.getString(R.string.settings_font_lato_medium)
                 Hoog -> context.getString(R.string.settings_font_hoog)
+                Archivo -> context.getString(R.string.settings_font_archivo)
                 Iosevka -> context.getString(R.string.settings_font_iosevka)
                 ZalandoExp -> context.getString(R.string.settings_font_zalando_expanded)
                 Custom -> context.getString(R.string.settings_font_custom)
@@ -544,6 +560,7 @@ object Constants {
                 Manrope -> stringResource(R.string.settings_font_manrope_medium)
                 Lato -> stringResource(R.string.settings_font_lato_medium)
                 Hoog -> stringResource(R.string.settings_font_hoog)
+                Archivo -> stringResource(R.string.settings_font_archivo)
                 Iosevka -> stringResource(R.string.settings_font_iosevka)
                 ZalandoExp -> stringResource(R.string.settings_font_zalando_expanded)
                 Custom -> stringResource(R.string.settings_font_custom)

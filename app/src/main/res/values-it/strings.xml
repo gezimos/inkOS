@@ -246,6 +246,14 @@
     <string name="title_size">Dimensione del titolo</string>
     <string name="body_font">Carattere del testo</string>
     <string name="body_text_size">Dimensione del testo</string>
+    <string name="app_weight">Spessore app</string>
+    <string name="clock_weight">Spessore orologio</string>
+    <string name="date_weight">Spessore data</string>
+    <string name="quote_weight">Spessore widget</string>
+    <string name="label_notifications_weight">Spessore notifiche etichetta</string>
+    <string name="title_weight">Spessore titolo</string>
+    <string name="body_weight">Spessore corpo</string>
+    <string name="desc_font_weight">Lo spessore del testo. Solo per i font variabili.</string>
     <string name="home_fonts">Caratteri della home</string>
     <string name="reset_all">Ripristina tutto</string>
     <string name="add_custom_font">Aggiungi carattere…</string>

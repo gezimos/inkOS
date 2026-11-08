@@ -54,6 +54,7 @@ data class ThemePreset(
     val dateSize: Int? = null,
     val dateFormatStyle: Int? = null,
     val showWeather: Boolean = false,
+    val clockWeight: Int = 700,
     val homeAppsColumns: Int = 1,
     val homeLayout: Int = HomeLayout.CLASSIC,
     val pageOpacity: Int? = null,

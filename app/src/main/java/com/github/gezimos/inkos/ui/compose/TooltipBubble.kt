@@ -164,7 +164,6 @@ fun TooltipBubble(
                     Text(
                         text = title.uppercase(),
                         style = SettingsTheme.typography.header,
-                        fontWeight = FontWeight.Bold,
                         color = textColor
                     )
 
@@ -234,9 +233,8 @@ fun TooltipBubble(
                         ) {
                             Text(
                                 text = nextLabel.uppercase(),
-                                style = SettingsTheme.typography.item,
+                                style = SettingsTheme.typography.title,
                                 fontSize = (SettingsTheme.typography.item.fontSize.value * 0.8f).sp,
-                                fontWeight = FontWeight.Bold,
                                 color = textColor
                             )
                         }

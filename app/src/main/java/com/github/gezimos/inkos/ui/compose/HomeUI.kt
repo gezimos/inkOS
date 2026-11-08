@@ -718,6 +718,7 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             showMediaIndicator = false,
             showMediaName = false,
             clockFont = preset.font,
+            fontWeights = mapOf("clock" to preset.clockWeight),
             quoteFont = preset.font,
             clockSize = preset.clockSize,
             clockMode = 0,

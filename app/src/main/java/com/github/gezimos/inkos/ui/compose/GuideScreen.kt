@@ -222,7 +222,6 @@ object GuideScreen {
                         },
                         style = SettingsTheme.typography.title,
                         fontSize = (titleFontSize.value * 0.7f).sp,
-                        fontWeight = FontWeight.Bold,
                         color = textColor,
                         letterSpacing = 2.sp
                     )
@@ -261,7 +260,6 @@ object GuideScreen {
                                 text = stringResource(R.string.btn_back_upper),
                                 style = SettingsTheme.typography.title,
                                 fontSize = titleFontSize,
-                                fontWeight = FontWeight.Bold,
                                 color = if (backMenuFocused) bgColor else textColor
                             )
                         }
@@ -309,7 +307,6 @@ object GuideScreen {
                                 text = stringResource(R.string.btn_home_upper),
                                 style = SettingsTheme.typography.title,
                                 fontSize = titleFontSize,
-                                fontWeight = FontWeight.Bold,
                                 color = if (homeFocused) bgColor else textColor
                             )
                         }
@@ -337,7 +334,6 @@ object GuideScreen {
                                 text = stringResource(R.string.btn_back_upper),
                                 style = SettingsTheme.typography.title,
                                 fontSize = titleFontSize,
-                                fontWeight = FontWeight.Bold,
                                 color = if (backFocused) bgColor else textColor
                             )
                         }
@@ -396,7 +392,6 @@ object GuideScreen {
                                 text = if (page < totalPages - 1) stringResource(R.string.btn_next) else stringResource(R.string.btn_done),
                                 style = SettingsTheme.typography.title,
                                 fontSize = titleFontSize,
-                                fontWeight = FontWeight.Bold,
                                 color = if (nextFocused) bgColor else textColor
                             )
                         }
@@ -442,7 +437,6 @@ object GuideScreen {
                     text = title,
                     style = SettingsTheme.typography.title,
                     fontSize = titleFontSize,
-                    fontWeight = FontWeight.Bold,
                     color = textColor
                 )
                 Text(
@@ -562,7 +556,6 @@ object GuideScreen {
                     text = title,
                     style = SettingsTheme.typography.title,
                     fontSize = titleFontSize,
-                    fontWeight = FontWeight.Bold,
                     color = textColor
                 )
                 Text(

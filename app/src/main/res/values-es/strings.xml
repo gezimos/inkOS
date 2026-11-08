@@ -246,6 +246,14 @@
     <string name="title_size">Tamaño del título</string>
     <string name="body_font">Fuente del cuerpo</string>
     <string name="body_text_size">Tamaño del cuerpo</string>
+    <string name="app_weight">Grosor de apps</string>
+    <string name="clock_weight">Grosor del reloj</string>
+    <string name="date_weight">Grosor de la fecha</string>
+    <string name="quote_weight">Grosor del widget</string>
+    <string name="label_notifications_weight">Grosor de notificaciones en etiquetas</string>
+    <string name="title_weight">Grosor del título</string>
+    <string name="body_weight">Grosor del cuerpo</string>
+    <string name="desc_font_weight">Qué tan grueso es el texto. Solo para fuentes variables.</string>
     <string name="home_fonts">Fuentes de inicio</string>
     <string name="reset_all">Restablecer todo</string>
     <string name="add_custom_font">Añadir fuente…</string>

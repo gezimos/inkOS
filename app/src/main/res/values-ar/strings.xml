@@ -246,6 +246,14 @@
     <string name="title_size">حجم العنوان</string>
     <string name="body_font">خط النص</string>
     <string name="body_text_size">حجم النص</string>
+    <string name="app_weight">سماكة التطبيقات</string>
+    <string name="clock_weight">سماكة الساعة</string>
+    <string name="date_weight">سماكة التاريخ</string>
+    <string name="quote_weight">سماكة الأداة</string>
+    <string name="label_notifications_weight">سماكة إشعارات التسمية</string>
+    <string name="title_weight">سماكة العنوان</string>
+    <string name="body_weight">سماكة النص</string>
+    <string name="desc_font_weight">مدى سماكة النص. يظهر للخطوط المتغيرة فقط.</string>
     <string name="home_fonts">خطوط الرئيسية</string>
     <string name="reset_all">إعادة تعيين الكل</string>
     <string name="add_custom_font">إضافة خط…</string>

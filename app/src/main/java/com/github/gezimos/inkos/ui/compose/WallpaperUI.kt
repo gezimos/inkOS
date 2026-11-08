@@ -366,7 +366,6 @@ fun WallpaperUI(
                         stringResource(R.string.wallpaper_set),
                         style = SettingsTheme.typography.title,
                         fontSize = titleFontSize,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         color = if (setFocused) bgColor else textColor
                     )
                     Icon(

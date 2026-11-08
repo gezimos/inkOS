@@ -107,8 +107,8 @@ internal fun QuoteBlock(
     showEditMode: Boolean = false
 ) {
     val context = LocalContext.current
-    val quoteTypeface = remember(state.quoteFont, state.quoteCustomFontPath) {
-        state.quoteFont.getFont(context, state.quoteCustomFontPath)
+    val quoteTypeface = remember(state.quoteFont, state.quoteCustomFontPath, state.fontWeights["quote"]) {
+        state.quoteFont.getFont(context, state.quoteCustomFontPath, state.fontWeights["quote"])
     }
     val quoteFontFamily = quoteTypeface?.let { FontFamily(it) } ?: FontFamily.Default
     val scaledQuoteSize = state.quoteSize * rememberScreenScale()
@@ -225,8 +225,8 @@ internal fun TotalUsageBlock(
     showEditMode: Boolean = false
 ) {
     val context = LocalContext.current
-    val quoteTypeface = remember(state.quoteFont, state.quoteCustomFontPath) {
-        state.quoteFont.getFont(context, state.quoteCustomFontPath)
+    val quoteTypeface = remember(state.quoteFont, state.quoteCustomFontPath, state.fontWeights["quote"]) {
+        state.quoteFont.getFont(context, state.quoteCustomFontPath, state.fontWeights["quote"])
     }
     val quoteFontFamily = quoteTypeface?.let { FontFamily(it) } ?: FontFamily.Default
     val scaledQuoteSize = state.quoteSize * rememberScreenScale()
@@ -334,10 +334,11 @@ internal fun EventsBlock(
         showTextIslands -> islandTextColor
         else -> Color(state.textColor)
     }
-    val quoteTypeface = remember(state.quoteFont, state.quoteCustomFontPath) {
-        state.quoteFont.getFont(context, state.quoteCustomFontPath)
+    val quoteTypeface = remember(state.quoteFont, state.quoteCustomFontPath, state.fontWeights["quote"]) {
+        state.quoteFont.getFont(context, state.quoteCustomFontPath, state.fontWeights["quote"])
     }
     val quoteFontFamily = quoteTypeface?.let { FontFamily(it) } ?: FontFamily.Default
+    val quoteEmphasisFamily = rememberRoleFontFamily(state.quoteFont, state.quoteCustomFontPath, state.fontWeights["quote"], com.github.gezimos.inkos.helper.FontRole.Emphasis)
     val blockAlignment = when (state.quoteAlignment) {
         0 -> Alignment.Start
         2 -> Alignment.End
@@ -535,8 +536,7 @@ internal fun EventsBlock(
                         style = TextStyle(
                             color = textColor,
                             fontSize = scaledQuoteSize.sp,
-                            fontFamily = quoteFontFamily,
-                            fontWeight = FontWeight.Bold
+                            fontFamily = quoteEmphasisFamily
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -568,8 +568,7 @@ internal fun EventsBlock(
                         style = TextStyle(
                             color = textColor,
                             fontSize = (scaledQuoteSize * 0.75f).sp,
-                            fontFamily = quoteFontFamily,
-                            fontWeight = FontWeight.Bold,
+                            fontFamily = quoteEmphasisFamily,
                             textAlign = textAlign
                         ),
                         modifier = Modifier.fillMaxWidth(),

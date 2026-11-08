@@ -417,7 +417,6 @@ object OnboardingScreen {
                                     text = stringResource(R.string.onboarding_confirm_read),
                                     style = SettingsTheme.typography.title,
                                     fontSize = (titleFontSize.value * 0.7f).sp,
-                                    fontWeight = FontWeight.Bold,
                                     color = confirmFg,
                                     letterSpacing = 2.sp
                                 )
@@ -445,7 +444,6 @@ object OnboardingScreen {
                                     text = stringResource(R.string.onboarding_app_version),
                                     style = SettingsTheme.typography.title,
                                     fontSize = (titleFontSize.value * 0.7f).sp,
-                                    fontWeight = FontWeight.Bold,
                                     color = textColor,
                                     letterSpacing = 2.sp
                                 )
@@ -537,7 +535,6 @@ object OnboardingScreen {
                                     text = stringResource(R.string.onboarding_agree_policy),
                                     style = SettingsTheme.typography.title,
                                     fontSize = (titleFontSize.value * 0.7f).sp,
-                                    fontWeight = FontWeight.Bold,
                                     color = agreeFg,
                                     letterSpacing = 2.sp
                                 )
@@ -694,7 +691,6 @@ object OnboardingScreen {
                             text = stringResource(R.string.btn_back_upper),
                             style = SettingsTheme.typography.title,
                             fontSize = titleFontSize,
-                            fontWeight = FontWeight.Bold,
                             color = if (backFocused) bgColor else textColor,
                             textDecoration = if (page == 0) androidx.compose.ui.text.style.TextDecoration.LineThrough else null
                         )
@@ -775,7 +771,6 @@ object OnboardingScreen {
                             text = if (page == 5 && !showThemePicker) stringResource(R.string.btn_skip) else if (page == 5 && showThemePicker) stringResource(R.string.btn_select) else if (page < totalPages - 1) stringResource(R.string.btn_next) else stringResource(R.string.btn_finish),
                             style = SettingsTheme.typography.title,
                             fontSize = titleFontSize,
-                            fontWeight = FontWeight.Bold,
                             color = if (nextFocused) bgColor else textColor,
                             textDecoration = if ((page == 1 && !privacyAgreed) || (page == 4 && !settingsConfirmed)) androidx.compose.ui.text.style.TextDecoration.LineThrough else null
                         )

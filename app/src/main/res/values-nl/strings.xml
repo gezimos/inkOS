@@ -213,6 +213,14 @@
     <string name="title_size">Titelgrootte</string>
     <string name="body_font">Lettertype hoofdtekst</string>
     <string name="body_text_size">Grootte hoofdtekst</string>
+    <string name="app_weight">App-dikte</string>
+    <string name="clock_weight">Klokdikte</string>
+    <string name="date_weight">Datumdikte</string>
+    <string name="quote_weight">Widgetdikte</string>
+    <string name="label_notifications_weight">Dikte labelmeldingen</string>
+    <string name="title_weight">Titeldikte</string>
+    <string name="body_weight">Tekstdikte</string>
+    <string name="desc_font_weight">Hoe dik de tekst is. Alleen bij variabele lettertypen.</string>
     <string name="home_fonts">Startscherm lettertypen</string>
     <string name="reset_all">Alles resetten</string>
     <string name="add_custom_font">Eigen lettertype toevoegen...</string>

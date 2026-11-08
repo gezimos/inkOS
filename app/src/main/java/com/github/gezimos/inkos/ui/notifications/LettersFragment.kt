@@ -345,16 +345,17 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
         val notifTitleSize = uiState.lettersTitleSize.sp.scaled(screenScale)
         val notifTextSize = uiState.notificationsTextSize.sp.scaled(screenScale)
 
-        val notifFontFamily = remember(uiState.notificationsFont) {
+        val notifFontFamily = remember(uiState.notificationsFont, uiState.fontWeights["notifications"]) {
             val notifFont = prefs.getFontForContext("notifications")
-                .getFont(requireContext(), prefs.getCustomFontPathForContext("notifications"))
+                .getFont(requireContext(), prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications"))
             notifFont?.let { FontFamily(it) } ?: FontFamily.Default
         }
         
-        val notifTitleFontFamily = remember(uiState.lettersTitleFont) {
+        val notifTitleFontFamily = remember(uiState.lettersTitleFont, uiState.fontWeights["lettersTitle"]) {
             val notifTitleFont = prefs.lettersTitleFont.getFont(
                 requireContext(),
-                prefs.getCustomFontPath("lettersTitle")
+                prefs.getCustomFontPath("lettersTitle"),
+                prefs.getFontWeight("lettersTitle")
             )
             notifTitleFont?.let { FontFamily(it) } ?: FontFamily.Default
         }
@@ -514,8 +515,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                 text = notifTitle,
                                 style = SettingsTheme.typography.title,
                                 fontSize = notifTitleSize,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = notifTitleFontFamily,
+                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("lettersTitle", com.github.gezimos.inkos.helper.FontRole.Title),
                                 modifier = Modifier
                                     .fillMaxWidth(),
                                 textAlign = TextAlign.Start
@@ -596,8 +596,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                 text = stringResource(R.string.cd_dismiss).uppercase(),
                                 style = SettingsTheme.typography.title,
                                 fontSize = notifTextSize,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = notifFontFamily,
+                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
                                 color = if (canDismiss) SettingsTheme.typography.title.color else Color.Gray,
                                 modifier = Modifier.padding(start = 24.dp.scaled(screenScale), end = 24.dp.scaled(screenScale))
                             )
@@ -628,8 +627,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                 text = stringResource(R.string.hub_open).uppercase(),
                                 style = SettingsTheme.typography.title,
                                 fontSize = notifTextSize,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = notifFontFamily,
+                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
                                 color = SettingsTheme.typography.title.color,
                                 modifier = Modifier.padding(start = 24.dp.scaled(screenScale), end = 24.dp.scaled(screenScale))
                             )
@@ -760,8 +758,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                     text = title,
                     style = SettingsTheme.typography.title,
                     fontSize = titleFontSize * 1.2f, // Increased name size to 1.2x
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = notifFontFamily,
+                    fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

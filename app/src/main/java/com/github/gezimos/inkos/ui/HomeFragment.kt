@@ -474,7 +474,13 @@ class HomeFragmentCompose : Fragment() {
                                     showQuote = !isMediaWidget && fullRenderState.bottomWidgetType != Constants.BottomWidgetType.Disabled.value,
                                     onClockClick = { handleClockClick() },
                                     onDateClick = { handleDateClick() },
-                                    onMediaAction = { buttonIndex ->
+                                    onMediaAction = { position ->
+                                        val buttonIndex = if (fullRenderState.audioWidgetStyle == 1) {
+                                            val onTop = !isMediaWidget && fullRenderState.audioWidgetPosition == 1
+                                            com.github.gezimos.inkos.ui.compose.minimalMediaOrder(
+                                                if (onTop) fullRenderState.dateAlignment else fullRenderState.quoteAlignment
+                                            ).getOrElse(position) { position }
+                                        } else position
                                         val action = if (fullRenderState.audioWidgetStyle == 3) HomeMediaAction.PlayPause else when (buttonIndex) {
                                             0 -> HomeMediaAction.Open
                                             1 -> HomeMediaAction.Previous

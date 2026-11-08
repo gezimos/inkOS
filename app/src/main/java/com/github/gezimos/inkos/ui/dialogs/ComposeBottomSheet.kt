@@ -624,7 +624,6 @@ fun SliderSheet(
             Text(
                 text = title.uppercase(),
                 style = SettingsTheme.typography.header,
-                fontWeight = FontWeight.Bold,
                 color = Theme.colors.text,
                 modifier = Modifier.weight(1f)
             )
@@ -1667,7 +1666,7 @@ private fun GroupHeader(
         Spacer(Modifier.width(12.dp))
         Text(
             groupName,
-            style = SettingsTheme.typography.item.copy(fontWeight = FontWeight.Bold),
+            style = SettingsTheme.typography.title,
             color = rowTextColor
         )
     }
@@ -1737,7 +1736,7 @@ private fun AppGroupLabelRow(groupName: String) {
     ) {
         Text(
             groupName,
-            style = SettingsTheme.typography.item.copy(fontWeight = FontWeight.Bold),
+            style = SettingsTheme.typography.title,
             color = Theme.colors.text
         )
     }
@@ -2217,16 +2216,16 @@ fun PrivacyPolicySheet(onDismiss: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 4.dp)) {
                     Text(stringResource(R.string.privacy_updated), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_no_data_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_no_data_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_no_data_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_no_server_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_no_server_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_no_server_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_local_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_local_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_local_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_open_source_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_open_source_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_open_source_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
                 }
             }
@@ -2616,7 +2615,6 @@ fun IconStylePickerSheet(
             Text(
                 text = stringResource(R.string.icon_style_header),
                 style = SettingsTheme.typography.header,
-                fontWeight = FontWeight.Bold,
                 color = textColor,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.weight(1f)
@@ -2711,7 +2709,6 @@ fun IconStylePickerSheet(
                                     text = stringResource(R.string.icon_preview_text),
                                     style = SettingsTheme.typography.title,
                                     fontSize = with(LocalDensity.current) { (previewSize * 0.4f).toSp() },
-                                    fontWeight = FontWeight.Bold,
                                     color = itemFg
                                 )
                             }
@@ -2968,7 +2965,6 @@ fun SheetTitle(text: String) {
     Text(
         text = text.uppercase(),
         style = SettingsTheme.typography.header,
-        fontWeight = FontWeight.Bold,
         color = Theme.colors.text,
         modifier = Modifier
             .fillMaxWidth()
@@ -3149,7 +3145,6 @@ fun ThemeConfigSheet(
                 Text(
                     text = stringResource(R.string.theme_config_header),
                     style = SettingsTheme.typography.header,
-                    fontWeight = FontWeight.Bold,
                     color = textColor,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.weight(1f)

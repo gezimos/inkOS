@@ -249,6 +249,14 @@
     <string name="title_size">Titel-Größe</string>
     <string name="body_font">Text-Schrift</string>
     <string name="body_text_size">Text-Größe</string>
+    <string name="app_weight">App-Stärke</string>
+    <string name="clock_weight">Uhr-Stärke</string>
+    <string name="date_weight">Datum-Stärke</string>
+    <string name="quote_weight">Widget-Stärke</string>
+    <string name="label_notifications_weight">Stärke der Label-Benachrichtigungen</string>
+    <string name="title_weight">Titel-Stärke</string>
+    <string name="body_weight">Text-Stärke</string>
+    <string name="desc_font_weight">Wie kräftig der Text ist. Nur bei variablen Schriften.</string>
     <string name="home_fonts">Start-Schriften</string>
     <string name="reset_all">Alle zurücksetzen</string>
     <string name="add_custom_font">Schrift hinzufügen…</string>

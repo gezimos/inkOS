@@ -194,7 +194,7 @@ fun WidgetsLayout(
 private fun WidgetsEmpty(uiState: AppsDrawerUiState, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val screenScale = rememberScreenScale()
-    val typeface = remember(uiState.appsFont, uiState.customFontPath) { uiState.appsFont.getFont(ctx, uiState.customFontPath) }
+    val typeface = remember(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight) { uiState.appsFont.getFont(ctx, uiState.customFontPath, uiState.appsFontWeight) }
     val fontFamily = remember(typeface) { if (typeface != null) FontFamily(typeface) else FontFamily.Default }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(

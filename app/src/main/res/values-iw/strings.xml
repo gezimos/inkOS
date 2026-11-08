@@ -246,6 +246,14 @@
     <string name="title_size">גודל הכותרת</string>
     <string name="body_font">גופן הטקסט</string>
     <string name="body_text_size">גודל הטקסט</string>
+    <string name="app_weight">עובי אפליקציות</string>
+    <string name="clock_weight">עובי השעון</string>
+    <string name="date_weight">עובי התאריך</string>
+    <string name="quote_weight">עובי הווידג׳ט</string>
+    <string name="label_notifications_weight">עובי התראות תווית</string>
+    <string name="title_weight">עובי הכותרת</string>
+    <string name="body_weight">עובי הטקסט</string>
+    <string name="desc_font_weight">עובי הטקסט. מוצג רק לגופנים משתנים.</string>
     <string name="home_fonts">גופני מסך הבית</string>
     <string name="reset_all">איפוס הכול</string>
     <string name="add_custom_font">הוספת גופן…</string>

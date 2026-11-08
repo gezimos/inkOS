@@ -246,6 +246,14 @@
     <string name="title_size">Розмір заголовка</string>
     <string name="body_font">Шрифт тексту</string>
     <string name="body_text_size">Розмір тексту</string>
+    <string name="app_weight">Насиченість застосунків</string>
+    <string name="clock_weight">Насиченість годинника</string>
+    <string name="date_weight">Насиченість дати</string>
+    <string name="quote_weight">Насиченість віджета</string>
+    <string name="label_notifications_weight">Насиченість сповіщень у підписах</string>
+    <string name="title_weight">Насиченість заголовка</string>
+    <string name="body_weight">Насиченість тексту</string>
+    <string name="desc_font_weight">Товщина тексту. Лише для варіативних шрифтів.</string>
     <string name="home_fonts">Шрифти головного</string>
     <string name="reset_all">Скинути все</string>
     <string name="add_custom_font">Додати шрифт…</string>

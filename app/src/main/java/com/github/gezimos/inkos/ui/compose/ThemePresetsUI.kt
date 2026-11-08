@@ -147,6 +147,7 @@ fun ThemePresetPicker(
             if (applyFontImmediately) {
                 viewModel.setUniversalFont(preset.font)
                 viewModel.setUniversalFontEnabled(true)
+                viewModel.applyPresetFontWeights(preset.clockWeight)
             }
         }
         if (applyIcons.value) {
@@ -164,7 +165,7 @@ fun ThemePresetPicker(
             viewModel.setShowSecondClock(preset.showSecondClock)
             preset.secondClockZone?.let { viewModel.setSecondClockZone(it) }
             viewModel.setBottomWidgetType(preset.bottomWidgetType)
-            preset.audioWidgetStyle?.let { viewModel.setAudioWidgetStyle(it) }
+            viewModel.setAudioWidgetStyle(preset.audioWidgetStyle ?: com.github.gezimos.inkos.data.Prefs.defaults(context).audioWidgetStyle)
             viewModel.setShortcutHideOutline(preset.shortcutHideOutline)
             viewModel.setShowDate(preset.showDate)
             viewModel.setShowDateBatteryCombo(preset.showDateBatteryCombo)
@@ -190,8 +191,9 @@ fun ThemePresetPicker(
             val defaultBottomMargin = (context.resources.getDimension(R.dimen.default_bottom_widget_margin) / density).toInt()
             viewModel.setTopWidgetMargin(preset.topWidgetMargin ?: defaultTopMargin)
             viewModel.setBottomWidgetMargin(preset.bottomWidgetMargin ?: defaultBottomMargin)
-            preset.dateSize?.let { viewModel.setDateSize(kotlin.math.round(it * screenScale).toInt()) }
-            preset.dateFormatStyle?.let { viewModel.setDateFormatStyle(it) }
+            viewModel.setDateSize(preset.dateSize?.let { kotlin.math.round(it * screenScale).toInt() } ?: com.github.gezimos.inkos.data.Prefs.defaults(context).dateSize)
+            viewModel.setLabelNotificationsTextSize(com.github.gezimos.inkos.data.Prefs.defaults(context).labelnotificationsTextSize)
+            viewModel.setDateFormatStyle(preset.dateFormatStyle ?: com.github.gezimos.inkos.data.Prefs.defaults(context).dateFormatStyle)
             viewModel.setShowWeather(preset.showWeather)
             viewModel.setHomeAppsColumns(preset.homeAppsColumns)
             viewModel.setHomeAppsColumnGap(com.github.gezimos.inkos.data.Prefs.defaults(context).homeAppsColumnGap)
@@ -256,6 +258,7 @@ fun ThemePresetPicker(
                 if (applyFontImmediately) {
                     viewModel.setUniversalFont(preset.font)
                     viewModel.setUniversalFontEnabled(true)
+                    viewModel.applyPresetFontWeights(preset.clockWeight)
                 }
             }
             if (applyIcons.value) {
@@ -271,7 +274,7 @@ fun ThemePresetPicker(
                 viewModel.setHomeClockAlignment(preset.clockAlignment)
                 viewModel.setDateStyle(if (preset.dateRowTwoLines) com.github.gezimos.inkos.data.DateStyle.TWO_LINES else com.github.gezimos.inkos.data.DateStyle.ONE_LINE)
                 viewModel.setBottomWidgetType(preset.bottomWidgetType)
-                preset.audioWidgetStyle?.let { viewModel.setAudioWidgetStyle(it) }
+                viewModel.setAudioWidgetStyle(preset.audioWidgetStyle ?: com.github.gezimos.inkos.data.Prefs.defaults(context).audioWidgetStyle)
                 viewModel.setShowDate(preset.showDate)
                 viewModel.setShowDateBatteryCombo(preset.showDateBatteryCombo)
                 viewModel.setClockModule(com.github.gezimos.inkos.data.ClockModule.fromLegacy(preset.showClock, preset.clockStyle))
@@ -295,8 +298,9 @@ fun ThemePresetPicker(
                 val defaultBottomMargin = (context.resources.getDimension(R.dimen.default_bottom_widget_margin) / density).toInt()
                 viewModel.setTopWidgetMargin(preset.topWidgetMargin ?: defaultTopMargin)
                 viewModel.setBottomWidgetMargin(preset.bottomWidgetMargin ?: defaultBottomMargin)
-                preset.dateSize?.let { viewModel.setDateSize(kotlin.math.round(it * screenScale).toInt()) }
-                preset.dateFormatStyle?.let { viewModel.setDateFormatStyle(it) }
+                viewModel.setDateSize(preset.dateSize?.let { kotlin.math.round(it * screenScale).toInt() } ?: com.github.gezimos.inkos.data.Prefs.defaults(context).dateSize)
+                viewModel.setLabelNotificationsTextSize(com.github.gezimos.inkos.data.Prefs.defaults(context).labelnotificationsTextSize)
+                viewModel.setDateFormatStyle(preset.dateFormatStyle ?: com.github.gezimos.inkos.data.Prefs.defaults(context).dateFormatStyle)
                 viewModel.setShowWeather(preset.showWeather)
                 viewModel.setHomeAppsColumns(preset.homeAppsColumns)
                 viewModel.setHomeAppsColumnGap(com.github.gezimos.inkos.data.Prefs.defaults(context).homeAppsColumnGap)
@@ -521,7 +525,6 @@ fun ThemePresetPicker(
                         text = stringResource(R.string.btn_config),
                         style = SettingsTheme.typography.title,
                         fontSize = titleFontSize,
-                        fontWeight = FontWeight.Bold,
                         color = if (configHighlighted) prefBackgroundColor else prefTextColor
                     )
                 }
@@ -571,7 +574,6 @@ fun ThemePresetPicker(
                             text = stringResource(R.string.wallpaper_set),
                             style = SettingsTheme.typography.title,
                             fontSize = titleFontSize,
-                            fontWeight = FontWeight.Bold,
                             color = if (applyHighlighted) prefBackgroundColor else prefTextColor
                         )
                     }

@@ -246,6 +246,14 @@
     <string name="title_size">Tamanho do título</string>
     <string name="body_font">Fonte do texto</string>
     <string name="body_text_size">Tamanho do texto</string>
+    <string name="app_weight">Peso dos apps</string>
+    <string name="clock_weight">Peso do relógio</string>
+    <string name="date_weight">Peso da data</string>
+    <string name="quote_weight">Peso do widget</string>
+    <string name="label_notifications_weight">Peso das notificações na etiqueta</string>
+    <string name="title_weight">Peso do título</string>
+    <string name="body_weight">Peso do corpo</string>
+    <string name="desc_font_weight">Espessura do texto. Só para fontes variáveis.</string>
     <string name="home_fonts">Fontes da tela inicial</string>
     <string name="reset_all">Redefinir tudo</string>
     <string name="add_custom_font">Adicionar fonte…</string>

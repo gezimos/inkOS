@@ -11,6 +11,7 @@ data class AppsDrawerUiState(
     val azLetters: List<Char> = listOf('★') + ('A'..'Z').toList(),
     // New fields for AppsUI refactor
     val appsFont: Constants.FontFamily = Constants.FontFamily.System,
+    val appsFontWeight: Int? = null,
     val appDrawerSize: Int = 0,
     val appDrawerGap: Int = Constants.DEFAULT_APP_DRAWER_GAP,
     val appDrawerAlignment: Int = 0,

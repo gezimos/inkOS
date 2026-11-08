@@ -105,7 +105,7 @@ fun RecentsLayout(
                 ) {
                     val ctx = LocalContext.current
                     val customPath = uiState.customFontPath
-                    val appTypefaceNullable = remember(uiState.appsFont, customPath) { uiState.appsFont.getFont(ctx, customPath) }
+                    val appTypefaceNullable = remember(uiState.appsFont, customPath, uiState.appsFontWeight) { uiState.appsFont.getFont(ctx, customPath, uiState.appsFontWeight) }
                     val appFontFamily = remember(appTypefaceNullable) {
                         if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
                     }
@@ -148,7 +148,7 @@ fun RecentsLayout(
                     if (usageLine != null) {
                         item(key = "recents_usage_line") {
                             val ctx = LocalContext.current
-                            val typeface = remember(uiState.appsFont, uiState.customFontPath) { uiState.appsFont.getFont(ctx, uiState.customFontPath) }
+                            val typeface = remember(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight) { uiState.appsFont.getFont(ctx, uiState.customFontPath, uiState.appsFontWeight) }
                             val (text, icons) = rememberUsageLineText(usageLine, Theme.colors.text)
                             val rowFontFamily = typeface?.let { FontFamily(it) } ?: FontFamily.Default
                             val rowTextMeasurer = rememberTextMeasurer()
@@ -202,11 +202,7 @@ fun RecentsLayout(
                                     .padding(top = uiState.appDrawerGap.dp, bottom = uiState.appDrawerGap.dp)
                                     .height(rowHeight),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = when (uiState.appDrawerAlignment) {
-                                    1 -> Arrangement.Center
-                                    2 -> Arrangement.End
-                                    else -> Arrangement.Start
-                                }
+                                horizontalArrangement = if (uiState.appDrawerAlignment == 2) Arrangement.End else Arrangement.Start
                             ) {
                                 if (uiState.drawerShowIcons && uiState.appDrawerAlignment == 0) rowIcon(0.dp, 10.dp)
                                 Text(
@@ -300,7 +296,7 @@ fun RecentAppItem(
     
     val ctx = LocalContext.current
     val customPath = uiState.customFontPath
-    val appTypefaceNullable = remember(uiState.appsFont, customPath) { uiState.appsFont.getFont(ctx, customPath) }
+    val appTypefaceNullable = remember(uiState.appsFont, customPath, uiState.appsFontWeight) { uiState.appsFont.getFont(ctx, customPath, uiState.appsFontWeight) }
     val appFontFamily = remember(appTypefaceNullable) {
         if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
     }
@@ -552,8 +548,8 @@ fun RecentAppPlaceholderItem(uiState: AppsDrawerUiState, isLastItem: Boolean = f
 
     val ctx = LocalContext.current
     val density = LocalDensity.current
-    val placeholderTypefaceNullable = remember(uiState.appsFont, uiState.customFontPath) {
-        try { uiState.appsFont.getFont(ctx, uiState.customFontPath) } catch (_: Exception) { null }
+    val placeholderTypefaceNullable = remember(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight) {
+        try { uiState.appsFont.getFont(ctx, uiState.customFontPath, uiState.appsFontWeight) } catch (_: Exception) { null }
     }
     val placeholderFontFamily = remember(placeholderTypefaceNullable) {
         if (placeholderTypefaceNullable != null) FontFamily(placeholderTypefaceNullable) else FontFamily.Default
@@ -654,10 +650,11 @@ fun PageHeader(
     val screenScale = rememberScreenScale()
     val ctx = LocalContext.current
     val customPath = uiState.customFontPath
-    val appTypefaceNullable = remember(uiState.appsFont, customPath) { uiState.appsFont.getFont(ctx, customPath) }
+    val appTypefaceNullable = remember(uiState.appsFont, customPath, uiState.appsFontWeight) { uiState.appsFont.getFont(ctx, customPath, uiState.appsFontWeight) }
     val appFontFamily = remember(appTypefaceNullable) {
         if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
     }
+    val titleFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Title)
     val textColor = Theme.colors.text
     val bgColor = Theme.colors.background
     val density = LocalDensity.current
@@ -671,7 +668,7 @@ fun PageHeader(
             color = HighlightHelper.contentColor(uiState.highlightStyle, headerFocused && headerSelectedIndex == 0, textColor, bgColor),
             fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
             maxLines = 1,
-            fontFamily = appFontFamily,
+            fontFamily = titleFontFamily,
             modifier = Modifier
                 .graphicsLayer(clip = false)
                 .drawBehind {

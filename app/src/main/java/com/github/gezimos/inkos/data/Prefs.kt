@@ -69,6 +69,7 @@ private const val SHORT_SWIPE_THRESHOLD_RATIO = "SHORT_SWIPE_THRESHOLD_RATIO"
 private const val LONG_SWIPE_THRESHOLD_RATIO = "LONG_SWIPE_THRESHOLD_RATIO"
 private const val DOUBLE_TAP_ACTION = "DOUBLE_TAP_ACTION"
 private const val HIDDEN_APPS = "HIDDEN_APPS"
+val FONT_WEIGHT_CONTEXTS = listOf("apps", "clock", "date", "quote", "notification", "lettersTitle", "notifications")
 private const val LOCKED_APPS = "LOCKED_APPS"
 private const val SCREEN_TIME_ONLINE_APPS = "SCREEN_TIME_ONLINE_APPS"
 private const val LAUNCHER_FONT = "LAUNCHER_FONT"
@@ -471,7 +472,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
         SHOW_AUDIO_WIDGET_ENABLE,
         INKOS_WALLPAPER_RESOURCE_ID
-    )
+    ) + FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }
 
     fun loadCustomThemeFromMap(map: Map<String, Any?>) {
         prefs.edit {
@@ -2417,6 +2418,15 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             else -> Constants.FontFamily.System
         }
     }
+
+    fun getFontWeight(context: String): Int? =
+        prefs.getInt("FONT_WEIGHT_$context", 0).takeIf { it > 0 }
+
+    fun setFontWeight(context: String, weight: Int) = prefs.edit { putInt("FONT_WEIGHT_$context", weight) }
+
+    fun clearFontWeights() = prefs.edit { FONT_WEIGHT_CONTEXTS.forEach { remove("FONT_WEIGHT_$it") } }
+
+    fun fontWeights(): Map<String, Int> = FONT_WEIGHT_CONTEXTS.mapNotNull { ctx -> getFontWeight(ctx)?.let { ctx to it } }.toMap()
 
     fun getCustomFontPathForContext(context: String): String? {
         return if (universalFontEnabled && universalFont == Constants.FontFamily.Custom) {

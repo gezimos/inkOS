@@ -15,6 +15,17 @@ object ScreenTimeHelper {
         val unlocks: String? = null
     )
 
+    fun hasUsageAccess(context: Context): Boolean = try {
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        appOps.checkOpNoThrow(
+            android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+            android.os.Process.myUid(),
+            context.packageName
+        ) == android.app.AppOpsManager.MODE_ALLOWED
+    } catch (_: Exception) {
+        false
+    }
+
     val unlocksSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 
     private const val RAW_EVENTS_MAX_MS = 9L * 24 * 60 * 60 * 1000

@@ -230,6 +230,7 @@ fun AZSidebar(
                                                 color = letterColor,
                                                 fontSize = 16.sp.scaled(screenScale),
                                                 fontFamily = fontFamily,
+                                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                                 textAlign = TextAlign.Center
                                             )
                                         )
@@ -250,6 +251,7 @@ fun AZSidebar(
                                                 color = appTextColor,
                                                 fontSize = 14.sp.scaled(screenScale),
                                                 fontFamily = fontFamily,
+                                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                                 textAlign = TextAlign.Center
                                             )
                                     )

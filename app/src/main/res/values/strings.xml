@@ -255,6 +255,14 @@
     <string name="title_size">Title Size</string>
     <string name="body_font">Body Font</string>
     <string name="body_text_size">Body Text Size</string>
+    <string name="app_weight">App Weight</string>
+    <string name="clock_weight">Clock Weight</string>
+    <string name="date_weight">Date Weight</string>
+    <string name="quote_weight">Widget Weight</string>
+    <string name="label_notifications_weight">Label Notifications Weight</string>
+    <string name="title_weight">Title Weight</string>
+    <string name="body_weight">Body Weight</string>
+    <string name="desc_font_weight">How thick the text is. Shown only for variable fonts.</string>
     <string name="home_fonts">Home Fonts</string>
     <string name="reset_all">Reset All</string>
     <string name="add_custom_font">Add Custom Font...</string>

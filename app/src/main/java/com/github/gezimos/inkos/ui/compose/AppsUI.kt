@@ -157,10 +157,12 @@ fun AppsDrawerLayout(
     // Compute after textMeasurer
     val isSearchActive = !state.isHiddenAppsMode && state.searchQuery.text.isNotBlank()
     val customPath = uiState.customFontPath
-    val appTypefaceNullable = remember(uiState.appsFont, customPath) { uiState.appsFont.getFont(ctx, customPath) }
+    val appTypefaceNullable = remember(uiState.appsFont, customPath, uiState.appsFontWeight) { uiState.appsFont.getFont(ctx, customPath, uiState.appsFontWeight) }
     val appFontFamily = remember(appTypefaceNullable) {
         if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
     }
+    val titleFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Title)
+    val buttonFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Emphasis)
 
     // Compute icon height once for all items
     val textMeasurer = rememberTextMeasurer()
@@ -357,7 +359,7 @@ fun AppsDrawerLayout(
                                             color = doneTextColor,
                                             fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                             maxLines = 1,
-                                            fontFamily = appFontFamily,
+                                            fontFamily = buttonFontFamily,
                                             modifier = doneHighlightMod.clickable(
                                                 indication = null,
                                                 interactionSource = remember { MutableInteractionSource() }
@@ -381,7 +383,7 @@ fun AppsDrawerLayout(
                                                 fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
-                                                fontFamily = appFontFamily
+                                                fontFamily = titleFontFamily
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Icon(
@@ -398,7 +400,7 @@ fun AppsDrawerLayout(
                                             fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            fontFamily = appFontFamily
+                                            fontFamily = titleFontFamily
                                         )
                                     }
                                     if (showEditIcon && !isRightAlignedTitle) {
@@ -411,7 +413,7 @@ fun AppsDrawerLayout(
                                             color = doneTextColor,
                                             fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
                                             maxLines = 1,
-                                            fontFamily = appFontFamily,
+                                            fontFamily = buttonFontFamily,
                                             modifier = doneHighlightMod.clickable(
                                                 indication = null,
                                                 interactionSource = remember { MutableInteractionSource() }
@@ -629,7 +631,7 @@ private fun SearchField(
                     text = azFilterLetter.toString(),
                     color = Theme.colors.text,
                     fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
-                    fontFamily = appFontFamily
+                    fontFamily = rememberRoleFontFamily(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Title)
                 )
             }
         } else {
@@ -1091,7 +1093,7 @@ fun AppItem(
                             text = saveButtonText,
                             color = saveTextColor,
                             fontSize = (uiState.appDrawerSize * 0.8f).sp.scaled(screenScale),
-                            fontFamily = appFontFamily
+                            fontFamily = rememberRoleFontFamily(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Emphasis)
                         )
                     }
                 }
@@ -1593,7 +1595,6 @@ fun AppContextMenuSheet(
         Text(
             text = displayName.uppercase(),
             style = SettingsTheme.typography.header,
-            fontWeight = FontWeight.Bold,
             color = Theme.colors.text,
             modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
             maxLines = 1,

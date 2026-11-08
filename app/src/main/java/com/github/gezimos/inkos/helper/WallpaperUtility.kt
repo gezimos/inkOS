@@ -322,7 +322,7 @@ class WallpaperUtility(private val context: Context) {
         val density = displayMetrics.density
         val appFont: android.graphics.Typeface = overrideFont ?: try {
             val customPath = prefs.getCustomFontPathForContext("apps")
-            prefs.appsFont.getFont(context, customPath) ?: android.graphics.Typeface.MONOSPACE
+            prefs.appsFont.getFont(context, customPath, prefs.getFontWeight("apps")) ?: android.graphics.Typeface.MONOSPACE
         } catch (_: Exception) { android.graphics.Typeface.MONOSPACE }
 
         val bitmap = Bitmap.createBitmap(screenWidth, screenHeight, Bitmap.Config.ARGB_8888)

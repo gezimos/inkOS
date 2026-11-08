@@ -246,6 +246,14 @@
     <string name="title_size">Размер заголовка</string>
     <string name="body_font">Шрифт текста</string>
     <string name="body_text_size">Размер текста</string>
+    <string name="app_weight">Насыщенность приложений</string>
+    <string name="clock_weight">Насыщенность часов</string>
+    <string name="date_weight">Насыщенность даты</string>
+    <string name="quote_weight">Насыщенность виджета</string>
+    <string name="label_notifications_weight">Насыщенность уведомлений в подписях</string>
+    <string name="title_weight">Насыщенность заголовка</string>
+    <string name="body_weight">Насыщенность текста</string>
+    <string name="desc_font_weight">Толщина текста. Только для вариативных шрифтов.</string>
     <string name="home_fonts">Шрифты главной</string>
     <string name="reset_all">Сбросить всё</string>
     <string name="add_custom_font">Добавить шрифт…</string>

@@ -246,6 +246,14 @@
     <string name="title_size">标题大小</string>
     <string name="body_font">正文字体</string>
     <string name="body_text_size">正文大小</string>
+    <string name="app_weight">应用字重</string>
+    <string name="clock_weight">时钟字重</string>
+    <string name="date_weight">日期字重</string>
+    <string name="quote_weight">小部件字重</string>
+    <string name="label_notifications_weight">标签通知字重</string>
+    <string name="title_weight">标题字重</string>
+    <string name="body_weight">正文字重</string>
+    <string name="desc_font_weight">文字粗细，仅适用于可变字体。</string>
     <string name="home_fonts">主屏字体</string>
     <string name="reset_all">全部重置</string>
     <string name="add_custom_font">添加字体…</string>

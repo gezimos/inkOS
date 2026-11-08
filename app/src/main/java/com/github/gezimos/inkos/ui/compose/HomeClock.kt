@@ -437,11 +437,11 @@ internal fun HomeHeader(
 ) {
     val context = LocalContext.current
     val editOutlineColor = Theme.colors.text.copy(alpha = 0.5f)
-    val clockTypeface = remember(state.clockFont, state.clockCustomFontPath) {
-        state.clockFont.getFont(context, state.clockCustomFontPath)
+    val clockTypeface = remember(state.clockFont, state.clockCustomFontPath, state.fontWeights["clock"]) {
+        state.clockFont.getFont(context, state.clockCustomFontPath, state.fontWeights["clock"])
     }
-    val dateTypeface = remember(state.dateFont, state.dateCustomFontPath) {
-        state.dateFont.getFont(context, state.dateCustomFontPath)
+    val dateTypeface = remember(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"]) {
+        state.dateFont.getFont(context, state.dateCustomFontPath, state.fontWeights["date"])
     }
     val clockFontFamily = clockTypeface?.let { FontFamily(it) } ?: FontFamily.Default
     val dateFontFamily = dateTypeface?.let { FontFamily(it) } ?: FontFamily.Default
@@ -499,7 +499,7 @@ internal fun HomeHeader(
                 7 -> { // Stacked: hours over minutes
                     val singleWidth = textMeasurer.measure(
                         text = state.clockText.substringBefore(":").padStart(2, '0'),
-                        style = TextStyle(fontSize = s.sp, fontFamily = clockFontFamily),
+                        style = TextStyle(fontSize = s.sp, fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS),
                         maxLines = 1
                     ).size.width
                     if (singleWidth <= maxWidthPx.toInt()) s
@@ -511,7 +511,7 @@ internal fun HomeHeader(
                     } else state.clockText
                     val measured = textMeasurer.measure(
                         text = measureText,
-                        style = TextStyle(fontSize = s.sp, fontFamily = clockFontFamily),
+                        style = TextStyle(fontSize = s.sp, fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS),
                         maxLines = 1
                     )
                     if (measured.size.width <= maxWidthPx.toInt()) s
@@ -726,11 +726,11 @@ internal fun HomeHeader(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = state.clockText,
+                                        text = rememberTabularClockText(state.clockText, clockTypeface),
                                         style = TextStyle(
                                             color = roundTextColor,
                                             fontSize = scaledClockSize.sp,
-                                            fontFamily = clockFontFamily,
+                                            fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS,
                                             lineHeight = scaledClockSize.sp
                                         ),
                                         textAlign = TextAlign.Center,
@@ -857,7 +857,7 @@ internal fun HomeHeader(
                                     style = TextStyle(
                                         color = flipTextColor,
                                         fontSize = (scaledClockSize * 0.2f).sp,
-                                        fontFamily = clockFontFamily,
+                                        fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS,
                                         lineHeight = (scaledClockSize * 0.2f).sp
                                     ),
                                     maxLines = 1
@@ -885,7 +885,7 @@ internal fun HomeHeader(
                             style = TextStyle(
                                 color = flipOutsideColor,
                                 fontSize = scaledClockSize.sp,
-                                fontFamily = clockFontFamily,
+                                fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS,
                                 lineHeight = scaledClockSize.sp
                             ),
                             maxLines = 1
@@ -963,8 +963,8 @@ internal fun HomeHeader(
                         Column(horizontalAlignment = Alignment.End) {
                                 Box(modifier = Modifier.clickableNoRipple(onClockClick)) {
                                     Text(
-                                        text = splitHours,
-                                        style = TextStyle(color = splitColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, lineHeight = scaledClockSize.sp),
+                                        text = rememberTabularClockText(splitHours, clockTypeface),
+                                        style = TextStyle(color = splitColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS, lineHeight = scaledClockSize.sp),
                                         maxLines = 1
                                     )
                                 }
@@ -990,8 +990,8 @@ internal fun HomeHeader(
                         Column(horizontalAlignment = Alignment.Start) {
                                 Box(modifier = Modifier.clickableNoRipple(onClockClick)) {
                                     Text(
-                                        text = splitMinutes,
-                                        style = TextStyle(color = splitColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, lineHeight = scaledClockSize.sp),
+                                        text = rememberTabularClockText(splitMinutes, clockTypeface),
+                                        style = TextStyle(color = splitColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS, lineHeight = scaledClockSize.sp),
                                         maxLines = 1
                                     )
                                 }
@@ -1155,8 +1155,8 @@ internal fun HomeHeader(
                     val horizTimeBlock = @Composable {
                         Box(modifier = Modifier.clickableNoRipple(onClockClick)) {
                             Text(
-                                text = state.clockText,
-                                style = TextStyle(color = horizColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, lineHeight = scaledClockSize.sp, fontFeatureSettings = "tnum"),
+                                text = rememberTabularClockText(state.clockText, clockTypeface),
+                                style = TextStyle(color = horizColor, fontSize = scaledClockSize.sp, fontFamily = clockFontFamily, lineHeight = scaledClockSize.sp, fontFeatureSettings = TABULAR_DIGITS),
                                 maxLines = 1
                             )
                         }
@@ -1214,7 +1214,7 @@ internal fun HomeHeader(
                     val stackedTextStyle = TextStyle(
                         color = stackedColor,
                         fontSize = scaledClockSize.sp,
-                        fontFamily = clockFontFamily,
+                        fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS,
                         lineHeight = scaledClockSize.sp,
                         platformStyle = PlatformTextStyle(includeFontPadding = false),
                         lineHeightStyle = LineHeightStyle(
@@ -1226,7 +1226,7 @@ internal fun HomeHeader(
                     @Composable
                     fun StackedClock(hours: String, minutes: String) {
                         Text(
-                            text = "$hours\n$minutes",
+                            text = rememberTabularClockText("$hours\n$minutes", clockTypeface),
                             style = stackedTextStyle,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.trimBelowBaseline(ink.bottom)
@@ -1468,7 +1468,7 @@ internal fun HomeHeader(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = state.clockText,
+                            text = rememberTabularClockText(state.clockText, clockTypeface),
                             onTextLayout = { mainBaseline = it.firstBaseline },
                             modifier = Modifier
                                 .onPlaced { mainTextTop = it.positionInParent().y }
@@ -1485,7 +1485,7 @@ internal fun HomeHeader(
                                 fontSize = scaledClockSize.sp,
                                 fontFamily = clockFontFamily,
                                 lineHeight = scaledClockSize.sp,
-                                fontFeatureSettings = "tnum"
+                                fontFeatureSettings = TABULAR_DIGITS
                             ),
                             maxLines = 1,
                             textAlign = textAlign
@@ -1502,7 +1502,7 @@ internal fun HomeHeader(
                                 style = TextStyle(
                                     color = defaultTextColor,
                                     fontSize = amPmSize,
-                                    fontFamily = clockFontFamily,
+                                    fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS,
                                     lineHeight = amPmSize
                                 ),
                                 maxLines = 1
@@ -1517,20 +1517,20 @@ internal fun HomeHeader(
                                 style = TextStyle(
                                     color = defaultTextColor.copy(alpha = 0.9f),
                                     fontSize = (scaledClockSize * 0.5f).sp,
-                                    fontFamily = clockFontFamily,
+                                    fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS,
                                     lineHeight = (scaledClockSize * 0.5f).sp
                                 ),
                                 maxLines = 1
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = state.secondClockText,
+                                text = rememberTabularClockText(state.secondClockText, clockTypeface),
                                 style = TextStyle(
                                     color = defaultTextColor,
                                     fontSize = scaledClockSize.sp,
                                     fontFamily = clockFontFamily,
                                     lineHeight = scaledClockSize.sp,
-                                    fontFeatureSettings = "tnum"
+                                    fontFeatureSettings = TABULAR_DIGITS
                                 ),
                                 modifier = Modifier.trimBelowBaseline(ink.bottom),
                                 maxLines = 1
@@ -1546,7 +1546,7 @@ internal fun HomeHeader(
                                     style = TextStyle(
                                         color = defaultTextColor,
                                         fontSize = amPmSize,
-                                        fontFamily = clockFontFamily,
+                                        fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS,
                                         lineHeight = amPmSize
                                     ),
                                     maxLines = 1
@@ -1879,7 +1879,7 @@ internal fun clockInkBounds(text: String, typeface: android.graphics.Typeface?, 
     val paint = android.graphics.Paint().apply {
         this.typeface = typeface ?: android.graphics.Typeface.DEFAULT
         textSize = sizePx
-        fontFeatureSettings = "tnum"
+        fontFeatureSettings = TABULAR_DIGITS
     }
     val digits = android.graphics.Rect()
     paint.getTextBounds("0123456789", 0, 10, digits)
