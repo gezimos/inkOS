@@ -19,3 +19,5 @@ architecture
 *.keystore
 *.jks
 todo.md
+app/src/androidTest/
+app/src/test/

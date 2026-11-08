@@ -1,5 +1,7 @@
 package com.github.gezimos.inkos.ui.compose
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -1856,22 +1858,29 @@ fun ClockStylePreview(
     )
 }
 
-enum class EditOutline { Header }
+enum class EditOutline { Header, Apps, BottomWidget, Media }
 
-private fun Modifier.editOutline(show: Boolean, color: Color): Modifier =
+internal fun Modifier.editOutline(show: Boolean, color: Color): Modifier =
     if (!show) this else this.drawWithContent {
         drawContent()
-        val pad = 6.dp.toPx()
-        drawRect(
-            color = color,
-            topLeft = Offset(-pad, -pad),
-            size = Size(size.width + pad * 2, size.height + pad * 2),
-            style = Stroke(
-                width = 1.5.dp.toPx(),
-                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()), 0f)
-            )
-        )
+        drawEditOutline(androidx.compose.ui.geometry.Rect(Offset.Zero, size), color)
     }
+
+internal fun Modifier.reportOutline(active: Boolean, key: Any, targets: MutableMap<Any, androidx.compose.ui.geometry.Rect>?): Modifier =
+    if (!active || targets == null) this else this.onGloballyPositioned { targets[key] = it.boundsInRoot() }
+
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawEditOutline(bounds: androidx.compose.ui.geometry.Rect, color: Color) {
+    val pad = 6.dp.toPx()
+    drawRect(
+        color = color,
+        topLeft = Offset(bounds.left - pad, bounds.top - pad),
+        size = Size(bounds.width + pad * 2, bounds.height + pad * 2),
+        style = Stroke(
+            width = 1.5.dp.toPx(),
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()), 0f)
+        )
+    )
+}
 
 internal class ClockInk(val top: Float, val bottom: Float, val left: Float, val right: Float)
 

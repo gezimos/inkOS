@@ -1,5 +1,7 @@
 package com.github.gezimos.inkos.ui.compose
 
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.draw.drawWithContent
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.ui.unit.Density
@@ -123,6 +125,10 @@ fun HomeUI(
     }
 
     val topOffset = maxOf(statusBarPadding, state.topWidgetMargin.dp)
+    val outlineColor = Theme.colors.text.copy(alpha = 0.5f)
+    val activeOutline = if (showEditMode) editOutline else null
+    val outlineTargets = remember(activeOutline, state.currentPage) { androidx.compose.runtime.mutableStateMapOf<Any, androidx.compose.ui.geometry.Rect>() }
+    var homeOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var headerHeightDp by remember { mutableStateOf(48.dp) }
     val homeLayout = state.homeLayout
     val appsGap = 16.dp.scaled(screenScale)
@@ -131,6 +137,14 @@ fun HomeUI(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .onGloballyPositioned { homeOrigin = it.positionInRoot() }
+            .drawWithContent {
+                drawContent()
+                val union = outlineTargets.values.reduceOrNull { a, b ->
+                    androidx.compose.ui.geometry.Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom))
+                }
+                if (union != null) drawEditOutline(union.translate(-homeOrigin), outlineColor)
+            }
     ) {
         if (!isPreview) {
             val inkosBitmap = rememberInkosWallpaper()
@@ -320,7 +334,8 @@ fun HomeUI(
                                 textIslandsInverted = state.textIslandsInverted,
                                 textIslandsShape = state.textIslandsShape,
                                 showEditMode = showEditMode,
-                                widgetAlignment = state.dateAlignment
+                                widgetAlignment = state.dateAlignment,
+                                modifier = Modifier.reportOutline(activeOutline == EditOutline.Media, "media", outlineTargets)
                             )
                         }
                     }
@@ -372,6 +387,7 @@ fun HomeUI(
                                     showDpadMode = showDpadMode,
                                     dpadActivatedAppId = dpadActivatedAppId,
                                     onDpadActivatedHandled = onDpadActivatedHandled,
+                                    outlineTargets = if (activeOutline == EditOutline.Apps) outlineTargets else null,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .onGloballyPositioned { coordinates ->
@@ -410,12 +426,15 @@ fun HomeUI(
                             textIslandsInverted = state.textIslandsInverted,
                             textIslandsShape = state.textIslandsShape,
                             showEditMode = showEditMode,
-                            widgetAlignment = state.quoteAlignment
+                            widgetAlignment = state.quoteAlignment,
+                            modifier = Modifier.reportOutline(activeOutline == EditOutline.Media, "media", outlineTargets)
                         )
                     }
 
                     Column(
-                        modifier = Modifier.longPressOverWidget(
+                        modifier = Modifier
+                            .reportOutline(activeOutline == EditOutline.BottomWidget, "bottom", outlineTargets)
+                            .longPressOverWidget(
                             enabled = !showEditMode &&
                                 state.bottomWidgetType != Constants.BottomWidgetType.Events.value &&
                                 state.bottomWidgetType != Constants.BottomWidgetType.Media.value,
@@ -577,7 +596,7 @@ fun HomeUI(
                 modifier = Modifier
                     .align(if (state.homeAlignment == 2) Alignment.BottomStart else Alignment.BottomEnd)
                     .padding(horizontal = 32.dp.scaled(screenScale))
-                    .padding(bottom = navBarPadding + 16.dp.scaled(screenScale)),
+                    .padding(bottom = navBarPadding + 32.dp.scaled(screenScale)),
                 verticalArrangement = Arrangement.spacedBy(12.dp.scaled(screenScale))
             ) {
                 HomeVisibilityButton(

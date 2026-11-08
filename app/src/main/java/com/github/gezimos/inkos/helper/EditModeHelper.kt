@@ -527,6 +527,7 @@ object EditModeHelper {
 
     fun showAudioWidgetSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
+        pendingOutline = EditOutline.Media
 
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
         dialogManager.onAfterDismiss = { if (fragment.isAdded) showAudioWidgetSettings(context, fragment, prefs, onUpdate) }
@@ -757,6 +758,7 @@ object EditModeHelper {
     }
     fun showBottomWidgetSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
+        pendingOutline = EditOutline.BottomWidget
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
         dialogManager.onAfterDismiss = { if (fragment.isAdded) showBottomWidgetSettings(context, fragment, prefs, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
@@ -1549,6 +1551,7 @@ object EditModeHelper {
     }
     fun showAppSettings(context: Context, fragment: Fragment, prefs: Prefs, initialTabIndex: Int = 0, onUpdate: () -> Unit = {}) {
         currentSheet?.dismiss()
+        pendingOutline = EditOutline.Apps
 
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
         dialogManager.onAfterDismiss = { if (fragment.isAdded) showAppSettings(context, fragment, prefs, initialTabIndex, onUpdate) }
@@ -1918,6 +1921,7 @@ object EditModeHelper {
     }
     fun showHomeAppsAndPagesOnly(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
+        pendingOutline = EditOutline.Apps
         try { Constants.updateMaxHomePages(context) } catch (_: Exception) {}
         showDialog(context, prefs) {
             val vm = try {

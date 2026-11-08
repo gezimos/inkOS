@@ -1,5 +1,7 @@
 package com.github.gezimos.inkos.ui.compose
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -166,7 +168,8 @@ internal fun HomeAppsPager(
     selectedAppId: Int? = null,
     showDpadMode: Boolean = false,
     dpadActivatedAppId: Int? = null,
-    onDpadActivatedHandled: (Int) -> Unit = {}
+    onDpadActivatedHandled: (Int) -> Unit = {},
+    outlineTargets: MutableMap<Any, androidx.compose.ui.geometry.Rect>? = null
 ) {
     val screenScale = rememberScreenScale()
     val scaledAppTextSize = state.appTextSize * screenScale
@@ -262,6 +265,7 @@ internal fun HomeAppsPager(
     } else Theme.colors.background
 
     val appButton: @Composable (HomeAppUiState, Int, Boolean) -> Unit = { app, gravity, measuring ->
+        Box(modifier = Modifier.reportOutline(!measuring, app.id, outlineTargets)) {
             HomeAppButton(
                 app = app,
                 state = state,
@@ -285,6 +289,7 @@ internal fun HomeAppsPager(
                 focusBackgroundColor = focusBackgroundColor,
                 focusTextColor = focusTextColor
             )
+        }
     }
     if (state.homeAppsColumns == 2 && appsOnPage.size > 1) {
         val rightAligned = state.homeAlignment == 2

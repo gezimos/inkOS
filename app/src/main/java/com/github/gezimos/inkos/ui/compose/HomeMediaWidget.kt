@@ -83,7 +83,8 @@ internal fun HomeMediaWidget(
     textIslandsShape: Int = 0,
     showEditMode: Boolean = false,
     alwaysOn: Boolean = false,
-    widgetAlignment: Int = 0
+    widgetAlignment: Int = 0,
+    modifier: Modifier = Modifier
 ) {
     val baseDensity = LocalDensity.current
     val screenScale = rememberScreenScale()
@@ -91,7 +92,7 @@ internal fun HomeMediaWidget(
         androidx.compose.ui.unit.Density(baseDensity.density * screenScale, baseDensity.fontScale)
     }
     CompositionLocalProvider(LocalDensity provides scaledDensity) {
-        Box {
+        Box(modifier = modifier) {
             HomeMediaWidgetContent(state, callbacks, selectedButtonIndex, showTextIslands, textIslandsInverted, textIslandsShape, showEditMode, alwaysOn, widgetAlignment)
             if (showEditMode) {
                 Box(modifier = Modifier.matchParentSize().clickableNoRipple { callbacks.onMediaAction(HomeMediaAction.Open) })
