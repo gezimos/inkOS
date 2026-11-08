@@ -534,6 +534,8 @@
 
     <!-- Media player -->
     <string name="open_music_app">음악 앱 열기</string>
+    <string name="media_nothing_playing">재생 중인 항목 없음</string>
+    <string name="media_press_play">재생을 눌러 이어 듣기</string>
     <string name="previous_track">이전 곡</string>
     <string name="play_or_pause">재생 또는 일시정지</string>
     <string name="next_track">다음 곡</string>

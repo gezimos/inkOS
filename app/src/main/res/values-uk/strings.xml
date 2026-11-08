@@ -534,6 +534,8 @@
 
     <!-- Media player -->
     <string name="open_music_app">Відкрити музику</string>
+    <string name="media_nothing_playing">Нічого не відтворюється</string>
+    <string name="media_press_play">Натисніть відтворення, щоб продовжити</string>
     <string name="previous_track">Попередній трек</string>
     <string name="play_or_pause">Відтворити чи пауза</string>
     <string name="next_track">Наступний трек</string>

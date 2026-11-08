@@ -534,6 +534,8 @@
 
     <!-- Media player -->
     <string name="open_music_app">فتح تطبيق الموسيقى</string>
+    <string name="media_nothing_playing">لا شيء قيد التشغيل</string>
+    <string name="media_press_play">اضغط تشغيل للمتابعة</string>
     <string name="previous_track">المقطع السابق</string>
     <string name="play_or_pause">تشغيل أو إيقاف مؤقت</string>
     <string name="next_track">المقطع التالي</string>

@@ -534,6 +534,8 @@
 
     <!-- Media player -->
     <string name="open_music_app">Ouvrir l\'appli musique</string>
+    <string name="media_nothing_playing">Aucune lecture en cours</string>
+    <string name="media_press_play">Appuyez sur lecture pour reprendre</string>
     <string name="previous_track">Titre précédent</string>
     <string name="play_or_pause">Lecture/pause</string>
     <string name="next_track">Titre suivant</string>

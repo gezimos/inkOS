@@ -507,8 +507,8 @@ object SettingsComposable {
                     Text(
                         text = text,
                         style = if (fontSize.isSpecified) {
-                            SettingsTheme.typography.title.copy(fontSize = fontSize)
-                        } else SettingsTheme.typography.title,
+                            SettingsTheme.typography.item.copy(fontSize = fontSize)
+                        } else SettingsTheme.typography.item,
                         color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor
                     )
                     if (description != null) {
@@ -572,7 +572,7 @@ object SettingsComposable {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = SettingsTheme.typography.title,
+                        style = SettingsTheme.typography.item,
                         fontSize = fontSize,
                         color = textColor
                     )
@@ -646,7 +646,7 @@ object SettingsComposable {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = SettingsTheme.typography.title,
+                        style = SettingsTheme.typography.item,
                         fontSize = fontSize,
                         color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
                     )

@@ -534,6 +534,8 @@
 
     <!-- Media player -->
     <string name="open_music_app">音楽アプリを開く</string>
+    <string name="media_nothing_playing">再生していません</string>
+    <string name="media_press_play">再生を押して再開</string>
     <string name="previous_track">前の曲</string>
     <string name="play_or_pause">再生／一時停止</string>
     <string name="next_track">次の曲</string>

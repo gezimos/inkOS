@@ -456,6 +456,8 @@
     <string name="action_quick_menu">Snelmenu</string>
     <string name="inkos_settings">inkOS-instellingen</string>
     <string name="open_music_app">Muziekapp openen</string>
+    <string name="media_nothing_playing">Er speelt niets</string>
+    <string name="media_press_play">Druk op afspelen om verder te gaan</string>
     <string name="previous_track">Vorig nummer</string>
     <string name="play_or_pause">Afspelen of pauzeren</string>
     <string name="next_track">Volgend nummer</string>

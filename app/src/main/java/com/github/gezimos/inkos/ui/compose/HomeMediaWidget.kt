@@ -510,9 +510,10 @@ private fun CoverMediaWidget(
             val islandModifier = if (showTextIslands) {
                 Modifier.background(islandFill, islandShape).padding(horizontal = 8.dp, vertical = 2.dp)
             } else Modifier
-            if (artist.isNotEmpty()) {
+            val nothingPlaying = state.mediaInfo == null
+            if (artist.isNotEmpty() || nothingPlaying) {
                 Text(
-                    text = artist,
+                    text = artist.ifEmpty { stringResource(R.string.media_press_play) },
                     style = TextStyle(color = textColor, fontSize = 17.sp, fontFamily = artistFontFamily, textAlign = textAlign),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -521,7 +522,7 @@ private fun CoverMediaWidget(
                 Spacer(modifier = Modifier.height(4.dp))
             }
             Text(
-                text = title.ifEmpty { stringResource(R.string.open_music_app) },
+                text = title.ifEmpty { stringResource(R.string.media_nothing_playing) },
                 style = TextStyle(color = textColor, fontSize = 20.sp, fontFamily = titleFontFamily, textAlign = textAlign),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -605,7 +606,7 @@ private fun CardMediaWidget(
     val songArtist = state.mediaInfo?.artist?.trim()?.takeIf { it.isNotBlank() }
     val titleFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Emphasis)
     val artistFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Secondary)
-    val openLabel = stringResource(R.string.open_music_app)
+    val openLabel = stringResource(R.string.media_nothing_playing)
     val songLabel = remember(songTitle, songArtist, titleFontFamily, artistFontFamily, openLabel) {
         androidx.compose.ui.text.buildAnnotatedString {
             if (songTitle == null && songArtist == null) append(openLabel)

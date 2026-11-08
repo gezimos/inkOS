@@ -552,6 +552,8 @@
 
     <!-- Media player -->
     <string name="open_music_app">Open music app</string>
+    <string name="media_nothing_playing">Nothing playing</string>
+    <string name="media_press_play">Press play to resume</string>
     <string name="previous_track">Previous track</string>
     <string name="play_or_pause">Play or pause</string>
     <string name="next_track">Next track</string>
