@@ -19,7 +19,7 @@ data class ThemePreset(
     val showIcons: Boolean = false, // E-ink default: icons off
     val drawerShowIcons: Boolean? = null, // null = same as showIcons
     val textIslands: Boolean = false,
-    val textIslandsShape: Int = 1,  // 1=Rounded
+    val textIslandsShape: Int = 0,
     val homeAlignment: Int = 1,     // 1=Center
     val clockAlignment: Int = 1,    // 1=Center
     val dateAlignment: Int? = null, // null = same as clockAlignment
@@ -58,9 +58,10 @@ data class ThemePreset(
     val homeAppsColumns: Int = 1,
     val homeLayout: Int = HomeLayout.CLASSIC,
     val pageOpacity: Int? = null,
-    val textShadow: Boolean = false,
+    val textShadow: Boolean = wallpaperResourceId != null,
     val lightBackgroundOpacity: Int? = null,
     val lightPageOpacity: Int? = null,
+    val morphSeed: Int? = null,
 ) {
     fun backgroundOpacityFor(isDark: Boolean): Int? =
         if (!isDark && lightBackgroundOpacity != null) lightBackgroundOpacity else backgroundOpacity
@@ -99,7 +100,6 @@ object ThemePresets {
             darkTextColor = AndroidColor.parseColor("#E8E8E8"),
             darkBackgroundColor = AndroidColor.parseColor("#1A1A1A"),
             font = Constants.FontFamily.ZalandoExp,
-            textIslandsShape = 0,       // Pill
             homeAlignment = 1,
             clockAlignment = 1,
             dateAlignment = 1,
@@ -121,7 +121,6 @@ object ThemePresets {
             darkTextColor = AndroidColor.WHITE,
             darkBackgroundColor = AndroidColor.BLACK,
             font = Constants.FontFamily.PublicSans,
-            textIslandsShape = 0,
             homeAlignment = 1,
             clockAlignment = 1,
             dateAlignment = 1,
@@ -147,6 +146,7 @@ object ThemePresets {
             darkTextColor = AndroidColor.parseColor("#50cf3c"),
             darkBackgroundColor = AndroidColor.parseColor("#071404"),
             font = Constants.FontFamily.Iosevka,
+            textIslandsShape = 1,
             iconMode = 0,
             showIcons = true,
             quoteTextRes = R.string.theme_preset_quote_terminal,
@@ -168,7 +168,7 @@ object ThemePresets {
             lightBackgroundColor = AndroidColor.parseColor("#EDF2F7"),
             darkTextColor = AndroidColor.parseColor("#BDC3C7"),
             darkBackgroundColor = AndroidColor.parseColor("#041B4B"),
-            font = Constants.FontFamily.ZalandoExp,
+            font = Constants.FontFamily.Archivo,
             iconMode = 5,
             showIcons = true,
             homeAlignment = 0,
@@ -196,7 +196,6 @@ object ThemePresets {
             iconMode = 4,               // Tinted (inkOS)
             iconShape = 0,              // Pill
             showIcons = true,
-            textIslandsShape = 0,       // Pill
             homeAlignment = 0,
             clockAlignment = 0,
             dateAlignment = 0,
@@ -244,7 +243,6 @@ object ThemePresets {
             darkTextColor = AndroidColor.parseColor("#F7A228"),
             darkBackgroundColor = AndroidColor.BLACK,
             font = Constants.FontFamily.PublicSans,
-            textIslandsShape = 0,   // Pill corners
             homeAlignment = 2,
             clockAlignment = 2,
             dateAlignment = 2,
@@ -267,7 +265,7 @@ object ThemePresets {
             lightBackgroundColor = AndroidColor.parseColor("#E0F2F7"),
             darkTextColor = AndroidColor.parseColor("#A8D5E2"),
             darkBackgroundColor = AndroidColor.parseColor("#1B4965"),
-            font = Constants.FontFamily.Shortstack,
+            font = Constants.FontFamily.Archivo,
             quoteTextRes = R.string.theme_preset_quote_coast,
             iconMode = 2,
             iconShape = 0,          // Pill
@@ -343,7 +341,6 @@ object ThemePresets {
             iconMode = 4,               // Tinted
             iconShape = 0,              // Pill
             showIcons = true,
-            textIslandsShape = 0,       // Pill corners
             homeAlignment = 0,
             clockAlignment = 0,
             dateAlignment = 0,
@@ -367,6 +364,7 @@ object ThemePresets {
             darkTextColor = AndroidColor.WHITE,
             darkBackgroundColor = AndroidColor.BLACK,
             font = Constants.FontFamily.Iosevka,
+            textIslandsShape = 1,
             iconMode = 4,
             showIcons = true,
             quoteTextRes = R.string.theme_preset_quote_typer,
@@ -389,7 +387,6 @@ object ThemePresets {
             darkTextColor = AndroidColor.parseColor("#E8E8E8"),
             darkBackgroundColor = AndroidColor.parseColor("#1A1A1A"),
             font = Constants.FontFamily.ZalandoExp,
-            textIslandsShape = 0,       // Pill
             homeAlignment = 1,
             clockAlignment = 1,
             dateAlignment = 1,
@@ -439,10 +436,8 @@ object ThemePresets {
             bottomWidgetMargin = 37,
             backgroundOpacity = 0,
             pageOpacity = 0,
-            textShadow = true,
-            lightBackgroundOpacity = 230,
-            lightPageOpacity = 230,
-            wallpaperResourceId = R.drawable.morph,
+            wallpaperResourceId = WallpaperUtility.MORPH_NOISE_LOW,
+            morphSeed = 7,
         )
     )
 }

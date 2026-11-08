@@ -496,6 +496,17 @@
     <string name="wallpaper">배경화면</string>
     <string name="wallpaper_visibility">배경화면 표시</string>
     <string name="wallpaper_set">적용</string>
+    <string name="wallpaper_category_halftone">하프톤</string>
+    <string name="wallpaper_category_geometric">기하학</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">내 사진</string>
+    <string name="wallpaper_category_others">기타</string>
+    <string name="morph_generate">생성</string>
+    <string name="morph_noise">노이즈</string>
+    <string name="noise_off">끄기</string>
+    <string name="noise_low">낮음</string>
+    <string name="delete_photo">삭제</string>
+    <string name="delete_photo_confirm">이 사진을 삭제할까요?</string>
     <string name="set_wallpaper_for">배경화면 적용 대상</string>
     <string name="wallpaper_android">안드로이드</string>
     <string name="wallpaper_home_screen">홈 화면</string>

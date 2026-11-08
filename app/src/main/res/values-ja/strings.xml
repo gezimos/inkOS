@@ -496,6 +496,17 @@
     <string name="wallpaper">壁紙</string>
     <string name="wallpaper_visibility">壁紙の表示</string>
     <string name="wallpaper_set">適用</string>
+    <string name="wallpaper_category_halftone">ハーフトーン</string>
+    <string name="wallpaper_category_geometric">幾何学</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">あなたの写真</string>
+    <string name="wallpaper_category_others">その他</string>
+    <string name="morph_generate">生成</string>
+    <string name="morph_noise">ノイズ</string>
+    <string name="noise_off">オフ</string>
+    <string name="noise_low">弱</string>
+    <string name="delete_photo">削除</string>
+    <string name="delete_photo_confirm">この写真を削除しますか?</string>
     <string name="set_wallpaper_for">壁紙の適用先</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">ホーム画面</string>

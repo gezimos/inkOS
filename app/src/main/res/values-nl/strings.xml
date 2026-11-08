@@ -426,6 +426,17 @@
     <string name="wallpaper">Achtergrond</string>
     <string name="wallpaper_visibility">Zichtbaarheid achtergrond</string>
     <string name="wallpaper_set">TOEPASSEN</string>
+    <string name="wallpaper_category_halftone">Halftoon</string>
+    <string name="wallpaper_category_geometric">Geometrisch</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">Je foto\'s</string>
+    <string name="wallpaper_category_others">Overig</string>
+    <string name="morph_generate">Genereren</string>
+    <string name="morph_noise">Ruis</string>
+    <string name="noise_off">Uit</string>
+    <string name="noise_low">Laag</string>
+    <string name="delete_photo">Verwijderen</string>
+    <string name="delete_photo_confirm">Deze foto verwijderen?</string>
     <string name="set_wallpaper_for">Achtergrond instellen voor</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Startscherm</string>

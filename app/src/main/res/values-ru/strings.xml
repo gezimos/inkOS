@@ -496,6 +496,17 @@
     <string name="wallpaper">Обои</string>
     <string name="wallpaper_visibility">Видимость обоев</string>
     <string name="wallpaper_set">ПРИМЕНИТЬ</string>
+    <string name="wallpaper_category_halftone">Полутона</string>
+    <string name="wallpaper_category_geometric">Геометрия</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">Ваши фото</string>
+    <string name="wallpaper_category_others">Другое</string>
+    <string name="morph_generate">Создать</string>
+    <string name="morph_noise">Шум</string>
+    <string name="noise_off">Выкл</string>
+    <string name="noise_low">Слабый</string>
+    <string name="delete_photo">Удалить</string>
+    <string name="delete_photo_confirm">Удалить это фото?</string>
     <string name="set_wallpaper_for">Установить обои для</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Главный экран</string>

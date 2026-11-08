@@ -133,7 +133,7 @@ fun HomeUI(
             .fillMaxSize()
     ) {
         if (!isPreview) {
-            val inkosBitmap = remember(prefs.inkosWallpaperPath) { InkosWallpaper.load(prefs.inkosWallpaperPath) }
+            val inkosBitmap = rememberInkosWallpaper()
             if (inkosBitmap != null) {
                 Image(
                     bitmap = inkosBitmap,
@@ -813,14 +813,17 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
-                    colorFilter = if (com.github.gezimos.inkos.helper.WallpaperUtility.isFullColor(preset.wallpaperResourceId)) null
-                        else ColorFilter.colorMatrix(colorMatrix)
+                    colorFilter = ColorFilter.colorMatrix(colorMatrix)
                 )
             } else {
                 val generatedBitmap = remember(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface) {
                     try {
                         val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)
-                        wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface)
+                        if (com.github.gezimos.inkos.helper.WallpaperUtility.isMorph(preset.wallpaperResourceId)) {
+                            wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface, preset.morphSeed, wu.screenWidth / 3, wu.screenHeight / 3)
+                        } else {
+                            wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface)
+                        }
                     } catch (_: Exception) { null }
                 }
                 if (generatedBitmap != null) {

@@ -496,6 +496,17 @@
     <string name="wallpaper">壁纸</string>
     <string name="wallpaper_visibility">壁纸可见度</string>
     <string name="wallpaper_set">应用</string>
+    <string name="wallpaper_category_halftone">半色调</string>
+    <string name="wallpaper_category_geometric">几何</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">你的照片</string>
+    <string name="wallpaper_category_others">其他</string>
+    <string name="morph_generate">生成</string>
+    <string name="morph_noise">噪点</string>
+    <string name="noise_off">关</string>
+    <string name="noise_low">低</string>
+    <string name="delete_photo">删除</string>
+    <string name="delete_photo_confirm">删除这张照片?</string>
     <string name="set_wallpaper_for">设置壁纸用于</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">主屏幕</string>

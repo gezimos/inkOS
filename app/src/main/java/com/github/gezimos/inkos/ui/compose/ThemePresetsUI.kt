@@ -204,27 +204,7 @@ fun ThemePresetPicker(
             viewModel.setBackgroundOpacity(preset.backgroundOpacityFor(effectiveIsDark) ?: 255)
             com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacityFor(effectiveIsDark) ?: 255 else preset.pageOpacityFor(effectiveIsDark) ?: 255) }
             prefs.textShadowEnabled = preset.textShadow
-            if (preset.wallpaperResourceId != null) {
-                Thread {
-                    val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)
-                    val bitmap = if (preset.wallpaperResourceId < 0) {
-                        wu.loadGeneratedWallpaper(preset.wallpaperResourceId)
-                    } else {
-                        wu.loadBitmapFromResource(preset.wallpaperResourceId)
-                    }
-                    if (bitmap != null) {
-                        val fitted = wu.createFittedBitmap(bitmap, wu.screenWidth, wu.screenHeight)
-                        val path = wu.saveBitmapToInternalStorage(fitted, "inkos_wallpaper.png")
-                        prefs.inkosWallpaperPath = path
-                        prefs.inkosWallpaperResourceId = preset.wallpaperResourceId
-                        if (fitted != bitmap) fitted.recycle()
-                        bitmap.recycle()
-                    }
-                }.start()
-            } else {
-                prefs.inkosWallpaperPath = null
-                prefs.inkosWallpaperResourceId = 0
-            }
+            Thread { com.github.gezimos.inkos.helper.WallpaperUtility(context).applyPresetWallpaper(preset) }.start()
         }
         android.widget.Toast.makeText(context, context.getString(R.string.toast_theme_applied), android.widget.Toast.LENGTH_SHORT).show()
         onConfirmSelect?.invoke()
@@ -310,26 +290,8 @@ fun ThemePresetPicker(
                 viewModel.setBackgroundOpacity(preset.backgroundOpacityFor(effectiveIsDark) ?: 255)
                 com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacityFor(effectiveIsDark) ?: 255 else preset.pageOpacityFor(effectiveIsDark) ?: 255) }
                 prefs.textShadowEnabled = preset.textShadow
-                if (preset.wallpaperResourceId != null) {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)
-                        val bitmap = if (preset.wallpaperResourceId < 0) {
-                            wu.loadGeneratedWallpaper(preset.wallpaperResourceId)
-                        } else {
-                            wu.loadBitmapFromResource(preset.wallpaperResourceId)
-                        }
-                        if (bitmap != null) {
-                            val fitted = wu.createFittedBitmap(bitmap, wu.screenWidth, wu.screenHeight)
-                            val path = wu.saveBitmapToInternalStorage(fitted, "inkos_wallpaper.png")
-                            prefs.inkosWallpaperPath = path
-                            prefs.inkosWallpaperResourceId = preset.wallpaperResourceId
-                            if (fitted != bitmap) fitted.recycle()
-                            bitmap.recycle()
-                        }
-                    }
-                } else {
-                    prefs.inkosWallpaperPath = null
-                    prefs.inkosWallpaperResourceId = 0
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.github.gezimos.inkos.helper.WallpaperUtility(context).applyPresetWallpaper(preset)
                 }
             }
         }

@@ -496,6 +496,17 @@
     <string name="wallpaper">Papel de parede</string>
     <string name="wallpaper_visibility">Visibilidade</string>
     <string name="wallpaper_set">APLICAR</string>
+    <string name="wallpaper_category_halftone">Meio-tom</string>
+    <string name="wallpaper_category_geometric">Geométrico</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">Suas fotos</string>
+    <string name="wallpaper_category_others">Outros</string>
+    <string name="morph_generate">Gerar</string>
+    <string name="morph_noise">Ruído</string>
+    <string name="noise_off">Desl.</string>
+    <string name="noise_low">Baixo</string>
+    <string name="delete_photo">Excluir</string>
+    <string name="delete_photo_confirm">Excluir esta foto?</string>
     <string name="set_wallpaper_for">Definir papel de parede para</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Tela inicial</string>

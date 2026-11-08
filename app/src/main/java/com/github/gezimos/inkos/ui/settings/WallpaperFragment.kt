@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -27,6 +28,7 @@ import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
 class WallpaperFragment : Fragment() {
 
     private lateinit var prefs: Prefs
+    private var innerBack: () -> Boolean = { false }
     private lateinit var viewModel: MainViewModel
     private val dialogManager: ComposeDialogManager by lazy {
         ComposeDialogManager(requireContext(), requireActivity())
@@ -77,6 +79,7 @@ class WallpaperFragment : Fragment() {
                                     android.widget.Toast.makeText(context, context.getString(com.github.gezimos.inkos.R.string.toast_wallpaper_unavailable), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             },
+                            onRegisterBack = { innerBack = it },
                             onWallpaperSet = {
                                 findNavController().popBackStack(com.github.gezimos.inkos.R.id.mainFragment, false)
                             }
@@ -88,5 +91,19 @@ class WallpaperFragment : Fragment() {
 
         rootLayout.addView(composeView)
         return rootLayout
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (!innerBack()) {
+                        try { findNavController().popBackStack() } catch (_: Exception) {}
+                    }
+                }
+            }
+        )
     }
 }

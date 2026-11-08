@@ -496,6 +496,17 @@
     <string name="wallpaper">الخلفية</string>
     <string name="wallpaper_visibility">ظهور الخلفية</string>
     <string name="wallpaper_set">تطبيق</string>
+    <string name="wallpaper_category_halftone">نقطي</string>
+    <string name="wallpaper_category_geometric">هندسي</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">صورك</string>
+    <string name="wallpaper_category_others">أخرى</string>
+    <string name="morph_generate">توليد</string>
+    <string name="morph_noise">تشويش</string>
+    <string name="noise_off">إيقاف</string>
+    <string name="noise_low">منخفض</string>
+    <string name="delete_photo">حذف</string>
+    <string name="delete_photo_confirm">حذف هذه الصورة؟</string>
     <string name="set_wallpaper_for">تعيين الخلفية لـ</string>
     <string name="wallpaper_android">أندرويد</string>
     <string name="wallpaper_home_screen">الشاشة الرئيسية</string>

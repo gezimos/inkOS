@@ -496,6 +496,17 @@
     <string name="wallpaper">Шпалери</string>
     <string name="wallpaper_visibility">Видимість шпалер</string>
     <string name="wallpaper_set">ЗАСТОСУВАТИ</string>
+    <string name="wallpaper_category_halftone">Півтони</string>
+    <string name="wallpaper_category_geometric">Геометрія</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">Ваші фото</string>
+    <string name="wallpaper_category_others">Інше</string>
+    <string name="morph_generate">Створити</string>
+    <string name="morph_noise">Шум</string>
+    <string name="noise_off">Вимк</string>
+    <string name="noise_low">Слабкий</string>
+    <string name="delete_photo">Видалити</string>
+    <string name="delete_photo_confirm">Видалити це фото?</string>
     <string name="set_wallpaper_for">Установити шпалери для</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Головний екран</string>

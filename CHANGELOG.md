@@ -90,9 +90,14 @@
 ### Look & Feel
 - **Reset to default on every slider.** Sliders inside Edit Mode sheets (app size and gap, column gap, apps and pages, widget height and margins, offsets) now have the same reset button as the slider dialogs. Gesture and Key Mapper action pickers also have a reset button that restores that slot's default action.
 - **Wallpaper on every page.** App Drawer, Recents, SimpleTray, Hub and Letters can show the wallpaper, each with its own visibility.
-- **Text Shadow.** A soft shadow behind light text, for readability over a wallpaper.
+- **Text Shadow.** A soft shadow in your background colour behind text, for readability over a wallpaper. Works with any text colour, in light and dark mode.
 - **Underline highlight style.** Draws a line under the selected item instead of a filled shape.
-- **Morph theme** with a colour grain wallpaper, and the **Lato Medium** font.
+- **Morph theme** with a generated colour wallpaper in both light and dark mode, and the **Lato Medium** font.
+- **Wallpaper categories.** The wallpaper page opens on Halftone, Geometric, Morph, Your photos and Others.
+- **Morph wallpaper generator.** Soft mesh gradients of neighbouring colours, such as violet, indigo and blue, matched to your theme colour, dark over a near-black base and pastel in light mode. Generate makes six new variations, and Apply lets you add light grain.
+- **Your photos.** The last 8 photos you picked are kept for reuse. Long-press one to delete it.
+- **Pill shape on more themes**, including Classic. Terminal and Typer stay rounded.
+- **Indigo and Coast use Archivo.**
 - **Archivo font**, a variable font with weights from 100 to 900. **Public Sans**, **Zalando Sans Expanded**, **Vollkorn**, **Manrope** and **Space Grotesk** are now variable too.
 - **Font weight for variable fonts.** Apps, clock, date, widget, label notifications and Letters each get a Weight setting in Typography when their font is variable, including variable fonts you import.
 - **Text hierarchy with variable fonts.** Titles in sheets, settings, Recents, Widgets, the drawer and Letters are drawn heavier, settings labels and notification titles a step heavier, and descriptions and artist names lighter. Song titles stand out from artists in the music widgets. Fonts with a single weight stay at that weight, with no fake bold.

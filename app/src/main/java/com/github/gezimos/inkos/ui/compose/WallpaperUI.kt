@@ -1,13 +1,25 @@
 package com.github.gezimos.inkos.ui.compose
 
 import android.content.Intent
-import android.net.Uri
+import android.graphics.BitmapFactory
+import androidx.compose.runtime.DisposableEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import com.github.gezimos.inkos.helper.MorphWallpaper
+import com.github.gezimos.inkos.helper.WallpaperCategory
+import java.io.File
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -74,6 +86,7 @@ fun WallpaperUI(
     isDark: Boolean = false,
     showStatusBar: Boolean = false,
     onExternalWallpaperClick: () -> Unit = {},
+    onRegisterBack: ((() -> Boolean) -> Unit) = {},
     onWallpaperSet: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -85,28 +98,25 @@ fun WallpaperUI(
     var showSetWallpaperScreen by remember { mutableStateOf(false) }
     var setWallpaperSheetTrigger by remember { mutableIntStateOf(0) }
     var currentImageResourceId by remember { mutableStateOf<Int?>(null) }
-    var currentImageUri by remember { mutableStateOf<Uri?>(null) }
+    var currentImagePath by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val presets = WallpaperUtility.PRESET_WALLPAPERS
-    var selectedIndex by remember { mutableIntStateOf(0) }
-    val safeIndex = selectedIndex.coerceIn(0, presets.lastIndex)
-    val selectedPreset = presets[safeIndex]
+    var category by remember { mutableStateOf<WallpaperCategory?>(null) }
+    DisposableEffect(Unit) {
+        onRegisterBack { if (category != null) { category = null; true } else false }
+        onDispose { onRegisterBack { false } }
+    }
 
-    val screenWidthDp = context.resources.configuration.screenWidthDp
-    val thumbsPerPage = if (screenWidthDp < 360) 4 else 6
-    val thumbPages = remember(presets, thumbsPerPage) { presets.chunked(thumbsPerPage) }
-    // Current thumb page follows selected index
-    val currentThumbPage = safeIndex / thumbsPerPage
+    var photos by remember { mutableStateOf(wallpaperUtility.recentPhotos()) }
+    var photoIndex by remember { mutableIntStateOf(0) }
 
-    fun setAndroidWallpaper(flags: Int, resourceId: Int?, uri: Uri?) {
+    fun setAndroidWallpaper(flags: Int, resourceId: Int?, path: String?) {
         scope.launch {
             try {
                 isLoading = true
                 val success = withContext(Dispatchers.IO) {
                     when {
-                        uri != null -> wallpaperUtility.setWallpaperFromUri(uri, flags)
+                        path != null -> wallpaperUtility.setWallpaperFromPath(path, flags)
                         resourceId != null -> wallpaperUtility.setWallpaperFromResource(resourceId, flags)
                         else -> false
                     }
@@ -117,24 +127,22 @@ fun WallpaperUI(
         }
     }
 
-    fun setInkOSWallpaper(resourceId: Int?, uri: Uri?) {
+    fun setInkOSWallpaper(resourceId: Int?, path: String?) {
         scope.launch {
             try {
                 isLoading = true
-                val bitmap = withContext(Dispatchers.IO) {
-                    when {
-                        uri != null -> wallpaperUtility.loadBitmapFromUri(uri)
+                withContext(Dispatchers.IO) {
+                    val bitmap = when {
+                        path != null -> wallpaperUtility.loadBitmapFromPath(path)
                         resourceId != null -> wallpaperUtility.loadBitmapFromResource(resourceId)
                         else -> null
                     }
-                }
-                if (bitmap != null) {
-                    withContext(Dispatchers.IO) {
+                    if (bitmap != null) {
                         val fitted = wallpaperUtility.createFittedBitmap(bitmap, wallpaperUtility.screenWidth, wallpaperUtility.screenHeight)
-                        val path = wallpaperUtility.saveBitmapToInternalStorage(fitted, "inkos_wallpaper.png")
+                        val saved = wallpaperUtility.saveBitmapToInternalStorage(fitted, "inkos_wallpaper.png")
                         Prefs(context).apply {
-                            inkosWallpaperPath = path
-                            inkosWallpaperResourceId = resourceId ?: 0
+                            inkosWallpaperResourceId = if (path != null) 0 else resourceId ?: 0
+                            inkosWallpaperPath = saved
                             if (backgroundOpacity == 255) backgroundOpacity = 0
                         }
                         if (fitted != bitmap) fitted.recycle()
@@ -147,15 +155,36 @@ fun WallpaperUI(
         }
     }
 
+    fun openSetSheet(resourceId: Int?, path: String?) {
+        currentImageResourceId = resourceId
+        currentImagePath = path
+        showSetWallpaperScreen = true
+        setWallpaperSheetTrigger++
+    }
+
     val imagePickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        val uri = result.data?.data
-        if (uri != null) {
-            currentImageResourceId = null
-            currentImageUri = uri
-            showSetWallpaperScreen = true
-            setWallpaperSheetTrigger++
+        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            isLoading = true
+            val path = withContext(Dispatchers.IO) { wallpaperUtility.importPhoto(uri) }
+            photos = wallpaperUtility.recentPhotos()
+            photoIndex = 0
+            isLoading = false
+            if (path != null) openSetSheet(null, path)
+        }
+    }
+
+    fun launchPicker() {
+        try {
+            imagePickerLauncher.launch(Intent(Intent.ACTION_PICK).apply { type = "image/*" })
+        } catch (_: android.content.ActivityNotFoundException) {
+            try {
+                imagePickerLauncher.launch(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" })
+            } catch (_: Exception) {
+                android.widget.Toast.makeText(context, context.getString(R.string.toast_no_app_to_open_file), android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -167,216 +196,122 @@ fun WallpaperUI(
                     variants = preset.variants!!,
                     onSelect = { variantId ->
                         dismissSheet()
-                        currentImageResourceId = variantId
-                        currentImageUri = null
-                        showSetWallpaperScreen = true
-                        setWallpaperSheetTrigger++
+                        openSetSheet(variantId, null)
                     }
                 )
             }
         } else {
-            currentImageResourceId = preset.resourceId
-            currentImageUri = null
-            showSetWallpaperScreen = true
-            setWallpaperSheetTrigger++
+            openSetSheet(preset.resourceId, null)
         }
     }
 
     SettingsTheme(isDark) {
-        val screenScale = rememberScreenScale()
         val textColor = Theme.colors.text
         val bgColor = Theme.colors.background
-        val cardShape = remember(prefs.textIslandsShape) { ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 12.dp) }
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(bgColor)
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key.horizontal(isRtl)) {
-                        Key.DirectionLeft -> { if (selectedIndex > 0) selectedIndex--; true }
-                        Key.DirectionRight -> { if (selectedIndex < presets.lastIndex) selectedIndex++; true }
-                        Key.DirectionCenter, Key.Enter -> { triggerSet(selectedPreset); true }
-                        else -> false
-                    }
-                }
-        ) {
-            // Header
-            SettingsComposable.PageHeader(
-                iconRes = R.drawable.ic_back,
-                title = stringResource(selectedPreset.labelRes).uppercase(),
-                onClick = onBackClick,
-                showStatusBar = showStatusBar,
-                titleFontSize = titleFontSize,
-                pageIndicator = {
-                    val btnShape = remember { ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 50.dp) }
-                    val btnFontSize = if (fontSize != androidx.compose.ui.unit.TextUnit.Unspecified) (fontSize.value * 1.2f).sp else fontSize
-                    val browseInteraction = remember { MutableInteractionSource() }
-                    val browseFocused = browseInteraction.collectIsFocusedAsState().value
-                    Text(
-                        text = stringResource(R.string.browse),
-                        style = SettingsTheme.typography.title,
-                        fontSize = btnFontSize,
-                        color = if (browseFocused) bgColor else textColor,
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .clip(btnShape)
-                            .background(if (browseFocused) textColor else androidx.compose.ui.graphics.Color.Transparent)
-                            .border(2.dp, textColor, btnShape)
-                            .clickable(
-                                interactionSource = browseInteraction,
-                                indication = null
-                            ) {
-                                try {
-                                    val intent = Intent(Intent.ACTION_PICK).apply { type = "image/*" }
-                                    imagePickerLauncher.launch(intent)
-                                } catch (_: android.content.ActivityNotFoundException) {
-                                    try {
-                                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }
-                                        imagePickerLauncher.launch(intent)
-                                    } catch (_: Exception) {
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            context.getString(R.string.toast_no_app_to_open_file),
-                                            android.widget.Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
-                                }
+        Box(Modifier.fillMaxSize().background(bgColor)) {
+            when (val cat = category) {
+                null -> WallpaperCategoryList(
+                    onBack = onBackClick,
+                    onSelect = { category = it },
+                    showStatusBar = showStatusBar,
+                    titleFontSize = titleFontSize
+                )
+                WallpaperCategory.Morph -> {
+                    val bgInt = bgColor.toArgb()
+                    val fgInt = textColor.toArgb()
+                    var baseSeed by remember { mutableIntStateOf(prefs.morphSeed) }
+                    var morphIndex by remember { mutableIntStateOf(0) }
+                    val variants = remember(baseSeed) { MorphWallpaper.seeds(baseSeed, 6) }
+                    val safe = morphIndex.coerceIn(0, variants.lastIndex)
+                    val metrics = context.resources.displayMetrics
+                    WallpaperGallery(
+                        title = stringResource(cat.labelRes).uppercase(),
+                        count = variants.size,
+                        selectedIndex = safe,
+                        onSelect = { morphIndex = it },
+                        onBack = { category = null },
+                        onApply = {
+                            val variant = variants[safe]
+                            showSheet {
+                                com.github.gezimos.inkos.ui.dialogs.SheetTitle(stringResource(R.string.morph_noise))
+                                NoisePickerRow(seed = variant, bg = bgInt, fg = fgInt, onSelect = { noise ->
+                                    dismissSheet()
+                                    prefs.morphSeed = variant
+                                    openSetSheet(WallpaperUtility.morphIdFor(noise), null)
+                                })
                             }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            )
-
-            var previewDragX by remember { mutableStateOf(0f) }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 24.dp.scaled(screenScale))
-                    .padding(top = 12.dp.scaled(screenScale), bottom = 12.dp.scaled(screenScale))
-                    .clip(cardShape)
-                    .border(1.5.dp.scaled(screenScale), textColor, cardShape)
-                    .pointerInput(presets.size) {
-                        detectHorizontalDragGestures(
-                            onHorizontalDrag = { _, dragAmount -> previewDragX += dragAmount },
-                            onDragEnd = {
-                                val threshold = 48f
-                                if (previewDragX > threshold && selectedIndex > 0) {
-                                    selectedIndex--
-                                } else if (previewDragX < -threshold && selectedIndex < presets.lastIndex) {
-                                    selectedIndex++
-                                }
-                                previewDragX = 0f
-                            },
-                            onDragCancel = { previewDragX = 0f }
-                        )
-                    }
-            ) {
-                WallpaperPreviewContent(selectedPreset.resourceId, bgColor, textColor, Modifier.fillMaxSize())
-            }
-
-            // Paged thumbnail strip with swipe
-            val pageThumbs = thumbPages.getOrNull(currentThumbPage) ?: emptyList()
-            var thumbDragX by remember { mutableStateOf(0f) }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp.scaled(screenScale))
-                    .padding(bottom = 12.dp.scaled(screenScale))
-                    .pointerInput(thumbPages.size, currentThumbPage) {
-                        detectHorizontalDragGestures(
-                            onHorizontalDrag = { _, dragAmount -> thumbDragX += dragAmount },
-                            onDragEnd = {
-                                val threshold = 48f
-                                if (thumbDragX > threshold && currentThumbPage > 0) {
-                                    selectedIndex = ((currentThumbPage - 1) * thumbsPerPage).coerceIn(0, presets.lastIndex)
-                                } else if (thumbDragX < -threshold && currentThumbPage < thumbPages.lastIndex) {
-                                    selectedIndex = ((currentThumbPage + 1) * thumbsPerPage).coerceIn(0, presets.lastIndex)
-                                }
-                                thumbDragX = 0f
-                            },
-                            onDragCancel = { thumbDragX = 0f }
-                        )
-                    },
-                horizontalArrangement = Arrangement.spacedBy(8.dp.scaled(screenScale))
-            ) {
-                pageThumbs.forEachIndexed { _, preset ->
-                    val globalIndex = presets.indexOf(preset)
-                    val isSelected = globalIndex == safeIndex
-                    val interactionSource = remember(globalIndex) { MutableInteractionSource() }
-                    val isFocused = interactionSource.collectIsFocusedAsState().value
-                    val highlighted = isSelected || isFocused
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .clip(cardShape)
-                            .background(if (highlighted) textColor else bgColor)
-                            .border(
-                                if (highlighted) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale),
-                                textColor,
-                                cardShape
-                            )
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null
-                            ) { selectedIndex = globalIndex }
-                    ) {
-                        Box(Modifier.fillMaxSize().clip(cardShape)) {
-                            WallpaperPreviewContent(preset.resourceId, bgColor, textColor, Modifier.fillMaxSize())
+                        },
+                        showStatusBar = showStatusBar,
+                        titleFontSize = titleFontSize,
+                        headerAction = {
+                            HeaderPill(stringResource(R.string.morph_generate), fontSize) {
+                                baseSeed = kotlin.random.Random.nextInt()
+                                morphIndex = 0
+                            }
+                        },
+                        item = { index, large, modifier ->
+                            val w = if (large) metrics.widthPixels / 2 else metrics.widthPixels / 8
+                            val h = if (large) metrics.heightPixels / 2 else metrics.heightPixels / 8
+                            MorphPreview(variants[index], bgInt, fgInt, w, h, MorphWallpaper.NOISE_OFF, modifier)
                         }
-                    }
+                    )
                 }
-                // Fill empty slots on last page
-                val empty = thumbsPerPage - pageThumbs.size
-                repeat(empty) { Spacer(Modifier.weight(1f)) }
-            }
-
-            // Separator + SET button with chevrons
-            Box(Modifier.fillMaxWidth().height(1.5.dp.scaled(screenScale)).background(textColor))
-            val setInteraction = remember { MutableInteractionSource() }
-            val setFocused = setInteraction.collectIsFocusedAsState().value
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp.scaled(screenScale))
-                    .background(if (setFocused) textColor else bgColor)
-                    .clickable(interactionSource = setInteraction, indication = null) { triggerSet(selectedPreset) },
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp.scaled(screenScale)),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronLeft,
-                        contentDescription = stringResource(R.string.cd_previous),
-                        tint = if (setFocused) bgColor else textColor,
-                        modifier = Modifier
-                            .size(24.dp.scaled(screenScale))
-                            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
-                                if (selectedIndex > 0) selectedIndex--
+                WallpaperCategory.Photos -> {
+                    val safe = photoIndex.coerceIn(0, (photos.size - 1).coerceAtLeast(0))
+                    WallpaperGallery(
+                        title = stringResource(cat.labelRes).uppercase(),
+                        count = photos.size,
+                        selectedIndex = safe,
+                        onSelect = { photoIndex = it },
+                        onBack = { category = null },
+                        onApply = { photos.getOrNull(safe)?.let { openSetSheet(null, it.absolutePath) } },
+                        showStatusBar = showStatusBar,
+                        titleFontSize = titleFontSize,
+                        headerAction = { HeaderPill(stringResource(R.string.browse), fontSize) { launchPicker() } },
+                        onLongPress = { index ->
+                            val file = photos.getOrNull(index) ?: return@WallpaperGallery
+                            showSheet {
+                                com.github.gezimos.inkos.ui.dialogs.ConfirmSheet(
+                                    title = stringResource(R.string.wallpaper_category_photos),
+                                    message = stringResource(R.string.delete_photo_confirm),
+                                    confirmText = stringResource(R.string.delete_photo),
+                                    cancelText = stringResource(R.string.cancel),
+                                    onConfirm = {
+                                        wallpaperUtility.deletePhoto(file)
+                                        photos = wallpaperUtility.recentPhotos()
+                                    },
+                                    onDismiss = dismissSheet
+                                )
                             }
-                    )
-                    Text(
-                        stringResource(R.string.wallpaper_set),
-                        style = SettingsTheme.typography.title,
-                        fontSize = titleFontSize,
-                        color = if (setFocused) bgColor else textColor
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = stringResource(R.string.next),
-                        tint = if (setFocused) bgColor else textColor,
-                        modifier = Modifier
-                            .size(24.dp.scaled(screenScale))
-                            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
-                                if (selectedIndex < presets.lastIndex) selectedIndex++
+                        },
+                        emptyContent = {
+                            Box(
+                                Modifier.fillMaxSize().clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { launchPicker() },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(stringResource(R.string.browse), style = SettingsTheme.typography.title, fontSize = titleFontSize, color = textColor)
                             }
+                        },
+                        item = { index, large, modifier -> PhotoPreview(photos[index], if (large) 2 else 6, modifier) }
+                    )
+                }
+                else -> {
+                    val presets = remember(cat) { WallpaperUtility.PRESET_WALLPAPERS.filter { it.category == cat } }
+                    var selectedIndex by remember(cat) {
+                        val current = prefs.inkosWallpaperResourceId
+                        mutableIntStateOf(presets.indexOfFirst { it.resourceId == current || it.variants?.contains(current) == true }.coerceAtLeast(0))
+                    }
+                    val safe = selectedIndex.coerceIn(0, presets.lastIndex)
+                    WallpaperGallery(
+                        title = stringResource(presets[safe].labelRes).uppercase(),
+                        count = presets.size,
+                        selectedIndex = safe,
+                        onSelect = { selectedIndex = it },
+                        onBack = { category = null },
+                        onApply = { triggerSet(presets[safe]) },
+                        showStatusBar = showStatusBar,
+                        titleFontSize = titleFontSize,
+                        item = { index, _, modifier -> WallpaperPreviewContent(presets[index].resourceId, bgColor, textColor, modifier) }
                     )
                 }
             }
@@ -389,35 +324,371 @@ fun WallpaperUI(
         }
     }
 
-    // Set wallpaper bottom sheet
     LaunchedEffect(showSetWallpaperScreen, setWallpaperSheetTrigger) {
         if (showSetWallpaperScreen) {
             showSheet {
                 com.github.gezimos.inkos.ui.dialogs.SetWallpaperSheet(
                     onSetForHome = {
-                        val rid = currentImageResourceId; val uri = currentImageUri; showSetWallpaperScreen = false
+                        val rid = currentImageResourceId; val path = currentImagePath; showSetWallpaperScreen = false
                         Prefs(context).apply { inkosWallpaperPath = null; if (backgroundOpacity == 255) backgroundOpacity = 0 }
-                        setAndroidWallpaper(android.app.WallpaperManager.FLAG_SYSTEM, rid, uri)
+                        setAndroidWallpaper(android.app.WallpaperManager.FLAG_SYSTEM, rid, path)
                     },
                     onSetForLockScreen = {
-                        val rid = currentImageResourceId; val uri = currentImageUri; showSetWallpaperScreen = false
+                        val rid = currentImageResourceId; val path = currentImagePath; showSetWallpaperScreen = false
                         Prefs(context).apply { inkosWallpaperPath = null; if (backgroundOpacity == 255) backgroundOpacity = 0 }
-                        setAndroidWallpaper(android.app.WallpaperManager.FLAG_LOCK, rid, uri)
+                        setAndroidWallpaper(android.app.WallpaperManager.FLAG_LOCK, rid, path)
                     },
                     onSetForBoth = {
-                        val rid = currentImageResourceId; val uri = currentImageUri; showSetWallpaperScreen = false
+                        val rid = currentImageResourceId; val path = currentImagePath; showSetWallpaperScreen = false
                         Prefs(context).apply { inkosWallpaperPath = null; if (backgroundOpacity == 255) backgroundOpacity = 0 }
-                        setAndroidWallpaper(android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK, rid, uri)
+                        setAndroidWallpaper(android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK, rid, path)
                     },
                     onSetInkOSNoCrop = {
-                        val rid = currentImageResourceId; val uri = currentImageUri; showSetWallpaperScreen = false
-                        setInkOSWallpaper(rid, uri)
+                        val rid = currentImageResourceId; val path = currentImagePath; showSetWallpaperScreen = false
+                        setInkOSWallpaper(rid, path)
                     },
                     onDismiss = { dismissSheet(); showSetWallpaperScreen = false },
                     onShowInkosInfo = {
                         dismissSheet()
                         showSheet { com.github.gezimos.inkos.ui.dialogs.InkosWallpaperInfoSheet(onDismiss = { dismissSheet(); setWallpaperSheetTrigger++ }) }
                     }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WallpaperCategoryList(
+    onBack: () -> Unit,
+    onSelect: (WallpaperCategory) -> Unit,
+    showStatusBar: Boolean,
+    titleFontSize: androidx.compose.ui.unit.TextUnit
+) {
+    val context = LocalContext.current
+    val prefs = remember { Prefs(context) }
+    val screenScale = rememberScreenScale()
+    val textColor = Theme.colors.text
+    val bgColor = Theme.colors.background
+    val bgInt = bgColor.toArgb()
+    val fgInt = textColor.toArgb()
+    val cardShape = remember(prefs.textIslandsShape) { ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 12.dp) }
+    val metrics = context.resources.displayMetrics
+    val columns = if (metrics.widthPixels >= metrics.heightPixels * 0.75f) 3 else 2
+    val latestPhoto = remember { WallpaperUtility(context).recentPhotos().firstOrNull() }
+    val gap = 12.dp.scaled(screenScale)
+
+    Column(Modifier.fillMaxSize()) {
+        SettingsComposable.PageHeader(
+            iconRes = R.drawable.ic_back,
+            title = stringResource(R.string.wallpaper).uppercase(),
+            onClick = onBack,
+            showStatusBar = showStatusBar,
+            titleFontSize = titleFontSize
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = 24.dp.scaled(screenScale))
+                .padding(top = 12.dp.scaled(screenScale), bottom = 24.dp.scaled(screenScale)),
+            verticalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            WallpaperCategory.entries.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { cat ->
+                        val interaction = remember(cat) { MutableInteractionSource() }
+                        val focused = interaction.collectIsFocusedAsState().value
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clickable(interactionSource = interaction, indication = null) { onSelect(cat) }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .clip(cardShape)
+                                    .background(bgColor)
+                                    .border(if (focused) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), textColor, cardShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val fill = Modifier.fillMaxSize()
+                                when (cat) {
+                                    WallpaperCategory.Halftone -> WallpaperPreviewContent(R.drawable.japan2, bgColor, textColor, fill)
+                                    WallpaperCategory.Geometric -> WallpaperPreviewContent(WallpaperUtility.WAVE_CENTER, bgColor, textColor, fill)
+                                    WallpaperCategory.Morph -> MorphPreview(prefs.morphSeed, bgInt, fgInt, metrics.widthPixels / 6, metrics.heightPixels / 6, MorphWallpaper.NOISE_OFF, fill)
+                                    WallpaperCategory.Photos -> if (latestPhoto != null) PhotoPreview(latestPhoto, 8, fill) else Icon(
+                                        Icons.Rounded.PhotoLibrary,
+                                        contentDescription = null,
+                                        tint = textColor,
+                                        modifier = Modifier.size(48.dp.scaled(screenScale))
+                                    )
+                                    WallpaperCategory.Others -> Row(fill) {
+                                        Box(Modifier.weight(1f).fillMaxHeight().background(androidx.compose.ui.graphics.Color.White))
+                                        Box(Modifier.weight(1f).fillMaxHeight().background(androidx.compose.ui.graphics.Color.Black))
+                                    }
+                                }
+                            }
+                            Text(
+                                text = stringResource(cat.labelRes),
+                                style = SettingsTheme.typography.title,
+                                fontSize = titleFontSize,
+                                color = textColor,
+                                maxLines = 1,
+                                modifier = Modifier.padding(top = 8.dp.scaled(screenScale))
+                            )
+                        }
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeaderPill(text: String, fontSize: androidx.compose.ui.unit.TextUnit, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val textColor = Theme.colors.text
+    val bgColor = Theme.colors.background
+    val btnShape = remember { ShapeHelper.getRoundedCornerShape(Prefs(context).textIslandsShape, pillRadius = 50.dp) }
+    val btnFontSize = if (fontSize != androidx.compose.ui.unit.TextUnit.Unspecified) (fontSize.value * 1.2f).sp else fontSize
+    val interaction = remember { MutableInteractionSource() }
+    val focused = interaction.collectIsFocusedAsState().value
+    Text(
+        text = text,
+        style = SettingsTheme.typography.title,
+        fontSize = btnFontSize,
+        color = if (focused) bgColor else textColor,
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .clip(btnShape)
+            .background(if (focused) textColor else androidx.compose.ui.graphics.Color.Transparent)
+            .border(2.dp, textColor, btnShape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    )
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun WallpaperGallery(
+    title: String,
+    count: Int,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onBack: () -> Unit,
+    onApply: () -> Unit,
+    showStatusBar: Boolean,
+    titleFontSize: androidx.compose.ui.unit.TextUnit,
+    headerAction: (@Composable () -> Unit)? = null,
+    onLongPress: ((Int) -> Unit)? = null,
+    emptyContent: (@Composable () -> Unit)? = null,
+    item: @Composable (Int, Boolean, Modifier) -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = remember { Prefs(context) }
+    val screenScale = rememberScreenScale()
+    val textColor = Theme.colors.text
+    val bgColor = Theme.colors.background
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val cardShape = remember(prefs.textIslandsShape) { ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 12.dp) }
+    val lastIndex = (count - 1).coerceAtLeast(0)
+    val thumbsPerPage = if (context.resources.configuration.screenWidthDp < 360) 4 else 6
+    val currentThumbPage = selectedIndex / thumbsPerPage
+    val thumbPageCount = (count + thumbsPerPage - 1) / thumbsPerPage
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (event.key.horizontal(isRtl)) {
+                    Key.DirectionLeft -> { if (selectedIndex > 0) onSelect(selectedIndex - 1); true }
+                    Key.DirectionRight -> { if (selectedIndex < lastIndex) onSelect(selectedIndex + 1); true }
+                    Key.DirectionCenter, Key.Enter -> { if (count > 0) onApply(); true }
+                    else -> false
+                }
+            }
+    ) {
+        SettingsComposable.PageHeader(
+            iconRes = R.drawable.ic_back,
+            title = title,
+            onClick = onBack,
+            showStatusBar = showStatusBar,
+            titleFontSize = titleFontSize,
+            pageIndicator = headerAction
+        )
+
+        var previewDragX by remember { mutableStateOf(0f) }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = 24.dp.scaled(screenScale))
+                .padding(top = 12.dp.scaled(screenScale), bottom = 12.dp.scaled(screenScale))
+                .clip(cardShape)
+                .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                .pointerInput(count, selectedIndex) {
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { _, dragAmount -> previewDragX += dragAmount },
+                        onDragEnd = {
+                            val threshold = 48f
+                            if (previewDragX > threshold && selectedIndex > 0) onSelect(selectedIndex - 1)
+                            else if (previewDragX < -threshold && selectedIndex < lastIndex) onSelect(selectedIndex + 1)
+                            previewDragX = 0f
+                        },
+                        onDragCancel = { previewDragX = 0f }
+                    )
+                }
+        ) {
+            if (count > 0) item(selectedIndex, true, Modifier.fillMaxSize()) else emptyContent?.invoke()
+        }
+
+        var thumbDragX by remember { mutableStateOf(0f) }
+        val pageStart = currentThumbPage * thumbsPerPage
+        val pageEnd = minOf(pageStart + thumbsPerPage, count)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp.scaled(screenScale))
+                .padding(bottom = 12.dp.scaled(screenScale))
+                .pointerInput(thumbPageCount, currentThumbPage) {
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { _, dragAmount -> thumbDragX += dragAmount },
+                        onDragEnd = {
+                            val threshold = 48f
+                            if (thumbDragX > threshold && currentThumbPage > 0) {
+                                onSelect(((currentThumbPage - 1) * thumbsPerPage).coerceIn(0, lastIndex))
+                            } else if (thumbDragX < -threshold && currentThumbPage < thumbPageCount - 1) {
+                                onSelect(((currentThumbPage + 1) * thumbsPerPage).coerceIn(0, lastIndex))
+                            }
+                            thumbDragX = 0f
+                        },
+                        onDragCancel = { thumbDragX = 0f }
+                    )
+                },
+            horizontalArrangement = Arrangement.spacedBy(8.dp.scaled(screenScale))
+        ) {
+            for (index in pageStart until pageEnd) {
+                val interactionSource = remember(index) { MutableInteractionSource() }
+                val highlighted = index == selectedIndex || interactionSource.collectIsFocusedAsState().value
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .aspectRatio(1f)
+                        .clip(cardShape)
+                        .background(if (highlighted) textColor else bgColor)
+                        .border(if (highlighted) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), textColor, cardShape)
+                        .combinedClickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onLongClick = onLongPress?.let { { it(index) } },
+                            onClick = { onSelect(index) }
+                        )
+                ) {
+                    Box(Modifier.fillMaxSize().clip(cardShape)) { item(index, false, Modifier.fillMaxSize()) }
+                }
+            }
+            repeat(thumbsPerPage - (pageEnd - pageStart)) { Spacer(Modifier.weight(1f)) }
+        }
+
+        Box(Modifier.fillMaxWidth().height(1.5.dp.scaled(screenScale)).background(textColor))
+        val setInteraction = remember { MutableInteractionSource() }
+        val setFocused = setInteraction.collectIsFocusedAsState().value
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp.scaled(screenScale))
+                .background(if (setFocused) textColor else bgColor)
+                .clickable(interactionSource = setInteraction, indication = null) { if (count > 0) onApply() },
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp.scaled(screenScale)),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ChevronLeft,
+                    contentDescription = stringResource(R.string.cd_previous),
+                    tint = if (setFocused) bgColor else textColor,
+                    modifier = Modifier
+                        .size(24.dp.scaled(screenScale))
+                        .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                            if (selectedIndex > 0) onSelect(selectedIndex - 1)
+                        }
+                )
+                Text(
+                    stringResource(R.string.wallpaper_set),
+                    style = SettingsTheme.typography.title,
+                    fontSize = titleFontSize,
+                    color = if (setFocused) bgColor else textColor
+                )
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = stringResource(R.string.next),
+                    tint = if (setFocused) bgColor else textColor,
+                    modifier = Modifier
+                        .size(24.dp.scaled(screenScale))
+                        .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                            if (selectedIndex < lastIndex) onSelect(selectedIndex + 1)
+                        }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhotoPreview(file: File, sampleSize: Int, modifier: Modifier) {
+    val bitmap by produceState<ImageBitmap?>(null, file.absolutePath, sampleSize) {
+        value = withContext(Dispatchers.IO) {
+            try {
+                BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sampleSize })?.asImageBitmap()
+            } catch (_: Exception) { null }
+        }
+    }
+    bitmap?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) } ?: Box(modifier)
+}
+
+@Composable
+private fun MorphPreview(seed: Int, bg: Int, fg: Int, width: Int, height: Int, noise: Int, modifier: Modifier) {
+    val bitmap by produceState<ImageBitmap?>(null, seed, bg, fg, width, height, noise) {
+        value = withContext(Dispatchers.Default) {
+            MorphWallpaper.render(width, height, bg, fg, seed, noise).asImageBitmap()
+        }
+    }
+    bitmap?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) } ?: Box(modifier)
+}
+
+@Composable
+private fun NoisePickerRow(seed: Int, bg: Int, fg: Int, onSelect: (Int) -> Unit) {
+    val screenScale = rememberScreenScale()
+    val context = LocalContext.current
+    val shape = remember { ShapeHelper.getRoundedCornerShape(Prefs(context).textIslandsShape, pillRadius = 12.dp) }
+    val metrics = context.resources.displayMetrics
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp.scaled(screenScale))) {
+        listOf(R.string.noise_off, R.string.noise_low).forEachIndexed { level, labelRes ->
+            val interactionSource = remember { MutableInteractionSource() }
+            val isFocused = interactionSource.collectIsFocusedAsState().value
+            Column(
+                modifier = Modifier.weight(1f)
+                    .clickable(interactionSource = interactionSource, indication = null) { onSelect(level) },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                MorphPreview(
+                    seed, bg, fg, metrics.widthPixels / 4, metrics.heightPixels / 6, level,
+                    Modifier.fillMaxWidth().aspectRatio(0.8f).clip(shape)
+                        .border(if (isFocused) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), Theme.colors.text, shape)
+                )
+                Text(
+                    stringResource(labelRes),
+                    style = SettingsTheme.typography.item,
+                    color = Theme.colors.text,
+                    modifier = Modifier.padding(top = 6.dp.scaled(screenScale))
                 )
             }
         }
@@ -447,8 +718,7 @@ private fun WallpaperPreviewContent(
             Image(
                 painterResource(resourceId), null, modifier,
                 contentScale = ContentScale.Crop,
-                colorFilter = if (com.github.gezimos.inkos.helper.WallpaperUtility.isFullColor(resourceId)) null
-                    else androidx.compose.ui.graphics.ColorFilter.colorMatrix(colorMatrix)
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(colorMatrix)
             )
         }
     }

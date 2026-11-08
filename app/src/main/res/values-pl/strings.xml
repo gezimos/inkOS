@@ -496,6 +496,17 @@
     <string name="wallpaper">Tapeta</string>
     <string name="wallpaper_visibility">Widoczność tapety</string>
     <string name="wallpaper_set">ZASTOSUJ</string>
+    <string name="wallpaper_category_halftone">Półtony</string>
+    <string name="wallpaper_category_geometric">Geometryczne</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">Twoje zdjęcia</string>
+    <string name="wallpaper_category_others">Inne</string>
+    <string name="morph_generate">Generuj</string>
+    <string name="morph_noise">Szum</string>
+    <string name="noise_off">Wył.</string>
+    <string name="noise_low">Niski</string>
+    <string name="delete_photo">Usuń</string>
+    <string name="delete_photo_confirm">Usunąć to zdjęcie?</string>
     <string name="set_wallpaper_for">Ustaw tapetę dla</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Ekran główny</string>

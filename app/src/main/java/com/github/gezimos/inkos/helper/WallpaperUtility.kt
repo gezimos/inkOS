@@ -14,6 +14,14 @@ import com.github.gezimos.inkos.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+enum class WallpaperCategory(@get:androidx.annotation.StringRes val labelRes: Int) {
+    Halftone(R.string.wallpaper_category_halftone),
+    Geometric(R.string.wallpaper_category_geometric),
+    Morph(R.string.wallpaper_category_morph),
+    Photos(R.string.wallpaper_category_photos),
+    Others(R.string.wallpaper_category_others)
+}
+
 class WallpaperUtility(private val context: Context) {
 
     val displayMetrics = context.resources.displayMetrics
@@ -22,23 +30,8 @@ class WallpaperUtility(private val context: Context) {
 
     companion object {
         val PRESET_WALLPAPERS = listOf(
-            PresetWallpaper(R.string.wallpaper_preset_white, -1),
-            PresetWallpaper(R.string.wallpaper_preset_black, -2),
-            PresetWallpaper(R.string.wallpaper_preset_morph, R.drawable.morph),
-            PresetWallpaper(R.string.wallpaper_preset_japan, R.drawable.japan_left),
-            PresetWallpaper(R.string.wallpaper_preset_japan_2, R.drawable.japan2),
-            PresetWallpaper(R.string.wallpaper_preset_nyc, R.drawable.nyc_left),
-            PresetWallpaper(R.string.wallpaper_preset_sf, R.drawable.sf_left),
-            PresetWallpaper(R.string.wallpaper_preset_trees, R.drawable.trees_left),
-            PresetWallpaper(R.string.wallpaper_preset_bamboo, R.drawable.bamboo),
-            PresetWallpaper(R.string.wallpaper_preset_blossom, R.drawable.blossom3),
-            PresetWallpaper(R.string.wallpaper_preset_building, R.drawable.building),
-            PresetWallpaper(R.string.wallpaper_preset_forrest, R.drawable.forrest),
-            PresetWallpaper(R.string.wallpaper_preset_leaf, R.drawable.leaf),
-            PresetWallpaper(R.string.wallpaper_preset_liberty, R.drawable.liberty),
-            PresetWallpaper(R.string.wallpaper_preset_urban, R.drawable.urban),
-            PresetWallpaper(R.string.wallpaper_preset_halfdots, R.drawable.halfdots),
-            PresetWallpaper(R.string.wallpaper_preset_halfdots_two, R.drawable.halfdots_two),
+            PresetWallpaper(R.string.wallpaper_preset_halfdots, R.drawable.halfdots, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_halfdots_two, R.drawable.halfdots_two, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_dots, DOTS_LEFT, intArrayOf(DOTS_LEFT, DOTS_CENTER, DOTS_RIGHT)),
             PresetWallpaper(R.string.wallpaper_preset_lines, LINES_LEFT, intArrayOf(LINES_LEFT, LINES_CENTER, LINES_RIGHT)),
             PresetWallpaper(R.string.wallpaper_preset_grid, GRID_LEFT, intArrayOf(GRID_LEFT, GRID_CENTER, GRID_RIGHT)),
@@ -49,11 +42,31 @@ class WallpaperUtility(private val context: Context) {
             PresetWallpaper(R.string.wallpaper_preset_plus, PLUS_LEFT, intArrayOf(PLUS_LEFT, PLUS_CENTER, PLUS_RIGHT)),
             PresetWallpaper(R.string.option_matrix, SCATTER_LEFT, intArrayOf(SCATTER_LEFT, SCATTER_CENTER, SCATTER_RIGHT)),
             PresetWallpaper(R.string.wallpaper_preset_binary, DASH_LEFT, intArrayOf(DASH_LEFT, DASH_CENTER, DASH_RIGHT)),
+            PresetWallpaper(R.string.wallpaper_preset_bamboo, R.drawable.bamboo, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_leaf, R.drawable.leaf, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_blossom, R.drawable.blossom3, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_trees, R.drawable.trees_left, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_japan, R.drawable.japan_left, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_japan_2, R.drawable.japan2, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_nyc, R.drawable.nyc_left, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_sf, R.drawable.sf_left, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_building, R.drawable.building, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_forrest, R.drawable.forrest, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_liberty, R.drawable.liberty, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_urban, R.drawable.urban, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_white, -1, category = WallpaperCategory.Others),
+            PresetWallpaper(R.string.wallpaper_preset_black, -2, category = WallpaperCategory.Others),
         )
 
-        private val FULL_COLOR_WALLPAPERS = setOf(R.drawable.morph)
+        val MORPH_VARIANTS = intArrayOf(MORPH_NOISE_OFF, MORPH_NOISE_LOW)
 
-        fun isFullColor(resourceId: Int): Boolean = resourceId in FULL_COLOR_WALLPAPERS
+        fun isMorph(id: Int): Boolean = id in MORPH_NOISE_HIGH..MORPH_NOISE_OFF
+
+        fun morphNoiseOf(id: Int): Int = (MORPH_NOISE_OFF - id).coerceIn(MorphWallpaper.NOISE_OFF, MorphWallpaper.NOISE_LOW)
+
+        const val MAX_RECENT_PHOTOS = 8
+
+        fun morphIdFor(noise: Int): Int = MORPH_VARIANTS[noise.coerceIn(0, MORPH_VARIANTS.lastIndex)]
 
         const val DOTS_LEFT = -3
         const val DOTS_RIGHT = -4
@@ -84,13 +97,17 @@ class WallpaperUtility(private val context: Context) {
         const val SCATTER_LEFT = -29
         const val SCATTER_RIGHT = -30
         const val SCATTER_CENTER = -31
-        private const val GENERATED_MIN = -31
+        const val MORPH_NOISE_OFF = -32
+        const val MORPH_NOISE_LOW = -33
+        const val MORPH_NOISE_HIGH = -34
+        private const val GENERATED_MIN = -34
     }
 
     data class PresetWallpaper(
         @get:androidx.annotation.StringRes val labelRes: Int,
         val resourceId: Int,
-        val variants: IntArray? = null
+        val variants: IntArray? = null,
+        val category: WallpaperCategory = WallpaperCategory.Geometric
     ) {
         val isGenerated get() = variants != null
     }
@@ -246,7 +263,7 @@ class WallpaperUtility(private val context: Context) {
             val bitmap = BitmapFactory.decodeResource(context.resources, resourceId, options)
             android.util.Log.d("WallpaperUtility", "Loaded resource bitmap: ${bitmap?.width}x${bitmap?.height}")
             // Recolor B&W image wallpapers with theme colors
-            if (bitmap != null && !isFullColor(resourceId)) recolorBitmap(bitmap) else bitmap
+            if (bitmap != null) recolorBitmap(bitmap) else bitmap
         } catch (e: Exception) {
             android.util.Log.e("WallpaperUtility", "Failed to load bitmap from resource", e)
             null
@@ -312,13 +329,86 @@ class WallpaperUtility(private val context: Context) {
     fun loadGeneratedWallpaper(variant: Int): Bitmap = generatePattern(variant)
 
     /** Generate with custom colors and optional font (for theme preset previews). */
-    fun loadGeneratedWallpaper(variant: Int, bgColor: Int, fgColor: Int, font: android.graphics.Typeface? = null): Bitmap =
-        generatePattern(variant, bgColor, fgColor, font)
+    fun loadGeneratedWallpaper(
+        variant: Int,
+        bgColor: Int,
+        fgColor: Int,
+        font: android.graphics.Typeface? = null,
+        seed: Int? = null,
+        width: Int = screenWidth,
+        height: Int = screenHeight
+    ): Bitmap {
+        if (isMorph(variant)) {
+            val prefs = Prefs(context)
+            return MorphWallpaper.render(width, height, bgColor, fgColor, seed ?: prefs.morphSeed, morphNoiseOf(variant))
+        }
+        return generatePattern(variant, bgColor, fgColor, font)
+    }
+
+    private val photosDir get() = java.io.File(context.filesDir, "wallpapers").apply { mkdirs() }
+
+    fun recentPhotos(): List<java.io.File> =
+        photosDir.listFiles { f -> f.isFile && f.name.startsWith("photo_") }?.sortedByDescending { it.lastModified() } ?: emptyList()
+
+    fun deletePhoto(file: java.io.File) {
+        if (file.parentFile == photosDir) file.delete()
+    }
+
+    fun importPhoto(uri: Uri): String? = try {
+        val bitmap = loadBitmapFromUri(uri)
+        if (bitmap == null) null else {
+            val orientation = context.contentResolver.openFileDescriptor(uri, "r")?.use {
+                ExifInterface(it.fileDescriptor).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            } ?: ExifInterface.ORIENTATION_NORMAL
+            val oriented = applyOrientation(bitmap, orientation)
+            if (oriented != bitmap) bitmap.recycle()
+            val fitted = createFittedBitmap(oriented, screenWidth, screenHeight)
+            if (fitted != oriented) oriented.recycle()
+            val file = java.io.File(photosDir, "photo_${System.currentTimeMillis()}.jpg")
+            file.outputStream().use { fitted.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+            fitted.recycle()
+            recentPhotos().drop(MAX_RECENT_PHOTOS).forEach { it.delete() }
+            file.absolutePath
+        }
+    } catch (e: Exception) {
+        android.util.Log.e("WallpaperUtility", "Failed to import photo", e)
+        null
+    }
+
+    suspend fun setWallpaperFromPath(path: String, flags: Int): Boolean = withContext(Dispatchers.IO) {
+        val bitmap = loadBitmapFromPath(path) ?: return@withContext false
+        val result = setWallpaperFromBitmap(bitmap, flags)
+        bitmap.recycle()
+        result
+    }
+
+    fun applyPresetWallpaper(preset: com.github.gezimos.inkos.data.ThemePreset) {
+        val prefs = Prefs(context)
+        val resId = preset.wallpaperResourceId
+        if (resId == null) {
+            prefs.inkosWallpaperPath = null
+            prefs.inkosWallpaperResourceId = 0
+            return
+        }
+        preset.morphSeed?.let { prefs.morphSeed = it }
+        val bitmap = if (resId < 0) loadGeneratedWallpaper(resId) else loadBitmapFromResource(resId)
+        if (bitmap != null) {
+            val fitted = createFittedBitmap(bitmap, screenWidth, screenHeight)
+            val path = saveBitmapToInternalStorage(fitted, "inkos_wallpaper.png")
+            prefs.inkosWallpaperResourceId = resId
+            prefs.inkosWallpaperPath = path
+            if (fitted != bitmap) fitted.recycle()
+            bitmap.recycle()
+        }
+    }
 
     private fun generatePattern(variant: Int, overrideBg: Int? = null, overrideFg: Int? = null, overrideFont: android.graphics.Typeface? = null): Bitmap {
         val prefs = Prefs(context)
         val bgColor = overrideBg ?: prefs.backgroundColor
         val fgColor = overrideFg ?: prefs.textColor
+        if (isMorph(variant)) {
+            return MorphWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, prefs.morphSeed, morphNoiseOf(variant))
+        }
         val density = displayMetrics.density
         val appFont: android.graphics.Typeface = overrideFont ?: try {
             val customPath = prefs.getCustomFontPathForContext("apps")

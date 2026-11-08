@@ -496,6 +496,17 @@
     <string name="wallpaper">Sfondo</string>
     <string name="wallpaper_visibility">Visibilità dello sfondo</string>
     <string name="wallpaper_set">APPLICA</string>
+    <string name="wallpaper_category_halftone">Mezzitoni</string>
+    <string name="wallpaper_category_geometric">Geometrico</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">Le tue foto</string>
+    <string name="wallpaper_category_others">Altri</string>
+    <string name="morph_generate">Genera</string>
+    <string name="morph_noise">Rumore</string>
+    <string name="noise_off">No</string>
+    <string name="noise_low">Basso</string>
+    <string name="delete_photo">Elimina</string>
+    <string name="delete_photo_confirm">Eliminare questa foto?</string>
     <string name="set_wallpaper_for">Imposta lo sfondo per</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Schermata home</string>

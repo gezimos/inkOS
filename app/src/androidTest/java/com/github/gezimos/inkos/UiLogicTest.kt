@@ -164,14 +164,15 @@ class UiLogicTest : PrefsSafeTest() {
         val morph = presets.last()
         assertEquals("Morph", morph.name)
         assertEquals(0, morph.backgroundOpacityFor(true))
-        assertEquals(230, morph.backgroundOpacityFor(false))
+        assertEquals(0, morph.backgroundOpacityFor(false))
         assertEquals(0, morph.pageOpacityFor(true))
-        assertEquals(230, morph.pageOpacityFor(false))
+        assertEquals(0, morph.pageOpacityFor(false))
         assertTrue(morph.textShadow)
         assertEquals(0, morph.clockStyle)
         assertTrue(morph.dateRowTwoLines)
         presets.forEach { assertTrue(it.name, it.clockStyle in 0..10) }
-        assertEquals(R.drawable.morph, morph.wallpaperResourceId)
+        assertEquals(com.github.gezimos.inkos.helper.WallpaperUtility.MORPH_NOISE_LOW, morph.wallpaperResourceId)
+        assertTrue(com.github.gezimos.inkos.helper.WallpaperUtility.isMorph(morph.wallpaperResourceId!!))
         val journal = presets.first { it.name == "Journal" }
         assertTrue(journal.showSecondClock)
         assertEquals("America/Los_Angeles", journal.secondClockZone)

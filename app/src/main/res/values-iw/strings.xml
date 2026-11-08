@@ -496,6 +496,17 @@
     <string name="wallpaper">טפט</string>
     <string name="wallpaper_visibility">נראות הטפט</string>
     <string name="wallpaper_set">החלה</string>
+    <string name="wallpaper_category_halftone">רסטר</string>
+    <string name="wallpaper_category_geometric">גאומטרי</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">התמונות שלך</string>
+    <string name="wallpaper_category_others">אחרים</string>
+    <string name="morph_generate">צור</string>
+    <string name="morph_noise">רעש</string>
+    <string name="noise_off">כבוי</string>
+    <string name="noise_low">נמוך</string>
+    <string name="delete_photo">מחק</string>
+    <string name="delete_photo_confirm">למחוק את התמונה?</string>
     <string name="set_wallpaper_for">הגדרת טפט עבור</string>
     <string name="wallpaper_android">אנדרואיד</string>
     <string name="wallpaper_home_screen">מסך הבית</string>

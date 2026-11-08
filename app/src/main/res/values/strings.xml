@@ -513,6 +513,17 @@
     <string name="wallpaper">Wallpaper</string>
     <string name="wallpaper_visibility">Wallpaper Visibility</string>
     <string name="wallpaper_set">APPLY</string>
+    <string name="wallpaper_category_halftone">Halftone</string>
+    <string name="wallpaper_category_geometric">Geometric</string>
+    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_photos">Your photos</string>
+    <string name="wallpaper_category_others">Others</string>
+    <string name="morph_generate">Generate</string>
+    <string name="morph_noise">Noise</string>
+    <string name="noise_off">Off</string>
+    <string name="noise_low">Low</string>
+    <string name="delete_photo">Delete</string>
+    <string name="delete_photo_confirm">Delete this photo?</string>
     <string name="set_wallpaper_for">Set wallpaper for</string>
     <string name="wallpaper_inkos" translatable="false">inkOS</string>
     <string name="wallpaper_android">Android</string>
@@ -1178,7 +1189,6 @@
     <string name="wallpaper_preset_sf">SF</string>
     <string name="wallpaper_preset_trees">Trees</string>
     <string name="wallpaper_preset_bamboo">Bamboo</string>
-    <string name="wallpaper_preset_morph" translatable="false">Morph</string>
     <string name="wallpaper_preset_blossom">Blossom</string>
     <string name="wallpaper_preset_building">Building</string>
     <string name="wallpaper_preset_forrest">Forrest</string>
