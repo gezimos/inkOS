@@ -71,16 +71,28 @@ object T9Helper {
     // phonebook, and the minimum length keeps very short queries from doing the same.
     const val MIN_NUMBER_MATCH = 3
 
-    fun matchesNumber(phoneNumber: String?, digits: String): Boolean {
-        if (phoneNumber.isNullOrEmpty() || digits.length < MIN_NUMBER_MATCH) return false
-        val stripped = stripNumber(phoneNumber)
-        if (stripped.isEmpty()) return false
-        if (stripped.startsWith(digits)) return true
-        // Stored international, dialled local: let 44... match +38344...
-        val international = phoneNumber.trimStart().startsWith("+") || stripped.startsWith("00")
-        if (international) {
-            for (skip in 1..4) {
-                if (stripped.length > skip && stripped.startsWith(digits, skip)) return true
+    fun canonicalNumber(raw: String): String {
+        val trimmed = raw.trim()
+        val digits = stripNumber(trimmed)
+        return if (trimmed.startsWith("+")) "00$digits" else digits
+    }
+
+    fun matchesNumberPrefix(phoneNumber: String?, query: String): Boolean {
+        if (phoneNumber.isNullOrEmpty()) return false
+        val q = canonicalNumber(query)
+        return q.isNotEmpty() && canonicalNumber(phoneNumber).startsWith(q)
+    }
+
+    fun matchesNumber(phoneNumber: String?, query: String): Boolean {
+        if (phoneNumber.isNullOrEmpty()) return false
+        val q = canonicalNumber(query)
+        if (q.length < MIN_NUMBER_MATCH) return false
+        val stored = canonicalNumber(phoneNumber)
+        if (stored.isEmpty()) return false
+        if (stored.startsWith(q)) return true
+        if (stored.startsWith("00") && !q.startsWith("00")) {
+            for (skip in 2..6) {
+                if (stored.length > skip && stored.startsWith(q, skip)) return true
             }
         }
         return false

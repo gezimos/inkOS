@@ -40,6 +40,7 @@ data class HomeUiRenderState(
     val appsPerPage: Int,
     val totalPages: Int,
     val homeAppsColumns: Int = 1,
+    val homeAppsColumnGap: Int = 32,
     val currentPage: Int,
     val notifications: Map<String, NotificationManager.NotificationInfo>,
     val mediaInfo: AudioWidgetHelper.MediaPlayerInfo?,
@@ -161,6 +162,7 @@ data class HomeUiCallbacks(
     val onAppsYOffsetDrag: (Int) -> Unit = {},
     val onBottomMarginDrag: (Int) -> Unit = {},
     val onHomeVisibilityClick: () -> Unit = {},
+    val onEditModeInfoClick: () -> Unit = {},
     val onWidgetLongPress: () -> Unit = {}
 )
 

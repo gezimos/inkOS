@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">Letras do teclado, 5646 encontra John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">Ligar</string>
+    <string name="call_screen_title">Discador</string>
     <string name="call_number_hint">Número</string>
     <string name="call_dial_number">Ligar para %1$s</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">Formato de exibição da data</string>
     <string name="desc_show_battery">Bateria ao lado da data</string>
     <string name="desc_notification_count">Notificações não lidas</string>
-    <string name="notification_count_origin">Origem do contador</string>
+    <string name="notification_count_origin">Origem das notificações</string>
     <string name="desc_notification_style">O que a contagem reflete e abre: SimpleTray, Letters, Hub ou a barra do Android</string>
     <string name="desc_audio_widget">Mostrar controles de mídia durante a reprodução</string>
     <string name="desc_bottom_widget">Escolher o widget inferior</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">Onde ficam o relógio, os apps e o widget</string>
     <string name="home_layout_classic">Clássico</string>
     <string name="home_layout_top">Topo</string>
-    <string name="home_layout_thumb">Polegar</string>
-    <string name="home_layout_centered">Centralizado</string>
+    <string name="home_layout_thumb">Baixo</string>
+    <string name="home_layout_centered">Centro</string>
     <string name="home_layout_widget">Widget</string>
     <string name="home_layout_all_top">Tudo no topo</string>
-    <string name="home_layout_all_bottom">Tudo embaixo</string>
+    <string name="home_layout_all_bottom">Base</string>
     <string name="clock_date_alignment">Alinhamento do relógio e da data</string>
     <string name="clock_module_no_clock">Sem relógio</string>
     <string name="show_on_home">Mostrar na tela inicial</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">Bordas dos widgets</string>
     <string name="replace_app">Substituir app</string>
     <string name="home_apps_columns">Duas colunas</string>
+    <string name="home_apps_column_gap">Espaço entre colunas</string>
+    <string name="desc_notification_count_origin">Define de onde vem o contador de notificações: Simple Tray, Hub, Letters ou o próprio Android. Tocar no contador abre essa página.</string>
+    <string name="edit_mode_info">Toque no fundo, no relógio e data, nos apps ou no widget inferior para editar as configurações, com prévia ao vivo de cada mudança.</string>
+    <string name="clock_date_style">Estilo de relógio/data</string>
+    <string name="direction_up">Cima</string>
+    <string name="direction_down">Baixo</string>
 </resources>

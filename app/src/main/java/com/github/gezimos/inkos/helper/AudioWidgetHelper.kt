@@ -33,7 +33,8 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         val isPlaying: Boolean,
         val title: String?,
         val artist: String?,
-        val controller: MediaController?
+        val controller: MediaController?,
+        val albumArt: android.graphics.Bitmap? = null
     )
 
     val mediaPlayerState: StateFlow<MediaPlayerInfo?> = MutableStateFlow<MediaPlayerInfo?>(null)
@@ -198,14 +199,28 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         )
         _mediaState.value = state
 
-        // Update legacy state for compatibility
         _mediaPlayerState.value = MediaPlayerInfo(
             packageName = controller.packageName,
             isPlaying = isPlaying,
             title = state.title,
             artist = state.artist,
-            controller = controller
+            controller = controller,
+            albumArt = stableArt(metadata)
         )
+    }
+
+    private fun stableArt(metadata: MediaMetadata?): android.graphics.Bitmap? {
+        val art = try {
+            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+        } catch (_: Exception) { null }
+        val previous = _mediaPlayerState.value?.albumArt
+        if (art == null || previous == null || art === previous) return art
+        val same = try {
+            !previous.isRecycled && previous.width == art.width && previous.height == art.height && previous.sameAs(art)
+        } catch (_: Exception) { false }
+        return if (same) previous else art
     }
 
     private fun clearState() {

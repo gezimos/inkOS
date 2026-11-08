@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">حروف لوحة المفاتيح، 5646 يجد John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">اتصال</string>
+    <string name="call_screen_title">لوحة الاتصال</string>
     <string name="call_number_hint">الرقم</string>
     <string name="call_dial_number">الاتصال بـ %1$s</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">صيغة عرض التاريخ</string>
     <string name="desc_show_battery">مستوى البطارية بجانب التاريخ</string>
     <string name="desc_notification_count">عدد الإشعارات غير المقروءة</string>
-    <string name="notification_count_origin">مصدر عدد الإشعارات</string>
+    <string name="notification_count_origin">مصدر الإشعارات</string>
     <string name="desc_notification_style">الشاشة التي يعكسها العداد ويفتحها: SimpleTray أو Letters أو Hub أو شريط إشعارات أندرويد</string>
     <string name="desc_audio_widget">إظهار عناصر التحكم بالوسائط تلقائيًا أثناء التشغيل</string>
     <string name="desc_bottom_widget">اختيار الأداة السفلية</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">مكان الساعة والتطبيقات والأداة</string>
     <string name="home_layout_classic">كلاسيكي</string>
     <string name="home_layout_top">أعلى</string>
-    <string name="home_layout_thumb">الإبهام</string>
-    <string name="home_layout_centered">في المنتصف</string>
+    <string name="home_layout_thumb">منخفض</string>
+    <string name="home_layout_centered">وسط</string>
     <string name="home_layout_widget">الأداة</string>
-    <string name="home_layout_all_top">الكل في الأعلى</string>
-    <string name="home_layout_all_bottom">الكل في الأسفل</string>
+    <string name="home_layout_all_top">الكل أعلى</string>
+    <string name="home_layout_all_bottom">أسفل</string>
     <string name="clock_date_alignment">محاذاة الساعة والتاريخ</string>
     <string name="clock_module_no_clock">بدون ساعة</string>
     <string name="show_on_home">إظهار في الشاشة الرئيسية</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">حدود الأدوات</string>
     <string name="replace_app">استبدال التطبيق</string>
     <string name="home_apps_columns">عمودان</string>
+    <string name="home_apps_column_gap">المسافة بين الأعمدة</string>
+    <string name="desc_notification_count_origin">يحدد مصدر عداد الإشعارات: Simple Tray أو Hub أو Letters أو Android نفسه. النقر على العداد يفتح تلك الصفحة.</string>
+    <string name="edit_mode_info">انقر على الخلفية أو الساعة والتاريخ أو التطبيقات أو الأداة السفلية لتعديل إعداداتها، مع معاينة مباشرة لكل تغيير.</string>
+    <string name="clock_date_style">نمط الساعة/التاريخ</string>
+    <string name="direction_up">أعلى</string>
+    <string name="direction_down">أسفل</string>
 </resources>

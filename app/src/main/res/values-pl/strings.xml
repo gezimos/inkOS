@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">Litery z klawiatury, 5646 znajdzie Johna</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">Połączenie</string>
+    <string name="call_screen_title">Wybieranie</string>
     <string name="call_number_hint">Numer</string>
     <string name="call_dial_number">Zadzwoń do %1$s</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">Format wyświetlania daty</string>
     <string name="desc_show_battery">Bateria obok daty</string>
     <string name="desc_notification_count">Liczba nieprzeczytanych</string>
-    <string name="notification_count_origin">Źródło licznika</string>
+    <string name="notification_count_origin">Źródło powiadomień</string>
     <string name="desc_notification_style">Co odzwierciedla i otwiera licznik: SimpleTray, Letters, Hub lub panel Androida</string>
     <string name="desc_audio_widget">Pokazuj sterowanie multimediami podczas odtwarzania</string>
     <string name="desc_bottom_widget">Wybierz dolny widżet</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">Gdzie są zegar, aplikacje i widżet</string>
     <string name="home_layout_classic">Klasyczny</string>
     <string name="home_layout_top">Góra</string>
-    <string name="home_layout_thumb">Kciuk</string>
-    <string name="home_layout_centered">Wyśrodkowany</string>
+    <string name="home_layout_thumb">Nisko</string>
+    <string name="home_layout_centered">Środek</string>
     <string name="home_layout_widget">Widżet</string>
     <string name="home_layout_all_top">Wszystko u góry</string>
-    <string name="home_layout_all_bottom">Wszystko na dole</string>
+    <string name="home_layout_all_bottom">Dół</string>
     <string name="clock_date_alignment">Wyrównanie zegara i daty</string>
     <string name="clock_module_no_clock">Bez zegara</string>
     <string name="show_on_home">Pokaż na ekranie głównym</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">Obramowania widżetów</string>
     <string name="replace_app">Zastąp aplikację</string>
     <string name="home_apps_columns">Dwie kolumny</string>
+    <string name="home_apps_column_gap">Odstęp kolumn</string>
+    <string name="desc_notification_count_origin">Określa źródło licznika powiadomień: Simple Tray, Hub, Letters lub sam Android. Dotknięcie licznika otwiera tę stronę.</string>
+    <string name="edit_mode_info">Dotknij tła, zegara i daty, aplikacji lub dolnego widżetu, aby edytować ich ustawienia z podglądem na żywo każdej zmiany.</string>
+    <string name="clock_date_style">Styl zegara/daty</string>
+    <string name="direction_up">Góra</string>
+    <string name="direction_down">Dół</string>
 </resources>

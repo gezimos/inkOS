@@ -34,6 +34,7 @@ import com.github.gezimos.inkos.ui.dialogs.focusHalo
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.EditNotifications
 import androidx.compose.material.icons.automirrored.rounded.FormatAlignLeft
 import androidx.compose.material.icons.rounded.Palette
@@ -287,6 +288,7 @@ object EditModeHelper {
             val clockTitle = when (selectedTab.value) {
                 0 -> stringResource(R.string.tab_style)
                 1 -> stringResource(R.string.tab_function)
+                2 -> stringResource(R.string.date_row_section)
                 else -> stringResource(R.string.tab_gestures)
             }
             SheetTitle(clockTitle)
@@ -296,6 +298,7 @@ object EditModeHelper {
                     tabs = listOf(
                         { Icon(imageVector = Icons.Rounded.TextFields, contentDescription = stringResource(R.string.tab_style)) },
                         { Icon(imageVector = Icons.Rounded.Checklist, contentDescription = stringResource(R.string.tab_function)) },
+                        { Icon(imageVector = Icons.Rounded.Event, contentDescription = stringResource(R.string.date_row_section)) },
                         { Icon(imageVector = Icons.Rounded.TouchApp, contentDescription = stringResource(R.string.tab_gestures)) }
                     ),
                     onTabSelected = { selectedTab.value = it }
@@ -304,19 +307,14 @@ object EditModeHelper {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 when (selectedTab.value) {
                     0 -> {
-                        SettingRow(label = stringResource(R.string.tab_style), value = stringResource(ClockModule.nameRes(uiState.clockModule))) {
-                            currentSheet?.dismiss()
-                            dialogManager.showClockModulePicker(vm) { onUpdate() }
-                        }
                         val dateBuiltIn = ClockStyles.hasBuiltInDate(uiState.effectiveClockStyle) && hasClock
+                        val moduleName = stringResource(ClockModule.nameRes(uiState.clockModule))
                         SettingRow(
-                            label = stringResource(R.string.date_row_layout),
-                            value = stringResource(uiState.dateStyle.labelRes),
-                            enabled = !dateBuiltIn,
-                            note = if (dateBuiltIn) stringResource(R.string.date_row_set_by_clock, stringResource(ClockStyles.nameRes(uiState.effectiveClockStyle))) else null
+                            label = stringResource(R.string.clock_date_style),
+                            value = if (dateBuiltIn) moduleName else moduleName + " / " + stringResource(uiState.dateStyle.labelRes)
                         ) {
                             currentSheet?.dismiss()
-                            dialogManager.showDateRowLayoutPicker(vm) { onUpdate() }
+                            dialogManager.showClockDateStylePicker(vm, 0) { onUpdate() }
                         }
                         CycleRow(label = stringResource(R.string.tab_alignment), options = arrayOf(stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right)), currentIndex = uiState.clockAlignment.coerceIn(0, 2), showAlignment = true) { nextIndex ->
                             vm.setHomeClockAlignment(nextIndex)
@@ -375,14 +373,21 @@ object EditModeHelper {
 
                         if (hasClock) {
                             val clockOptions = arrayOf(stringResource(R.string.option_system), stringResource(R.string.option_24_hour), stringResource(R.string.option_12_hour), stringResource(R.string.option_12_hour_alt))
-                            CycleRow(
-                                label = stringResource(R.string.clock_format),
-                                options = clockOptions,
-                                currentIndex = uiState.clockMode,
-                            ) { nextIndex ->
-                                vm.setClockMode(nextIndex)
-                                onUpdate()
+                            val clockIndex = uiState.clockMode.coerceIn(0, clockOptions.size - 1)
+                            SettingRow(label = stringResource(R.string.clock_format), value = clockOptions[clockIndex]) {
+                                currentSheet?.dismiss()
+                                dialogManager.showSingleChoiceDialog(
+                                    context = context,
+                                    options = clockOptions,
+                                    titleResId = R.string.clock_format,
+                                    selectedIndex = clockIndex,
+                                    onItemSelected = { label ->
+                                        vm.setClockMode(clockOptions.indexOf(label).coerceAtLeast(0))
+                                        onUpdate()
+                                    }
+                                )
                             }
+                            DateFormatRow(context, vm, uiState, dialogManager, onUpdate)
 
                             ToggleRow(stringResource(R.string.show_am_pm), uiState.showAmPm) { checked ->
                                 vm.setShowAmPm(checked)
@@ -423,9 +428,12 @@ object EditModeHelper {
                                 }
                             }
                         }
-                        DateFunctionRows(context, prefs, vm, uiState, dialogManager, onUpdate)
+                        if (!hasClock) DateFormatRow(context, vm, uiState, dialogManager, onUpdate)
                     }
                     2 -> {
+                        DateFunctionRows(context, prefs, vm, uiState, dialogManager, onUpdate)
+                    }
+                    3 -> {
                         // Gestures tab
                         val clickClockActions = buildGestureActions(context, uiState.notificationsEnabled, includeOpenApp = true)
                         val appLabelClickClock = prefs.appClickClock.activityLabel
@@ -663,34 +671,55 @@ object EditModeHelper {
             onUpdate()
         }
 
-        if (uiState.showDate) {
-            val dateFormatOptions = arrayOf(stringResource(R.string.option_date_format_1), stringResource(R.string.option_date_format_2), stringResource(R.string.option_date_format_3), stringResource(R.string.option_date_format_4), stringResource(R.string.option_date_format_5))
-            CycleRow(label = stringResource(R.string.date_format), options = dateFormatOptions, currentIndex = uiState.dateFormatStyle.coerceIn(0, 4)) { nextIndex ->
-                vm.setDateFormatStyle(nextIndex)
-                vm.refreshDateBattery(context)
-                onUpdate()
-            }
-        }
-
         if (uiState.showNotificationCount) {
             val countSourceOptions = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub), stringResource(R.string.option_android))
-            CycleRow(
-                label = stringResource(R.string.notification_count_origin),
-                options = countSourceOptions,
-                currentIndex = uiState.notificationCountSource.coerceIn(0, 3),
-            ) { nextIndex ->
-                vm.setNotificationCountSource(nextIndex)
-                onUpdate()
+            val countIndex = uiState.notificationCountSource.coerceIn(0, countSourceOptions.size - 1)
+            SettingRow(label = stringResource(R.string.notification_count_origin), value = countSourceOptions[countIndex]) {
+                currentSheet?.dismiss()
+                dialogManager.showSingleChoiceDialog(
+                    context = context,
+                    options = countSourceOptions,
+                    titleResId = R.string.notification_count_origin,
+                    description = context.getString(R.string.desc_notification_count_origin),
+                    selectedIndex = countIndex,
+                    onItemSelected = { label ->
+                        vm.setNotificationCountSource(countSourceOptions.indexOf(label).coerceAtLeast(0))
+                        onUpdate()
+                    }
+                )
             }
         }
 
-        CycleRow(
-            label = stringResource(R.string.date_row_icons),
-            options = arrayOf(stringResource(R.string.option_show), stringResource(R.string.hide)),
-            currentIndex = if (uiState.hideRowIcons) 1 else 0
-        ) { nextIndex ->
-            vm.setHideRowIcons(nextIndex == 1)
+        ToggleRow(stringResource(R.string.date_row_icons), !uiState.hideRowIcons) { checked ->
+            vm.setHideRowIcons(!checked)
             onUpdate()
+        }
+    }
+
+    @Composable
+    private fun DateFormatRow(
+        context: Context,
+        vm: com.github.gezimos.inkos.MainViewModel,
+        uiState: com.github.gezimos.inkos.HomeUiState,
+        dialogManager: ComposeDialogManager,
+        onUpdate: () -> Unit
+    ) {
+        if (!uiState.showDate) return
+        val dateFormatOptions = arrayOf(stringResource(R.string.option_date_format_1), stringResource(R.string.option_date_format_2), stringResource(R.string.option_date_format_3), stringResource(R.string.option_date_format_4), stringResource(R.string.option_date_format_5))
+        val dateIndex = uiState.dateFormatStyle.coerceIn(0, dateFormatOptions.size - 1)
+        SettingRow(label = stringResource(R.string.date_format), value = dateFormatOptions[dateIndex]) {
+            currentSheet?.dismiss()
+            dialogManager.showSingleChoiceDialog(
+                context = context,
+                options = dateFormatOptions,
+                titleResId = R.string.date_format,
+                selectedIndex = dateIndex,
+                onItemSelected = { label ->
+                    vm.setDateFormatStyle(dateFormatOptions.indexOf(label).coerceAtLeast(0))
+                    vm.refreshDateBattery(context)
+                    onUpdate()
+                }
+            )
         }
     }
 
@@ -1020,7 +1049,8 @@ object EditModeHelper {
                                                     onUpdate()
                                                 },
                                                 minValue = Constants.MIN_ANDROID_WIDGET_HEIGHT,
-                                                maxValue = Constants.MAX_ANDROID_WIDGET_HEIGHT
+                                                maxValue = Constants.MAX_ANDROID_WIDGET_HEIGHT,
+                                                defaultValue = Prefs.defaults(context).androidWidgetHeight
                                             )
 
                                             Text(stringResource(R.string.left_margin_label) + "${leftMargin}%", style = SettingsTheme.typography.item, color = Theme.colors.text)
@@ -1032,7 +1062,8 @@ object EditModeHelper {
                                                     onUpdate()
                                                 },
                                                 minValue = 0,
-                                                maxValue = Constants.MAX_ANDROID_WIDGET_MARGIN
+                                                maxValue = Constants.MAX_ANDROID_WIDGET_MARGIN,
+                                                defaultValue = Prefs.defaults(context).androidWidgetMarginStart
                                             )
 
                                             Text(stringResource(R.string.right_margin_label) + "${rightMargin}%", style = SettingsTheme.typography.item, color = Theme.colors.text)
@@ -1044,7 +1075,8 @@ object EditModeHelper {
                                                     onUpdate()
                                                 },
                                                 minValue = 0,
-                                                maxValue = Constants.MAX_ANDROID_WIDGET_MARGIN
+                                                maxValue = Constants.MAX_ANDROID_WIDGET_MARGIN,
+                                                defaultValue = Prefs.defaults(context).androidWidgetMarginEnd
                                             )
                                         }
                                     }
@@ -1254,7 +1286,8 @@ object EditModeHelper {
                                             onUpdate()
                                         },
                                         minValue = 0,
-                                        maxValue = Constants.MAX_TOP_WIDGET_MARGIN
+                                        maxValue = Constants.MAX_TOP_WIDGET_MARGIN,
+                                        defaultValue = Prefs.defaults(context).topWidgetMargin
                                     )
 
                                     Text(
@@ -1275,7 +1308,8 @@ object EditModeHelper {
                                             onUpdate()
                                         },
                                         minValue = 0,
-                                        maxValue = Constants.MAX_BOTTOM_WIDGET_MARGIN
+                                        maxValue = Constants.MAX_BOTTOM_WIDGET_MARGIN,
+                                        defaultValue = Prefs.defaults(context).bottomWidgetMargin
                                     )
 
                                     Text(
@@ -1296,7 +1330,8 @@ object EditModeHelper {
                                             onUpdate()
                                         },
                                         minValue = Constants.MIN_HOME_APPS_Y_OFFSET,
-                                        maxValue = uiState.maxHomeAppsYOffset
+                                        maxValue = uiState.maxHomeAppsYOffset,
+                                        defaultValue = Prefs.defaults(context).homeAppsYOffset
                                     )
                                 }
                             }
@@ -1361,24 +1396,53 @@ object EditModeHelper {
                             )
                         }
 
-                        SettingRow(label = stringResource(R.string.edit_all_gestures), value = "") {
-                            currentSheet?.dismiss()
-                            try {
-                                fragment.findNavController().navigate(
-                                    R.id.settingsFragment,
-                                    bundleOf("initialRoute" to "Gestures")
-                                )
-                            } catch (_: Exception) {}
+                        val swipeActions = remember(uiState.notificationsEnabled) {
+                            buildGestureActions(context, uiState.notificationsEnabled, includeOpenApp = true) +
+                                listOf(Constants.Action.NextPage, Constants.Action.PreviousPage)
                         }
-
-                        SettingRow(label = stringResource(R.string.dpad_keypad_settings_title), value = "") {
+                        val swipeAppLabel: (Constants.AppDrawerFlag) -> String = { flag ->
+                            when (flag) {
+                                Constants.AppDrawerFlag.SetShortSwipeUp -> prefs.appShortSwipeUp.activityLabel
+                                Constants.AppDrawerFlag.SetShortSwipeDown -> prefs.appShortSwipeDown.activityLabel
+                                Constants.AppDrawerFlag.SetShortSwipeLeft -> prefs.appShortSwipeLeft.activityLabel
+                                Constants.AppDrawerFlag.SetShortSwipeRight -> prefs.appShortSwipeRight.activityLabel
+                                Constants.AppDrawerFlag.SetSwipeUp -> prefs.appLongSwipeUp.activityLabel
+                                Constants.AppDrawerFlag.SetSwipeDown -> prefs.appLongSwipeDown.activityLabel
+                                Constants.AppDrawerFlag.SetSwipeLeft -> prefs.appLongSwipeLeft.activityLabel.ifEmpty { prefs.defaultCameraApp()?.activityLabel.orEmpty() }
+                                Constants.AppDrawerFlag.SetSwipeRight -> prefs.appLongSwipeRight.activityLabel.ifEmpty { prefs.defaultDialerApp()?.activityLabel.orEmpty() }
+                                else -> ""
+                            }
+                        }
+                        val onSwipeClick: (Constants.AppDrawerFlag, Int) -> Unit = { flag, titleRes ->
                             currentSheet?.dismiss()
-                            try {
-                                fragment.findNavController().navigate(
-                                    R.id.settingsFragment,
-                                    bundleOf("initialRoute" to "DpadKeypad")
-                                )
-                            } catch (_: Exception) {}
+                            dialogManager.showGestureActionPicker(
+                                context = context,
+                                titleResId = titleRes,
+                                flag = flag,
+                                allowedActions = swipeActions,
+                                currentAction = swipeAction(uiState, flag),
+                                currentAppLabel = swipeAppLabel(flag),
+                                viewModel = vm,
+                                onSelect = { action, app ->
+                                    if (action == Constants.Action.OpenApp && app != null) vm.selectAppForFlag(app, flag) else setSwipeAction(vm, flag, action)
+                                    onUpdate()
+                                }
+                            )
+                        }
+                        listOf(R.string.short_swipes_section to false, R.string.long_swipes_section to true).forEach { (titleRes, long) ->
+                            Text(
+                                text = stringResource(titleRes),
+                                style = SettingsTheme.typography.item,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                color = Theme.colors.text,
+                                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
+                            )
+                            com.github.gezimos.inkos.ui.dialogs.SwipeGestureGrid(
+                                long = long,
+                                state = uiState,
+                                appLabel = swipeAppLabel,
+                                onClick = onSwipeClick
+                            )
                         }
                     }
                 }
@@ -1386,6 +1450,31 @@ object EditModeHelper {
             }
         }
     }
+    private fun swipeAction(state: com.github.gezimos.inkos.HomeUiState, flag: Constants.AppDrawerFlag): Constants.Action = when (flag) {
+        Constants.AppDrawerFlag.SetShortSwipeUp -> state.shortSwipeUpAction
+        Constants.AppDrawerFlag.SetShortSwipeDown -> state.shortSwipeDownAction
+        Constants.AppDrawerFlag.SetShortSwipeLeft -> state.shortSwipeLeftAction
+        Constants.AppDrawerFlag.SetShortSwipeRight -> state.shortSwipeRightAction
+        Constants.AppDrawerFlag.SetSwipeUp -> state.longSwipeUpAction
+        Constants.AppDrawerFlag.SetSwipeDown -> state.longSwipeDownAction
+        Constants.AppDrawerFlag.SetSwipeLeft -> state.longSwipeLeftAction
+        else -> state.longSwipeRightAction
+    }
+
+    private fun setSwipeAction(vm: com.github.gezimos.inkos.MainViewModel, flag: Constants.AppDrawerFlag, action: Constants.Action) {
+        when (flag) {
+            Constants.AppDrawerFlag.SetShortSwipeUp -> vm.setShortSwipeUpAction(action)
+            Constants.AppDrawerFlag.SetShortSwipeDown -> vm.setShortSwipeDownAction(action)
+            Constants.AppDrawerFlag.SetShortSwipeLeft -> vm.setShortSwipeLeftAction(action)
+            Constants.AppDrawerFlag.SetShortSwipeRight -> vm.setShortSwipeRightAction(action)
+            Constants.AppDrawerFlag.SetSwipeUp -> vm.setLongSwipeUpAction(action)
+            Constants.AppDrawerFlag.SetSwipeDown -> vm.setLongSwipeDownAction(action)
+            Constants.AppDrawerFlag.SetSwipeLeft -> vm.setLongSwipeLeftAction(action)
+            Constants.AppDrawerFlag.SetSwipeRight -> vm.setLongSwipeRightAction(action)
+            else -> {}
+        }
+    }
+
     fun showWidgetPickerSheet(
         context: Context,
         fragment: Fragment,
@@ -1514,7 +1603,8 @@ object EditModeHelper {
                                         onUpdate()
                                     },
                                     minValue = Constants.MIN_APP_SIZE,
-                                    maxValue = Constants.MAX_APP_SIZE
+                                    maxValue = Constants.MAX_APP_SIZE,
+                                    defaultValue = Prefs.defaults(context).appSize
                                 )
 
                                 Text(
@@ -1530,8 +1620,30 @@ object EditModeHelper {
                                         onUpdate()
                                     },
                                     minValue = Constants.MIN_TEXT_PADDING,
-                                    maxValue = Constants.MAX_TEXT_PADDING
+                                    maxValue = Constants.MAX_TEXT_PADDING,
+                                    defaultValue = Prefs.defaults(context).textPaddingSize
                                 )
+
+                                if (prefs.homeAppsColumns == 2) {
+                                    var columnGap by remember { androidx.compose.runtime.mutableIntStateOf(prefs.homeAppsColumnGap) }
+                                    Text(
+                                        stringResource(R.string.home_apps_column_gap) + ": $columnGap",
+                                        style = SettingsTheme.typography.item,
+                                        color = Theme.colors.text
+                                    )
+                                    com.github.gezimos.inkos.ui.dialogs.StepperSlider(
+                                        value = columnGap,
+                                        onValueChange = { value ->
+                                            columnGap = value
+                                            vm.setHomeAppsColumnGap(value)
+                                            onUpdate()
+                                        },
+                                        minValue = 0,
+                                        maxValue = 120,
+                                        step = 4,
+                                        defaultValue = Prefs.defaults(context).homeAppsColumnGap
+                                    )
+                                }
                             }
                         }
                     }
@@ -1653,7 +1765,8 @@ object EditModeHelper {
                                         onUpdate()
                                     },
                                     minValue = Constants.MIN_HOME_APPS,
-                                    maxValue = Constants.MAX_HOME_APPS
+                                    maxValue = Constants.MAX_HOME_APPS,
+                                    defaultValue = Prefs.defaults(context).homeAppsNum
                                 )
 
                                 Text(
@@ -1669,7 +1782,8 @@ object EditModeHelper {
                                         onUpdate()
                                     },
                                     minValue = Constants.MIN_HOME_PAGES,
-                                    maxValue = Constants.MAX_HOME_PAGES
+                                    maxValue = Constants.MAX_HOME_PAGES,
+                                    defaultValue = Prefs.defaults(context).homePagesNum
                                 )
 
                                 var dualColumns by remember { mutableStateOf(prefs.homeAppsColumns == 2) }
@@ -1824,7 +1938,8 @@ object EditModeHelper {
                         onUpdate()
                     },
                     minValue = Constants.MIN_HOME_APPS,
-                    maxValue = Constants.MAX_HOME_APPS
+                    maxValue = Constants.MAX_HOME_APPS,
+                    defaultValue = Prefs.defaults(context).homeAppsNum
                 )
 
                 // Pages slider
@@ -1841,7 +1956,8 @@ object EditModeHelper {
                         onUpdate()
                     },
                     minValue = Constants.MIN_HOME_PAGES,
-                    maxValue = Constants.MAX_HOME_PAGES
+                    maxValue = Constants.MAX_HOME_PAGES,
+                    defaultValue = Prefs.defaults(context).homePagesNum
                 )
 
                 var dualColumns by remember { mutableStateOf(prefs.homeAppsColumns == 2) }
@@ -1908,7 +2024,8 @@ object EditModeHelper {
                                             onUpdate()
                                         },
                                         minValue = Constants.MIN_APP_SIZE,
-                                        maxValue = Constants.MAX_APP_SIZE
+                                        maxValue = Constants.MAX_APP_SIZE,
+                                        defaultValue = Prefs.defaults(context).appDrawerSize
                                     )
 
                                     Text(
@@ -1924,7 +2041,8 @@ object EditModeHelper {
                                             onUpdate()
                                         },
                                         minValue = Constants.MIN_TEXT_PADDING,
-                                        maxValue = Constants.MAX_TEXT_PADDING
+                                        maxValue = Constants.MAX_TEXT_PADDING,
+                                        defaultValue = Prefs.defaults(context).appDrawerGap
                                     )
                                 }
                             }

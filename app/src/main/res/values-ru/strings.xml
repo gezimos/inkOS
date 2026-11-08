@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">Буквы на клавишах, 5646 найдёт John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">Звонок</string>
+    <string name="call_screen_title">Набор номера</string>
     <string name="call_number_hint">Номер</string>
     <string name="call_dial_number">Позвонить %1$s</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">Формат показа даты</string>
     <string name="desc_show_battery">Заряд рядом с датой</string>
     <string name="desc_notification_count">Число непрочитанных</string>
-    <string name="notification_count_origin">Источник счётчика</string>
+    <string name="notification_count_origin">Источник уведомлений</string>
     <string name="desc_notification_style">Что отражает и открывает счётчик: SimpleTray, Letters, Hub или шторку Android</string>
     <string name="desc_audio_widget">Показывать управление медиа при воспроизведении</string>
     <string name="desc_bottom_widget">Выбрать нижний виджет</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">Где расположены часы, приложения и виджет</string>
     <string name="home_layout_classic">Классический</string>
     <string name="home_layout_top">Сверху</string>
-    <string name="home_layout_thumb">Под палец</string>
+    <string name="home_layout_thumb">Низко</string>
     <string name="home_layout_centered">По центру</string>
     <string name="home_layout_widget">Виджет</string>
     <string name="home_layout_all_top">Всё сверху</string>
-    <string name="home_layout_all_bottom">Всё снизу</string>
+    <string name="home_layout_all_bottom">Снизу</string>
     <string name="clock_date_alignment">Выравнивание часов и даты</string>
     <string name="clock_module_no_clock">Без часов</string>
     <string name="show_on_home">Показывать на главном экране</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">Рамки виджетов</string>
     <string name="replace_app">Заменить приложение</string>
     <string name="home_apps_columns">Два столбца</string>
+    <string name="home_apps_column_gap">Отступ между колонками</string>
+    <string name="desc_notification_count_origin">Определяет источник счётчика уведомлений: Simple Tray, Hub, Letters или сам Android. Нажатие на счётчик открывает эту страницу.</string>
+    <string name="edit_mode_info">Нажмите на фон, часы и дату, приложения или нижний виджет, чтобы изменить их настройки с живым предпросмотром каждого изменения.</string>
+    <string name="clock_date_style">Стиль часов/даты</string>
+    <string name="direction_up">Вверх</string>
+    <string name="direction_down">Вниз</string>
 </resources>

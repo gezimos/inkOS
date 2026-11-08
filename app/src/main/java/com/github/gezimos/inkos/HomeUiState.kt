@@ -31,6 +31,7 @@ data class HomeUiState(
     val homeAppsNum: Int = 8,
     val homePagesNum: Int = 1,
     val homeAppsColumns: Int = 1,
+    val homeAppsColumnGap: Int = 32,
     val appTheme: Constants.Theme = Constants.Theme.Light,
     val textColor: Int = 0,
     val backgroundColor: Int = 0,

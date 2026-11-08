@@ -24,6 +24,7 @@ private const val LOCK_MODE = "LOCK_MODE"
 private const val HOME_APPS_NUM = "HOME_APPS_NUM"
 private const val HOME_PAGES_NUM = "HOME_PAGES_NUM"
 private const val HOME_APPS_COLUMNS = "HOME_APPS_COLUMNS"
+private const val HOME_APPS_COLUMN_GAP = "HOME_APPS_COLUMN_GAP"
 private const val HOME_PAGES_PAGER = "HOME_PAGES_PAGER"
 
 private const val HOME_PAGE_RESET = "HOME_PAGE_RESET"
@@ -437,7 +438,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         APP_SIZE_TEXT, CLOCK_SIZE_TEXT, QUOTE_TEXT_SIZE, TEXT_PADDING_SIZE,
         Constants.PrefKeys.DATE_SIZE_TEXT, "date_text_size",
         SHOW_ICONS, DRAWER_SHOW_ICONS, "ICON_SOURCE_MODE", ICON_SHAPE,
-        HOME_APPS_NUM, HOME_PAGES_NUM, HOME_APPS_COLUMNS, HOME_ALIGNMENT,
+        HOME_APPS_NUM, HOME_PAGES_NUM, HOME_APPS_COLUMNS, HOME_APPS_COLUMN_GAP, HOME_ALIGNMENT,
         "HOME_CLOCK_ALIGNMENT", "HOME_DATE_ALIGNMENT", "HOME_QUOTE_ALIGNMENT",
         HOME_APPS_Y_OFFSET, HIDE_HOME_APPS,
         "APP_DRAWER_ALIGNMENT", "APP_DRAWER_SIZE", "APP_DRAWER_GAP",
@@ -1095,6 +1096,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var homeAppsColumns: Int
         get() = prefs.getInt(HOME_APPS_COLUMNS, 1).coerceIn(1, 2)
         set(value) = prefs.edit { putInt(HOME_APPS_COLUMNS, value.coerceIn(1, 2)) }
+
+    var homeAppsColumnGap: Int
+        get() = prefs.getInt(HOME_APPS_COLUMN_GAP, 32).coerceIn(0, 120)
+        set(value) = prefs.edit { putInt(HOME_APPS_COLUMN_GAP, value.coerceIn(0, 120)) }
 
     var homePagesNum: Int
         get() = prefs.getInt(HOME_PAGES_NUM, 3)

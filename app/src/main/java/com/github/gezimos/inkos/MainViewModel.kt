@@ -173,6 +173,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         homeAppsNum = prefs.homeAppsNum,
         homePagesNum = prefs.homePagesNum,
         homeAppsColumns = prefs.homeAppsColumns,
+        homeAppsColumnGap = prefs.homeAppsColumnGap,
         appTheme = prefs.appTheme,
         textColor = try { resolveThemeColors(appContext).first } catch (_: Exception) { android.graphics.Color.BLACK },
         backgroundColor = try { resolveThemeColors(appContext).second } catch (_: Exception) { android.graphics.Color.WHITE },
@@ -454,6 +455,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             appsPerPage = appsPerPage,
             totalPages = homeUi.homePagesNum,
             homeAppsColumns = homeUi.homeAppsColumns,
+            homeAppsColumnGap = homeUi.homeAppsColumnGap,
             currentPage = homeUi.currentPage,
             notifications = notifications,
             mediaInfo = mediaInfo,
@@ -549,6 +551,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setHomeAppsColumns(value: Int) {
         prefs.homeAppsColumns = value
         _homeUiState.value = _homeUiState.value.copy(homeAppsColumns = value.coerceIn(1, 2))
+    }
+
+    fun setHomeAppsColumnGap(value: Int) {
+        prefs.homeAppsColumnGap = value
+        _homeUiState.value = _homeUiState.value.copy(homeAppsColumnGap = prefs.homeAppsColumnGap)
     }
 
     fun setHomePagesNum(value: Int) {

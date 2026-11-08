@@ -360,7 +360,7 @@
     <string name="desc_dial_match_names">Keypad letters, so 5646 finds John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">Call</string>
+    <string name="call_screen_title">Dialer</string>
     <string name="call_number_hint">Number</string>
     <string name="call_dial_number">Call %1$s</string>
 
@@ -718,7 +718,7 @@
     <string name="desc_date_format">Date display format</string>
     <string name="desc_show_battery">Battery level next to date</string>
     <string name="desc_notification_count">Unread notification count</string>
-    <string name="notification_count_origin">Notification Count Origin</string>
+    <string name="notification_count_origin">Notification Origin</string>
     <string name="desc_notification_style">Which screen the count reflects and opens: SimpleTray, Letters, Hub, or the Android shade</string>
     <string name="desc_audio_widget">Auto-show media controls on playback</string>
     <string name="desc_bottom_widget">Choose your bottom widget</string>
@@ -1289,11 +1289,11 @@
     <string name="desc_home_layout">Where the clock, apps and widget sit</string>
     <string name="home_layout_classic">Classic</string>
     <string name="home_layout_top">Top</string>
-    <string name="home_layout_thumb">Thumb</string>
-    <string name="home_layout_centered">Centered</string>
+    <string name="home_layout_thumb">Low</string>
+    <string name="home_layout_centered">Center</string>
     <string name="home_layout_widget">Widget</string>
     <string name="home_layout_all_top">All Top</string>
-    <string name="home_layout_all_bottom">All Bottom</string>
+    <string name="home_layout_all_bottom">Bottom</string>
     <string name="clock_date_alignment">Clock &amp; Date Alignment</string>
     <string name="clock_module_no_clock">No clock</string>
     <string name="show_on_home">Show on Home</string>
@@ -1319,4 +1319,10 @@
     <string name="widget_borders">Widget Borders</string>
     <string name="replace_app">Replace App</string>
     <string name="home_apps_columns">Dual Columns</string>
+    <string name="home_apps_column_gap">Column Gap</string>
+    <string name="desc_notification_count_origin">Sets where the notification count comes from: Simple Tray, Hub, Letters, or Android itself. Tapping the count opens that page.</string>
+    <string name="edit_mode_info">Tap the background, the clock and date, the apps, or the bottom widget to edit their settings, with a live preview of every change.</string>
+    <string name="clock_date_style">Clock/Date Style</string>
+    <string name="direction_up">Up</string>
+    <string name="direction_down">Down</string>
 </resources>

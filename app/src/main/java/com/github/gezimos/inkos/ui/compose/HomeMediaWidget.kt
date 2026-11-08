@@ -156,14 +156,7 @@ private fun HomeMediaWidgetContent(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val metadata = state.mediaInfo?.controller?.metadata
-        val albumArtBitmap = remember(metadata) {
-            try {
-                metadata?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART)
-                    ?: metadata?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
-                    ?: metadata?.getBitmap(android.media.MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-            } catch (_: Exception) { null }
-        }
+        val albumArtBitmap = rememberAlbumArt(state)
 
         // Shape for cover image/icon (36dp size)
         val coverShape = remember(textIslandsShape) {
@@ -281,16 +274,8 @@ private fun HomeMediaWidgetContent(
     }
 }
 @Composable
-private fun rememberAlbumArt(state: HomeUiRenderState): android.graphics.Bitmap? {
-    val metadata = state.mediaInfo?.controller?.metadata
-    return remember(metadata) {
-        try {
-            metadata?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART)
-                ?: metadata?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
-                ?: metadata?.getBitmap(android.media.MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-        } catch (_: Exception) { null }
-    }
-}
+private fun rememberAlbumArt(state: HomeUiRenderState): android.graphics.Bitmap? =
+    state.mediaInfo?.albumArt?.takeIf { !it.isRecycled }
 
 @Composable
 private fun MinimalMediaWidget(

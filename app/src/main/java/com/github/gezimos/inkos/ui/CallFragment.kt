@@ -126,12 +126,15 @@ class CallFragment : Fragment() {
                         } else {
                             // Focusing hands a still-held key to the IME, so wait it out
                             val act = activity as? com.github.gezimos.inkos.MainActivity
-                            var waited = 0
-                            while (act?.isNumberKeyHeld == true && waited < 40) {
+                            kotlinx.coroutines.delay(10L)
+                            repeat(40) {
+                                if (state.searchFieldHasFocus) return@LaunchedEffect
+                                if (act?.isNumberKeyHeld != true) {
+                                    try { searchFocusRequester.requestFocus() } catch (_: Exception) {}
+                                    try { keyboardController?.show() } catch (_: Exception) {}
+                                }
                                 kotlinx.coroutines.delay(75)
-                                waited++
                             }
-                            searchFocusRequester.requestFocus()
                         }
                     } catch (_: Exception) {}
                 }
@@ -166,7 +169,7 @@ class CallFragment : Fragment() {
 
                 fun dialRaw() {
                     val digits = state.searchQuery.text.trim()
-                    if (digits.isEmpty()) return
+                    if (digits.isEmpty() || digits.any { it.isLetter() }) return
                     ctx.dialNumber(digits)
                 }
 
@@ -177,7 +180,11 @@ class CallFragment : Fragment() {
 
                 fun activate() {
                     val i = state.selectedItemIndex
-                    if (i in matches.indices) openContact(matches[i]) else dialRaw()
+                    when {
+                        i in matches.indices -> openContact(matches[i])
+                        state.searchQuery.text.any { it.isLetter() } -> matches.firstOrNull()?.let { openContact(it) }
+                        else -> dialRaw()
+                    }
                 }
 
                 CompositionLocalProvider(LocalPrefs provides prefs) {
@@ -267,7 +274,7 @@ class CallFragment : Fragment() {
                                 onRename = { _, _ -> },
                                 onSearchQueryChange = { newValue ->
                                     val filtered = newValue.text.filter {
-                                        it.isDigit() || it == '+' || it == '*' || it == '#'
+                                        it.isLetterOrDigit() || it == ' ' || it == '+' || it == '*' || it == '#'
                                     }
                                     val sel = newValue.selection.end.coerceAtMost(filtered.length)
                                     state.searchQuery = TextFieldValue(filtered, TextRange(sel))
@@ -334,6 +341,16 @@ class CallFragment : Fragment() {
         contacts: List<ContactRecord>,
         query: String
     ): List<AppListItem> {
+        if (query.any { it.isLetter() }) {
+            val normalizedQuery = SearchHelper.normalizeString(query)
+            if (normalizedQuery.isEmpty()) return emptyList()
+            return contacts
+                .map { it to SearchHelper.scoreStrict(SearchHelper.normalizeString(it.item.activityLabel), normalizedQuery, 100, it.item.activityLabel) }
+                .filter { it.second > 0 }
+                .sortedWith(compareByDescending<Pair<ContactRecord, Int>> { it.second }.thenBy { it.first.item.activityLabel })
+                .take(MAX_RESULTS)
+                .map { it.first.item }
+        }
         val digits = query.filter { it.isDigit() }
         if (digits.isEmpty()) return emptyList()
 
@@ -344,8 +361,8 @@ class CallFragment : Fragment() {
         val scored = ArrayList<Pair<ContactRecord, Int>>()
         for (c in contacts) {
             var score = 0
-            if (matchNumbers && T9Helper.matchesNumber(c.number, digits)) {
-                score = if (T9Helper.stripNumber(c.number).startsWith(digits)) 100 else 80
+            if (matchNumbers && T9Helper.matchesNumber(c.number, query)) {
+                score = if (T9Helper.matchesNumberPrefix(c.number, query)) 100 else 80
             }
             if (matchNames) {
                 val t9 = T9Helper.score(c.normalizedName, digits, 95)

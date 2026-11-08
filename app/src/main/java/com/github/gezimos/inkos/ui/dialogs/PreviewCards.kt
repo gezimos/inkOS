@@ -81,7 +81,7 @@ internal fun PreviewCard(
                 preview()
             }
             Text(
-                text = if (selected) "$label  \u2713" else label,
+                text = label,
                 style = SettingsTheme.typography.item,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 color = Theme.colors.text,

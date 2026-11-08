@@ -617,7 +617,8 @@ class HomeFragmentCompose : Fragment() {
                                     EditModeHelper.showHomeVisibilitySettings(requireContext(), this@HomeFragmentCompose, prefs) {
                                         viewModel.refreshHomeAppsUiState(requireContext())
                                     }
-                                }
+                                },
+                                onEditModeInfoClick = { dialogManager.showEditModeInfoSheet() }
                             ),
                             onHomeAppsBoundsChanged = {
                                 homeAppsBoundsState.value = it

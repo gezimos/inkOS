@@ -36,6 +36,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.filled.InvertColors
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -109,6 +113,10 @@ import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
+import com.github.gezimos.inkos.ui.dialogs.SwipeGestureGrid
+import com.github.gezimos.inkos.ui.dialogs.GestureCard
+import com.github.gezimos.inkos.ui.dialogs.GestureCardGrid
+import com.github.gezimos.inkos.ui.dialogs.GestureIconGlyph
 import com.github.gezimos.inkos.data.Constants.Theme.Dark
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.CalendarEventsHelper
@@ -990,6 +998,15 @@ class SettingsFragment : Fragment() {
                         Constants.MIN_TEXT_PADDING, Constants.MAX_TEXT_PADDING, homeUiState.textPaddingSize, defaultValue = Prefs.defaults(requireContext()).textPaddingSize) { viewModel.setTextPaddingSize(it) }
                 }
             )
+            if (homeUiState.homeAppsColumns == 2) {
+                SettingsSelect(
+                    title = stringResource(R.string.home_apps_column_gap), option = homeUiState.homeAppsColumnGap.toString(), fontSize = titleFontSize,
+                    onClick = {
+                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.home_apps_column_gap),
+                            0, 120, homeUiState.homeAppsColumnGap, liveUpdate = true, step = 4, defaultValue = 32) { viewModel.setHomeAppsColumnGap(it) }
+                    }
+                )
+            }
             SettingsSelect(
                 title = stringResource(R.string.home_apps_y_offset), option = homeUiState.homeAppsYOffset.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_home_y_offset),
@@ -1064,14 +1081,36 @@ class SettingsFragment : Fragment() {
             )
             val effectiveClockStyle = homeUiState.effectiveClockStyle
             SettingsTitle(text = stringResource(R.string.clock_date_section), fontSize = titleFontSize)
-            SettingsSelect(title = stringResource(R.string.tab_style),
-                option = stringResource(ClockModule.nameRes(homeUiState.clockModule)),
+            val dateBuiltIn = homeUiState.hasClock && ClockStyles.hasBuiltInDate(effectiveClockStyle)
+            val clockStyleName = stringResource(ClockStyles.nameRes(effectiveClockStyle))
+            val moduleName = stringResource(ClockModule.nameRes(homeUiState.clockModule))
+            SettingsSelect(title = stringResource(R.string.clock_date_style),
+                option = if (dateBuiltIn) moduleName else moduleName + " / " + stringResource(homeUiState.dateStyle.labelRes),
                 description = stringResource(R.string.desc_clock_date_style),
-                fontSize = titleFontSize, onClick = { dialogBuilder.showClockModulePicker(viewModel) })
+                fontSize = titleFontSize, onClick = { dialogBuilder.showClockDateStylePicker(viewModel, 0) })
             SettingsSelect(title = stringResource(R.string.tab_alignment),
                 option = alignmentLabels.getOrElse(homeUiState.clockAlignment) { stringResource(R.string.left) },
                 optionAlignment = homeUiState.clockAlignment,
                 fontSize = titleFontSize, onClick = { viewModel.setHomeClockAlignment((homeUiState.clockAlignment + 1) % 3) })
+            @Composable
+            fun DateFormatSelect() {
+                if (!homeUiState.showDate) return
+                val dateFormatLabels = listOf(stringResource(R.string.option_date_format_1), stringResource(R.string.option_date_format_2), stringResource(R.string.option_date_format_3), stringResource(R.string.option_date_format_4), stringResource(R.string.option_date_format_5))
+                val dateIndex = homeUiState.dateFormatStyle.coerceIn(0, dateFormatLabels.size - 1)
+                SettingsSelect(title = stringResource(R.string.date_format),
+                    option = dateFormatLabels[dateIndex],
+                    description = stringResource(R.string.desc_date_format),
+                    fontSize = titleFontSize, onClick = {
+                        dialogBuilder.showSingleChoiceDialog(
+                            context = requireContext(), options = dateFormatLabels.toTypedArray(),
+                            titleResId = R.string.date_format, selectedIndex = dateIndex,
+                            onItemSelected = {
+                                viewModel.setDateFormatStyle(dateFormatLabels.indexOf(it).coerceAtLeast(0))
+                                viewModel.refreshDateBattery(requireContext())
+                            }
+                        )
+                    })
+            }
             if (homeUiState.hasClock) {
             // Clock Section
             SettingsTitle(text = stringResource(R.string.clock_section), fontSize = titleFontSize)
@@ -1082,7 +1121,14 @@ class SettingsFragment : Fragment() {
             SettingsSelect(title = stringResource(R.string.clock_format),
                 option = clockModeLabels.getOrElse(homeUiState.clockMode) { stringResource(R.string.option_system) },
                 description = stringResource(R.string.desc_clock_format),
-                fontSize = titleFontSize, onClick = { viewModel.setClockMode((homeUiState.clockMode + 1) % 4) })
+                fontSize = titleFontSize, onClick = {
+                    dialogBuilder.showSingleChoiceDialog(
+                        context = requireContext(), options = clockModeLabels.toTypedArray(),
+                        titleResId = R.string.clock_format, selectedIndex = homeUiState.clockMode.coerceIn(0, clockModeLabels.size - 1),
+                        onItemSelected = { viewModel.setClockMode(clockModeLabels.indexOf(it).coerceAtLeast(0)) }
+                    )
+                })
+            DateFormatSelect()
             SettingsSwitch(text = stringResource(R.string.show_am_pm), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_show_am_pm),
                 defaultState = homeUiState.showAmPm, onCheckedChange = { viewModel.setShowAmPm(it) })
@@ -1110,16 +1156,9 @@ class SettingsFragment : Fragment() {
             }
             // Date Row Section
             SettingsTitle(text = stringResource(R.string.date_row_section), fontSize = titleFontSize)
-            val dateBuiltIn = homeUiState.hasClock && ClockStyles.hasBuiltInDate(effectiveClockStyle)
-            val clockStyleName = stringResource(ClockStyles.nameRes(effectiveClockStyle))
             if (dateBuiltIn) {
                 SettingsBody(text = stringResource(R.string.date_row_built_in, clockStyleName), fontSize = titleFontSize)
             }
-            SettingsSelect(title = stringResource(R.string.date_row_layout),
-                option = stringResource(homeUiState.dateStyle.labelRes),
-                description = if (dateBuiltIn) stringResource(R.string.date_row_set_by_clock, clockStyleName) else null,
-                enabled = !dateBuiltIn,
-                fontSize = titleFontSize, onClick = { dialogBuilder.showDateRowLayoutPicker(viewModel) })
             SettingsSwitch(text = stringResource(R.string.show_date_row_date), fontSize = titleFontSize,
                 defaultState = homeUiState.showDate, onCheckedChange = {
                     viewModel.setShowDate(it)
@@ -1136,23 +1175,24 @@ class SettingsFragment : Fragment() {
             }
             SettingsSwitch(text = stringResource(R.string.show_date_row_notifications), fontSize = titleFontSize,
                 defaultState = homeUiState.showNotificationCount, onCheckedChange = { viewModel.setShowNotificationCount(it) })
-            if (homeUiState.showDate) {
-                val dateFormatLabels = listOf(stringResource(R.string.option_date_format_1), stringResource(R.string.option_date_format_2), stringResource(R.string.option_date_format_3), stringResource(R.string.option_date_format_4), stringResource(R.string.option_date_format_5))
-                SettingsSelect(title = stringResource(R.string.date_format),
-                    option = dateFormatLabels.getOrElse(homeUiState.dateFormatStyle) { dateFormatLabels[0] },
-                    description = stringResource(R.string.desc_date_format),
-                    fontSize = titleFontSize, onClick = { viewModel.setDateFormatStyle((homeUiState.dateFormatStyle + 1) % 5) })
-            }
+            if (!homeUiState.hasClock) DateFormatSelect()
             if (homeUiState.showNotificationCount) {
                 val countSourceLabels = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub), stringResource(R.string.option_android))
                 SettingsSelect(title = stringResource(R.string.notification_count_origin),
                     option = countSourceLabels.getOrElse(homeUiState.notificationCountSource) { stringResource(R.string.option_simple_tray) },
                     description = stringResource(R.string.desc_notification_style),
-                    fontSize = titleFontSize, onClick = { viewModel.setNotificationCountSource((homeUiState.notificationCountSource + 1) % 4) })
+                    fontSize = titleFontSize, onClick = {
+                        dialogBuilder.showSingleChoiceDialog(
+                            context = requireContext(), options = countSourceLabels,
+                            titleResId = R.string.notification_count_origin,
+                            description = getString(R.string.desc_notification_count_origin),
+                            selectedIndex = homeUiState.notificationCountSource.coerceIn(0, countSourceLabels.size - 1),
+                            onItemSelected = { viewModel.setNotificationCountSource(countSourceLabels.indexOf(it).coerceAtLeast(0)) }
+                        )
+                    })
             }
-            SettingsSelect(title = stringResource(R.string.date_row_icons),
-                option = stringResource(if (homeUiState.hideRowIcons) R.string.hide else R.string.option_show),
-                fontSize = titleFontSize, onClick = { viewModel.setHideRowIcons(!homeUiState.hideRowIcons) })
+            SettingsSwitch(text = stringResource(R.string.date_row_icons), fontSize = titleFontSize,
+                defaultState = !homeUiState.hideRowIcons, onCheckedChange = { viewModel.setHideRowIcons(!it) })
             @Composable
             fun AudioWidgetStyleRow() {
                 val styleLabels = listOf(stringResource(R.string.option_default), stringResource(R.string.audio_widget_style_minimal), stringResource(R.string.audio_widget_style_card), stringResource(R.string.audio_widget_style_cover))
@@ -2099,62 +2139,35 @@ class SettingsFragment : Fragment() {
         val appLabelClickClockAction = getOpenAppLabel(prefs.appClickClock.activityLabel).ifEmpty { fallbackAlarm }
         val appLabelClickDateAction = getOpenAppLabel(prefs.appClickDate.activityLabel).ifEmpty { fallbackCalendar }
         val appLabelQuoteAction = getOpenAppLabel(prefs.appQuoteWidget.activityLabel)
-        val appLabelSwipeLeftAction = getOpenAppLabel(prefs.appLongSwipeLeft.activityLabel).ifEmpty { fallbackCamera }
-        val appLabelShortSwipeLeftAction = getOpenAppLabel(prefs.appShortSwipeLeft.activityLabel)
-        val appLabelShortSwipeRightAction = getOpenAppLabel(prefs.appShortSwipeRight.activityLabel)
-        val appLabelShortSwipeUpAction = getOpenAppLabel(prefs.appShortSwipeUp.activityLabel)
-        val appLabelShortSwipeDownAction = getOpenAppLabel(prefs.appShortSwipeDown.activityLabel)
-        val appLabelSwipeRightAction = getOpenAppLabel(prefs.appLongSwipeRight.activityLabel).ifEmpty { fallbackDialer }
-        val appLabelSwipeUpAction = getOpenAppLabel(prefs.appLongSwipeUp.activityLabel)
-        val appLabelSwipeDownAction = getOpenAppLabel(prefs.appLongSwipeDown.activityLabel)
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsTitle(text = stringResource(R.string.tap_click_actions), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.double_tap),
-                option = if (uiState.doubleTapAction == Action.OpenApp) openAppDisplay(appLabelDoubleTapAction) else uiState.doubleTapAction.string(),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_double_tap),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.double_tap, AppDrawerFlag.SetDoubleTap,
-                        doubleTapGestureActions, uiState.doubleTapAction, appLabelDoubleTapAction, viewModel) { action, _ -> setGesture(AppDrawerFlag.SetDoubleTap, action) }
+            fun tapLabel(action: Action, appLabel: String): String = when (action) {
+                Action.OpenApp -> openAppDisplay(appLabel)
+                Action.OpenAppDrawer -> getString(R.string.app_drawer)
+                else -> action.getString(requireContext())
+            }
+            fun pickTap(titleRes: Int, flag: AppDrawerFlag, allowed: List<Action>, current: Action, appLabel: String, allowApp: Boolean) {
+                dialogBuilder.showGestureActionPicker(requireContext(), titleRes, flag, allowed, current, appLabel, viewModel) { action, app ->
+                    if (allowApp && action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, flag) else setGesture(flag, action)
                 }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.clock_click_app),
-                option = when (uiState.clickClockAction) { Action.OpenApp -> openAppDisplay(appLabelClickClockAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.clickClockAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_clock_tap),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.clock_click_app, AppDrawerFlag.SetClickClock,
-                        clickClockGestureActions, uiState.clickClockAction, appLabelClickClockAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetClickClock) else setGesture(AppDrawerFlag.SetClickClock, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.date_click_app),
-                option = when (uiState.clickDateAction) { Action.OpenApp -> openAppDisplay(appLabelClickDateAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.clickDateAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_date_tap),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.date_click_app, AppDrawerFlag.SetClickDate,
-                        clickDateGestureActions, uiState.clickDateAction, appLabelClickDateAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetClickDate) else setGesture(AppDrawerFlag.SetClickDate, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.quote_click_app),
-                option = when (uiState.quoteAction) { Action.OpenApp -> openAppDisplay(appLabelQuoteAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.quoteAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_quote_tap),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.quote_click_app, AppDrawerFlag.SetQuoteWidget,
-                        quoteGestureActions, uiState.quoteAction, appLabelQuoteAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetQuoteWidget) else setGesture(AppDrawerFlag.SetQuoteWidget, action)
-                    }
-                }
+            }
+            GestureCardGrid(
+                items = listOf(
+                    GestureCard(getString(R.string.double_tap), tapLabel(uiState.doubleTapAction, appLabelDoubleTapAction), {
+                        pickTap(R.string.double_tap, AppDrawerFlag.SetDoubleTap, doubleTapGestureActions, uiState.doubleTapAction, appLabelDoubleTapAction, false)
+                    }) { GestureIconGlyph(Icons.Rounded.TouchApp, it) },
+                    GestureCard(getString(R.string.home_item_clock), tapLabel(uiState.clickClockAction, appLabelClickClockAction), {
+                        pickTap(R.string.clock_click_app, AppDrawerFlag.SetClickClock, clickClockGestureActions, uiState.clickClockAction, appLabelClickClockAction, true)
+                    }) { GestureIconGlyph(Icons.Rounded.Schedule, it) },
+                    GestureCard(getString(R.string.home_item_date), tapLabel(uiState.clickDateAction, appLabelClickDateAction), {
+                        pickTap(R.string.date_click_app, AppDrawerFlag.SetClickDate, clickDateGestureActions, uiState.clickDateAction, appLabelClickDateAction, true)
+                    }) { GestureIconGlyph(Icons.Rounded.CalendarToday, it) },
+                    GestureCard(getString(R.string.quote_widget_label), tapLabel(uiState.quoteAction, appLabelQuoteAction), {
+                        pickTap(R.string.quote_click_app, AppDrawerFlag.SetQuoteWidget, quoteGestureActions, uiState.quoteAction, appLabelQuoteAction, true)
+                    }) { GestureIconGlyph(Icons.Rounded.FormatQuote, it) }
+                ),
+                modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = 4.dp)
             )
             SettingsTitle(text = stringResource(R.string.swipe_movement), fontSize = titleFontSize)
             SettingsSelect(
@@ -2164,103 +2177,46 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_gesture_vs_page_conflict),
                 onClick = { dialogBuilder.showGestureVsPageConflictSheet() }
             )
+            val swipeAppLabel: (AppDrawerFlag) -> String = { flag ->
+                when (flag) {
+                    AppDrawerFlag.SetShortSwipeUp -> prefs.appShortSwipeUp.activityLabel
+                    AppDrawerFlag.SetShortSwipeDown -> prefs.appShortSwipeDown.activityLabel
+                    AppDrawerFlag.SetShortSwipeLeft -> prefs.appShortSwipeLeft.activityLabel
+                    AppDrawerFlag.SetShortSwipeRight -> prefs.appShortSwipeRight.activityLabel
+                    AppDrawerFlag.SetSwipeUp -> prefs.appLongSwipeUp.activityLabel
+                    AppDrawerFlag.SetSwipeDown -> prefs.appLongSwipeDown.activityLabel
+                    AppDrawerFlag.SetSwipeLeft -> prefs.appLongSwipeLeft.activityLabel.ifEmpty { fallbackCamera }
+                    AppDrawerFlag.SetSwipeRight -> prefs.appLongSwipeRight.activityLabel.ifEmpty { fallbackDialer }
+                    else -> ""
+                }
+            }
+            val swipeActionOf: (AppDrawerFlag) -> Action = { flag ->
+                when (flag) {
+                    AppDrawerFlag.SetShortSwipeUp -> uiState.shortSwipeUpAction
+                    AppDrawerFlag.SetShortSwipeDown -> uiState.shortSwipeDownAction
+                    AppDrawerFlag.SetShortSwipeLeft -> uiState.shortSwipeLeftAction
+                    AppDrawerFlag.SetShortSwipeRight -> uiState.shortSwipeRightAction
+                    AppDrawerFlag.SetSwipeUp -> uiState.longSwipeUpAction
+                    AppDrawerFlag.SetSwipeDown -> uiState.longSwipeDownAction
+                    AppDrawerFlag.SetSwipeLeft -> uiState.longSwipeLeftAction
+                    else -> uiState.longSwipeRightAction
+                }
+            }
+            val onSwipeCardClick: (AppDrawerFlag, Int) -> Unit = { flag, titleRes ->
+                dialogBuilder.showGestureActionPicker(requireContext(), titleRes, flag,
+                    gestureActions, swipeActionOf(flag), swipeAppLabel(flag), viewModel) { action, app ->
+                    if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, flag) else setGesture(flag, action)
+                }
+            }
             SettingsTitle(text = stringResource(R.string.short_swipes_section), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.short_swipe_up_app),
-                option = when (uiState.shortSwipeUpAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeUpAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeUpAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_short_swipe_up),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_up_app, AppDrawerFlag.SetShortSwipeUp,
-                        gestureActions, uiState.shortSwipeUpAction, appLabelShortSwipeUpAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeUp) else setGesture(AppDrawerFlag.SetShortSwipeUp, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.short_swipe_down_app),
-                option = when (uiState.shortSwipeDownAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeDownAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeDownAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_short_swipe_down),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_down_app, AppDrawerFlag.SetShortSwipeDown,
-                        gestureActions, uiState.shortSwipeDownAction, appLabelShortSwipeDownAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeDown) else setGesture(AppDrawerFlag.SetShortSwipeDown, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.short_swipe_left_app),
-                option = when (uiState.shortSwipeLeftAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeLeftAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeLeftAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_short_swipe_left),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_left_app, AppDrawerFlag.SetShortSwipeLeft,
-                        gestureActions, uiState.shortSwipeLeftAction, appLabelShortSwipeLeftAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeLeft) else setGesture(AppDrawerFlag.SetShortSwipeLeft, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.short_swipe_right_app),
-                option = when (uiState.shortSwipeRightAction) { Action.OpenApp -> openAppDisplay(appLabelShortSwipeRightAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.shortSwipeRightAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_short_swipe_right),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.short_swipe_right_app, AppDrawerFlag.SetShortSwipeRight,
-                        gestureActions, uiState.shortSwipeRightAction, appLabelShortSwipeRightAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortSwipeRight) else setGesture(AppDrawerFlag.SetShortSwipeRight, action)
-                    }
-                }
+            SwipeGestureGrid(
+                long = false, state = uiState, appLabel = swipeAppLabel, onClick = onSwipeCardClick,
+                modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = 4.dp)
             )
             SettingsTitle(text = stringResource(R.string.long_swipes_section), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.swipe_up_app),
-                option = when (uiState.longSwipeUpAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeUpAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeUpAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_swipe_up),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_up_app, AppDrawerFlag.SetSwipeUp,
-                        gestureActions, uiState.longSwipeUpAction, appLabelSwipeUpAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeUp) else setGesture(AppDrawerFlag.SetSwipeUp, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.swipe_down_app),
-                option = when (uiState.longSwipeDownAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeDownAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeDownAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_swipe_down),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_down_app, AppDrawerFlag.SetSwipeDown,
-                        gestureActions, uiState.longSwipeDownAction, appLabelSwipeDownAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeDown) else setGesture(AppDrawerFlag.SetSwipeDown, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.swipe_left_app),
-                option = when (uiState.longSwipeLeftAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeLeftAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); else -> uiState.longSwipeLeftAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_swipe_left),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_left_app, AppDrawerFlag.SetSwipeLeft,
-                        gestureActions, uiState.longSwipeLeftAction, appLabelSwipeLeftAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeLeft) else setGesture(AppDrawerFlag.SetSwipeLeft, action)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.swipe_right_app),
-                option = when (uiState.longSwipeRightAction) { Action.OpenApp -> openAppDisplay(appLabelSwipeRightAction); Action.OpenAppDrawer -> getString(R.string.app_drawer); Action.Disabled -> stringResource(R.string.disabled); else -> uiState.longSwipeRightAction.string() },
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_swipe_right),
-                onClick = {
-                    dialogBuilder.showGestureActionPicker(requireContext(), R.string.swipe_right_app, AppDrawerFlag.SetSwipeRight,
-                        gestureActions, uiState.longSwipeRightAction, appLabelSwipeRightAction, viewModel) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetSwipeRight) else setGesture(AppDrawerFlag.SetSwipeRight, action)
-                    }
-                }
+            SwipeGestureGrid(
+                long = true, state = uiState, appLabel = swipeAppLabel, onClick = onSwipeCardClick,
+                modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = 4.dp)
             )
             SettingsTitle(text = stringResource(R.string.swipe_threshold_ratios), fontSize = titleFontSize)
             SettingsSelect(
@@ -2325,7 +2281,8 @@ class SettingsFragment : Fragment() {
                 onClick = {
                     dialogBuilder.showGestureActionPicker(
                         requireContext(), R.string.dpad_keypad_settings_title,
-                        AppDrawerFlag.LaunchApp, allowed, current, appLabel, viewModel
+                        AppDrawerFlag.LaunchApp, allowed, current, appLabel, viewModel,
+                        resetAction = Prefs.defaults(requireContext()).getKeyAction(slot)
                     ) { action, app ->
                         if (action == Action.OpenApp && app != null) viewModel.setKeyApp(slot, app)
                         else viewModel.setKeyAction(slot, action)
@@ -2376,7 +2333,8 @@ class SettingsFragment : Fragment() {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         dialogBuilder.showGestureActionPicker(
                             requireContext(), R.string.dpad_keypad_settings_title,
-                            AppDrawerFlag.LaunchApp, keyActions, current, appLabel, viewModel
+                            AppDrawerFlag.LaunchApp, keyActions, current, appLabel, viewModel,
+                            resetAction = Prefs.defaults(requireContext()).getKeyAction(slot)
                         ) { action, app ->
                             if (action == Action.OpenApp && app != null) viewModel.setKeyApp(slot, app)
                             else viewModel.setKeyAction(slot, action)

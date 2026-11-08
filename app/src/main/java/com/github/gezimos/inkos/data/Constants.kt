@@ -348,8 +348,10 @@ object Constants {
             /** inkOS-related actions for gesture picker Tab 2 */
             val INKOS_ACTIONS = listOf(
                 OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen, OpenWidgetsScreen,
-                OpenSimpleTray, OpenHub, OpenSettings, Search, EinkRefresh, Brightness,
-                PreviousPage, NextPage, OpenCall, OpenQuickMenu
+                OpenSimpleTray, OpenHub, OpenSettings, OpenCall, OpenQuickMenu
+            )
+            val INKOS_FUNCTION_ACTIONS = listOf(
+                Search, EinkRefresh, Brightness, PreviousPage, NextPage
             )
             /** System actions for gesture picker Tab 3 */
             val SYSTEM_ACTIONS = listOf(

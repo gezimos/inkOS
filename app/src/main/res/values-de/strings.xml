@@ -350,7 +350,7 @@
     <string name="desc_dial_match_names">Tastenbuchstaben, 5646 findet John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">Anrufen</string>
+    <string name="call_screen_title">Wähltastatur</string>
     <string name="call_number_hint">Nummer</string>
     <string name="call_dial_number">%1$s anrufen</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">Anzeigeformat des Datums</string>
     <string name="desc_show_battery">Akkustand neben dem Datum</string>
     <string name="desc_notification_count">Anzahl ungelesener Hinweise</string>
-    <string name="notification_count_origin">Herkunft der Anzahl</string>
+    <string name="notification_count_origin">Benachrichtigungsquelle</string>
     <string name="desc_notification_style">Welchen Bildschirm die Zahl zeigt und öffnet: SimpleTray, Letters, Hub oder die Android-Leiste</string>
     <string name="desc_audio_widget">Mediensteuerung bei Wiedergabe automatisch anzeigen</string>
     <string name="desc_bottom_widget">Unteres Widget wählen</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">Wo Uhr, Apps und Widget sitzen</string>
     <string name="home_layout_classic">Klassisch</string>
     <string name="home_layout_top">Oben</string>
-    <string name="home_layout_thumb">Daumen</string>
-    <string name="home_layout_centered">Zentriert</string>
+    <string name="home_layout_thumb">Tief</string>
+    <string name="home_layout_centered">Mitte</string>
     <string name="home_layout_widget">Widget</string>
     <string name="home_layout_all_top">Alles oben</string>
-    <string name="home_layout_all_bottom">Alles unten</string>
+    <string name="home_layout_all_bottom">Unten</string>
     <string name="clock_date_alignment">Ausrichtung von Uhr &amp; Datum</string>
     <string name="clock_module_no_clock">Keine Uhr</string>
     <string name="show_on_home">Auf dem Startbildschirm</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">Widget-Rahmen</string>
     <string name="replace_app">App ersetzen</string>
     <string name="home_apps_columns">Zwei Spalten</string>
+    <string name="home_apps_column_gap">Spaltenabstand</string>
+    <string name="desc_notification_count_origin">Legt fest, woher der Benachrichtigungszähler stammt: Simple Tray, Hub, Letters oder Android selbst. Tippen auf den Zähler öffnet diese Seite.</string>
+    <string name="edit_mode_info">Tippe auf den Hintergrund, Uhr und Datum, die Apps oder das untere Widget, um ihre Einstellungen mit Live-Vorschau zu bearbeiten.</string>
+    <string name="clock_date_style">Uhr-/Datumsstil</string>
+    <string name="direction_up">Oben</string>
+    <string name="direction_down">Unten</string>
 </resources>

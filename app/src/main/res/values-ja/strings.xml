@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">キーの文字で検索、5646 で John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">通話</string>
+    <string name="call_screen_title">ダイヤラー</string>
     <string name="call_number_hint">番号</string>
     <string name="call_dial_number">%1$s に発信</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">日付の表示形式</string>
     <string name="desc_show_battery">日付の横に電池残量</string>
     <string name="desc_notification_count">未読の通知件数</string>
-    <string name="notification_count_origin">通知件数の集計元</string>
+    <string name="notification_count_origin">通知の取得元</string>
     <string name="desc_notification_style">カウントが示し、開く画面: SimpleTray、Letters、Hub、Android の通知シェード</string>
     <string name="desc_audio_widget">再生中にメディア操作を自動表示</string>
     <string name="desc_bottom_widget">下部ウィジェットを選ぶ</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">時計、アプリ、ウィジェットの配置</string>
     <string name="home_layout_classic">クラシック</string>
     <string name="home_layout_top">上</string>
-    <string name="home_layout_thumb">親指</string>
+    <string name="home_layout_thumb">低め</string>
     <string name="home_layout_centered">中央</string>
     <string name="home_layout_widget">ウィジェット</string>
     <string name="home_layout_all_top">すべて上</string>
-    <string name="home_layout_all_bottom">すべて下</string>
+    <string name="home_layout_all_bottom">下</string>
     <string name="clock_date_alignment">時計と日付の配置</string>
     <string name="clock_module_no_clock">時計なし</string>
     <string name="show_on_home">ホームに表示</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">ウィジェットの枠線</string>
     <string name="replace_app">アプリを置き換え</string>
     <string name="home_apps_columns">2列表示</string>
+    <string name="home_apps_column_gap">列の間隔</string>
+    <string name="desc_notification_count_origin">通知カウントの取得元を設定します：Simple Tray、Hub、Letters、またはAndroid本体。カウントをタップするとそのページが開きます。</string>
+    <string name="edit_mode_info">背景、時計と日付、アプリ、下部ウィジェットをタップすると設定を編集でき、変更はすぐにプレビューされます。</string>
+    <string name="clock_date_style">時計/日付のスタイル</string>
+    <string name="direction_up">上</string>
+    <string name="direction_down">下</string>
 </resources>

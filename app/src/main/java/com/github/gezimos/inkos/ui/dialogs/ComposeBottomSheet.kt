@@ -467,7 +467,8 @@ fun StepperSlider(
     maxValue: Int,
     step: Int = 1,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    defaultValue: Int? = null
 ) {
     if (maxValue < minValue) return
     val screenScale = rememberScreenScale()
@@ -569,6 +570,28 @@ fun StepperSlider(
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.cd_increase), tint = Theme.colors.text, modifier = Modifier.size(20.dp.scaled(screenScale)))
         }
+
+        if (defaultValue != null) {
+            val resetTarget = defaultValue.coerceIn(minValue, maxValue)
+            val atDefault = value == resetTarget
+            val resetInteraction = remember { MutableInteractionSource() }
+            Box(
+                modifier = Modifier
+                    .size(32.dp.scaled(screenScale))
+                    .focusHalo(resetInteraction, CircleShape)
+                    .clickable(enabled = enabled && !atDefault, interactionSource = resetInteraction, indication = null) {
+                        onValueChange(resetTarget)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RestartAlt,
+                    contentDescription = stringResource(R.string.reset),
+                    tint = Theme.colors.text.copy(alpha = if (atDefault) 0.38f else 1f),
+                    modifier = Modifier.size(22.dp.scaled(screenScale))
+                )
+            }
+        }
     }
 
 }
@@ -658,6 +681,7 @@ fun SliderSheet(
 @Composable
 fun <T> SingleChoiceSheet(
     title: String,
+    description: String? = null,
     options: List<T>,
     selectedIndex: Int?,
     optionLabel: (T) -> String = { it.toString() },
@@ -677,6 +701,15 @@ fun <T> SingleChoiceSheet(
     Theme.colors.background
 
     SheetTitle(title)
+    if (description != null) {
+        Text(
+            text = description,
+            color = textColor,
+            style = SettingsTheme.typography.item,
+            fontSize = SettingsTheme.typography.item.fontSize * 0.7f,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+    }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         itemsIndexed(options) { index, option ->
             val interactionSource = remember { MutableInteractionSource() }
@@ -1081,19 +1114,21 @@ private fun FontPickerRow(
 }
 
 private const val TAB_INKOS = "inkos"
+private const val TAB_FUNCTIONS = "functions"
 private const val TAB_APPS = "apps"
 private const val TAB_SYSTEM = "system"
 
 @Composable
 fun GestureActionPickerSheet(
     title: String,
-    @Suppress("UNUSED_PARAMETER") flag: AppDrawerFlag,
+    flag: AppDrawerFlag,
     allowedActions: List<Action>,
     currentAction: Action,
     currentAppLabel: String,
     viewModel: MainViewModel,
     onSelect: (Action, AppListItem?) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    resetAction: Action? = null
 ) {
     val context = LocalContext.current
     val selectedTabIndex = remember { mutableIntStateOf(0) }
@@ -1103,6 +1138,7 @@ fun GestureActionPickerSheet(
         if (Action.Disabled in allowedActions) add(Action.Disabled)
         addAll(Action.INKOS_ACTIONS.filter { it in allowedActions })
     }
+    val functionActions = Action.INKOS_FUNCTION_ACTIONS.filter { it in allowedActions }
     val systemActions = buildList {
         if (Action.Disabled in allowedActions) add(Action.Disabled)
         addAll(Action.SYSTEM_ACTIONS.filter { it != Action.Disabled && it in allowedActions })
@@ -1126,16 +1162,42 @@ fun GestureActionPickerSheet(
     // arithmetic so the order can change without every branch below having to agree on offsets.
     val tabKinds = buildList {
         add(TAB_INKOS)
+        if (functionActions.isNotEmpty()) add(TAB_FUNCTIONS)
         if (showOpenAppTab) add(TAB_APPS)
         add(TAB_SYSTEM)
     }
     val gestureTabTitle = when (tabKinds.getOrNull(selectedTabIndex.intValue)) {
         TAB_INKOS -> context.getString(R.string.gesture_tab_inkos)
+        TAB_FUNCTIONS -> context.getString(R.string.tab_function)
         TAB_APPS -> context.getString(R.string.open_app)
         TAB_SYSTEM -> context.getString(R.string.wallpaper_android)
         else -> title
     }
-    SheetTitle(gestureTabTitle)
+    val defaultAction = remember(flag, resetAction) { resetAction ?: gestureDefaultAction(context, flag) }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Box(modifier = Modifier.weight(1f)) { SheetTitle(gestureTabTitle) }
+        if (defaultAction != null) {
+            val atDefault = currentAction == defaultAction
+            val resetInteraction = remember { MutableInteractionSource() }
+            Box(
+                modifier = Modifier
+                    .size(32.dp.scaled(rememberScreenScale()))
+                    .focusHalo(resetInteraction, CircleShape)
+                    .clickable(enabled = !atDefault, interactionSource = resetInteraction, indication = null) {
+                        onSelect(defaultAction, null)
+                        onDismiss()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RestartAlt,
+                    contentDescription = stringResource(R.string.reset),
+                    tint = Theme.colors.text.copy(alpha = if (atDefault) 0.38f else 1f),
+                    modifier = Modifier.size(22.dp.scaled(rememberScreenScale()))
+                )
+            }
+        }
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         SheetTabRow(
             selectedIndex = selectedTabIndex.intValue,
@@ -1144,6 +1206,7 @@ fun GestureActionPickerSheet(
                     when (kind) {
                         TAB_APPS -> add { Text(context.getString(R.string.open_app), style = SettingsTheme.typography.item, color = LocalContentColor.current) }
                         TAB_INKOS -> add { Icon(painter = painterResource(R.drawable.ic_foreground), contentDescription = context.getString(R.string.gesture_tab_inkos), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
+                        TAB_FUNCTIONS -> add { Icon(painter = painterResource(R.drawable.ic_inkos), contentDescription = context.getString(R.string.tab_function), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
                         else -> add { Icon(painter = painterResource(R.drawable.ic_system_shortcut), contentDescription = context.getString(R.string.gesture_tab_system), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
                     }
                 }
@@ -1179,6 +1242,19 @@ fun GestureActionPickerSheet(
                                 isSelected = currentAction == Action.OpenApp && currentAppLabel == label
                             ) {
                                 onSelect(Action.OpenApp, app)
+                                onDismiss()
+                            }
+                        }
+                    }
+                }
+                TAB_FUNCTIONS -> {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        items(functionActions) { action ->
+                            GesturePickerRow(
+                                label = action.getString(context),
+                                isSelected = currentAction == action
+                            ) {
+                                onSelect(action, null)
                                 onDismiss()
                             }
                         }
@@ -1222,6 +1298,25 @@ fun GestureActionPickerSheet(
                 }
             }
         }
+    }
+}
+
+private fun gestureDefaultAction(context: Context, flag: AppDrawerFlag): Action? {
+    val d = Prefs.defaults(context)
+    return when (flag) {
+        AppDrawerFlag.SetShortSwipeUp -> d.shortSwipeUpAction
+        AppDrawerFlag.SetShortSwipeDown -> d.shortSwipeDownAction
+        AppDrawerFlag.SetShortSwipeLeft -> d.shortSwipeLeftAction
+        AppDrawerFlag.SetShortSwipeRight -> d.shortSwipeRightAction
+        AppDrawerFlag.SetSwipeUp -> d.longSwipeUpAction
+        AppDrawerFlag.SetSwipeDown -> d.longSwipeDownAction
+        AppDrawerFlag.SetSwipeLeft -> d.longSwipeLeftAction
+        AppDrawerFlag.SetSwipeRight -> d.longSwipeRightAction
+        AppDrawerFlag.SetDoubleTap -> d.doubleTapAction
+        AppDrawerFlag.SetClickClock -> d.clickClockAction
+        AppDrawerFlag.SetClickDate -> d.clickDateAction
+        AppDrawerFlag.SetQuoteWidget -> d.quoteAction
+        else -> null
     }
 }
 
@@ -2212,6 +2307,17 @@ fun NumberKeysHelpSheet(onDismiss: () -> Unit) {
             color = Theme.colors.text
         )
     }
+}
+
+@Composable
+fun EditModeInfoSheet() {
+    SheetTitle(stringResource(R.string.edit_mode))
+    Text(
+        text = stringResource(R.string.edit_mode_info),
+        style = SettingsTheme.typography.item,
+        color = Theme.colors.text,
+        modifier = Modifier.padding(vertical = 8.dp)
+    )
 }
 
 @Composable

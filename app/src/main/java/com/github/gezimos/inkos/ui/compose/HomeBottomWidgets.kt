@@ -868,8 +868,12 @@ internal fun HomeAndroidWidget(
                     Text(stringResource(R.string.tap_to_choose_widget), color = Theme.colors.text.copy(alpha = 0.5f), fontSize = 14.sp)
                 }
 
-                if (isEditMode) {
-                    WidgetEditButton(onClick = onClick, modifier = Modifier.align(Alignment.CenterEnd))
+                if (isEditMode && hasWidget) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable(interactionSource = null, indication = null) { onClick() }
+                    )
                 }
             }
 

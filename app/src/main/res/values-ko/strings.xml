@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">키패드 문자, 5646으로 John 검색</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">전화</string>
+    <string name="call_screen_title">다이얼러</string>
     <string name="call_number_hint">번호</string>
     <string name="call_dial_number">%1$s에게 전화</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">날짜 표시 형식</string>
     <string name="desc_show_battery">날짜 옆에 배터리 표시</string>
     <string name="desc_notification_count">읽지 않은 알림 개수</string>
-    <string name="notification_count_origin">알림 개수 기준</string>
+    <string name="notification_count_origin">알림 출처</string>
     <string name="desc_notification_style">개수가 반영하고 여는 화면: SimpleTray, Letters, Hub 또는 안드로이드 알림 창</string>
     <string name="desc_audio_widget">재생 중 미디어 컨트롤 자동 표시</string>
     <string name="desc_bottom_widget">하단 위젯 선택</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">시계, 앱, 위젯의 위치</string>
     <string name="home_layout_classic">클래식</string>
     <string name="home_layout_top">위</string>
-    <string name="home_layout_thumb">엄지</string>
+    <string name="home_layout_thumb">낮게</string>
     <string name="home_layout_centered">가운데</string>
     <string name="home_layout_widget">위젯</string>
     <string name="home_layout_all_top">모두 위</string>
-    <string name="home_layout_all_bottom">모두 아래</string>
+    <string name="home_layout_all_bottom">아래</string>
     <string name="clock_date_alignment">시계 및 날짜 정렬</string>
     <string name="clock_module_no_clock">시계 없음</string>
     <string name="show_on_home">홈에 표시</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">위젯 테두리</string>
     <string name="replace_app">앱 교체</string>
     <string name="home_apps_columns">2열 보기</string>
+    <string name="home_apps_column_gap">열 간격</string>
+    <string name="desc_notification_count_origin">알림 카운트의 출처를 설정합니다: Simple Tray, Hub, Letters 또는 Android 자체. 카운트를 탭하면 해당 페이지가 열립니다.</string>
+    <string name="edit_mode_info">배경, 시계와 날짜, 앱 또는 하단 위젯을 탭하면 설정을 편집할 수 있으며 모든 변경 사항이 실시간으로 미리 보입니다.</string>
+    <string name="clock_date_style">시계/날짜 스타일</string>
+    <string name="direction_up">위</string>
+    <string name="direction_down">아래</string>
 </resources>

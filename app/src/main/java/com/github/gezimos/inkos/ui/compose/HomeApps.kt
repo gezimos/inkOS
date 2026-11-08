@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -259,14 +260,14 @@ internal fun HomeAppsPager(
         if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text
     } else Theme.colors.background
 
-    val appButton: @Composable (HomeAppUiState) -> Unit = { app ->
+    val appButton: @Composable (HomeAppUiState, Int, Boolean) -> Unit = { app, gravity, measuring ->
             HomeAppButton(
                 app = app,
                 state = state,
-                gravity = textAlign,
-                isSelected = (selectedAppId != null && app.id == selectedAppId),
-                showDpadMode = showDpadMode,
-                dpadActivatedAppId = dpadActivatedAppId,
+                gravity = gravity,
+                isSelected = measuring || (selectedAppId != null && app.id == selectedAppId),
+                showDpadMode = measuring || showDpadMode,
+                dpadActivatedAppId = if (measuring) null else dpadActivatedAppId,
                 onDpadActivatedHandled = onDpadActivatedHandled,
                 onClick = { callbacks.onAppClick(app) },
                 onLongClick = { callbacks.onAppLongClick(app) },
@@ -284,21 +285,56 @@ internal fun HomeAppsPager(
             )
     }
     if (state.homeAppsColumns == 2 && appsOnPage.size > 1) {
-        val half = (appsOnPage.size + 1) / 2
-        Row(
+        val rightAligned = state.homeAlignment == 2
+        val half = dualColumnSplit(appsOnPage.size, rightAligned)
+        val gapDp = state.homeAppsColumnGap.dp.scaled(screenScale)
+        val centered = state.homeAlignment == 1
+        val columnGravity = if (centered) android.view.Gravity.START else textAlign
+        val columnAlignment = if (centered) Alignment.Start else horizontalAlignment
+        val (allLeft, allRight) = remember(chunks, rightAligned) {
+            val dualPages = chunks.filter { it.size > 1 }
+            dualPages.flatMap { it.take(dualColumnSplit(it.size, rightAligned)) } to
+                dualPages.flatMap { it.drop(dualColumnSplit(it.size, rightAligned)) }
+        }
+        androidx.compose.ui.layout.SubcomposeLayout(
             modifier = modifier
                 .fillMaxWidth()
-                .graphicsLayer(clip = false),
-            horizontalArrangement = Arrangement.spacedBy(16.dp.scaled(screenScale))
-        ) {
-            listOf(appsOnPage.take(half), appsOnPage.drop(half)).forEach { columnApps ->
-                Column(
-                    modifier = Modifier.weight(1f).graphicsLayer(clip = false),
-                    verticalArrangement = Arrangement.Top,
-                    horizontalAlignment = horizontalAlignment
-                ) {
-                    columnApps.forEach { appButton(it) }
+                .graphicsLayer(clip = false)
+        ) { constraints ->
+            val gap = gapDp.roundToPx()
+            val l = subcompose("measureLeft") {
+                Column { allLeft.forEach { appButton(it, columnGravity, true) } }
+            }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+            val r = subcompose("measureRight") {
+                Column { allRight.forEach { appButton(it, columnGravity, true) } }
+            }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+            val avail = if (constraints.hasBoundedWidth) (constraints.maxWidth - gap).coerceAtLeast(0) else l + r
+            val (leftCol, rightCol) = dualColumnWidths(l, r, avail)
+            val columns = subcompose("columns") {
+                listOf(appsOnPage.take(half), appsOnPage.drop(half)).forEach { columnApps ->
+                    Column(
+                        modifier = Modifier.graphicsLayer(clip = false),
+                        verticalArrangement = Arrangement.Top,
+                        horizontalAlignment = columnAlignment
+                    ) {
+                        columnApps.forEach { appButton(it, columnGravity, false) }
+                    }
                 }
+            }
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val left = columns[0].measure(loose.copy(minWidth = leftCol, maxWidth = leftCol))
+            val right = columns[1].measure(loose.copy(minWidth = rightCol, maxWidth = rightCol))
+            val width = constraints.constrainWidth(avail + gap)
+            val free = (width - leftCol - gap - rightCol).coerceAtLeast(0)
+            val startX = when (state.homeAlignment) {
+                1 -> free / 2
+                2 -> free
+                else -> 0
+            }
+            val height = constraints.constrainHeight(maxOf(left.height, right.height))
+            layout(width, height) {
+                left.placeRelative(startX, 0)
+                right.placeRelative(startX + leftCol + gap, 0)
             }
         }
     } else {
@@ -309,8 +345,22 @@ internal fun HomeAppsPager(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = horizontalAlignment
         ) {
-            appsOnPage.forEach { appButton(it) }
+            appsOnPage.forEach { appButton(it, textAlign, false) }
         }
+    }
+}
+
+internal fun dualColumnSplit(count: Int, rightAligned: Boolean): Int =
+    if (rightAligned) count / 2 else (count + 1) / 2
+
+internal fun dualColumnWidths(left: Int, right: Int, available: Int): Pair<Int, Int> {
+    val halfLeft = available / 2
+    val halfRight = available - halfLeft
+    return when {
+        left + right <= available -> left to right
+        left <= halfLeft -> left to available - left
+        right <= halfRight -> available - right to right
+        else -> halfLeft to halfRight
     }
 }
 
@@ -482,7 +532,7 @@ private fun HomeAppButton(
     }
     val context = LocalContext.current
     val isSep = Constants.isSeparator(app.activityPackage)
-    val hasIcon = !isSep && state.showIcons && state.homeAlignment != 1 &&
+    val hasIcon = !isSep && state.showIcons && gravity != android.view.Gravity.CENTER &&
         (state.iconSourceMode != 0 || (iconCodes[app.label]?.isNotEmpty() == true))
     val resolvedIconShape = remember(state.iconShape) {
         IconShape.fromPreference(state.iconShape)

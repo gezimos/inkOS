@@ -142,7 +142,13 @@ internal fun DragCueHandle(
 }
 
 @Composable
-internal fun HomeVisibilityButton(shape: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HomeVisibilityButton(
+    shape: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Visibility,
+    contentDescription: String = stringResource(R.string.show_on_home)
+) {
     val size = 52.dp.scaled(rememberScreenScale())
     val buttonShape = remember(shape) { ShapeHelper.getRoundedCornerShape(textIslandsShape = shape, pillRadius = 50.dp, roundedRadius = 12.dp) }
     Box(
@@ -153,8 +159,8 @@ internal fun HomeVisibilityButton(shape: Int, onClick: () -> Unit, modifier: Mod
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.Visibility,
-            contentDescription = stringResource(R.string.show_on_home),
+            imageVector = icon,
+            contentDescription = contentDescription,
             tint = Theme.colors.background,
             modifier = Modifier.size(size * 0.5f)
         )

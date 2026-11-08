@@ -573,17 +573,27 @@ fun HomeUI(
 
             EditModeOverlay()
 
-            HomeVisibilityButton(
-                shape = state.textIslandsShape,
-                onClick = callbacks.onHomeVisibilityClick,
+            Column(
                 modifier = Modifier
                     .align(if (state.homeAlignment == 2) Alignment.BottomStart else Alignment.BottomEnd)
                     .padding(horizontal = 32.dp.scaled(screenScale))
                     .padding(
                         bottom = widgetBottomPadding + 16.dp.scaled(screenScale) +
                             if (HomeLayout.widgetFollowsApps(homeLayout)) 0.dp else with(density) { state.bottomWidgetHeightPx.toDp() }
-                    )
-            )
+                    ),
+                verticalArrangement = Arrangement.spacedBy(12.dp.scaled(screenScale))
+            ) {
+                HomeVisibilityButton(
+                    shape = state.textIslandsShape,
+                    onClick = callbacks.onEditModeInfoClick,
+                    icon = Icons.Rounded.Info,
+                    contentDescription = stringResource(R.string.edit_mode)
+                )
+                HomeVisibilityButton(
+                    shape = state.textIslandsShape,
+                    onClick = callbacks.onHomeVisibilityClick
+                )
+            }
         }
     }
 }

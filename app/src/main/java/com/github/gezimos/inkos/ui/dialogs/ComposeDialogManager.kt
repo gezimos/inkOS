@@ -133,6 +133,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         context: Context,
         options: Array<T>,
         titleResId: Int,
+        description: String? = null,
         fonts: List<android.graphics.Typeface>? = null,
         fontSize: Float = 18f,
         selectedIndex: Int? = null,
@@ -146,6 +147,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         sheetHost.show {
             SingleChoiceSheet(
                 title = context.getString(titleResId),
+                description = description,
                 options = options.toList(),
                 selectedIndex = selectedIndex,
                 optionLabel = { it.toString() },
@@ -214,6 +216,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
+    fun showEditModeInfoSheet() {
+        sheetHost.show {
+            EditModeInfoSheet()
+        }
+    }
+
     fun showPrivacyPolicySheet() {
         sheetHost.show {
             PrivacyPolicySheet(onDismiss = sheetHost::dismiss)
@@ -228,10 +236,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         currentAction: Action,
         currentAppLabel: String,
         viewModel: MainViewModel,
+        resetAction: Action? = null,
         onSelect: (Action, AppListItem?) -> Unit
     ) {
         sheetHost.show {
             GestureActionPickerSheet(
+                resetAction = resetAction,
                 title = context.getString(titleResId),
                 flag = flag,
                 allowedActions = allowedActions,
@@ -540,28 +550,18 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
-    fun showClockModulePicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
+    fun showClockDateStylePicker(viewModel: MainViewModel, initialTab: Int = 0, onChanged: () -> Unit = {}) {
         sheetHost.show {
-            ClockModulePickerSheet(
+            ClockDateStyleSheet(
                 renderState = viewModel.homeRenderState,
-                selected = viewModel.homeUiState.value.clockModule,
-                onSelect = { module ->
+                uiState = viewModel.homeUiState,
+                initialTab = initialTab,
+                onSelectClock = { module ->
                     viewModel.setClockModule(module)
                     if (com.github.gezimos.inkos.data.ClockModule.hasClock(module)) viewModel.suggestClockSize()
                     onChanged()
                 },
-                onDismiss = sheetHost::dismiss
-            )
-        }
-    }
-
-    fun showDateRowLayoutPicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
-        val state = viewModel.homeUiState.value
-        sheetHost.show {
-            DateRowLayoutSheet(
-                renderState = viewModel.homeRenderState,
-                selected = state.dateStyle,
-                onSelect = { option ->
+                onSelectDate = { option ->
                     viewModel.setDateStyle(option)
                     onChanged()
                     if (option == com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT && !com.github.gezimos.inkos.helper.CalendarEventsHelper.hasCalendarPermission(context)) {
@@ -569,8 +569,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                             viewModel.loadEvents(context)
                         }
                     }
-                },
-                onDismiss = sheetHost::dismiss
+                }
             )
         }
     }

@@ -52,6 +52,9 @@ class SearchT9Test : PrefsSafeTest() {
         assertTrue(T9Helper.matchesNumber("+38344123456", "441"))
         assertTrue(T9Helper.matchesNumber("0044123", "441"))
         assertFalse(T9Helper.matchesNumber(null, "555"))
+        assertTrue(T9Helper.matchesNumber("+355691234567", "00355"))
+        assertTrue(T9Helper.matchesNumber("00355691234567", "+355"))
+        assertTrue(T9Helper.matchesNumberPrefix("+355691234567", "0035569"))
     }
 
     @Test

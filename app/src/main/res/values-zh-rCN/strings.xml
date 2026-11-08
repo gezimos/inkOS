@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">按键字母，5646 可找到 John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">拨号</string>
+    <string name="call_screen_title">拨号器</string>
     <string name="call_number_hint">号码</string>
     <string name="call_dial_number">拨打 %1$s</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">日期显示格式</string>
     <string name="desc_show_battery">在日期旁显示电量</string>
     <string name="desc_notification_count">未读通知数量</string>
-    <string name="notification_count_origin">通知数来源</string>
+    <string name="notification_count_origin">通知来源</string>
     <string name="desc_notification_style">计数反映并打开的界面：SimpleTray、Letters、Hub 或安卓通知栏</string>
     <string name="desc_audio_widget">播放时自动显示媒体控件</string>
     <string name="desc_bottom_widget">选择底部小部件</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">时钟、应用和小部件的位置</string>
     <string name="home_layout_classic">经典</string>
     <string name="home_layout_top">顶部</string>
-    <string name="home_layout_thumb">拇指</string>
+    <string name="home_layout_thumb">偏下</string>
     <string name="home_layout_centered">居中</string>
     <string name="home_layout_widget">小部件</string>
     <string name="home_layout_all_top">全部顶部</string>
-    <string name="home_layout_all_bottom">全部底部</string>
+    <string name="home_layout_all_bottom">底部</string>
     <string name="clock_date_alignment">时钟和日期对齐</string>
     <string name="clock_module_no_clock">无时钟</string>
     <string name="show_on_home">在主屏幕上显示</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">小组件边框</string>
     <string name="replace_app">替换应用</string>
     <string name="home_apps_columns">双列</string>
+    <string name="home_apps_column_gap">列间距</string>
+    <string name="desc_notification_count_origin">设置通知计数的来源：Simple Tray、Hub、Letters 或 Android 本身。点击计数会打开对应页面。</string>
+    <string name="edit_mode_info">点击背景、时钟和日期、应用或底部小组件即可编辑其设置，每次更改都会实时预览。</string>
+    <string name="clock_date_style">时钟/日期样式</string>
+    <string name="direction_up">上</string>
+    <string name="direction_down">下</string>
 </resources>

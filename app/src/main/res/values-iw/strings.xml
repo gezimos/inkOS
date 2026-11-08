@@ -347,7 +347,7 @@
     <string name="desc_dial_match_names">אותיות המקלדת, 5646 מוצא את John</string>
 
     <!-- Call screen -->
-    <string name="call_screen_title">חיוג</string>
+    <string name="call_screen_title">חייגן</string>
     <string name="call_number_hint">מספר</string>
     <string name="call_dial_number">התקשרות אל %1$s</string>
 
@@ -700,7 +700,7 @@
     <string name="desc_date_format">תבנית הצגת התאריך</string>
     <string name="desc_show_battery">מצב הסוללה ליד התאריך</string>
     <string name="desc_notification_count">מספר ההתראות שלא נקראו</string>
-    <string name="notification_count_origin">מקור מונה ההתראות</string>
+    <string name="notification_count_origin">מקור ההתראות</string>
     <string name="desc_notification_style">איזה מסך הספירה משקפת ופותחת: SimpleTray, ‏Letters, ‏Hub או מגירת ההתראות של אנדרואיד</string>
     <string name="desc_audio_widget">הצגה אוטומטית של פקדי מדיה בזמן ניגון</string>
     <string name="desc_bottom_widget">בחירת הווידג\'ט התחתון</string>
@@ -1249,11 +1249,11 @@
     <string name="desc_home_layout">היכן נמצאים השעון, האפליקציות והווידג׳ט</string>
     <string name="home_layout_classic">קלאסי</string>
     <string name="home_layout_top">למעלה</string>
-    <string name="home_layout_thumb">אגודל</string>
-    <string name="home_layout_centered">ממורכז</string>
+    <string name="home_layout_thumb">נמוך</string>
+    <string name="home_layout_centered">מרכז</string>
     <string name="home_layout_widget">ווידג׳ט</string>
     <string name="home_layout_all_top">הכול למעלה</string>
-    <string name="home_layout_all_bottom">הכול למטה</string>
+    <string name="home_layout_all_bottom">למטה</string>
     <string name="clock_date_alignment">יישור שעון ותאריך</string>
     <string name="clock_module_no_clock">ללא שעון</string>
     <string name="show_on_home">הצג במסך הבית</string>
@@ -1279,4 +1279,10 @@
     <string name="widget_borders">מסגרות לווידג׳טים</string>
     <string name="replace_app">החלפת אפליקציה</string>
     <string name="home_apps_columns">שתי עמודות</string>
+    <string name="home_apps_column_gap">רווח בין עמודות</string>
+    <string name="desc_notification_count_origin">קובע מאיפה מגיע מונה ההתראות: Simple Tray, Hub, Letters או Android עצמו. הקשה על המונה פותחת את הדף הזה.</string>
+    <string name="edit_mode_info">הקש על הרקע, השעון והתאריך, האפליקציות או הווידג׳ט התחתון כדי לערוך את ההגדרות שלהם, עם תצוגה מקדימה חיה של כל שינוי.</string>
+    <string name="clock_date_style">סגנון שעון/תאריך</string>
+    <string name="direction_up">למעלה</string>
+    <string name="direction_down">למטה</string>
 </resources>
