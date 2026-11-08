@@ -212,7 +212,8 @@ class WidgetFragment : Fragment(), TranslucentPage {
                                 onWidgetEditClick = { id ->
                                     EditModeHelper.showPageWidgetSettings(requireContext(), this@WidgetFragment, prefs, id)
                                 },
-                                onWidgetHeightChange = { id, height -> setWidgetHeight(id, height) }
+                                onWidgetHeightChange = { id, height -> setWidgetHeight(id, height) },
+                                onWidgetMove = { id, delta -> moveWidget(id, delta) }
                             )
                         }
                     }

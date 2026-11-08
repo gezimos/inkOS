@@ -902,7 +902,12 @@ internal fun HomeAndroidWidget(
 }
 
 @Composable
-internal fun WidgetEditButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun WidgetEditButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Edit,
+    contentDescription: String = stringResource(R.string.cd_edit_widget)
+) {
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
     Box(
         modifier = modifier
@@ -914,8 +919,8 @@ internal fun WidgetEditButton(onClick: () -> Unit, modifier: Modifier = Modifier
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Rounded.Edit,
-            contentDescription = stringResource(R.string.cd_edit_widget),
+            imageVector = icon,
+            contentDescription = contentDescription,
             tint = Theme.colors.text,
             modifier = Modifier.size(28.dp)
         )

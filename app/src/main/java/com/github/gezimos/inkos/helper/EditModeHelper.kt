@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.Add
 import com.github.gezimos.inkos.ui.dialogs.focusHalo
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.TextFields
@@ -2666,7 +2667,13 @@ object EditModeHelper {
             val widgets by fragment.pageWidgets.collectAsState()
             val editMode by isEditModeFlow.collectAsState()
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                Title(text = stringResource(R.string.shortcut_widgets_short))
+                TitleWithAction(
+                    text = stringResource(R.string.shortcut_widgets_short),
+                    icon = androidx.compose.material.icons.Icons.Rounded.Add,
+                    actionDescription = stringResource(R.string.add_widget)
+                ) {
+                    showPageWidgetPicker(context, fragment, prefs) { fragment.addWidget(it) }
+                }
                 if (widgets.isNotEmpty()) {
                     ToggleRow(stringResource(R.string.edit_mode), editMode) { checked ->
                         if (checked != isEditMode()) toggleEditMode()
@@ -2675,9 +2682,7 @@ object EditModeHelper {
                 }
                 PageWallpaperRow(context, dialogManager, vm, Constants.Page.Widgets)
                 WidgetColorsRow(context, page = true)
-                SettingRow(stringResource(R.string.add_widget), "") {
-                    showPageWidgetPicker(context, fragment, prefs) { fragment.addWidget(it) }
-                }
+                if (widgets.isNotEmpty()) SheetDivider()
                 widgets.forEach { widget ->
                     SettingRow(fragment.widgetLabel(widget.id), "${widget.height}dp") {
                         showPageWidgetSettings(context, fragment, prefs, widget.id)
@@ -2770,6 +2775,51 @@ object EditModeHelper {
     }
 
     // Helper functions (Compose)
+
+    @Composable
+    private fun TitleWithAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, actionDescription: String, onAction: () -> Unit) {
+        val interaction = remember { MutableInteractionSource() }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = text.uppercase(),
+                style = SettingsTheme.typography.header,
+                fontWeight = FontWeight.Bold,
+                color = Theme.colors.text,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .focusHalo(interaction, androidx.compose.foundation.shape.CircleShape)
+                    .clickable(interactionSource = interaction, indication = null) {
+                        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                        onAction()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = actionDescription,
+                    tint = Theme.colors.text,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun SheetDivider() {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
+                .height(1.dp)
+                .background(Theme.colors.text)
+        )
+    }
 
     @Composable
     private fun Title(text: String) {

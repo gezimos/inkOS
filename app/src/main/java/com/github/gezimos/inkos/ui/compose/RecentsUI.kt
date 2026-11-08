@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
@@ -494,7 +495,8 @@ fun PageHeader(
     headerSelectedIndex: Int,
     settingsDescription: String,
     onTitleClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    extra: (@Composable () -> Unit)? = null
 ) {
     val screenScale = rememberScreenScale()
     val ctx = LocalContext.current
@@ -588,9 +590,21 @@ fun PageHeader(
     ) {
         if (titleAtStart) {
             headerTitle()
-            headerCog()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (extra != null) {
+                    extra()
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(16.dp.scaled(screenScale)))
+                }
+                headerCog()
+            }
         } else {
-            headerCog()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                headerCog()
+                if (extra != null) {
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(16.dp.scaled(screenScale)))
+                    extra()
+                }
+            }
             headerTitle()
         }
     }

@@ -9,9 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +18,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -73,11 +83,15 @@ fun WidgetsLayout(
     onSettingsClick: () -> Unit,
     onEmptyClick: () -> Unit,
     onWidgetEditClick: (Int) -> Unit,
-    onWidgetHeightChange: (Int, Int) -> Unit
+    onWidgetHeightChange: (Int, Int) -> Unit,
+    onWidgetMove: (Int, Int) -> Unit
 ) {
     val screenScale = rememberScreenScale()
     val gap = 12.dp.scaled(screenScale)
-    Column(modifier = Modifier.fillMaxSize()) {
+    val density = LocalDensity.current
+    var draggingId by remember { mutableStateOf<Int?>(null) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    val header: @Composable (Int) -> Unit = { pageCount ->
         PageHeader(
             title = stringResource(R.string.shortcut_widgets_short),
             uiState = uiState,
@@ -85,56 +99,93 @@ fun WidgetsLayout(
             headerSelectedIndex = 1,
             settingsDescription = stringResource(R.string.cd_widgets_settings),
             onTitleClick = {},
-            onSettingsClick = onSettingsClick
-        )
-        Spacer(modifier = Modifier.height(24.dp.scaled(screenScale)))
-        if (widgets.isEmpty()) {
-            LaunchedEffect(Unit) { onTotalPages(1) }
-            WidgetsEmpty(uiState, onEmptyClick)
-            return@Column
-        }
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
-            val heights = widgets.map { it.height.toFloat() }
-            val dotsArea = 12.dp.scaled(screenScale) + gap
-            val fullPages = packWidgetPages(heights, maxHeight.value, gap.value)
-            val pages = if (fullPages.size > 1) packWidgetPages(heights, (maxHeight - dotsArea).value, gap.value) else fullPages
-            val pageAvailable = if (pages.size > 1) maxHeight - dotsArea else maxHeight
-            LaunchedEffect(pages.size) { onTotalPages(pages.size) }
-            val page = pages.getOrNull(currentPage.coerceIn(0, pages.lastIndex)).orEmpty()
-            val widthDp = maxWidth.value.toInt()
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(gap)
-            ) {
-                page.forEach { index ->
-                    val widget = widgets[index]
-                    key(widget.id) {
-                        PageWidgetView(
-                            view = views[widget.id],
-                            widthDp = widthDp,
-                            widgetHeight = widget.height,
-                            height = minOf(widget.height.dp, pageAvailable),
-                            isEditMode = isEditMode,
-                            onEditClick = { onWidgetEditClick(widget.id) },
-                            onHeightChange = { onWidgetHeightChange(widget.id, it) }
-                        )
-                    }
-                }
-                if (pages.size > 1) {
-                    Spacer(modifier = Modifier.weight(1f))
+            onSettingsClick = onSettingsClick,
+            extra = if (pageCount > 1) {
+                {
                     PageIndicator(
                         currentPage = currentPage,
-                        totalPages = pages.size,
+                        totalPages = pageCount,
                         color = Theme.colors.text,
                         textIslandsShape = uiState.textIslandsShape,
                         dotSize = 12.dp.scaled(screenScale),
                         dotSpacing = 10.dp.scaled(screenScale),
                         borderWidth = 2.dp.scaled(screenScale),
                         horizontal = true,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                        reversed = uiState.appDrawerAlignment == 2
                     )
                 }
+            } else null
+        )
+    }
+    val headerGap = 24.dp.scaled(screenScale)
+    val heights = widgets.map { it.height.toFloat() }
+    SubcomposeLayout(modifier = Modifier.fillMaxSize()) { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val probeHeight = subcompose("probe") { header(0) }.maxOfOrNull { it.measure(loose).height } ?: 0
+        val gapPx = headerGap.roundToPx()
+        val availablePx = (constraints.maxHeight - probeHeight - gapPx).coerceAtLeast(0)
+        val available = availablePx.toDp()
+        val pages = if (widgets.isEmpty()) emptyList() else packWidgetPages(heights, available.value, gap.value)
+        val headerPlaceables = subcompose("header") { header(pages.size) }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
+        val headerHeight = headerPlaceables.maxOfOrNull { it.height } ?: 0
+        val contentPx = (constraints.maxHeight - headerHeight - gapPx).coerceAtLeast(0)
+        val content = subcompose("content") {
+            LaunchedEffect(pages.size) { onTotalPages(pages.size.coerceAtLeast(1)) }
+            if (widgets.isEmpty()) {
+                WidgetsEmpty(uiState, onEmptyClick)
+            } else {
+                val page = pages.getOrNull(currentPage.coerceIn(0, pages.lastIndex)).orEmpty()
+                val widthDp = constraints.maxWidth.toDp().value.toInt()
+                val pageAvailable = contentPx.toDp()
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(gap)
+                ) {
+                    fun endDrag(position: Int) {
+                        val gapStep = with(density) { gap.toPx() }
+                        fun stepPx(pos: Int) = with(density) { minOf(widgets[page[pos]].height.dp, pageAvailable).toPx() } + gapStep
+                        var target = position
+                        var remaining = dragOffsetY
+                        while (remaining > 0 && target + 1 < page.size && remaining >= stepPx(target + 1) / 2) {
+                            remaining -= stepPx(target + 1)
+                            target++
+                        }
+                        while (remaining < 0 && target - 1 >= 0 && -remaining >= stepPx(target - 1) / 2) {
+                            remaining += stepPx(target - 1)
+                            target--
+                        }
+                        val id = draggingId
+                        draggingId = null
+                        dragOffsetY = 0f
+                        if (id != null && target != position) onWidgetMove(id, target - position)
+                    }
+                    page.forEachIndexed { position, index ->
+                        val widget = widgets[index]
+                        key(widget.id) {
+                            PageWidgetView(
+                                dragOffsetY = if (draggingId == widget.id) dragOffsetY else 0f,
+                                onDragStart = {
+                                    draggingId = widget.id
+                                    dragOffsetY = 0f
+                                },
+                                onDrag = { dragOffsetY += it },
+                                onDragEnd = { endDrag(position) },
+                                view = views[widget.id],
+                                widthDp = widthDp,
+                                widgetHeight = widget.height,
+                                height = minOf(widget.height.dp, pageAvailable),
+                                isEditMode = isEditMode,
+                                onEditClick = { onWidgetEditClick(widget.id) },
+                                onHeightChange = { onWidgetHeightChange(widget.id, it) }
+                            )
+                        }
+                    }
+                }
             }
+        }.map { it.measure(Constraints.fixed(constraints.maxWidth, contentPx)) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            headerPlaceables.forEach { it.placeRelative(0, 0) }
+            content.forEach { it.placeRelative(0, headerHeight + gapPx) }
         }
     }
 }
@@ -169,16 +220,27 @@ private fun PageWidgetView(
     height: Dp,
     isEditMode: Boolean,
     onEditClick: () -> Unit,
-    onHeightChange: (Int) -> Unit
+    onHeightChange: (Int) -> Unit,
+    dragOffsetY: Float,
+    onDragStart: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onDragEnd: () -> Unit
 ) {
     val context = LocalContext.current
     val shape = RoundedCornerShape(12.dp)
+    val latestDragStart by rememberUpdatedState(onDragStart)
+    val latestDrag by rememberUpdatedState(onDrag)
+    val latestDragEnd by rememberUpdatedState(onDragEnd)
     val showBorder by remember { AppWidgetHelper.getInstance(context) }.pageShowBorders.collectAsState()
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .graphicsLayer(clip = false),
+            .zIndex(if (dragOffsetY != 0f) 1f else 0f)
+            .graphicsLayer {
+                clip = false
+                translationY = dragOffsetY
+            },
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -212,6 +274,24 @@ private fun PageWidgetView(
             }
             if (isEditMode) {
                 WidgetEditButton(onClick = onEditClick, modifier = Modifier.align(Alignment.CenterEnd))
+                WidgetEditButton(
+                    onClick = {},
+                    icon = Icons.Rounded.DragHandle,
+                    contentDescription = stringResource(R.string.cd_drag_to_reorder),
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .pointerInput(Unit) {
+                            detectDragGestures(
+                                onDragStart = { latestDragStart() },
+                                onDragEnd = { latestDragEnd() },
+                                onDragCancel = { latestDragEnd() },
+                                onDrag = { change, amount ->
+                                    change.consume()
+                                    latestDrag(amount.y)
+                                }
+                            )
+                        }
+                )
             }
         }
         if (isEditMode) {
