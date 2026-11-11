@@ -38,10 +38,14 @@
 - **T9 matching in search.** Typing digits also matches keypad letters, so 5646 finds John.
 - **Device settings as App Shortcuts.** Settings pages like Wi-Fi or Bluetooth can be added to the drawer or assigned to a gesture.
 - **Search Files opens the Search Folders sheet** so you can choose which folders are searched.
+- **Home Apps, Clock, Date Row, Auto Media Widget and Bottom Widget settings use the Edit Mode sheets.** On the Home settings page, each one is a single row that opens the same sheet as tapping it in Edit Mode. Shortcuts in those sheets to Fonts, Gestures or D-pad now open that settings page in place.
+- **Drawer Customizations sheet.** Gap between apps, drawer text size, alignment and Show icons are in one sheet in drawer settings.
+- **Search Options sheet.** Contacts, Web, Settings, Music, Files and Hidden apps moved from separate switches into one Search Options row in drawer settings, with Contacts to show and Search folders inside it.
 - **Edit icon on the favorites count**, showing that it opens the home apps settings.
 
 ### Home Screen
 - **Tap the Android widget to edit it.** In Edit Mode, tapping the home Android widget opens its settings instead of interacting with it; the floating edit button is gone.
+- **Hold Back to leave Edit Mode.** Long-pressing the Back key exits Edit Mode.
 - **Edit Mode help.** An info button above the eye button explains what you can tap to edit.
 - **Two columns of home apps.** A Dual Columns switch next to the number of apps and pages, in Settings and the Edit Mode sheets. Each column sizes to its longest name and the pair follows the apps alignment, with a Column Gap slider for the space between them.
 - **Long-pressing a home app opens the Quick Menu.** Replace App (or Select App on an empty slot) is the first entry, followed by settings, Edit Mode and the rest. Long-pressing the bottom widget or the Clock & Date opens the Quick Menu too.
@@ -88,13 +92,17 @@
 - **Hide the SimpleTray brightness slider**, for devices where it does not work.
 
 ### Look & Feel
+- **Simpler Fonts page.** One row per element (Settings, Apps, Clock, Date, Quote, Label Notifications, Letters title and body) shows its font, size and weight. Tapping it opens one sheet with all of them, plus drawer size and app name type for Apps.
 - **Reset to default on every slider.** Sliders inside Edit Mode sheets (app size and gap, column gap, apps and pages, widget height and margins, offsets) now have the same reset button as the slider dialogs. Gesture and Key Mapper action pickers also have a reset button that restores that slot's default action.
 - **Wallpaper on every page.** App Drawer, Recents, SimpleTray, Hub and Letters can show the wallpaper, each with its own visibility.
 - **Text Shadow.** A soft shadow in your background colour behind text, for readability over a wallpaper. Works with any text colour, in light and dark mode.
 - **Underline highlight style.** Draws a line under the selected item instead of a filled shape.
-- **Morph theme** with a generated colour wallpaper in both light and dark mode, and the **Lato Medium** font.
-- **Wallpaper categories.** The wallpaper page opens on Halftone, Geometric, Morph, Your photos and Others.
-- **Morph wallpaper generator.** Soft mesh gradients of neighbouring colours, such as violet, indigo and blue, matched to your theme colour, dark over a near-black base and pastel in light mode. Generate makes six new variations, and Apply lets you add light grain.
+- **Mesh theme** with a generated colour wallpaper in both light and dark mode, and the **Lato Medium** font.
+- **Wallpaper categories.** The wallpaper page opens on square previews of Halftone, Geometric, Mesh, Patterns, Your photos and Others.
+- The Building, Liberty, SF and Urban wallpapers were removed. The Journal theme now uses Japan.
+- **Patterns.** Six colourful wallpapers (Confetti, Tiles, Hills, Arcs, Stripes and Polka) in colours matched to your theme, dark enough for white text in dark mode and pastel in light mode.
+- **UI Scale in Edit Mode**, above Presets and Theme mode, in the same order as Settings. The Edit Mode row is now called Presets, as in Settings, and Home Layout sits under the widget alignment.
+- **Mesh wallpaper generator.** Soft mesh gradients of neighbouring colours, such as violet, indigo and blue, matched to your theme colour, dark over a near-black base and pastel in light mode. Generate makes six new variations, and Apply lets you add light grain.
 - **Your photos.** The last 8 photos you picked are kept for reuse. Long-press one to delete it.
 - **Pill shape on more themes**, including Classic. Terminal and Typer stay rounded.
 - **Indigo and Coast use Archivo.**
@@ -102,6 +110,7 @@
 - **Font weight for variable fonts.** Apps, clock, date, widget, label notifications and Letters each get a Weight setting in Typography when their font is variable, including variable fonts you import.
 - **Text hierarchy with variable fonts.** Titles in sheets, settings, Recents, Widgets, the drawer and Letters are drawn heavier, settings labels and notification titles a step heavier, and descriptions and artist names lighter. Song titles stand out from artists in the music widgets. Fonts with a single weight stay at that weight, with no fake bold.
 - **Themes can set more**, including date size and format, weather, wallpaper visibility and Text Shadow. Every theme now uses a bold clock when its font has weights.
+- **Guide in the Quick Menu**, and an updated Guide: long swipes, double tap, holding 1 for Search, tapping a number key to dial, keypad search, all bottom widgets, Edit Mode, presets and wallpapers, folders, the Widgets page and screen time.
 
 ### Startup
 - **No blank home screen on launch.** Home is drawn with your settings on the first frame instead of redrawing a moment later.

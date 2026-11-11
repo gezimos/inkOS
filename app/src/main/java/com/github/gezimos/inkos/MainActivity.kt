@@ -281,8 +281,23 @@ class MainActivity : AppCompatActivity() {
 
     var suppressKeyForwarding: Boolean = false
 
+    private var backLongPressHandled = false
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (isOnboarding()) return super.dispatchKeyEvent(event)
+
+        if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+            if (backLongPressHandled) {
+                if (event.action == KeyEvent.ACTION_UP) backLongPressHandled = false
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 && EditModeHelper.isEditMode()) {
+                backLongPressHandled = true
+                EditModeHelper.exitEditMode()
+                VH.trigger(VH.Effect.CLICK)
+                return true
+            }
+        }
 
         // --- Number keys on home: hold runs the assigned action, tap types a phone number ---
         val isDigitKey = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event) != null

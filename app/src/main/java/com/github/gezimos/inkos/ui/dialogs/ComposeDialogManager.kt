@@ -34,6 +34,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onEditMode: () -> Unit,
         onEditFavorites: () -> Unit,
         onLookFeel: () -> Unit,
+        onGuide: () -> Unit,
         onAbout: () -> Unit,
         slotTitle: String? = null,
         slotIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
@@ -48,6 +49,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 onEditMode = onEditMode,
                 onEditFavorites = onEditFavorites,
                 onLookFeel = onLookFeel,
+                onGuide = onGuide,
                 onAbout = onAbout,
                 onDismiss = sheetHost::dismiss
             )
@@ -577,7 +579,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
     fun showHomeLayoutPicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
         sheetHost.show {
             HomeLayoutSheet(
-                selected = viewModel.homeUiState.value.homeLayout,
+                viewModel = viewModel,
                 onSelect = {
                     viewModel.setHomeLayout(it)
                     onChanged()

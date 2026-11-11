@@ -39,6 +39,8 @@ fun AudioWidgetStyleSheet(
                     label = stringResource(label),
                     selected = option == selected,
                     height = null,
+                    bordered = false,
+                    radio = true,
                     onClick = {
                         onSelect(option)
                         onDismiss()

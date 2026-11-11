@@ -60,6 +60,13 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -103,7 +110,7 @@ class GuideFragment : Fragment() {
 object GuideScreen {
 
     enum class GuideCategory(val totalPages: Int) {
-        Touch(4), DPadT9(2), Qwerty(1), Search(2)
+        Touch(7), DPadT9(3), Qwerty(1), Search(2)
     }
 
     @Composable
@@ -188,10 +195,14 @@ object GuideScreen {
                             1 -> GesturesPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
                             2 -> HomeNotificationsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
                             3 -> WidgetsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                            4 -> MoreWidgetsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                            5 -> EditModePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                            6 -> PagesPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
                         }
                         GuideCategory.DPadT9 -> when (page) {
                             0 -> DPadHomePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            1 -> DPadLettersPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                            1 -> DPadNavigationPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                            2 -> DPadLettersPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
                         }
                         GuideCategory.Qwerty -> QwertyPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
                         GuideCategory.Search -> when (page) {
@@ -209,12 +220,15 @@ object GuideScreen {
                                 0 -> stringResource(R.string.guide_subtitle_home_interactions)
                                 1 -> stringResource(R.string.guide_subtitle_home_gestures)
                                 2 -> stringResource(R.string.guide_subtitle_home_notifications)
-                                3 -> stringResource(R.string.guide_subtitle_home_widgets)
+                                3, 4 -> stringResource(R.string.guide_subtitle_home_widgets)
+                                5 -> stringResource(R.string.guide_subtitle_edit_mode)
+                                6 -> stringResource(R.string.guide_subtitle_pages)
                                 else -> ""
                             }
                             GuideCategory.DPadT9 -> when (page) {
                                 0 -> stringResource(R.string.guide_subtitle_home_screen)
-                                1 -> stringResource(R.string.guide_subtitle_letters)
+                                1 -> stringResource(R.string.guide_subtitle_navigation)
+                                2 -> stringResource(R.string.guide_subtitle_letters)
                                 else -> ""
                             }
                             GuideCategory.Qwerty -> stringResource(R.string.guide_subtitle_qwerty)
@@ -461,6 +475,7 @@ object GuideScreen {
             GuideItem(Icons.Rounded.TouchApp, stringResource(R.string.guide_home_longpress_app_title), stringResource(R.string.guide_home_longpress_app_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.Widgets, stringResource(R.string.guide_home_tap_clock_title), stringResource(R.string.guide_home_tap_clock_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.SwipeVertical, stringResource(R.string.guide_home_short_swipes_title), stringResource(R.string.guide_home_short_swipes_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Refresh, stringResource(R.string.guide_home_double_tap_title), stringResource(R.string.guide_home_double_tap_desc), titleFontSize, bodyFontSize, screenScale, textColor)
         }
     }
 
@@ -506,6 +521,50 @@ object GuideScreen {
             GuideItem(Icons.Rounded.CalendarMonth, stringResource(R.string.guide_widgets_events_title), stringResource(R.string.guide_widgets_events_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.Widgets, stringResource(R.string.guide_widgets_android_widget_title), stringResource(R.string.guide_widgets_android_widget_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.Timer, stringResource(R.string.guide_widgets_total_usage_title), stringResource(R.string.guide_widgets_total_usage_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+        }
+    }
+
+    @Composable
+    private fun MoreWidgetsPageContent(
+        titleFontSize: androidx.compose.ui.unit.TextUnit,
+        bodyFontSize: androidx.compose.ui.unit.TextUnit,
+        screenScale: Float,
+        textColor: androidx.compose.ui.graphics.Color
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))) {
+            GuideItem(Icons.Rounded.Bolt, stringResource(R.string.guide_widgets_shortcuts_title), stringResource(R.string.guide_widgets_shortcuts_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.MusicNote, stringResource(R.string.guide_widgets_media_title), stringResource(R.string.guide_widgets_media_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.PlayCircle, stringResource(R.string.guide_widgets_auto_media_title), stringResource(R.string.guide_widgets_auto_media_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.MoreHoriz, stringResource(R.string.guide_widgets_page_dots_title), stringResource(R.string.guide_widgets_page_dots_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+        }
+    }
+
+    @Composable
+    private fun EditModePageContent(
+        titleFontSize: androidx.compose.ui.unit.TextUnit,
+        bodyFontSize: androidx.compose.ui.unit.TextUnit,
+        screenScale: Float,
+        textColor: androidx.compose.ui.graphics.Color
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))) {
+            GuideItem(Icons.Rounded.Edit, stringResource(R.string.guide_edit_mode_title), stringResource(R.string.guide_edit_mode_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Visibility, stringResource(R.string.guide_edit_eye_title), stringResource(R.string.guide_edit_eye_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Palette, stringResource(R.string.guide_edit_themes_title), stringResource(R.string.guide_edit_themes_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Wallpaper, stringResource(R.string.guide_edit_wallpapers_title), stringResource(R.string.guide_edit_wallpapers_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+        }
+    }
+
+    @Composable
+    private fun PagesPageContent(
+        titleFontSize: androidx.compose.ui.unit.TextUnit,
+        bodyFontSize: androidx.compose.ui.unit.TextUnit,
+        screenScale: Float,
+        textColor: androidx.compose.ui.graphics.Color
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))) {
+            GuideItem(Icons.Rounded.Folder, stringResource(R.string.guide_pages_folders_title), stringResource(R.string.guide_pages_folders_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Widgets, stringResource(R.string.guide_pages_widgets_title), stringResource(R.string.guide_pages_widgets_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Timer, stringResource(R.string.guide_pages_screen_time_title), stringResource(R.string.guide_pages_screen_time_desc), titleFontSize, bodyFontSize, screenScale, textColor)
         }
     }
 
@@ -577,10 +636,23 @@ object GuideScreen {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))) {
             GuideItem(Icons.Rounded.Apps, stringResource(R.string.guide_dpad_longpress_9_title), stringResource(R.string.guide_dpad_longpress_9_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Search, stringResource(R.string.guide_dpad_longpress_1_title), stringResource(R.string.guide_dpad_longpress_1_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.TouchApp, stringResource(R.string.guide_dpad_longpress_center_title), stringResource(R.string.guide_dpad_longpress_center_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Dialpad, stringResource(R.string.guide_dpad_number_keys_title), stringResource(R.string.guide_dpad_number_keys_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+        }
+    }
+
+    @Composable
+    private fun DPadNavigationPageContent(
+        titleFontSize: androidx.compose.ui.unit.TextUnit,
+        bodyFontSize: androidx.compose.ui.unit.TextUnit,
+        screenScale: Float,
+        textColor: androidx.compose.ui.graphics.Color
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))) {
             GuideItem(Icons.Rounded.SwipeVertical, stringResource(R.string.guide_dpad_up_down_title), stringResource(R.string.guide_dpad_up_down_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.SwapHoriz, stringResource(R.string.guide_dpad_left_right_title), stringResource(R.string.guide_dpad_left_right_desc), titleFontSize, bodyFontSize, screenScale, textColor)
-            GuideItem(Icons.Rounded.Dialpad, stringResource(R.string.guide_dpad_number_keys_title), stringResource(R.string.guide_dpad_number_keys_desc), titleFontSize, bodyFontSize, screenScale, textColor)
+            GuideItem(Icons.Rounded.Keyboard, stringResource(R.string.guide_dpad_t9_search_title), stringResource(R.string.guide_dpad_t9_search_desc), titleFontSize, bodyFontSize, screenScale, textColor)
         }
     }
 

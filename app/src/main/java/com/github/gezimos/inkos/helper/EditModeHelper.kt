@@ -77,6 +77,8 @@ import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.utils.ProfileManager
 import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.ui.dialogs.TypeElement
+import com.github.gezimos.inkos.ui.dialogs.TypographyEditor
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -160,6 +162,42 @@ object EditModeHelper {
             path?.let { java.io.File(it).name } ?: font.name
         } else { font.name }
         return if (fontName.length > 12) "${fontName.take(12)}..." else fontName
+    }
+
+    private fun openTypography(
+        context: Context,
+        dialogManager: ComposeDialogManager,
+        vm: com.github.gezimos.inkos.MainViewModel,
+        prefs: Prefs,
+        el: TypeElement,
+        onUpdate: () -> Unit,
+        title: String = context.getString(el.labelRes)
+    ) {
+        val parentReopen = dialogManager.onAfterDismiss
+        currentSheet?.dismiss()
+        TypographyEditor.show(
+            context = context,
+            dialogManager = dialogManager,
+            vm = vm,
+            prefs = prefs,
+            el = el,
+            title = title,
+            pickFont = { done ->
+                showFontPickerDialog(
+                    context = context,
+                    dialogManager = dialogManager,
+                    vm = vm,
+                    prefs = prefs,
+                    titleResId = el.pickerRes,
+                    fontContextKey = el.ctx,
+                    getCurrentFont = { prefs.getFontForContext(el.ctx) },
+                    setFont = { font -> TypographyEditor.setFont(vm, el, font, null) },
+                    onUpdate = { onUpdate(); done() }
+                )
+            },
+            onClosed = parentReopen,
+            onChanged = onUpdate
+        )
     }
 
     private fun showFontPickerDialog(
@@ -275,16 +313,18 @@ object EditModeHelper {
             }
         )
     }
-    fun showClockSettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
+    fun showClockSettings(context: Context, fragment: Fragment, prefs: Prefs, initialTab: Int = 0, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         pendingOutline = EditOutline.Header
 
+        var lastTab = initialTab
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { if (fragment.isAdded) showClockSettings(context, fragment, prefs, onUpdate) }
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showClockSettings(context, fragment, prefs, lastTab, onUpdate) }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
 
         showDialog(context, prefs) {
-            val selectedTab = remember { mutableStateOf(0) }
+            val selectedTab = remember { mutableStateOf(initialTab) }
+            lastTab = selectedTab.value
             val screenScale = rememberScreenScale()
             val uiState by vm.homeUiState.collectAsState()
             val hasClock = uiState.hasClock
@@ -310,11 +350,9 @@ object EditModeHelper {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 when (selectedTab.value) {
                     0 -> {
-                        val dateBuiltIn = ClockStyles.hasBuiltInDate(uiState.effectiveClockStyle) && hasClock
-                        val moduleName = stringResource(ClockModule.nameRes(uiState.clockModule))
                         SettingRow(
                             label = stringResource(R.string.clock_date_style),
-                            value = if (dateBuiltIn) moduleName else moduleName + " / " + stringResource(uiState.dateStyle.labelRes)
+                            value = stringResource(R.string.option_choose)
                         ) {
                             currentSheet?.dismiss()
                             dialogManager.showClockDateStylePicker(vm, 0) { onUpdate() }
@@ -324,37 +362,8 @@ object EditModeHelper {
                             onUpdate()
                         }
                         if (hasClock) {
-                            SettingRow(label = stringResource(R.string.clock_text_size), value = "${uiState.clockSize}") {
-                                currentSheet?.dismiss()
-                                dialogManager.showSliderDialog(
-                                    context = context,
-                                    title = context.getString(R.string.clock_text_size),
-                                    minValue = Constants.MIN_CLOCK_SIZE,
-                                    maxValue = Constants.MAX_CLOCK_SIZE,
-                                    currentValue = uiState.clockSize, defaultValue = Prefs.defaults(context).clockSize,
-                                    liveUpdate = true,
-                                    onValueSelected = { value ->
-                                        vm.setClockSize(value)
-                                        onUpdate()
-                                    }
-                                )
-                            }
-
-                            SettingRow(label = stringResource(R.string.clock_font), value = getFontDisplayName(prefs, uiState.clockFont, "clock")) {
-                                currentSheet?.dismiss()
-                                showFontPickerDialog(
-                                    context = context,
-                                    dialogManager = dialogManager,
-                                    vm = vm,
-                                    prefs = prefs,
-                                    titleResId = R.string.clock_font,
-                                    fontContextKey = "clock",
-                                    getCurrentFont = { prefs.clockFont },
-                                    setFont = { font ->
-                                        vm.setClockFont(font)
-                                    },
-                                    onUpdate = onUpdate
-                                )
+                            SettingRow(label = stringResource(TypeElement.Clock.pickerRes), value = TypographyEditor.rowValue(context, prefs, vm, TypeElement.Clock)) {
+                                openTypography(context, dialogManager, vm, prefs, TypeElement.Clock, onUpdate)
                             }
                         }
 
@@ -363,10 +372,7 @@ object EditModeHelper {
                         SettingRow(label = stringResource(R.string.fonts_settings_title), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(
-                                    R.id.settingsFragment,
-                                    bundleOf("initialRoute" to "Fonts")
-                                )
+                                openSettings(fragment, "Fonts")
                             } catch (_: Exception) {}
                         }
                     }
@@ -471,20 +477,14 @@ object EditModeHelper {
                         SettingRow(label = stringResource(R.string.edit_all_gestures), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(
-                                    R.id.settingsFragment,
-                                    bundleOf("initialRoute" to "Gestures")
-                                )
+                                openSettings(fragment, "Gestures")
                             } catch (_: Exception) {}
                         }
 
                         SettingRow(label = stringResource(R.string.dpad_keypad_settings_title), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(
-                                    R.id.settingsFragment,
-                                    bundleOf("initialRoute" to "DpadKeypad")
-                                )
+                                openSettings(fragment, "DpadKeypad")
                             } catch (_: Exception) {}
                         }
                     }
@@ -607,37 +607,8 @@ object EditModeHelper {
         dialogManager: ComposeDialogManager,
         onUpdate: () -> Unit
     ) {
-        SettingRow(label = stringResource(R.string.date_text_size), value = "${uiState.dateSize}") {
-            currentSheet?.dismiss()
-            dialogManager.showSliderDialog(
-                context = context,
-                title = context.getString(R.string.date_text_size),
-                minValue = 10,
-                maxValue = 64,
-                currentValue = uiState.dateSize, defaultValue = Prefs.defaults(context).dateSize,
-                liveUpdate = true,
-                onValueSelected = { value ->
-                    vm.setDateSize(value)
-                    onUpdate()
-                }
-            )
-        }
-
-        SettingRow(label = stringResource(R.string.date_font), value = getFontDisplayName(prefs, uiState.dateFont, "date")) {
-            currentSheet?.dismiss()
-            showFontPickerDialog(
-                context = context,
-                dialogManager = dialogManager,
-                vm = vm,
-                prefs = prefs,
-                titleResId = R.string.date_font,
-                fontContextKey = "date",
-                getCurrentFont = { prefs.getFontForContext("date") },
-                setFont = { font ->
-                    vm.setDateFont(font)
-                },
-                onUpdate = onUpdate
-            )
+        SettingRow(label = stringResource(TypeElement.Date.pickerRes), value = TypographyEditor.rowValue(context, prefs, vm, TypeElement.Date)) {
+            openTypography(context, dialogManager, vm, prefs, TypeElement.Date, onUpdate)
         }
     }
 
@@ -995,29 +966,13 @@ object EditModeHelper {
                         }
                         when (uiState.bottomWidgetType) {
                             Constants.BottomWidgetType.Quote.value -> {
-                                SettingRow(label = stringResource(R.string.quote_size), value = "${uiState.quoteSize}") {
-                                    currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.quote_size), minValue = 10, maxValue = 64, currentValue = uiState.quoteSize, liveUpdate = true, defaultValue = Prefs.defaults(context).quoteSize) {
-                                        vm.setQuoteSize(it)
-                                        onUpdate()
-                                    }
-                                }
-                                SettingRow(label = stringResource(R.string.quote_font_2), value = getFontDisplayName(prefs, uiState.quoteFont, "quote")) {
-                                    currentSheet?.dismiss()
-                                    showFontPickerDialog(context = context, dialogManager = dialogManager, vm = vm, prefs = prefs, titleResId = R.string.quote_font, fontContextKey = "quote", getCurrentFont = { prefs.quoteFont }, setFont = { vm.setQuoteFont(it) }, onUpdate = onUpdate)
+                                SettingRow(label = stringResource(TypeElement.Quote.pickerRes), value = TypographyEditor.rowValue(context, prefs, vm, TypeElement.Quote)) {
+                                    openTypography(context, dialogManager, vm, prefs, TypeElement.Quote, onUpdate)
                                 }
                             }
                             Constants.BottomWidgetType.Events.value -> {
-                                SettingRow(label = stringResource(R.string.quote_size), value = "${uiState.quoteSize}") {
-                                    currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.quote_size), minValue = 10, maxValue = 64, currentValue = uiState.quoteSize, liveUpdate = true, defaultValue = Prefs.defaults(context).quoteSize) {
-                                        vm.setQuoteSize(it)
-                                        onUpdate()
-                                    }
-                                }
-                                SettingRow(label = stringResource(R.string.quote_font_2), value = getFontDisplayName(prefs, uiState.quoteFont, "quote")) {
-                                    currentSheet?.dismiss()
-                                    showFontPickerDialog(context = context, dialogManager = dialogManager, vm = vm, prefs = prefs, titleResId = R.string.quote_font, fontContextKey = "quote", getCurrentFont = { prefs.quoteFont }, setFont = { vm.setQuoteFont(it) }, onUpdate = onUpdate)
+                                SettingRow(label = stringResource(TypeElement.Quote.pickerRes), value = TypographyEditor.rowValue(context, prefs, vm, TypeElement.Quote)) {
+                                    openTypography(context, dialogManager, vm, prefs, TypeElement.Quote, onUpdate, title = context.getString(R.string.bottom_widget_events))
                                 }
                             }
                             Constants.BottomWidgetType.Shortcuts.value -> {
@@ -1030,16 +985,8 @@ object EditModeHelper {
                                 }
                             }
                             Constants.BottomWidgetType.TotalUsage.value -> {
-                                SettingRow(label = stringResource(R.string.text_size), value = "${uiState.quoteSize}") {
-                                    currentSheet?.dismiss()
-                                    dialogManager.showSliderDialog(context = context, title = context.getString(R.string.text_size), minValue = 10, maxValue = 64, currentValue = uiState.quoteSize, liveUpdate = true, defaultValue = Prefs.defaults(context).quoteSize) {
-                                        vm.setQuoteSize(it)
-                                        onUpdate()
-                                    }
-                                }
-                                SettingRow(label = stringResource(R.string.config_font), value = getFontDisplayName(prefs, uiState.quoteFont, "quote")) {
-                                    currentSheet?.dismiss()
-                                    showFontPickerDialog(context = context, dialogManager = dialogManager, vm = vm, prefs = prefs, titleResId = R.string.quote_font, fontContextKey = "quote", getCurrentFont = { prefs.quoteFont }, setFont = { vm.setQuoteFont(it) }, onUpdate = onUpdate)
+                                SettingRow(label = stringResource(TypeElement.Quote.pickerRes), value = TypographyEditor.rowValue(context, prefs, vm, TypeElement.Quote)) {
+                                    openTypography(context, dialogManager, vm, prefs, TypeElement.Quote, onUpdate, title = context.getString(R.string.bottom_widget_total_usage))
                                 }
                             }
                             Constants.BottomWidgetType.AndroidWidget.value -> {
@@ -1099,10 +1046,7 @@ object EditModeHelper {
                         SettingRow(label = stringResource(R.string.fonts_settings_title), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(
-                                    R.id.settingsFragment,
-                                    bundleOf("initialRoute" to "Fonts")
-                                )
+                                openSettings(fragment, "Fonts")
                             } catch (_: Exception) {}
                         }
                     }
@@ -1141,12 +1085,12 @@ object EditModeHelper {
                         }
                         SettingRow(label = stringResource(R.string.edit_all_gestures), value = "") {
                             currentSheet?.dismiss()
-                            try { fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Gestures")) } catch (_: Exception) {}
+                            try { openSettings(fragment, "Gestures") } catch (_: Exception) {}
                         }
 
                         SettingRow(label = stringResource(R.string.dpad_keypad_settings_title), value = "") {
                             currentSheet?.dismiss()
-                            try { fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "DpadKeypad")) } catch (_: Exception) {}
+                            try { openSettings(fragment, "DpadKeypad") } catch (_: Exception) {}
                         }
                     }
                 }
@@ -1182,9 +1126,34 @@ object EditModeHelper {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 when (selectedTabIndex.value) {
                     0 -> {
-                        // Theme tab
+                        val detectedScale = remember { com.github.gezimos.inkos.style.detectScaleMode(context) }
+                        val scaleModes = com.github.gezimos.inkos.style.UiScaleMode.entries.filter { it != com.github.gezimos.inkos.style.UiScaleMode.AUTO }
+                        val activeScale = com.github.gezimos.inkos.style.UiScaleMode.fromId(prefs.uiScaleMode)
+                        val autoSuffix = stringResource(R.string.label_auto_suffix)
+                        val scaleLabels = scaleModes.map { mode -> context.getString(mode.labelRes) + if (mode == detectedScale) autoSuffix else "" }
+                        val scaleIndex = scaleModes.indexOf(if (activeScale == com.github.gezimos.inkos.style.UiScaleMode.AUTO) detectedScale else activeScale)
+                        SettingRow(label = stringResource(R.string.ui_scale), value = scaleLabels.getOrElse(scaleIndex) { "" }) {
+                            currentSheet?.dismiss()
+                            dialogManager.showSingleChoiceDialog(
+                                context = context,
+                                options = scaleLabels.toTypedArray(),
+                                titleResId = R.string.ui_scale,
+                                selectedIndex = scaleIndex,
+                                onItemSelected = { label ->
+                                    val mode = scaleModes[scaleLabels.indexOf(label)]
+                                    vm.applyUiScale(if (mode == detectedScale) 0 else mode.id, mode.scale)
+                                    try { fragment.requireActivity().recreate() } catch (_: Exception) {}
+                                    onUpdate()
+                                }
+                            )
+                        }
 
-                        SettingRow(label = stringResource(R.string.theme_mode_2), value = when (uiState.appTheme) {
+                        SettingRow(label = stringResource(R.string.themes), value = com.github.gezimos.inkos.ui.compose.getChosenThemeDisplayName(context)) {
+                            currentSheet?.dismiss()
+                            fragment.findNavController().navigate(R.id.themePresetsFragment)
+                        }
+
+                        SettingRow(label = stringResource(R.string.theme_mode), value = when (uiState.appTheme) {
                             Constants.Theme.Dark -> Constants.Theme.Dark.getString(context)
                             Constants.Theme.Light -> Constants.Theme.Light.getString(context)
                             else -> Constants.Theme.System.getString(context)
@@ -1211,11 +1180,6 @@ object EditModeHelper {
                                     onUpdate()
                                 }
                             )
-                        }
-
-                        SettingRow(label = stringResource(R.string.chosen_theme), value = com.github.gezimos.inkos.ui.compose.getChosenThemeDisplayName(context)) {
-                            currentSheet?.dismiss()
-                            fragment.findNavController().navigate(R.id.themePresetsFragment)
                         }
 
                         ColorSettingRow(
@@ -1262,14 +1226,14 @@ object EditModeHelper {
                             onUpdate()
                         }
 
-                        SettingRow(label = stringResource(R.string.home_layout), value = stringResource(com.github.gezimos.inkos.data.HomeLayout.nameRes(uiState.homeLayout))) {
-                            currentSheet?.dismiss()
-                            dialogManager.showHomeLayoutPicker(vm) { onUpdate() }
-                        }
-
                         CycleRow(label = context.getString(R.string.home_quote_alignment), options = alignmentOptions, currentIndex = uiState.quoteAlignment.coerceIn(0, 2), showAlignment = true) { nextIndex ->
                             vm.setHomeQuoteAlignment(nextIndex)
                             onUpdate()
+                        }
+
+                        SettingRow(label = stringResource(R.string.home_layout), value = stringResource(com.github.gezimos.inkos.data.HomeLayout.nameRes(uiState.homeLayout))) {
+                            currentSheet?.dismiss()
+                            dialogManager.showHomeLayoutPicker(vm) { onUpdate() }
                         }
 
                         SettingRow(label = stringResource(R.string.margin_offset), value = "${uiState.topWidgetMargin}/${uiState.bottomWidgetMargin}/${uiState.homeAppsYOffset}") {
@@ -1324,27 +1288,29 @@ object EditModeHelper {
                                         defaultValue = Prefs.defaults(context).bottomWidgetMargin
                                     )
 
-                                    Text(
-                                        stringResource(R.string.home_apps_y_offset_label) + "$yOffset",
-                                        style = SettingsTheme.typography.item,
-                                        color = Theme.colors.text
-                                    )
-                                    com.github.gezimos.inkos.ui.dialogs.StepperSlider(
-                                        value = yOffset,
-                                        onValueChange = { value ->
-                                            yOffset = value
-                                            try {
-                                                val vmRef = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
-                                                vmRef.setHomeAppsYOffset(value)
-                                            } catch (_: Exception) {
-                                                prefs.homeAppsYOffset = value
-                                            }
-                                            onUpdate()
-                                        },
-                                        minValue = Constants.MIN_HOME_APPS_Y_OFFSET,
-                                        maxValue = uiState.maxHomeAppsYOffset,
-                                        defaultValue = Prefs.defaults(context).homeAppsYOffset
-                                    )
+                                    if (com.github.gezimos.inkos.data.HomeLayout.appsOffsetAdjustable(uiState.homeLayout)) {
+                                        Text(
+                                            stringResource(R.string.home_apps_y_offset_label) + "$yOffset",
+                                            style = SettingsTheme.typography.item,
+                                            color = Theme.colors.text
+                                        )
+                                        com.github.gezimos.inkos.ui.dialogs.StepperSlider(
+                                            value = yOffset,
+                                            onValueChange = { value ->
+                                                yOffset = value
+                                                try {
+                                                    val vmRef = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
+                                                    vmRef.setHomeAppsYOffset(value)
+                                                } catch (_: Exception) {
+                                                    prefs.homeAppsYOffset = value
+                                                }
+                                                onUpdate()
+                                            },
+                                            minValue = Constants.MIN_HOME_APPS_Y_OFFSET,
+                                            maxValue = uiState.maxHomeAppsYOffset,
+                                            defaultValue = Prefs.defaults(context).homeAppsYOffset
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1529,6 +1495,9 @@ object EditModeHelper {
                                 if (homeFragment != null) {
                                     homeFragment.pendingWidgetId = widgetId
                                     homeFragment.widgetBindLauncher.launch(bindIntent)
+                                } else {
+                                    com.github.gezimos.inkos.ui.HomeFragmentCompose.pendingWidgetPickerSignal = true
+                                    try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
                                 }
                             },
                             onNeedsConfigure = { widgetId, configIntent ->
@@ -1541,6 +1510,9 @@ object EditModeHelper {
                                         android.util.Log.e("EditModeHelper", "Widget configure activity not exported", e)
                                         context.showLongToast(context.getString(R.string.toast_widget_config_unavailable))
                                     }
+                                } else {
+                                    com.github.gezimos.inkos.ui.HomeFragmentCompose.pendingWidgetPickerSignal = false
+                                    try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
                                 }
                             }
                         )
@@ -1578,107 +1550,8 @@ object EditModeHelper {
                 0 -> {
                     // Style tab
 
-                    SettingRow(label = context.getString(R.string.apps_font), value = getFontDisplayName(prefs, uiState.appsFont, "apps")) {
-                        currentSheet?.dismiss()
-                        showFontPickerDialog(
-                            context = context,
-                            dialogManager = dialogManager,
-                            vm = vm,
-                            prefs = prefs,
-                            titleResId = R.string.apps_font,
-                            fontContextKey = "apps",
-                            getCurrentFont = { prefs.getFontForContext("apps") },
-                            setFont = { font ->
-                                vm.setAppsFont(font)
-                            },
-                            onUpdate = onUpdate
-                        )
-                    }
-
-                    SettingRow(label = stringResource(R.string.app_size_gap), value = "${uiState.appSize}/${uiState.textPaddingSize}") {
-                        currentSheet?.dismiss()
-                        showDialog(context, prefs) {
-                            var appSize by remember { androidx.compose.runtime.mutableIntStateOf(prefs.appSize) }
-                            var appGap by remember { androidx.compose.runtime.mutableIntStateOf(prefs.textPaddingSize) }
-
-                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                Text(
-                                    stringResource(R.string.app_text_size_label) + "$appSize",
-                                    style = SettingsTheme.typography.item,
-                                    color = Theme.colors.text
-                                )
-                                com.github.gezimos.inkos.ui.dialogs.StepperSlider(
-                                    value = appSize,
-                                    onValueChange = { value ->
-                                        appSize = value
-                                        vm.setAppSize(value)
-                                        onUpdate()
-                                    },
-                                    minValue = Constants.MIN_APP_SIZE,
-                                    maxValue = Constants.MAX_APP_SIZE,
-                                    defaultValue = Prefs.defaults(context).appSize
-                                )
-
-                                Text(
-                                    stringResource(R.string.app_gap_label) + "$appGap",
-                                    style = SettingsTheme.typography.item,
-                                    color = Theme.colors.text
-                                )
-                                com.github.gezimos.inkos.ui.dialogs.StepperSlider(
-                                    value = appGap,
-                                    onValueChange = { value ->
-                                        appGap = value
-                                        vm.setTextPaddingSize(value)
-                                        onUpdate()
-                                    },
-                                    minValue = Constants.MIN_TEXT_PADDING,
-                                    maxValue = Constants.MAX_TEXT_PADDING,
-                                    defaultValue = Prefs.defaults(context).textPaddingSize
-                                )
-
-                                if (prefs.homeAppsColumns == 2) {
-                                    var columnGap by remember { androidx.compose.runtime.mutableIntStateOf(prefs.homeAppsColumnGap) }
-                                    Text(
-                                        stringResource(R.string.home_apps_column_gap) + ": $columnGap",
-                                        style = SettingsTheme.typography.item,
-                                        color = Theme.colors.text
-                                    )
-                                    com.github.gezimos.inkos.ui.dialogs.StepperSlider(
-                                        value = columnGap,
-                                        onValueChange = { value ->
-                                            columnGap = value
-                                            vm.setHomeAppsColumnGap(value)
-                                            onUpdate()
-                                        },
-                                        minValue = 0,
-                                        maxValue = 120,
-                                        step = 4,
-                                        defaultValue = Prefs.defaults(context).homeAppsColumnGap
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    
-
-                    val appNameOptions = arrayOf(
-                        context.getString(R.string.app_name_mode_normal),
-                        context.getString(R.string.small_caps_apps),
-                        context.getString(R.string.app_name_mode_all_caps)
-                    )
-                    val appNameCurrent = when {
-                        uiState.smallCapsApps -> 1
-                        uiState.allCapsApps -> 2
-                        else -> 0
-                    }
-                    CycleRow(label = stringResource(R.string.app_name_mode), options = appNameOptions, currentIndex = appNameCurrent) { nextIndex ->
-                        when (nextIndex) {
-                            0 -> { vm.setAllCapsApps(false); vm.setSmallCapsApps(false) }
-                            1 -> { vm.setAllCapsApps(false); vm.setSmallCapsApps(true) }
-                            2 -> { vm.setAllCapsApps(true); vm.setSmallCapsApps(false) }
-                        }
-                        onUpdate()
+                    SettingRow(label = stringResource(TypeElement.Apps.pickerRes), value = TypographyEditor.rowValue(context, prefs, vm, TypeElement.Apps)) {
+                        openTypography(context, dialogManager, vm, prefs, TypeElement.Apps, onUpdate)
                     }
                     CycleRow(label = stringResource(R.string.home_apps_alignment_2), options = arrayOf(stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right)), currentIndex = uiState.homeAlignment.coerceIn(0, 2), showAlignment = true) { nextIndex ->
                         vm.setHomeAlignment(nextIndex)
@@ -1691,10 +1564,7 @@ object EditModeHelper {
                     SettingRow(label = stringResource(R.string.fonts_settings_title), value = "") {
                         currentSheet?.dismiss()
                         try {
-                            fragment.findNavController().navigate(
-                                R.id.settingsFragment,
-                                bundleOf("initialRoute" to "Fonts")
-                            )
+                            openSettings(fragment, "Fonts")
                         } catch (_: Exception) {}
                     }
                 }
@@ -1808,6 +1678,11 @@ object EditModeHelper {
                         }
                     }
 
+                    ToggleRow(stringResource(R.string.home_apps_columns), uiState.homeAppsColumns == 2) { checked ->
+                        vm.setHomeAppsColumns(if (checked) 2 else 1)
+                        onUpdate()
+                    }
+
                     ToggleRow(stringResource(R.string.page_indicators), uiState.pageIndicatorVisible) { checked ->
                         vm.setPageIndicatorVisible(checked)
                         onUpdate()
@@ -1908,10 +1783,7 @@ object EditModeHelper {
                     SettingRow(label = stringResource(R.string.all_notification_settings), value = "") {
                         currentSheet?.dismiss()
                         try {
-                            fragment.findNavController().navigate(
-                                R.id.settingsFragment,
-                                bundleOf("initialRoute" to "Notifications")
-                            )
+                            openSettings(fragment, "Notifications")
                         } catch (_: Exception) {}
                     }
                 }
@@ -2425,7 +2297,7 @@ object EditModeHelper {
                         SettingRow(label = stringResource(R.string.all_notification_settings), value = "") {
                             currentSheet?.dismiss()
                             try {
-                                fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Notifications"))
+                                openSettings(fragment, "Notifications")
                             } catch (_: Exception) {}
                         }
                         SettingRow(
@@ -2573,7 +2445,7 @@ object EditModeHelper {
                 SettingRow(label = stringResource(R.string.all_notification_settings_2), value = "") {
                     currentSheet?.dismiss()
                     try {
-                        fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Notifications"))
+                        openSettings(fragment, "Notifications")
                     } catch (_: Exception) {}
                 }
             }
@@ -2647,7 +2519,7 @@ object EditModeHelper {
                 SettingRow(label = stringResource(R.string.all_notification_settings_2), value = "") {
                     currentSheet?.dismiss()
                     try {
-                        fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to "Notifications"))
+                        openSettings(fragment, "Notifications")
                     } catch (_: Exception) {}
                 }
             }
@@ -3300,6 +3172,16 @@ object EditModeHelper {
                     fontSize = SettingsTheme.typography.item.fontSize * 0.7f
                 )
             }
+        }
+    }
+
+    private fun openSettings(fragment: Fragment, route: String) {
+        val settings = fragment as? com.github.gezimos.inkos.ui.SettingsFragment
+        if (settings != null) {
+            currentSheet?.dismiss()
+            settings.openRoute(route)
+        } else {
+            fragment.findNavController().navigate(R.id.settingsFragment, bundleOf("initialRoute" to route))
         }
     }
 

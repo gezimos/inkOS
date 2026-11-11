@@ -156,7 +156,7 @@ private const val SELECTED_ICON_PACK_PACKAGE = "SELECTED_ICON_PACK_PACKAGE"
 private const val INKOS_WALLPAPER_PATH = "INKOS_WALLPAPER_PATH"
 private const val INKOS_WALLPAPER_RESOURCE_ID = "INKOS_WALLPAPER_RESOURCE_ID"
 const val INKOS_WALLPAPER_VERSION = "INKOS_WALLPAPER_VERSION"
-private const val MORPH_SEED = "MORPH_SEED"
+private const val MESH_SEED = "MESH_SEED"
 private const val PINNED_SHORTCUTS = "PINNED_SHORTCUTS"
 private const val WIDGET_PAGE_WIDGETS = "WIDGET_PAGE_WIDGETS"
 const val WIDGET_COLOR_MODE = "WIDGET_COLOR_MODE"
@@ -473,7 +473,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
         "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
         SHOW_AUDIO_WIDGET_ENABLE,
-        INKOS_WALLPAPER_RESOURCE_ID, MORPH_SEED
+        INKOS_WALLPAPER_RESOURCE_ID, MESH_SEED
     ) + FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }
 
     fun loadCustomThemeFromMap(map: Map<String, Any?>) {
@@ -1197,7 +1197,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         }
 
     var appliedThemeName: String?
-        get() = prefs.getString("applied_theme_name", null)
+        get() = prefs.getString("applied_theme_name", null)?.let { if (it == "Morph") "Mesh" else it }
         set(value) = prefs.edit { if (value != null) putString("applied_theme_name", value) else remove("applied_theme_name") }
 
     var extendHomeAppsArea: Boolean
@@ -2489,9 +2489,9 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         get() = prefs.getInt(INKOS_WALLPAPER_RESOURCE_ID, 0)
         set(value) = prefs.edit { putInt(INKOS_WALLPAPER_RESOURCE_ID, value) }
 
-    var morphSeed: Int
-        get() = prefs.getInt(MORPH_SEED, 7)
-        set(value) = prefs.edit { putInt(MORPH_SEED, value) }
+    var meshSeed: Int
+        get() = prefs.getInt(MESH_SEED, 7)
+        set(value) = prefs.edit { putInt(MESH_SEED, value) }
 
     companion object {
         private const val DEFAULTS_FILENAME = "com.github.gezimos.inkos.defaults"

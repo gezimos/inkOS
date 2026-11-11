@@ -1184,6 +1184,7 @@ class HomeFragmentCompose : Fragment() {
             },
             onEditFavorites = { navigateToEditFavorites() },
             onLookFeel = { navigateToLookFeel() },
+            onGuide = { findNavController().navigate(R.id.guideFragment) },
             onAbout = { navigateToAbout() }
         )
     }

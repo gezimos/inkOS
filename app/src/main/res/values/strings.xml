@@ -227,11 +227,6 @@
     <string name="search_hidden_apps">Search Hidden Apps</string>
 
     <!-- Search -->
-    <string name="search_contacts">Search contacts</string>
-    <string name="search_web">Search web</string>
-    <string name="search_settings">Search settings</string>
-    <string name="search_music">Search music</string>
-    <string name="search_files">Search files</string>
     <string name="search_folders">Search Folders</string>
     <string name="auto_show_keyboard">Auto Show Keyboard</string>
     <string name="auto_launch_result">Auto-launch result</string>
@@ -248,21 +243,11 @@
     <string name="letters_font">Letters Font</string>
     <string name="universal_custom_font">Universal Font</string>
     <string name="app_notification_font">Badge Noti. Font</string>
-    <string name="label_notifications_font">Label Notifications Font</string>
-    <string name="label_notifications_size">Label Notifications Size</string>
     <string name="title_label">Title</string>
     <string name="title_font">Title Font</string>
     <string name="title_size">Title Size</string>
     <string name="body_font">Body Font</string>
     <string name="body_text_size">Body Text Size</string>
-    <string name="app_weight">App Weight</string>
-    <string name="clock_weight">Clock Weight</string>
-    <string name="date_weight">Date Weight</string>
-    <string name="quote_weight">Widget Weight</string>
-    <string name="label_notifications_weight">Label Notifications Weight</string>
-    <string name="title_weight">Title Weight</string>
-    <string name="body_weight">Body Weight</string>
-    <string name="desc_font_weight">How thick the text is. Shown only for variable fonts.</string>
     <string name="home_fonts">Home Fonts</string>
     <string name="reset_all">Reset All</string>
     <string name="add_custom_font">Add Custom Font...</string>
@@ -270,11 +255,9 @@
     <string name="no_custom_fonts">No custom fonts</string>
 
     <!-- Sizes -->
-    <string name="app_text_size">App Size</string>
     <string name="clock_text_size">Clock Size</string>
     <string name="date_text_size">Date Size</string>
     <string name="quote_text_size">Widget Size</string>
-    <string name="settings_text_size">Settings Text Size</string>
     <string name="app_drawer_size">App Drawer Size</string>
     <string name="app_padding_size">Gap Between Apps</string>
     <string name="icon_size">Icon Size</string>
@@ -515,11 +498,18 @@
     <string name="wallpaper_set">APPLY</string>
     <string name="wallpaper_category_halftone">Halftone</string>
     <string name="wallpaper_category_geometric">Geometric</string>
-    <string name="wallpaper_category_morph">Morph</string>
+    <string name="wallpaper_category_mesh">Mesh</string>
+    <string name="wallpaper_category_patterns">Patterns</string>
+    <string name="wallpaper_preset_confetti">Confetti</string>
+    <string name="wallpaper_preset_tiles">Tiles</string>
+    <string name="wallpaper_preset_hills">Hills</string>
+    <string name="wallpaper_preset_arcs">Arcs</string>
+    <string name="wallpaper_preset_stripes">Stripes</string>
+    <string name="wallpaper_preset_polka">Polka</string>
     <string name="wallpaper_category_photos">Your photos</string>
     <string name="wallpaper_category_others">Others</string>
-    <string name="morph_generate">Generate</string>
-    <string name="morph_noise">Noise</string>
+    <string name="mesh_generate">Generate</string>
+    <string name="mesh_noise">Noise</string>
     <string name="noise_off">Off</string>
     <string name="noise_low">Low</string>
     <string name="delete_photo">Delete</string>
@@ -756,7 +746,6 @@
     <string name="desc_all_apps">Browse all installed apps</string>
     <string name="desc_hidden_apps">Manage hidden apps</string>
     <string name="desc_app_shortcuts">Manage app shortcuts</string>
-    <string name="desc_drawer_font_size">Drawer app font size</string>
     <string name="desc_drawer_gap">Gap between drawer apps</string>
     <string name="desc_drawer_alignment">Align drawer apps</string>
     <string name="desc_drawer_icons">Show icons in drawer</string>
@@ -766,13 +755,7 @@
     <string name="desc_show_search_bar">Show search bar</string>
     <string name="desc_auto_keyboard">Auto-open keyboard</string>
     <string name="desc_auto_open_result">Auto-open single result</string>
-    <string name="desc_search_hidden">Search hidden apps too</string>
-    <string name="desc_search_contacts">Search contacts too</string>
     <string name="desc_contact_lists">Select contact lists</string>
-    <string name="desc_search_web">Include web results</string>
-    <string name="desc_search_settings">Include settings results</string>
-    <string name="desc_search_music">Include music results</string>
-    <string name="desc_search_files">Search files in folders</string>
     <string name="desc_search_folders">Manage folders to search</string>
     <string name="desc_theme_preset">Choose a preset theme</string>
     <string name="desc_theme_mode">Light, dark, or system</string>
@@ -808,24 +791,6 @@
     <string name="desc_edge_swipe">Edge swipe to go back</string>
     <string name="desc_universal_font">One font for everything</string>
     <string name="desc_universal_font_select">Choose the universal font</string>
-    <string name="desc_settings_font">Settings font</string>
-    <string name="desc_settings_size">Text size for settings</string>
-    <string name="desc_apps_font">Font for app names</string>
-    <string name="desc_apps_size">Text size for app names</string>
-    <string name="desc_app_name_mode">Letter case style</string>
-    <string name="desc_clock_font">Font for the clock widget</string>
-    <string name="desc_clock_size">Text size for the clock</string>
-    <string name="desc_date_font">Font for the date display</string>
-    <string name="desc_date_size">Text size for the date</string>
-    <string name="desc_quote_font">Font for the quote widget</string>
-    <string name="desc_quote_size">Text size for quotes</string>
-    <string name="desc_noti_label_font">Notification label font</string>
-    <string name="desc_noti_label_size">Notification label size</string>
-    <string name="desc_letters_title">Letters window title</string>
-    <string name="desc_letters_title_font">Letters title font</string>
-    <string name="desc_letters_title_size">Letters title size</string>
-    <string name="desc_noti_body_font">Notification body font</string>
-    <string name="desc_noti_body_size">Notification body size</string>
     <string name="desc_noti_access">Notification Reading Permission</string>
     <string name="desc_noti_dots">Notification dots on apps</string>
     <string name="desc_noti_text_home">Notification text on home</string>
@@ -863,8 +828,6 @@
     <string name="left_margin_label">"Left margin: "</string>
     <string name="right_margin_label">"Right margin: "</string>
     <string name="click_quote_action">Click Quote Action</string>
-    <string name="theme_mode_2">Theme Mode</string>
-    <string name="chosen_theme">Chosen Theme</string>
     <string name="set">Set</string>
     <string name="home_apps_alignment_2">Apps Alignment</string>
     <string name="top_widget_margin_label">"Top widget margin: "</string>
@@ -1099,19 +1062,19 @@
     <string name="guide_home_pinch_title">Pinch (zoom out)</string>
     <string name="guide_home_pinch_desc">In empty areas to open Quick Menu</string>
     <string name="guide_home_longpress_app_title">Long press app</string>
-    <string name="guide_home_longpress_app_desc">To choose or replace shortcuts</string>
-    <string name="guide_home_tap_clock_title">Tap clock/date/quote</string>
-    <string name="guide_home_tap_clock_desc">To access other shortcuts</string>
+    <string name="guide_home_longpress_app_desc">Opens the Quick Menu to replace the app</string>
+    <string name="guide_home_tap_clock_title">Tap clock or date</string>
+    <string name="guide_home_tap_clock_desc">Opens your clock or calendar, or an action you choose</string>
     <string name="guide_home_short_swipes_title">Short swipes</string>
     <string name="guide_home_short_swipes_desc">To move between home pages</string>
-    <string name="guide_gestures_swipe_up_title">Swipe Up</string>
-    <string name="guide_gestures_swipe_up_desc">App Drawer — the list of all your apps</string>
-    <string name="guide_gestures_swipe_down_title">Swipe Down</string>
-    <string name="guide_gestures_swipe_down_desc">Simple Tray — Android-style notifications</string>
-    <string name="guide_gestures_swipe_left_title">Swipe Left</string>
-    <string name="guide_gestures_swipe_left_desc">Letters — cached long-form notifications</string>
-    <string name="guide_gestures_swipe_right_title">Swipe Right</string>
-    <string name="guide_gestures_swipe_right_desc">Recents — recently used apps</string>
+    <string name="guide_gestures_swipe_up_title">Long swipe up</string>
+    <string name="guide_gestures_swipe_up_desc">App Drawer: all your apps</string>
+    <string name="guide_gestures_swipe_down_title">Long swipe down</string>
+    <string name="guide_gestures_swipe_down_desc">Simple Tray: Android-style notifications</string>
+    <string name="guide_gestures_swipe_left_title">Long swipe left</string>
+    <string name="guide_gestures_swipe_left_desc">Letters: saved long notifications</string>
+    <string name="guide_gestures_swipe_right_title">Long swipe right</string>
+    <string name="guide_gestures_swipe_right_desc">Recents: recently used apps</string>
     <string name="guide_notif_signal_star_title">Signal*</string>
     <string name="guide_notif_signal_star_desc">Asterisk or dot indicates a notification</string>
     <string name="guide_notif_signal_title">Signal</string>
@@ -1119,7 +1082,7 @@
     <string name="guide_notif_spotify_title">Spotify</string>
     <string name="guide_notif_spotify_desc">Now playing info shown under the app</string>
     <string name="guide_notif_allow_list_title">Allow List</string>
-    <string name="guide_notif_allow_list_desc">Settings / Notifications / Home Allow List</string>
+    <string name="guide_notif_allow_list_desc">Settings / Notifications / Home Noti. Allowlist</string>
     <string name="guide_widgets_quote_title">Quote</string>
     <string name="guide_widgets_quote_desc">Display a custom text at the bottom of your home screen</string>
     <string name="guide_widgets_events_title">Events</string>
@@ -1127,7 +1090,7 @@
     <string name="guide_widgets_android_widget_title">Android Widget</string>
     <string name="guide_widgets_android_widget_desc">Embed any Android widget on your home screen</string>
     <string name="guide_widgets_total_usage_title">Total Usage</string>
-    <string name="guide_widgets_total_usage_desc">Track your daily screen time at a glance</string>
+    <string name="guide_widgets_total_usage_desc">Screen time for today, this week or this month</string>
     <string name="guide_menu_touch_title">Touch</string>
     <string name="guide_menu_touch_desc">Tap-driven interactions</string>
     <string name="guide_menu_dpad_t9_title">DPad / T9</string>
@@ -1139,13 +1102,13 @@
     <string name="guide_dpad_longpress_9_title">Long-press 9</string>
     <string name="guide_dpad_longpress_9_desc">Open Quick Menu</string>
     <string name="guide_dpad_longpress_center_title">Long-press DPad center</string>
-    <string name="guide_dpad_longpress_center_desc">To choose or replace shortcuts</string>
+    <string name="guide_dpad_longpress_center_desc">Opens the Quick Menu to replace the app</string>
     <string name="guide_dpad_up_down_title">DPad up / down</string>
     <string name="guide_dpad_up_down_desc">Move between apps and home pages, or run their assigned actions</string>
     <string name="guide_dpad_left_right_title">DPad left / right</string>
-    <string name="guide_dpad_left_right_desc">Run their assigned actions</string>
+    <string name="guide_dpad_left_right_desc">Move through the bottom widget, or run their assigned actions</string>
     <string name="guide_dpad_number_keys_title">Number keys</string>
-    <string name="guide_dpad_number_keys_desc">Assign any action to 0-9, * and #, or switch them to number entry, in Settings, Key Mapper</string>
+    <string name="guide_dpad_number_keys_desc">Tap to dial, hold to run the action set in Key Mapper</string>
     <string name="guide_letters_open_title">DPad center / Enter / 3</string>
     <string name="guide_letters_open_desc">Open the focused notification</string>
     <string name="guide_letters_dismiss_title">Backspace / Menu / 1</string>
@@ -1172,6 +1135,37 @@
     <string name="guide_search_web_desc">Search the web</string>
     <string name="guide_search_url_title">URL</string>
     <string name="guide_search_url_desc">Open a URL directly</string>
+    <string name="guide_subtitle_navigation">NAVIGATION</string>
+    <string name="guide_subtitle_pages">PAGES &amp; FOLDERS</string>
+    <string name="guide_subtitle_edit_mode">EDIT MODE &amp; LOOK</string>
+    <string name="guide_dpad_t9_search_desc">Digits match keypad letters, so 5646 finds John</string>
+    <string name="guide_dpad_t9_search_title">Keypad search</string>
+    <string name="guide_dpad_longpress_1_desc">Open Search</string>
+    <string name="guide_dpad_longpress_1_title">Long-press 1</string>
+    <string name="guide_pages_screen_time_desc">Recents shows your most used apps and time online and offline</string>
+    <string name="guide_pages_screen_time_title">Screen time</string>
+    <string name="guide_pages_widgets_desc">Android widgets stacked on a page of their own</string>
+    <string name="guide_pages_widgets_title">Widgets page</string>
+    <string name="guide_pages_folders_desc">Long-press an app in the drawer, then Add to folder</string>
+    <string name="guide_pages_folders_title">App folders</string>
+    <string name="guide_edit_wallpapers_desc">Halftone, geometric, Mesh gradients or your photos</string>
+    <string name="guide_edit_wallpapers_title">Wallpapers</string>
+    <string name="guide_edit_themes_desc">Colors, fonts and wallpaper in one tap, in Look &amp; Feel</string>
+    <string name="guide_edit_themes_title">Presets</string>
+    <string name="guide_edit_eye_desc">Shows or hides the clock, date, apps and widgets</string>
+    <string name="guide_edit_eye_title">Eye button</string>
+    <string name="guide_edit_mode_desc">Turn it on in the Quick Menu, then tap the clock, apps or widget</string>
+    <string name="guide_edit_mode_title">Edit Mode</string>
+    <string name="guide_widgets_page_dots_desc">Shows which home page you are on</string>
+    <string name="guide_widgets_page_dots_title">Page Dots</string>
+    <string name="guide_widgets_auto_media_desc">Shows media controls while music plays</string>
+    <string name="guide_widgets_auto_media_title">Auto Media Widget</string>
+    <string name="guide_widgets_media_desc">Playback controls that stay on screen</string>
+    <string name="guide_widgets_media_title">Media Controls</string>
+    <string name="guide_widgets_shortcuts_desc">Two buttons for apps or actions you choose</string>
+    <string name="guide_widgets_shortcuts_title">Shortcuts</string>
+    <string name="guide_home_double_tap_desc">Refreshes the e-ink screen</string>
+    <string name="guide_home_double_tap_title">Double tap</string>
     <!-- Notification badge indicator styles -->
     <string name="indicator_asterisk">Asterisk</string>
     <string name="indicator_filled_circle">Filled Circle</string>
@@ -1186,15 +1180,11 @@
     <string name="wallpaper_preset_japan">Japan</string>
     <string name="wallpaper_preset_japan_2">Japan 2</string>
     <string name="wallpaper_preset_nyc">NYC</string>
-    <string name="wallpaper_preset_sf">SF</string>
     <string name="wallpaper_preset_trees">Trees</string>
     <string name="wallpaper_preset_bamboo">Bamboo</string>
     <string name="wallpaper_preset_blossom">Blossom</string>
-    <string name="wallpaper_preset_building">Building</string>
     <string name="wallpaper_preset_forrest">Forrest</string>
     <string name="wallpaper_preset_leaf">Leaf</string>
-    <string name="wallpaper_preset_liberty">Liberty</string>
-    <string name="wallpaper_preset_urban">Urban</string>
     <string name="wallpaper_preset_halfdots">Halfdots</string>
     <string name="wallpaper_preset_halfdots_two">Halfdots Two</string>
     <string name="wallpaper_preset_dots">Dots</string>
@@ -1220,7 +1210,7 @@
     <string name="theme_preset_neon" translatable="false">Neon</string>
     <string name="theme_preset_typer" translatable="false">Typer</string>
     <string name="theme_preset_woods" translatable="false">Woods</string>
-    <string name="theme_preset_morph" translatable="false">Morph</string>
+    <string name="theme_preset_mesh" translatable="false">Mesh</string>
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Keep it simple.</string>
     <string name="theme_preset_quote_terminal" translatable="false">$ sudo reboot</string>
@@ -1321,7 +1311,6 @@
     <string name="home_layout_top">Top</string>
     <string name="home_layout_thumb">Low</string>
     <string name="home_layout_centered">Center</string>
-    <string name="home_layout_widget">Widget</string>
     <string name="home_layout_all_top">All Top</string>
     <string name="home_layout_all_bottom">Bottom</string>
     <string name="clock_date_alignment">Clock &amp; Date Alignment</string>
@@ -1355,4 +1344,31 @@
     <string name="clock_date_style">Clock/Date Style</string>
     <string name="direction_up">Up</string>
     <string name="direction_down">Down</string>
+    <string name="search_sources">Search Options</string>
+    <string name="source_contacts">Contacts</string>
+    <string name="source_web">Web</string>
+    <string name="source_settings">Settings</string>
+    <string name="source_music">Music</string>
+    <string name="source_files">Files</string>
+    <string name="source_hidden_apps">Hidden apps</string>
+    <string name="typo_size">Size</string>
+    <string name="typo_weight">Weight</string>
+    <string name="typo_letters_title">Letters title</string>
+    <string name="typo_letters_body">Letters body</string>
+    <string name="desc_search_contacts">Search contacts too</string>
+    <string name="desc_search_web">Include web results</string>
+    <string name="desc_search_settings">Include settings results</string>
+    <string name="desc_search_music">Include music results</string>
+    <string name="desc_search_files">Search files in folders</string>
+    <string name="desc_search_hidden">Search hidden apps too</string>
+    <string name="desc_search_sources">Choose what search looks through</string>
+    <string name="desc_drawer_font_size">Drawer app font size</string>
+    <string name="desc_drawer_customizations">Gap, text size, alignment and icons</string>
+    <string name="desc_clock_sheet">Style, format, seconds and second clock</string>
+    <string name="desc_date_row_sheet">Date, battery, weather and notifications</string>
+    <string name="desc_apps_sheet">Number, pages, gap, alignment and layout</string>
+    <string name="desc_show_home_apps">Show the app list on the home screen</string>
+    <string name="desc_home_apps_columns">Split home apps into two columns</string>
+    <string name="home_widgets_section">Widgets</string>
+    <string name="option_choose">Choose</string>
 </resources>

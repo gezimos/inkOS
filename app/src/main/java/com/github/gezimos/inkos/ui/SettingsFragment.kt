@@ -75,6 +75,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
@@ -117,9 +118,16 @@ import com.github.gezimos.inkos.ui.dialogs.SwipeGestureGrid
 import com.github.gezimos.inkos.ui.dialogs.GestureCard
 import com.github.gezimos.inkos.ui.dialogs.GestureCardGrid
 import com.github.gezimos.inkos.ui.dialogs.GestureIconGlyph
+import com.github.gezimos.inkos.ui.dialogs.SearchFoldersSheet
+import com.github.gezimos.inkos.ui.dialogs.SheetToggleRow
+import com.github.gezimos.inkos.ui.dialogs.SheetSlider
+import com.github.gezimos.inkos.ui.dialogs.SheetValueRow
+import com.github.gezimos.inkos.ui.dialogs.TypeRow
+import com.github.gezimos.inkos.ui.dialogs.TypeElement
+import com.github.gezimos.inkos.ui.dialogs.TypographyEditor
 import com.github.gezimos.inkos.data.Constants.Theme.Dark
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.CalendarEventsHelper
+import com.github.gezimos.inkos.helper.EditModeHelper
 import com.github.gezimos.inkos.helper.IconPackUtility
 import com.github.gezimos.inkos.helper.IconUtility
 import com.github.gezimos.inkos.helper.LanguageHelper
@@ -149,13 +157,11 @@ import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSelectWith
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSwitch
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsTitle
 import com.github.gezimos.inkos.style.Theme
-import com.github.gezimos.inkos.ui.dialogs.clockStylesNote
 import com.github.gezimos.inkos.ui.dialogs.SheetTabRow
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import com.github.gezimos.inkos.ui.compose.getChosenThemeDisplayName
 import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
-import com.github.gezimos.inkos.ui.dialogs.SearchFoldersSheet
 import com.github.gezimos.inkos.services.ActionService
 import com.github.gezimos.common.openAccessibilitySettings
 import kotlinx.coroutines.flow.collectLatest
@@ -300,6 +306,23 @@ class SettingsFragment : Fragment() {
         resetScroll()
     }
 
+    private fun routeFor(name: String): SettingsRoute? = when (name) {
+        "Notifications" -> SettingsRoute.Notifications
+        "LookFeel" -> SettingsRoute.LookFeel
+        "Drawer" -> SettingsRoute.Drawer
+        "Gestures" -> SettingsRoute.Gestures
+        "DpadKeypad" -> SettingsRoute.DpadKeypad
+        "Fonts" -> SettingsRoute.Fonts
+        "Advanced" -> SettingsRoute.Advanced
+        "Support" -> SettingsRoute.Support
+        else -> null
+    }
+
+    fun openRoute(name: String) {
+        val route = routeFor(name) ?: return
+        if (route != currentRoute) navigateTo(route)
+    }
+
     private fun navigateBack(): Boolean {
         if (backStack.isNotEmpty()) {
             currentRoute = backStack.removeAt(backStack.lastIndex)
@@ -338,17 +361,7 @@ class SettingsFragment : Fragment() {
         prefs = viewModel.getPrefs()
         viewModel.isinkosDefault()
         arguments?.getString("initialRoute")?.let { routeName ->
-            val route = when (routeName) {
-                "Notifications" -> SettingsRoute.Notifications
-                "LookFeel" -> SettingsRoute.LookFeel
-                "Drawer" -> SettingsRoute.Drawer
-                "Gestures" -> SettingsRoute.Gestures
-                "DpadKeypad" -> SettingsRoute.DpadKeypad
-                "Fonts" -> SettingsRoute.Fonts
-                "Advanced" -> SettingsRoute.Advanced
-                "Support" -> SettingsRoute.Support
-                else -> null
-            }
+            val route = routeFor(routeName)
             if (route != null) {
                 backStack.add(SettingsRoute.Home)
                 currentRoute = route
@@ -983,45 +996,26 @@ class SettingsFragment : Fragment() {
     private fun FeaturesContent(fontSize: TextUnit) {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val homeUiState by viewModel.homeUiState.collectAsState()
-        val hasWeatherSource = remember {
-            com.github.gezimos.inkos.helper.device.DeviceHelper.hasWeatherSource(requireContext())
-        }
-        when {
-            homeUiState.allCapsApps -> 2
-            homeUiState.smallCapsApps -> 1
-            else -> 0
-        }
-        val alignmentLabels = listOf(
-            stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right)
-        )
 
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsTitle(text = stringResource(R.string.layout_positioning), fontSize = titleFontSize)
             SettingsSelect(
-                title = stringResource(R.string.app_padding_size), option = homeUiState.textPaddingSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_app_padding),
-                onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.app_padding_size),
-                        Constants.MIN_TEXT_PADDING, Constants.MAX_TEXT_PADDING, homeUiState.textPaddingSize, defaultValue = Prefs.defaults(requireContext()).textPaddingSize) { viewModel.setTextPaddingSize(it) }
-                }
+                title = stringResource(R.string.home_layout),
+                option = stringResource(com.github.gezimos.inkos.data.HomeLayout.nameRes(homeUiState.homeLayout)),
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_home_layout),
+                onClick = { dialogBuilder.showHomeLayoutPicker(viewModel) }
             )
-            if (homeUiState.homeAppsColumns == 2) {
+            if (com.github.gezimos.inkos.data.HomeLayout.appsOffsetAdjustable(homeUiState.homeLayout)) {
                 SettingsSelect(
-                    title = stringResource(R.string.home_apps_column_gap), option = homeUiState.homeAppsColumnGap.toString(), fontSize = titleFontSize,
+                    title = stringResource(R.string.home_apps_y_offset), option = homeUiState.homeAppsYOffset.toString(), fontSize = titleFontSize,
+                    description = stringResource(R.string.desc_home_y_offset),
                     onClick = {
-                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.home_apps_column_gap),
-                            0, 120, homeUiState.homeAppsColumnGap, liveUpdate = true, step = 4, defaultValue = 32) { viewModel.setHomeAppsColumnGap(it) }
+                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.home_apps_y_offset),
+                            Constants.MIN_HOME_APPS_Y_OFFSET, homeUiState.maxHomeAppsYOffset, homeUiState.homeAppsYOffset, defaultValue = Prefs.defaults(requireContext()).homeAppsYOffset) { viewModel.setHomeAppsYOffset(it) }
                     }
                 )
             }
-            SettingsSelect(
-                title = stringResource(R.string.home_apps_y_offset), option = homeUiState.homeAppsYOffset.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_home_y_offset),
-                onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.home_apps_y_offset),
-                        Constants.MIN_HOME_APPS_Y_OFFSET, homeUiState.maxHomeAppsYOffset, homeUiState.homeAppsYOffset, defaultValue = Prefs.defaults(requireContext()).homeAppsYOffset) { viewModel.setHomeAppsYOffset(it) }
-                }
-            )
             SettingsSelect(
                 title = stringResource(R.string.top_widget_margin), option = homeUiState.topWidgetMargin.toString(), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_top_widget_margin),
@@ -1039,462 +1033,69 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsTitle(text = stringResource(R.string.home_apps), fontSize = titleFontSize)
+            SettingsSwitch(text = stringResource(R.string.show_home_apps), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_show_home_apps),
+                defaultState = homeUiState.showHomeApps, onCheckedChange = { viewModel.setShowHomeApps(it) })
             SettingsSelect(
-                title = stringResource(R.string.apps_on_home_screen), option = homeUiState.homeAppsNum.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_home_apps_num),
+                title = stringResource(R.string.home_item_apps),
+                option = homeUiState.homeAppsNum.toString(),
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_apps_sheet),
                 onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.apps_on_home_screen),
-                        Constants.MIN_HOME_APPS, Constants.MAX_HOME_APPS, homeUiState.homeAppsNum, defaultValue = Prefs.defaults(requireContext()).homeAppsNum) { newHomeAppsNum ->
-                        viewModel.setHomeAppsNum(newHomeAppsNum)
-                        Constants.updateMaxHomePages(requireContext())
-                        if (homeUiState.homePagesNum > Constants.MAX_HOME_PAGES) viewModel.setHomePagesNum(Constants.MAX_HOME_PAGES)
-                    }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.pages_on_home_screen), option = homeUiState.homePagesNum.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_home_pages_num),
-                onClick = {
-                    Constants.updateMaxHomePages(requireContext())
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.pages_on_home_screen),
-                        Constants.MIN_HOME_PAGES, Constants.MAX_HOME_PAGES, homeUiState.homePagesNum, defaultValue = Prefs.defaults(requireContext()).homePagesNum) { viewModel.setHomePagesNum(it) }
+                    EditModeHelper.showAppSettings(requireContext(), this@SettingsFragment, prefs, initialTabIndex = 2) {}
                 }
             )
             SettingsSwitch(text = stringResource(R.string.home_apps_columns), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_home_apps_columns),
                 defaultState = homeUiState.homeAppsColumns == 2,
                 onCheckedChange = { viewModel.setHomeAppsColumns(if (it) 2 else 1) })
-            SettingsSwitch(text = stringResource(R.string.enable_home_pager), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_page_indicator),
-                defaultState = homeUiState.pageIndicatorVisible, onCheckedChange = { viewModel.setPageIndicatorVisible(it) })
-            SettingsSwitch(text = stringResource(R.string.home_page_reset), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_page_reset),
-                defaultState = homeUiState.homeReset, onCheckedChange = { viewModel.setHomeReset(it) })
-            SettingsSwitch(text = stringResource(R.string.show_home_apps), fontSize = titleFontSize,
-                defaultState = homeUiState.showHomeApps, onCheckedChange = { viewModel.setShowHomeApps(it) })
-            SettingsSelect(
-                title = stringResource(R.string.home_apps_alignment),
-                option = alignmentLabels.getOrElse(homeUiState.homeAlignment) { stringResource(R.string.left) },
-                optionAlignment = homeUiState.homeAlignment,
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_home_alignment),
-                onClick = { viewModel.setHomeAlignment((homeUiState.homeAlignment + 1) % 3) }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.home_layout),
-                option = stringResource(com.github.gezimos.inkos.data.HomeLayout.nameRes(homeUiState.homeLayout)),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_home_layout),
-                onClick = { dialogBuilder.showHomeLayoutPicker(viewModel) }
-            )
             val effectiveClockStyle = homeUiState.effectiveClockStyle
-            SettingsTitle(text = stringResource(R.string.clock_date_section), fontSize = titleFontSize)
+            SettingsTitle(text = stringResource(R.string.home_widgets_section), fontSize = titleFontSize)
             val dateBuiltIn = homeUiState.hasClock && ClockStyles.hasBuiltInDate(effectiveClockStyle)
-            val clockStyleName = stringResource(ClockStyles.nameRes(effectiveClockStyle))
             val moduleName = stringResource(ClockModule.nameRes(homeUiState.clockModule))
-            SettingsSelect(title = stringResource(R.string.clock_date_style),
-                option = if (dateBuiltIn) moduleName else moduleName + " / " + stringResource(homeUiState.dateStyle.labelRes),
-                description = stringResource(R.string.desc_clock_date_style),
-                fontSize = titleFontSize, onClick = { dialogBuilder.showClockDateStylePicker(viewModel, 0) })
-            SettingsSelect(title = stringResource(R.string.tab_alignment),
-                option = alignmentLabels.getOrElse(homeUiState.clockAlignment) { stringResource(R.string.left) },
-                optionAlignment = homeUiState.clockAlignment,
-                fontSize = titleFontSize, onClick = { viewModel.setHomeClockAlignment((homeUiState.clockAlignment + 1) % 3) })
-            @Composable
-            fun DateFormatSelect() {
-                if (!homeUiState.showDate) return
-                val dateFormatLabels = listOf(stringResource(R.string.option_date_format_1), stringResource(R.string.option_date_format_2), stringResource(R.string.option_date_format_3), stringResource(R.string.option_date_format_4), stringResource(R.string.option_date_format_5))
-                val dateIndex = homeUiState.dateFormatStyle.coerceIn(0, dateFormatLabels.size - 1)
-                SettingsSelect(title = stringResource(R.string.date_format),
-                    option = dateFormatLabels[dateIndex],
-                    description = stringResource(R.string.desc_date_format),
-                    fontSize = titleFontSize, onClick = {
-                        dialogBuilder.showSingleChoiceDialog(
-                            context = requireContext(), options = dateFormatLabels.toTypedArray(),
-                            titleResId = R.string.date_format, selectedIndex = dateIndex,
-                            onItemSelected = {
-                                viewModel.setDateFormatStyle(dateFormatLabels.indexOf(it).coerceAtLeast(0))
-                                viewModel.refreshDateBattery(requireContext())
-                            }
-                        )
-                    })
-            }
-            if (homeUiState.hasClock) {
-            // Clock Section
-            SettingsTitle(text = stringResource(R.string.clock_section), fontSize = titleFontSize)
-            val clockModeLabels = listOf(
-                stringResource(R.string.option_system), stringResource(R.string.option_24_hour),
-                stringResource(R.string.option_12_hour), stringResource(R.string.option_12_hour_alt)
-            )
-            SettingsSelect(title = stringResource(R.string.clock_format),
-                option = clockModeLabels.getOrElse(homeUiState.clockMode) { stringResource(R.string.option_system) },
-                description = stringResource(R.string.desc_clock_format),
+            SettingsSelect(title = stringResource(R.string.clock_section),
+                option = moduleName,
+                description = stringResource(R.string.desc_clock_sheet),
                 fontSize = titleFontSize, onClick = {
-                    dialogBuilder.showSingleChoiceDialog(
-                        context = requireContext(), options = clockModeLabels.toTypedArray(),
-                        titleResId = R.string.clock_format, selectedIndex = homeUiState.clockMode.coerceIn(0, clockModeLabels.size - 1),
-                        onItemSelected = { viewModel.setClockMode(clockModeLabels.indexOf(it).coerceAtLeast(0)) }
-                    )
+                    EditModeHelper.showClockSettings(requireContext(), this@SettingsFragment, prefs, initialTab = 0) {}
                 })
-            DateFormatSelect()
-            SettingsSwitch(text = stringResource(R.string.show_am_pm), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_show_am_pm),
-                defaultState = homeUiState.showAmPm, onCheckedChange = { viewModel.setShowAmPm(it) })
-            val secondsSupported = ClockStyles.supportsSeconds(effectiveClockStyle)
-            SettingsSwitch(text = stringResource(R.string.show_clock_seconds), fontSize = titleFontSize,
-                description = if (secondsSupported) stringResource(R.string.desc_show_clock_seconds) else clockStylesNote(requireContext(), ClockStyles.SECONDS),
-                enabled = secondsSupported,
-                defaultState = homeUiState.showClockSeconds && secondsSupported, onCheckedChange = { viewModel.setShowClockSeconds(it) })
-            val secondClockSupported = ClockStyles.supportsSecondClock(effectiveClockStyle)
-            SettingsSwitch(text = stringResource(R.string.dual_clocks), fontSize = titleFontSize,
-                description = if (secondClockSupported) stringResource(R.string.desc_dual_clocks) else clockStylesNote(requireContext(), ClockStyles.SECOND_CLOCK),
-                enabled = secondClockSupported,
-                defaultState = homeUiState.showSecondClock && secondClockSupported, onCheckedChange = { viewModel.setShowSecondClock(it) })
-            if (homeUiState.showSecondClock && secondClockSupported) {
+            SettingsSelect(title = stringResource(R.string.date_row_section),
+                option = if (dateBuiltIn) moduleName else stringResource(homeUiState.dateStyle.labelRes),
+                description = stringResource(R.string.desc_date_row_sheet),
+                fontSize = titleFontSize, onClick = {
+                    EditModeHelper.showClockSettings(requireContext(), this@SettingsFragment, prefs, initialTab = 2) {}
+                })
+            if (homeUiState.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
+                val styleLabels = listOf(stringResource(R.string.option_default), stringResource(R.string.audio_widget_style_minimal), stringResource(R.string.audio_widget_style_card), stringResource(R.string.audio_widget_style_cover))
                 SettingsSelect(
-                    title = stringResource(R.string.second_clock_zone),
-                    option = remember(homeUiState.secondClockZone) { com.github.gezimos.inkos.helper.TimeZones.city(homeUiState.secondClockZone) },
+                    title = stringResource(R.string.auto_media_widget_section),
+                    option = if (homeUiState.showAudioWidget) styleLabels.getOrElse(homeUiState.audioWidgetStyle) { styleLabels[0] } else stringResource(R.string.disabled),
                     fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_second_clock_zone),
+                    description = stringResource(R.string.desc_audio_widget),
                     onClick = {
-                        dialogBuilder.showTimeZonePicker(homeUiState.secondClockZone) { viewModel.setSecondClockZone(it) }
+                        EditModeHelper.showAudioWidgetSettings(requireContext(), this@SettingsFragment, prefs) {}
                     }
                 )
             }
-            }
-            // Date Row Section
-            SettingsTitle(text = stringResource(R.string.date_row_section), fontSize = titleFontSize)
-            if (dateBuiltIn) {
-                SettingsBody(text = stringResource(R.string.date_row_built_in, clockStyleName), fontSize = titleFontSize)
-            }
-            SettingsSwitch(text = stringResource(R.string.show_date_row_date), fontSize = titleFontSize,
-                defaultState = homeUiState.showDate, onCheckedChange = {
-                    viewModel.setShowDate(it)
-                    viewModel.refreshDateBattery(requireContext())
-                })
-            SettingsSwitch(text = stringResource(R.string.show_battery), fontSize = titleFontSize,
-                defaultState = homeUiState.showDateBatteryCombo, onCheckedChange = {
-                    viewModel.setShowDateBatteryCombo(it)
-                    viewModel.refreshDateBattery(requireContext())
-                })
-            if (hasWeatherSource) {
-                SettingsSwitch(text = stringResource(R.string.show_weather), fontSize = titleFontSize,
-                    defaultState = homeUiState.showWeather, onCheckedChange = { viewModel.setShowWeather(it) })
-            }
-            SettingsSwitch(text = stringResource(R.string.show_date_row_notifications), fontSize = titleFontSize,
-                defaultState = homeUiState.showNotificationCount, onCheckedChange = { viewModel.setShowNotificationCount(it) })
-            if (!homeUiState.hasClock) DateFormatSelect()
-            if (homeUiState.showNotificationCount) {
-                val countSourceLabels = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub), stringResource(R.string.option_android))
-                SettingsSelect(title = stringResource(R.string.notification_count_origin),
-                    option = countSourceLabels.getOrElse(homeUiState.notificationCountSource) { stringResource(R.string.option_simple_tray) },
-                    description = stringResource(R.string.desc_notification_style),
-                    fontSize = titleFontSize, onClick = {
-                        dialogBuilder.showSingleChoiceDialog(
-                            context = requireContext(), options = countSourceLabels,
-                            titleResId = R.string.notification_count_origin,
-                            description = getString(R.string.desc_notification_count_origin),
-                            selectedIndex = homeUiState.notificationCountSource.coerceIn(0, countSourceLabels.size - 1),
-                            onItemSelected = { viewModel.setNotificationCountSource(countSourceLabels.indexOf(it).coerceAtLeast(0)) }
-                        )
-                    })
-            }
-            SettingsSwitch(text = stringResource(R.string.date_row_icons), fontSize = titleFontSize,
-                defaultState = !homeUiState.hideRowIcons, onCheckedChange = { viewModel.setHideRowIcons(!it) })
-            @Composable
-            fun AudioWidgetStyleRow() {
-                val styleLabels = listOf(stringResource(R.string.option_default), stringResource(R.string.audio_widget_style_minimal), stringResource(R.string.audio_widget_style_card), stringResource(R.string.audio_widget_style_cover))
-                SettingsSelect(
-                    title = stringResource(R.string.audio_widget_style),
-                    option = styleLabels.getOrElse(homeUiState.audioWidgetStyle) { styleLabels[0] },
-                    fontSize = titleFontSize,
-                    onClick = { dialogBuilder.showAudioWidgetStylePicker(viewModel) }
-                )
-            }
-            if (homeUiState.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
-                SettingsTitle(text = stringResource(R.string.auto_media_widget_section), fontSize = titleFontSize)
-                SettingsSwitch(text = stringResource(R.string.show_audio_widget), fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_audio_widget),
-                    defaultState = homeUiState.showAudioWidget, onCheckedChange = { viewModel.setShowAudioWidget(it) })
-                if (homeUiState.showAudioWidget) {
-                    val positionLabels = listOf(stringResource(R.string.audio_widget_above_bottom), stringResource(R.string.audio_widget_under_date))
-                    SettingsSelect(
-                        title = stringResource(R.string.audio_widget_position),
-                        option = positionLabels.getOrElse(homeUiState.audioWidgetPosition) { positionLabels[0] },
-                        fontSize = titleFontSize,
-                        onClick = { viewModel.setAudioWidgetPosition((homeUiState.audioWidgetPosition + 1) % 2) }
-                    )
-                    AudioWidgetStyleRow()
-                }
-            }
-            // Bottom Widgets Section
-            SettingsTitle(text = stringResource(R.string.bottom_widgets), fontSize = titleFontSize)
-            val bottomWidgetLabels = listOf(
-                stringResource(R.string.bottom_widget_disabled), stringResource(R.string.bottom_widget_quote),
-                stringResource(R.string.bottom_widget_events), stringResource(R.string.bottom_widget_android),
-                stringResource(R.string.bottom_widget_shortcuts), stringResource(R.string.bottom_widget_total_usage),
-                stringResource(R.string.bottom_widget_page_dots), stringResource(R.string.bottom_widget_media)
+            val bottomWidgetLabels = mapOf(
+                Constants.BottomWidgetType.Disabled.value to stringResource(R.string.bottom_widget_disabled),
+                Constants.BottomWidgetType.Quote.value to stringResource(R.string.bottom_widget_quote),
+                Constants.BottomWidgetType.Events.value to stringResource(R.string.bottom_widget_events),
+                Constants.BottomWidgetType.AndroidWidget.value to stringResource(R.string.bottom_widget_android),
+                Constants.BottomWidgetType.Shortcuts.value to stringResource(R.string.bottom_widget_shortcuts),
+                Constants.BottomWidgetType.TotalUsage.value to stringResource(R.string.bottom_widget_total_usage),
+                Constants.BottomWidgetType.PageDots.value to stringResource(R.string.bottom_widget_page_dots),
+                Constants.BottomWidgetType.Media.value to stringResource(R.string.bottom_widget_media)
             )
-            val bottomWidgetValues = listOf(
-                Constants.BottomWidgetType.Disabled.value, Constants.BottomWidgetType.Quote.value,
-                Constants.BottomWidgetType.Events.value, Constants.BottomWidgetType.AndroidWidget.value,
-                Constants.BottomWidgetType.Shortcuts.value, Constants.BottomWidgetType.TotalUsage.value,
-                Constants.BottomWidgetType.PageDots.value, Constants.BottomWidgetType.Media.value
-            )
-            val currentBottomWidgetIndex = bottomWidgetValues.indexOf(homeUiState.bottomWidgetType).coerceAtLeast(0)
             SettingsSelect(
                 title = stringResource(R.string.bottom_widget),
-                option = bottomWidgetLabels.getOrElse(currentBottomWidgetIndex) { stringResource(R.string.bottom_widget_quote) },
+                option = bottomWidgetLabels[homeUiState.bottomWidgetType] ?: stringResource(R.string.bottom_widget_disabled),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_bottom_widget),
                 onClick = {
-                    dialogBuilder.showSingleChoiceDialog(
-                        context = requireContext(), options = bottomWidgetLabels.toTypedArray(),
-                        titleResId = R.string.bottom_widget, selectedIndex = currentBottomWidgetIndex,
-                        onItemSelected = { selectedLabel ->
-                            val idx = bottomWidgetLabels.indexOf(selectedLabel)
-                            if (idx >= 0) viewModel.setBottomWidgetType(bottomWidgetValues[idx])
-                        }
-                    )
+                    EditModeHelper.showBottomWidgetSettings(requireContext(), this@SettingsFragment, prefs) {}
                 }
             )
-            if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.Media.value) {
-                AudioWidgetStyleRow()
-            }
-            if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.Shortcuts.value) {
-
-                val shortcutActions = remember {
-                    val psm = ProfileManager(requireContext())
-                    Action.entries.filter {
-                        (psm.isPrivateSpaceSetUp() || it != Action.TogglePrivateSpace) &&
-                        (psm.hasWorkProfile() || it != Action.ToggleWorkProfile) &&
-                        it != Action.NextPage && it != Action.PreviousPage &&
-                        when (it) { Action.OpenLettersScreen -> prefs.notificationsEnabled; else -> true }
-                    }.toMutableList().apply {
-                        if (!contains(Action.Brightness)) add(Action.Brightness)
-                        if (!contains(Action.OpenAppDrawer)) add(Action.OpenAppDrawer)
-                    }
-                }
-                val iconLabels = Constants.ShortcutIcon.entries.map { it.name }
-                SettingsSelect(title = stringResource(R.string.shortcut_left_icon), option = prefs.shortcutLeftIcon.name, fontSize = titleFontSize, onClick = {
-                    dialogBuilder.showSingleChoiceDialog(
-                        context = requireContext(), options = iconLabels.toTypedArray(),
-                        titleResId = R.string.bottom_widget,
-                        selectedIndex = Constants.ShortcutIcon.entries.indexOf(prefs.shortcutLeftIcon),
-                        onItemSelected = { selected ->
-                            viewModel.setShortcutLeftIcon(Constants.ShortcutIcon.valueOf(selected))
-                        }
-                    )
-                })
-                val appLabelLeft = prefs.appShortcutLeft.activityLabel
-                val leftDisplay = when (homeUiState.shortcutLeftAction) {
-                    Action.OpenApp -> appLabelLeft.ifEmpty { getString(R.string.open_app) }
-                    else -> homeUiState.shortcutLeftAction.getString(requireContext())
-                }
-                SettingsSelect(title = stringResource(R.string.shortcut_left_action), option = leftDisplay, fontSize = titleFontSize, onClick = {
-                    dialogBuilder.showGestureActionPicker(
-                        requireContext(), R.string.bottom_widget, AppDrawerFlag.SetShortcutLeft,
-                        shortcutActions, homeUiState.shortcutLeftAction, appLabelLeft, viewModel
-                    ) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortcutLeft)
-                        else viewModel.setShortcutLeftAction(action)
-                    }
-                })
-                SettingsSelect(title = stringResource(R.string.shortcut_right_icon), option = prefs.shortcutRightIcon.name, fontSize = titleFontSize, onClick = {
-                    dialogBuilder.showSingleChoiceDialog(
-                        context = requireContext(), options = iconLabels.toTypedArray(),
-                        titleResId = R.string.bottom_widget,
-                        selectedIndex = Constants.ShortcutIcon.entries.indexOf(prefs.shortcutRightIcon),
-                        onItemSelected = { selected ->
-                            viewModel.setShortcutRightIcon(Constants.ShortcutIcon.valueOf(selected))
-                        }
-                    )
-                })
-                val appLabelRight = prefs.appShortcutRight.activityLabel
-                val rightDisplay = when (homeUiState.shortcutRightAction) {
-                    Action.OpenApp -> appLabelRight.ifEmpty { getString(R.string.open_app) }
-                    else -> homeUiState.shortcutRightAction.getString(requireContext())
-                }
-                SettingsSelect(title = stringResource(R.string.shortcut_right_action), option = rightDisplay, fontSize = titleFontSize, onClick = {
-                    dialogBuilder.showGestureActionPicker(
-                        requireContext(), R.string.bottom_widget, AppDrawerFlag.SetShortcutRight,
-                        shortcutActions, homeUiState.shortcutRightAction, appLabelRight, viewModel
-                    ) { action, app ->
-                        if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, AppDrawerFlag.SetShortcutRight)
-                        else viewModel.setShortcutRightAction(action)
-                    }
-                })
-            }
-            if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.Events.value) {
-                val selectedCalendars = prefs.eventsCalendarIds
-                val calendarDisplayName = if (selectedCalendars.isEmpty()) {
-                    getString(R.string.events_all_calendars)
-                } else {
-                    "${selectedCalendars.size}" + getString(R.string.count_selected_suffix)
-                }
-                SettingsSelect(
-                    title = stringResource(R.string.events_choose_calendar), option = calendarDisplayName, fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_events_calendar),
-                    onClick = {
-                        if (!CalendarEventsHelper.hasCalendarPermission(requireContext())) {
-                            calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
-                            return@SettingsSelect
-                        }
-                        com.github.gezimos.inkos.helper.EditModeHelper.showEventsCalendarPicker(
-                            requireContext(), dialogBuilder, viewModel, prefs
-                        ) { viewModel.refreshEvents(requireContext()) }
-                    }
-                )
-                val filterLabels = listOf(
-                    getString(R.string.events_filter_24h), getString(R.string.events_filter_1week),
-                    getString(R.string.events_filter_2weeks), getString(R.string.events_filter_1month),
-                    getString(R.string.events_filter_3months)
-                )
-                SettingsSelect(
-                    title = stringResource(R.string.events_filter),
-                    option = filterLabels.getOrElse(prefs.eventsFilter) { getString(R.string.events_filter_1week) },
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_events_filter),
-                    onClick = {
-                        dialogBuilder.showSingleChoiceDialog(
-                            context = requireContext(), options = filterLabels.toTypedArray(),
-                            titleResId = R.string.events_filter, selectedIndex = prefs.eventsFilter,
-                            onItemSelected = { selectedLabel ->
-                                val idx = filterLabels.indexOf(selectedLabel)
-                                if (idx >= 0) viewModel.setEventsFilter(idx)
-                            }
-                        )
-                    }
-                )
-            }
-            if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.Quote.value) {
-                SettingsSelect(
-                    title = stringResource(R.string.quote_text),
-                    option = if (homeUiState.quoteText.length > 12) "${homeUiState.quoteText.take(12)}..." else homeUiState.quoteText,
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_quote_text),
-                    onClick = {
-                        dialogBuilder.showInputDialog(requireContext(), getString(R.string.quote_text), homeUiState.quoteText) { viewModel.setQuoteText(it) }
-                    }
-                )
-            }
-            if (homeUiState.bottomWidgetType != Constants.BottomWidgetType.Disabled.value && homeUiState.bottomWidgetType != Constants.BottomWidgetType.AndroidWidget.value) {
-                SettingsSelect(title = stringResource(R.string.home_quote_alignment),
-                    option = alignmentLabels.getOrElse(homeUiState.quoteAlignment) { stringResource(R.string.left) },
-                    optionAlignment = homeUiState.quoteAlignment,
-                    description = stringResource(R.string.desc_quote_alignment),
-                    fontSize = titleFontSize, onClick = { viewModel.setHomeQuoteAlignment((homeUiState.quoteAlignment + 1) % 3) })
-            }
-            if (homeUiState.bottomWidgetType == Constants.BottomWidgetType.AndroidWidget.value) {
-                var widgetColorMode by remember { mutableStateOf(prefs.widgetColorMode) }
-                val widgetColorOptions = listOf(
-                    stringResource(R.string.widget_colors_original),
-                    stringResource(R.string.widget_colors_theme),
-                    stringResource(R.string.widget_colors_grayscale),
-                    stringResource(R.string.widget_colors_high_contrast),
-                    stringResource(R.string.widget_colors_inverted)
-                )
-                SettingsSelect(
-                    title = stringResource(R.string.widget_colors), option = widgetColorOptions[widgetColorMode], fontSize = titleFontSize,
-                    onClick = {
-                        widgetColorMode = (widgetColorMode + 1) % widgetColorOptions.size
-                        com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext()).setColorMode(false, widgetColorMode)
-                    }
-                )
-                SettingsSwitch(text = stringResource(R.string.widget_borders), fontSize = titleFontSize,
-                    defaultState = prefs.widgetBorders,
-                    onCheckedChange = { com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext()).setShowBorders(false, it) })
-                val noneLabel = stringResource(R.string.option_none_widget)
-                val widgetLabel = remember(homeUiState.androidWidgetId, noneLabel) {
-                    com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext())
-                        .getCurrentWidgetLabel() ?: noneLabel
-                }
-                SettingsSelect(
-                    title = stringResource(R.string.choose_android_widget), option = widgetLabel, fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_choose_widget),
-                    onClick = {
-                        val appWidgetHelper = com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext())
-                        val widgetApps = appWidgetHelper.getInstalledWidgetsByApp()
-                        if (widgetApps.isEmpty()) {
-                            android.widget.Toast.makeText(requireContext(), getString(R.string.toast_no_widgets_available), android.widget.Toast.LENGTH_SHORT).show()
-                            return@SettingsSelect
-                        }
-                        val ctx = requireContext()
-                        val navController = findNavController()
-                        dialogBuilder.showSheet {
-                            val selectedApp = remember { mutableStateOf<com.github.gezimos.inkos.helper.AppWidgetHelper.WidgetApp?>(null) }
-                            val app = selectedApp.value
-                            if (app == null) {
-                                com.github.gezimos.inkos.helper.WidgetAppListContent(
-                                    context = ctx, widgetApps = widgetApps,
-                                    onAppSelected = { selectedApp.value = it },
-                                    onClose = { dialogBuilder.dismissAll() }
-                                )
-                            } else {
-                                com.github.gezimos.inkos.helper.WidgetListContent(
-                                    app = app, appWidgetHelper = appWidgetHelper,
-                                    onBack = { selectedApp.value = null },
-                                    onWidgetPicked = { providerInfo ->
-                                        dialogBuilder.dismissAll()
-                                        appWidgetHelper.pickWidgetFromProvider(
-                                            providerInfo = providerInfo,
-                                            onSuccess = { widgetId -> viewModel.setAndroidWidgetId(widgetId) },
-                                            onNeedsPermission = { _, _ ->
-                                                HomeFragmentCompose.pendingWidgetPickerSignal = true
-                                                try { navController.popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
-                                            },
-                                            onNeedsConfigure = { _, _ ->
-                                                HomeFragmentCompose.pendingWidgetPickerSignal = false
-                                                try { navController.popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
-                                            }
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                    }
-                )
-                SettingsSelect(
-                    title = stringResource(R.string.android_widget_height), option = "${homeUiState.androidWidgetHeight}dp", fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_widget_height),
-                    onClick = {
-                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.android_widget_height),
-                            Constants.MIN_ANDROID_WIDGET_HEIGHT, Constants.MAX_ANDROID_WIDGET_HEIGHT, homeUiState.androidWidgetHeight,
-                            liveUpdate = true, defaultValue = Prefs.defaults(requireContext()).androidWidgetHeight) { viewModel.setAndroidWidgetHeight(it) }
-                    }
-                )
-                SettingsSelect(
-                    title = stringResource(R.string.android_widget_margin_start), option = "${homeUiState.androidWidgetMarginStart}%", fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_widget_margin_start),
-                    onClick = {
-                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.android_widget_margin_start),
-                            0, Constants.MAX_ANDROID_WIDGET_MARGIN, homeUiState.androidWidgetMarginStart,
-                            liveUpdate = true, defaultValue = Prefs.defaults(requireContext()).androidWidgetMarginStart) { viewModel.setAndroidWidgetMarginStart(it) }
-                    }
-                )
-                SettingsSelect(
-                    title = stringResource(R.string.android_widget_margin_end), option = "${homeUiState.androidWidgetMarginEnd}%", fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_widget_margin_end),
-                    onClick = {
-                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.android_widget_margin_end),
-                            0, Constants.MAX_ANDROID_WIDGET_MARGIN, homeUiState.androidWidgetMarginEnd,
-                            liveUpdate = true, defaultValue = Prefs.defaults(requireContext()).androidWidgetMarginEnd) { viewModel.setAndroidWidgetMarginEnd(it) }
-                    }
-                )
-                if (homeUiState.androidWidgetId != -1) {
-                    SettingsSelect(
-                        title = stringResource(R.string.remove_android_widget), option = "", fontSize = titleFontSize,
-                        description = stringResource(R.string.desc_remove_widget),
-                        onClick = {
-                            com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(requireContext()).removeWidget()
-                            viewModel.setAndroidWidgetId(-1)
-                        }
-                    )
-                }
-            }
-            SettingsTitle(text = stringResource(R.string.other_functions), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.extend_home_apps_area), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_extend_area),
-                defaultState = homeUiState.extendHomeAppsArea, onCheckedChange = { viewModel.setExtendHomeAppsArea(it) })
         }
     }
 
@@ -1508,10 +1109,6 @@ class SettingsFragment : Fragment() {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val uiState by viewModel.homeUiState.collectAsState()
         val drawerState by viewModel.appsDrawerUiState.collectAsState()
-        val alignmentLabels = listOf(
-            stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right)
-        )
-
         Column {
             SettingsSelect(
                 title = stringResource(R.string.app_drawer),
@@ -1546,7 +1143,7 @@ class SettingsFragment : Fragment() {
                     }
                     if (allShortcuts.isEmpty()) stringResource(R.string.option_none_widget)
                     else if (effectiveSelection.isEmpty()) stringResource(R.string.option_none_widget)
-                    else "${effectiveSelection.size}" + stringResource(R.string.count_selected_suffix)
+                    else "${effectiveSelection.size}"
                 },
                 fontSize = titleFontSize,
                 onClick = {
@@ -1591,35 +1188,12 @@ class SettingsFragment : Fragment() {
             )
             SettingsTitle(text = stringResource(R.string.customizations), fontSize = titleFontSize)
             SettingsSelect(
-                title = stringResource(R.string.app_padding_size), option = uiState.appDrawerGap.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_drawer_gap),
-                onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.app_padding_size),
-                        Constants.MIN_TEXT_PADDING, Constants.MAX_TEXT_PADDING, uiState.appDrawerGap, defaultValue = Prefs.defaults(requireContext()).appDrawerGap) { viewModel.setAppDrawerGap(it) }
-                }
+                title = stringResource(R.string.customizations),
+                option = "${uiState.appDrawerGap} · ${uiState.appDrawerSize}",
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_drawer_customizations),
+                onClick = { showDrawerCustomizationsSheet() }
             )
-            SettingsSelect(
-                title = stringResource(R.string.app_drawer_alignment),
-                option = alignmentLabels.getOrElse(uiState.appDrawerAlignment) { stringResource(R.string.left) },
-                optionAlignment = uiState.appDrawerAlignment,
-                fontSize = titleFontSize, description = stringResource(R.string.desc_drawer_alignment),
-                onClick = { viewModel.setAppDrawerAlignment((uiState.appDrawerAlignment + 1) % 3) }
-            )
-            SettingsSwitch(text = stringResource(R.string.show_icons), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_drawer_icons),
-                defaultState = drawerState.drawerShowIcons, onCheckedChange = { viewModel.setDrawerShowIcons(it) })
-            SettingsTitle(text = stringResource(R.string.filtering), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.az_filter), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_az_filter),
-                defaultState = uiState.appDrawerAzFilter, onCheckedChange = { viewModel.setAppDrawerAzFilter(it) })
-            val sortOrderLabels = listOf(stringResource(R.string.option_az), stringResource(R.string.option_most_used), stringResource(R.string.option_last_used))
-            SettingsSelect(title = stringResource(R.string.sort_order),
-                option = sortOrderLabels.getOrElse(drawerState.appDrawerSortOrder.coerceIn(0, 2)) { stringResource(R.string.option_az) },
-                description = stringResource(R.string.desc_drawer_sort),
-                fontSize = titleFontSize, onClick = { viewModel.setAppDrawerSortOrder((drawerState.appDrawerSortOrder + 1) % 3) })
-            SettingsSwitch(text = stringResource(R.string.hide_home_apps), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_hide_home_apps),
-                defaultState = uiState.hideHomeApps, onCheckedChange = { viewModel.setHideHomeApps(!uiState.hideHomeApps) })
             SettingsTitle(text = stringResource(R.string.search), fontSize = titleFontSize)
             SettingsSwitch(text = stringResource(R.string.search), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_show_search_bar),
@@ -1633,102 +1207,164 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_auto_open_result),
                 defaultState = uiState.appDrawerAutoLaunch, enabled = uiState.appDrawerSearchEnabled,
                 onCheckedChange = { viewModel.setAppDrawerAutoLaunch(it) })
-            SettingsSwitch(text = stringResource(R.string.search_hidden_apps), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_search_hidden),
-                defaultState = uiState.appDrawerSearchHiddenAppsEnabled, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { viewModel.setAppDrawerSearchHiddenAppsEnabled(it) })
-            SettingsSwitch(text = stringResource(R.string.search_contacts), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_search_contacts),
-                defaultState = uiState.appDrawerSearchContactsEnabled, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { enabled ->
-                    if (enabled && !com.github.gezimos.inkos.helper.ContactsHelper.hasContactsPermission(requireContext())) {
-                        contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-                    } else {
-                        viewModel.setAppDrawerSearchContactsEnabled(enabled)
-                    }
-                })
-            if (uiState.appDrawerSearchContactsEnabled && uiState.appDrawerSearchEnabled) {
-                val accounts = remember { com.github.gezimos.inkos.helper.ContactsHelper.getAvailableAccounts(requireContext()) }
-                if (accounts.size > 1) {
-                    val selectedAccounts = uiState.appDrawerSearchContactAccounts
-                    val displayOption = if (selectedAccounts == null) stringResource(R.string.option_all) else "${selectedAccounts.size}/${accounts.size}"
-                    SettingsSelect(
-                        title = stringResource(R.string.contacts_to_show),
-                        option = displayOption,
-                        fontSize = titleFontSize,
-                        description = stringResource(R.string.desc_contact_lists),
-                        onClick = {
-                            val items = accounts.map { it.second }.toTypedArray()
-                            val initialChecked = BooleanArray(accounts.size) { idx ->
-                                selectedAccounts == null || accounts[idx].first in selectedAccounts
-                            }
-                            dialogBuilder.showMultiChoiceDialog(
-                                context = requireContext(),
-                                title = getString(R.string.contacts_to_show),
-                                items = items,
-                                initialChecked = initialChecked,
-                                onConfirm = { selectedIndices ->
-                                    val selected = selectedIndices.map { accounts[it].first }.toSet()
-                                    // If all selected, store null (= all)
-                                    viewModel.setAppDrawerSearchContactAccounts(
-                                        if (selected.size == accounts.size) null else selected
-                                    )
-                                }
-                            )
-                        }
-                    )
+            val sourcesOn = listOf(
+                uiState.appDrawerSearchContactsEnabled, uiState.appDrawerSearchWebEnabled, uiState.appDrawerSearchSettingsEnabled,
+                uiState.appDrawerSearchMusicEnabled, uiState.appDrawerSearchFilesEnabled, uiState.appDrawerSearchHiddenAppsEnabled
+            ).count { it }
+            SettingsSelect(
+                title = stringResource(R.string.search_sources),
+                option = "$sourcesOn/6",
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_search_sources),
+                enabled = uiState.appDrawerSearchEnabled,
+                fontColor = if (uiState.appDrawerSearchEnabled) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f),
+                onClick = { if (uiState.appDrawerSearchEnabled) showSearchSourcesSheet() }
+            )
+            SettingsTitle(text = stringResource(R.string.filtering), fontSize = titleFontSize)
+            SettingsSwitch(text = stringResource(R.string.az_filter), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_az_filter),
+                defaultState = uiState.appDrawerAzFilter, onCheckedChange = { viewModel.setAppDrawerAzFilter(it) })
+            val sortOrderLabels = listOf(stringResource(R.string.option_az), stringResource(R.string.option_most_used), stringResource(R.string.option_last_used))
+            SettingsSelect(title = stringResource(R.string.sort_order),
+                option = sortOrderLabels.getOrElse(drawerState.appDrawerSortOrder.coerceIn(0, 2)) { stringResource(R.string.option_az) },
+                description = stringResource(R.string.desc_drawer_sort),
+                fontSize = titleFontSize, onClick = { viewModel.setAppDrawerSortOrder((drawerState.appDrawerSortOrder + 1) % 3) })
+            SettingsSwitch(text = stringResource(R.string.hide_home_apps), fontSize = titleFontSize,
+                description = stringResource(R.string.desc_hide_home_apps),
+                defaultState = uiState.hideHomeApps, onCheckedChange = { viewModel.setHideHomeApps(!uiState.hideHomeApps) })
+        }
+    }
+
+    private fun showDrawerCustomizationsSheet() {
+        if (!isAdded) return
+        val context = requireContext()
+        val defaults = Prefs.defaults(context)
+        dialogBuilder.showSheet {
+            val ui by viewModel.homeUiState.collectAsState()
+            val drawer by viewModel.appsDrawerUiState.collectAsState()
+            val alignmentOptions = listOf(stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SheetTitle(stringResource(R.string.customizations))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    SheetSlider(
+                        label = stringResource(R.string.app_padding_size),
+                        value = ui.appDrawerGap,
+                        min = Constants.MIN_TEXT_PADDING,
+                        max = Constants.MAX_TEXT_PADDING,
+                        default = defaults.appDrawerGap,
+                        note = stringResource(R.string.desc_drawer_gap)
+                    ) { viewModel.setAppDrawerGap(it) }
+                    SheetSlider(
+                        label = stringResource(R.string.app_drawer_size),
+                        value = ui.appDrawerSize,
+                        min = Constants.MIN_APP_SIZE,
+                        max = Constants.MAX_APP_SIZE,
+                        default = defaults.appDrawerSize,
+                        note = stringResource(R.string.desc_drawer_font_size)
+                    ) { viewModel.setAppDrawerSize(it) }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    SheetValueRow(TypeRow(
+                        stringResource(R.string.app_drawer_alignment),
+                        alignmentOptions.getOrElse(ui.appDrawerAlignment) { alignmentOptions[0] },
+                        note = stringResource(R.string.desc_drawer_alignment)
+                    ) { viewModel.setAppDrawerAlignment((ui.appDrawerAlignment + 1) % 3) })
+                    SheetToggleRow(
+                        stringResource(R.string.show_icons),
+                        drawer.drawerShowIcons,
+                        note = stringResource(R.string.desc_drawer_icons)
+                    ) { viewModel.setDrawerShowIcons(it) }
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
-            SettingsSwitch(text = stringResource(R.string.search_web), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_search_web),
-                defaultState = uiState.appDrawerSearchWebEnabled, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { viewModel.setAppDrawerSearchWebEnabled(it) })
-            SettingsSwitch(text = stringResource(R.string.search_settings), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_search_settings),
-                defaultState = uiState.appDrawerSearchSettingsEnabled, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { viewModel.setAppDrawerSearchSettingsEnabled(it) })
-            SettingsSwitch(text = stringResource(R.string.search_music), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_search_music),
-                defaultState = uiState.appDrawerSearchMusicEnabled, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { enabled ->
-                    if (enabled && !com.github.gezimos.inkos.helper.MusicSearchHelper.hasAudioPermission(requireContext())) {
-                        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            Manifest.permission.READ_MEDIA_AUDIO
+        }
+    }
+
+    private fun showSearchSourcesSheet() {
+        if (!isAdded) return
+        val context = requireContext()
+        val reopen: () -> Unit = { if (isAdded) showSearchSourcesSheet() }
+        dialogBuilder.showSheet {
+            val ui by viewModel.homeUiState.collectAsState()
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SheetTitle(stringResource(R.string.search_sources))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    SheetToggleRow(stringResource(R.string.source_contacts), ui.appDrawerSearchContactsEnabled, note = stringResource(R.string.desc_search_contacts)) { enabled ->
+                        if (enabled && !com.github.gezimos.inkos.helper.ContactsHelper.hasContactsPermission(context)) {
+                            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
                         } else {
-                            Manifest.permission.READ_EXTERNAL_STORAGE
+                            viewModel.setAppDrawerSearchContactsEnabled(enabled)
                         }
-                        audioPermissionLauncher.launch(permission)
-                    } else {
-                        viewModel.setAppDrawerSearchMusicEnabled(enabled)
                     }
-                })
-            var folderCount by remember(folderRefreshTrigger) {
-                mutableIntStateOf(
-                    com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(requireContext()).size
-                )
-            }
-            SettingsSwitch(text = stringResource(R.string.search_files), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_search_files),
-                defaultState = uiState.appDrawerSearchFilesEnabled, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { enabled ->
-                    viewModel.setAppDrawerSearchFilesEnabled(enabled)
-                    if (enabled) {
-                        // Reveal the folder row, and show which folders are searched rather than
-                        // dropping straight into the system picker with no context.
-                        scrollToBottom()
-                        showSearchFoldersSheet { folderCount = it }
+                    if (ui.appDrawerSearchContactsEnabled) {
+                        val accounts = remember { com.github.gezimos.inkos.helper.ContactsHelper.getAvailableAccounts(context) }
+                        if (accounts.size > 1) {
+                            val selectedAccounts = ui.appDrawerSearchContactAccounts
+                            SheetValueRow(TypeRow(
+                                stringResource(R.string.contacts_to_show),
+                                if (selectedAccounts == null) stringResource(R.string.option_all) else "${selectedAccounts.size}/${accounts.size}"
+                            ) {
+                                dialogBuilder.dismissAll()
+                                dialogBuilder.onAfterDismiss = reopen
+                                dialogBuilder.showMultiChoiceDialog(
+                                    context = context,
+                                    title = getString(R.string.contacts_to_show),
+                                    items = accounts.map { it.second }.toTypedArray(),
+                                    initialChecked = BooleanArray(accounts.size) { idx -> selectedAccounts == null || accounts[idx].first in selectedAccounts },
+                                    onConfirm = { selectedIndices ->
+                                        val selected = selectedIndices.map { accounts[it].first }.toSet()
+                                        viewModel.setAppDrawerSearchContactAccounts(if (selected.size == accounts.size) null else selected)
+                                    }
+                                )
+                            })
+                        }
                     }
-                })
-            if (uiState.appDrawerSearchFilesEnabled && uiState.appDrawerSearchEnabled) {
-                SettingsSelect(
-                    title = stringResource(R.string.search_folders),
-                    option = if (folderCount == 0) stringResource(R.string.cd_add) else folderCount.toString(),
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_search_folders),
-                    onClick = {
-                        showSearchFoldersSheet { folderCount = it }
+                    SheetToggleRow(stringResource(R.string.source_web), ui.appDrawerSearchWebEnabled, note = stringResource(R.string.desc_search_web)) { viewModel.setAppDrawerSearchWebEnabled(it) }
+                    SheetToggleRow(stringResource(R.string.source_settings), ui.appDrawerSearchSettingsEnabled, note = stringResource(R.string.desc_search_settings)) { viewModel.setAppDrawerSearchSettingsEnabled(it) }
+                    SheetToggleRow(stringResource(R.string.source_music), ui.appDrawerSearchMusicEnabled, note = stringResource(R.string.desc_search_music)) { enabled ->
+                        if (enabled && !com.github.gezimos.inkos.helper.MusicSearchHelper.hasAudioPermission(context)) {
+                            val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                Manifest.permission.READ_MEDIA_AUDIO
+                            } else {
+                                Manifest.permission.READ_EXTERNAL_STORAGE
+                            }
+                            audioPermissionLauncher.launch(permission)
+                        } else {
+                            viewModel.setAppDrawerSearchMusicEnabled(enabled)
+                        }
                     }
-                )
+                    SheetToggleRow(stringResource(R.string.source_files), ui.appDrawerSearchFilesEnabled, note = stringResource(R.string.desc_search_files)) { enabled ->
+                        viewModel.setAppDrawerSearchFilesEnabled(enabled)
+                        if (enabled) {
+                            dialogBuilder.dismissAll()
+                            showSearchFoldersSheet {}
+                            dialogBuilder.onAfterDismiss = reopen
+                        }
+                    }
+                    if (ui.appDrawerSearchFilesEnabled) {
+                        val refresh = folderRefreshTrigger
+                        val folderCount = remember(refresh) { com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(context).size }
+                        SheetValueRow(TypeRow(
+                            stringResource(R.string.search_folders),
+                            if (folderCount == 0) stringResource(R.string.cd_add) else folderCount.toString()
+                        ) {
+                            dialogBuilder.dismissAll()
+                            showSearchFoldersSheet {}
+                            dialogBuilder.onAfterDismiss = reopen
+                        })
+                    }
+                    SheetToggleRow(stringResource(R.string.source_hidden_apps), ui.appDrawerSearchHiddenAppsEnabled, note = stringResource(R.string.desc_search_hidden)) { viewModel.setAppDrawerSearchHiddenAppsEnabled(it) }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
         }
     }
@@ -1782,22 +1418,8 @@ class SettingsFragment : Fragment() {
                                             indication = null
                                         ) {
                                             val modeId = if (mode == detected) 0 else mode.id
-                                            prefs.uiScaleMode = modeId
                                             currentScaleMode.value = modeId
-                                            val s = mode.scale
-                                            viewModel.setSettingsSize((16 * s).toInt())
-                                            viewModel.setClockSize((48 * s).toInt())
-                                            viewModel.setAppSize((27 * s).toInt())
-                                            viewModel.setDateSize((18 * s).toInt())
-                                            viewModel.setQuoteSize((18 * s).toInt())
-                                            viewModel.setNotificationsTextSize((18 * s).toInt())
-                                            viewModel.setLettersTextSize((18 * s).toInt())
-                                            viewModel.setLettersTitleSize((36 * s).toInt())
-                                            viewModel.setAppDrawerSize((24 * s).toInt())
-                                            viewModel.setTextPaddingSize((10 * s).toInt())
-                                            viewModel.setAppDrawerGap((8 * s).toInt())
-                                            viewModel.setTopWidgetMargin((32 * s).toInt())
-                                            viewModel.setBottomWidgetMargin((32 * s).toInt())
+                                            viewModel.applyUiScale(modeId, mode.scale)
                                             requireActivity().recreate()
                                         }
                                         .padding(vertical = 8.dp)
@@ -2588,13 +2210,9 @@ class SettingsFragment : Fragment() {
         val homeUiState by viewModel.homeUiState.collectAsState()
         var universalFontState by remember { mutableStateOf(prefs.universalFont) }
         var universalFontEnabledState by remember { mutableStateOf(prefs.universalFontEnabled) }
-        var settingsFontState by remember { mutableStateOf(prefs.fontFamily) }
-        var labelnotificationsFontSize by remember { mutableStateOf(prefs.labelnotificationsTextSize) }
-        var notificationsTitle by remember { mutableStateOf(prefs.lettersTitle) }
-        var notificationsTitleSize by remember { mutableStateOf(prefs.lettersTitleSize) }
-        var notificationsTextSize by remember { mutableStateOf(prefs.notificationsTextSize) }
         val defaultLettersTitle = stringResource(R.string.shortcut_letters_short)
-        val appNameMode = when { homeUiState.allCapsApps -> 2; homeUiState.smallCapsApps -> 1; else -> 0 }
+        @Suppress("UNUSED_VARIABLE") val revision = typoRevision.intValue
+        @Suppress("UNUSED_VARIABLE") val weights = homeUiState.fontWeights
 
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -2610,8 +2228,7 @@ class SettingsFragment : Fragment() {
                         viewModel.setLettersTextSize(18); viewModel.setLettersTitleSize(36); viewModel.setNotificationsTextSize(18)
                         viewModel.setLettersTitle(defaultLettersTitle)
                         universalFontState = Constants.FontFamily.PublicSans; universalFontEnabledState = false
-                        settingsFontState = Constants.FontFamily.PublicSans; labelnotificationsFontSize = 16
-                        notificationsTitle = defaultLettersTitle; notificationsTitleSize = 36; notificationsTextSize = 18
+                        typoRevision.intValue++
                     }
                 )
             }
@@ -2629,8 +2246,8 @@ class SettingsFragment : Fragment() {
                         if (font == Constants.FontFamily.Custom && fontPath != null) {
                             for (key in listOf("universal","settings","apps","clock","status","notification","notifications","lettersTitle","date","quote","letters")) viewModel.setCustomFontPath(key, fontPath)
                         }
-                        settingsFontState = font
                     }
+                    typoRevision.intValue++
                 })
             SettingsSelect(title = stringResource(R.string.universal_custom_font),
                 option = getFontDisplayName(universalFontState, "universal"), fontSize = titleFontSize,
@@ -2646,124 +2263,53 @@ class SettingsFragment : Fragment() {
                             if (newFont == Constants.FontFamily.Custom && fontPath != null) {
                                 for (key in listOf("universal","settings","apps","clock","status","notification","notifications","lettersTitle","date","quote","letters")) viewModel.setCustomFontPath(key, fontPath)
                             }
-                            settingsFontState = newFont
                         }
                         activity?.recreate()
                     }
                 }, enabled = prefs.universalFontEnabled)
-            SettingsSelect(title = stringResource(R.string.settings_font_section), option = getFontDisplayName(settingsFontState, "settings"), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_settings_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.settings_font_section, "settings") { newFont, _ -> viewModel.setFontFamily(newFont); settingsFontState = newFont } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.settings_text_size), option = homeUiState.settingsSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_settings_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.settings_text_size), Constants.MIN_SETTINGS_TEXT_SIZE, Constants.MAX_SETTINGS_TEXT_SIZE, homeUiState.settingsSize, defaultValue = Prefs.defaults(requireContext()).settingsSize) { viewModel.setSettingsSize(it) } })
+            TypeElementRow(TypeElement.Settings, titleFontSize)
             SettingsTitle(text = stringResource(R.string.home_fonts), fontSize = titleFontSize)
-            SettingsSelect(title = stringResource(R.string.apps_font), option = getFontDisplayName(homeUiState.appsFont, "apps"), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_apps_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.apps_font, "apps") { newFont, customPath -> viewModel.setAppsFont(newFont); customPath?.let { viewModel.setCustomFontPath("apps", it) } } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.app_text_size), option = homeUiState.appSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_apps_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.app_text_size), Constants.MIN_APP_SIZE, Constants.MAX_APP_SIZE, homeUiState.appSize, defaultValue = Prefs.defaults(requireContext()).appSize) { viewModel.setAppSize(it) } })
-            SettingsSelect(title = stringResource(R.string.app_drawer_size), option = homeUiState.appDrawerSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_drawer_font_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.app_drawer_size), Constants.MIN_APP_SIZE, Constants.MAX_APP_SIZE, homeUiState.appDrawerSize, defaultValue = Prefs.defaults(requireContext()).appDrawerSize) { viewModel.setAppDrawerSize(it) } })
-            val appNameModeLabels = listOf(stringResource(R.string.app_name_mode_normal), stringResource(R.string.small_caps_apps), stringResource(R.string.app_name_mode_all_caps))
-            SettingsSelect(title = stringResource(R.string.app_name_mode), option = appNameModeLabels[appNameMode], fontSize = titleFontSize,
-                description = stringResource(R.string.desc_app_name_mode),
-                onClick = { val nextMode = (appNameMode + 1) % 3; viewModel.setSmallCapsApps(nextMode == 1); viewModel.setAllCapsApps(nextMode == 2) })
-            FontWeightRow(R.string.app_weight, "apps", titleFontSize, homeUiState.fontWeights["apps"])
-            SettingsSelect(title = stringResource(R.string.clock_font), option = getFontDisplayName(homeUiState.clockFont, "clock"), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_clock_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.clock_font, "clock") { newFont, customPath -> viewModel.setClockFont(newFont); customPath?.let { viewModel.setCustomFontPath("clock", it) } } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.clock_text_size), option = homeUiState.clockSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_clock_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.clock_text_size), Constants.MIN_CLOCK_SIZE, Constants.MAX_CLOCK_SIZE, homeUiState.clockSize, defaultValue = Prefs.defaults(requireContext()).clockSize) { viewModel.setClockSize(it) } })
-            FontWeightRow(R.string.clock_weight, "clock", titleFontSize, homeUiState.fontWeights["clock"])
-            SettingsSelect(title = stringResource(R.string.date_font), option = getFontDisplayName(homeUiState.dateFont, "date"), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_date_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.date_font, "date") { newFont, customPath -> viewModel.setDateFont(newFont); customPath?.let { viewModel.setCustomFontPath("date", it) } } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.date_text_size), option = homeUiState.dateSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_date_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.date_text_size), 10, 64, homeUiState.dateSize, defaultValue = Prefs.defaults(requireContext()).dateSize) { viewModel.setDateSize(it) } })
-            FontWeightRow(R.string.date_weight, "date", titleFontSize, homeUiState.fontWeights["date"])
-            SettingsSelect(title = stringResource(R.string.quote_font), option = getFontDisplayName(homeUiState.quoteFont, "quote"), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_quote_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.quote_font, "quote") { newFont, customPath -> viewModel.setQuoteFont(newFont); customPath?.let { viewModel.setCustomFontPath("quote", it) } } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.quote_text_size), option = homeUiState.quoteSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_quote_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), requireContext().getString(R.string.quote_text_size), 10, 64, homeUiState.quoteSize, defaultValue = Prefs.defaults(requireContext()).quoteSize) { viewModel.setQuoteSize(it) } })
-            FontWeightRow(R.string.quote_weight, "quote", titleFontSize, homeUiState.fontWeights["quote"])
-            SettingsTitle(text = stringResource(R.string.label_notifications), fontSize = titleFontSize)
-            SettingsSelect(title = stringResource(R.string.label_notifications_font),
-                option = if (homeUiState.notificationFont == Constants.FontFamily.Custom) getFontDisplayName(homeUiState.notificationFont, "notification") else homeUiState.notificationFont.name,
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_noti_label_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.app_notification_font, "notification") { newFont, customPath -> viewModel.setLabelNotificationsFont(newFont); if (newFont == Constants.FontFamily.Custom && customPath != null) viewModel.setCustomFontPath("notification", customPath) } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.label_notifications_size), option = labelnotificationsFontSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_noti_label_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.label_notifications_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, prefs.labelnotificationsTextSize, defaultValue = Prefs.defaults(requireContext()).labelnotificationsTextSize) { newSize -> viewModel.setLabelNotificationsTextSize(newSize); labelnotificationsFontSize = newSize } })
-            FontWeightRow(R.string.label_notifications_weight, "notification", titleFontSize, homeUiState.fontWeights["notification"])
-            SettingsTitle(text = stringResource(R.string.letters_window), fontSize = titleFontSize)
-            SettingsSelect(title = stringResource(R.string.letters_window), option = notificationsTitle, fontSize = titleFontSize,
-                description = stringResource(R.string.desc_letters_title),
-                onClick = { dialogBuilder.showInputDialog(requireContext(), getString(R.string.title_label), notificationsTitle) { newTitle -> val singleLineTitle = newTitle.replace("\n", ""); viewModel.setLettersTitle(singleLineTitle); notificationsTitle = singleLineTitle } })
-            SettingsSelect(title = stringResource(R.string.title_font),
-                option = if (homeUiState.lettersTitleFont == Constants.FontFamily.Custom) getFontDisplayName(homeUiState.lettersTitleFont, "lettersTitle") else homeUiState.lettersTitleFont.name,
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_letters_title_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.letters_font, "lettersTitle") { newFont, customPath -> viewModel.setLettersTitleFont(newFont); if (newFont == Constants.FontFamily.Custom && customPath != null) viewModel.setCustomFontPath("lettersTitle", customPath) } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.title_size), option = notificationsTitleSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_letters_title_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.title_size), 10, 60, notificationsTitleSize, defaultValue = Prefs.defaults(requireContext()).lettersTitleSize) { newSize -> viewModel.setLettersTitleSize(newSize); notificationsTitleSize = newSize } })
-            FontWeightRow(R.string.title_weight, "lettersTitle", titleFontSize, homeUiState.fontWeights["lettersTitle"])
-            SettingsSelect(title = stringResource(R.string.body_font),
-                option = if (universalFontEnabledState) { val uf = prefs.universalFont; if (uf == Constants.FontFamily.Custom) getFontDisplayName(uf, "universal") else uf.name }
-                else if (homeUiState.notificationsFont == Constants.FontFamily.Custom) getFontDisplayName(homeUiState.notificationsFont, "notifications") else homeUiState.notificationsFont.name,
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_noti_body_font),
-                onClick = { if (!universalFontEnabledState) { showFontSelectionDialogWithCustoms(R.string.letters_font, "notifications") { newFont, customPath -> viewModel.setNotificationsFont(newFont); if (newFont == Constants.FontFamily.Custom && customPath != null) viewModel.setCustomFontPath("notifications", customPath) } } },
-                fontColor = if (!universalFontEnabledState) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f), enabled = !universalFontEnabledState)
-            SettingsSelect(title = stringResource(R.string.body_text_size), option = notificationsTextSize.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_noti_body_size),
-                onClick = { dialogBuilder.showSliderDialog(requireContext(), getString(R.string.body_text_size), Constants.MIN_LABEL_NOTIFICATION_TEXT_SIZE, Constants.MAX_LABEL_NOTIFICATION_TEXT_SIZE, notificationsTextSize, defaultValue = Prefs.defaults(requireContext()).notificationsTextSize) { newSize -> viewModel.setNotificationsTextSize(newSize); notificationsTextSize = newSize } })
-            FontWeightRow(R.string.body_weight, "notifications", titleFontSize, homeUiState.fontWeights["notifications"])
+            TypeElementRow(TypeElement.Apps, titleFontSize)
+            TypeElementRow(TypeElement.Clock, titleFontSize)
+            TypeElementRow(TypeElement.Date, titleFontSize)
+            TypeElementRow(TypeElement.Quote, titleFontSize)
+            SettingsTitle(text = stringResource(R.string.cd_notifications), fontSize = titleFontSize)
+            TypeElementRow(TypeElement.Labels, titleFontSize)
+            TypeElementRow(TypeElement.LettersTitle, titleFontSize)
+            TypeElementRow(TypeElement.LettersBody, titleFontSize)
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
+    private val typoRevision = androidx.compose.runtime.mutableIntStateOf(0)
+
     @Composable
-    private fun FontWeightRow(titleRes: Int, fontContext: String, titleFontSize: TextUnit, weight: Int?) {
-        val font = prefs.getFontForContext(fontContext)
-        val path = prefs.getCustomFontPathForContext(fontContext)
-        val range = remember(font, path) {
-            com.github.gezimos.inkos.helper.VariableFonts.weightRange(requireContext(), font, path)
-        } ?: return
-        val fontDefault = com.github.gezimos.inkos.helper.VariableFonts.defaultWeight(font).coerceIn(range)
-        val current = (weight ?: fontDefault).coerceIn(range)
+    private fun TypeElementRow(el: TypeElement, titleFontSize: TextUnit) {
         SettingsSelect(
-            title = stringResource(titleRes),
-            option = current.toString(),
+            title = stringResource(el.labelRes),
+            option = TypographyEditor.summary(requireContext(), prefs, viewModel, el),
             fontSize = titleFontSize,
-            description = stringResource(R.string.desc_font_weight),
-            onClick = {
-                dialogBuilder.showSliderDialog(
-                    context = requireContext(),
-                    title = getString(titleRes),
-                    minValue = range.first,
-                    maxValue = range.last,
-                    currentValue = current,
-                    liveUpdate = true,
-                    step = 50,
-                    defaultValue = fontDefault
-                ) { viewModel.setFontWeight(fontContext, it) }
-            }
+            description = getFontDisplayName(prefs.getFontForContext(el.ctx), el.ctx),
+            onClick = { showTypographySheet(el) }
+        )
+    }
+
+    private fun showTypographySheet(el: TypeElement) {
+        if (!isAdded) return
+        TypographyEditor.show(
+            context = requireContext(),
+            dialogManager = dialogBuilder,
+            vm = viewModel,
+            prefs = prefs,
+            el = el,
+            fontLocked = prefs.universalFontEnabled,
+            pickFont = { done ->
+                showFontSelectionDialogWithCustoms(el.pickerRes, el.ctx) { newFont, customPath ->
+                    TypographyEditor.setFont(viewModel, el, newFont, customPath)
+                    done()
+                }
+            },
+            onChanged = { typoRevision.intValue++ }
         )
     }
 

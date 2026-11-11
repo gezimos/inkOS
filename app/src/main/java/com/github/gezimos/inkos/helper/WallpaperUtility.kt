@@ -17,7 +17,8 @@ import kotlinx.coroutines.withContext
 enum class WallpaperCategory(@get:androidx.annotation.StringRes val labelRes: Int) {
     Halftone(R.string.wallpaper_category_halftone),
     Geometric(R.string.wallpaper_category_geometric),
-    Morph(R.string.wallpaper_category_morph),
+    Mesh(R.string.wallpaper_category_mesh),
+    Patterns(R.string.wallpaper_category_patterns),
     Photos(R.string.wallpaper_category_photos),
     Others(R.string.wallpaper_category_others)
 }
@@ -49,24 +50,26 @@ class WallpaperUtility(private val context: Context) {
             PresetWallpaper(R.string.wallpaper_preset_japan, R.drawable.japan_left, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_japan_2, R.drawable.japan2, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_nyc, R.drawable.nyc_left, category = WallpaperCategory.Halftone),
-            PresetWallpaper(R.string.wallpaper_preset_sf, R.drawable.sf_left, category = WallpaperCategory.Halftone),
-            PresetWallpaper(R.string.wallpaper_preset_building, R.drawable.building, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_forrest, R.drawable.forrest, category = WallpaperCategory.Halftone),
-            PresetWallpaper(R.string.wallpaper_preset_liberty, R.drawable.liberty, category = WallpaperCategory.Halftone),
-            PresetWallpaper(R.string.wallpaper_preset_urban, R.drawable.urban, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_white, -1, category = WallpaperCategory.Others),
             PresetWallpaper(R.string.wallpaper_preset_black, -2, category = WallpaperCategory.Others),
+            PresetWallpaper(R.string.wallpaper_preset_confetti, PatternWallpaper.CONFETTI, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_tiles, PatternWallpaper.TILES, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_hills, PatternWallpaper.HILLS, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_arcs, PatternWallpaper.ARCS, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_stripes, PatternWallpaper.STRIPES, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_polka, PatternWallpaper.POLKA, category = WallpaperCategory.Patterns),
         )
 
-        val MORPH_VARIANTS = intArrayOf(MORPH_NOISE_OFF, MORPH_NOISE_LOW)
+        val MESH_VARIANTS = intArrayOf(MESH_NOISE_OFF, MESH_NOISE_LOW)
 
-        fun isMorph(id: Int): Boolean = id in MORPH_NOISE_HIGH..MORPH_NOISE_OFF
+        fun isMesh(id: Int): Boolean = id in MESH_NOISE_HIGH..MESH_NOISE_OFF
 
-        fun morphNoiseOf(id: Int): Int = (MORPH_NOISE_OFF - id).coerceIn(MorphWallpaper.NOISE_OFF, MorphWallpaper.NOISE_LOW)
+        fun meshNoiseOf(id: Int): Int = (MESH_NOISE_OFF - id).coerceIn(MeshWallpaper.NOISE_OFF, MeshWallpaper.NOISE_LOW)
 
         const val MAX_RECENT_PHOTOS = 8
 
-        fun morphIdFor(noise: Int): Int = MORPH_VARIANTS[noise.coerceIn(0, MORPH_VARIANTS.lastIndex)]
+        fun meshIdFor(noise: Int): Int = MESH_VARIANTS[noise.coerceIn(0, MESH_VARIANTS.lastIndex)]
 
         const val DOTS_LEFT = -3
         const val DOTS_RIGHT = -4
@@ -97,10 +100,10 @@ class WallpaperUtility(private val context: Context) {
         const val SCATTER_LEFT = -29
         const val SCATTER_RIGHT = -30
         const val SCATTER_CENTER = -31
-        const val MORPH_NOISE_OFF = -32
-        const val MORPH_NOISE_LOW = -33
-        const val MORPH_NOISE_HIGH = -34
-        private const val GENERATED_MIN = -34
+        const val MESH_NOISE_OFF = -32
+        const val MESH_NOISE_LOW = -33
+        const val MESH_NOISE_HIGH = -34
+        private const val GENERATED_MIN = PatternWallpaper.POLKA
     }
 
     data class PresetWallpaper(
@@ -338,10 +341,11 @@ class WallpaperUtility(private val context: Context) {
         width: Int = screenWidth,
         height: Int = screenHeight
     ): Bitmap {
-        if (isMorph(variant)) {
+        if (isMesh(variant)) {
             val prefs = Prefs(context)
-            return MorphWallpaper.render(width, height, bgColor, fgColor, seed ?: prefs.morphSeed, morphNoiseOf(variant))
+            return MeshWallpaper.render(width, height, bgColor, fgColor, seed ?: prefs.meshSeed, meshNoiseOf(variant))
         }
+        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(width, height, bgColor, fgColor, variant)
         return generatePattern(variant, bgColor, fgColor, font)
     }
 
@@ -390,7 +394,7 @@ class WallpaperUtility(private val context: Context) {
             prefs.inkosWallpaperResourceId = 0
             return
         }
-        preset.morphSeed?.let { prefs.morphSeed = it }
+        preset.meshSeed?.let { prefs.meshSeed = it }
         val bitmap = if (resId < 0) loadGeneratedWallpaper(resId) else loadBitmapFromResource(resId)
         if (bitmap != null) {
             val fitted = createFittedBitmap(bitmap, screenWidth, screenHeight)
@@ -406,9 +410,10 @@ class WallpaperUtility(private val context: Context) {
         val prefs = Prefs(context)
         val bgColor = overrideBg ?: prefs.backgroundColor
         val fgColor = overrideFg ?: prefs.textColor
-        if (isMorph(variant)) {
-            return MorphWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, prefs.morphSeed, morphNoiseOf(variant))
+        if (isMesh(variant)) {
+            return MeshWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, prefs.meshSeed, meshNoiseOf(variant))
         }
+        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, variant)
         val density = displayMetrics.density
         val appFont: android.graphics.Typeface = overrideFont ?: try {
             val customPath = prefs.getCustomFontPathForContext("apps")

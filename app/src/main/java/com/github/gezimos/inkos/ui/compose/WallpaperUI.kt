@@ -17,7 +17,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
-import com.github.gezimos.inkos.helper.MorphWallpaper
+import com.github.gezimos.inkos.helper.MeshWallpaper
+import com.github.gezimos.inkos.helper.PatternWallpaper
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.github.gezimos.inkos.helper.WallpaperCategory
 import java.io.File
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -122,7 +125,12 @@ fun WallpaperUI(
                     }
                 }
                 isLoading = false
-                if (success) onWallpaperSet?.invoke() ?: onBackClick()
+                if (success) {
+                    if (flags and android.app.WallpaperManager.FLAG_SYSTEM != 0) {
+                        Prefs(context).apply { inkosWallpaperPath = null; if (backgroundOpacity == 255) backgroundOpacity = 0 }
+                    }
+                    onWallpaperSet?.invoke() ?: onBackClick()
+                }
             } catch (_: Exception) { isLoading = false }
         }
     }
@@ -216,43 +224,43 @@ fun WallpaperUI(
                     showStatusBar = showStatusBar,
                     titleFontSize = titleFontSize
                 )
-                WallpaperCategory.Morph -> {
+                WallpaperCategory.Mesh -> {
                     val bgInt = bgColor.toArgb()
                     val fgInt = textColor.toArgb()
-                    var baseSeed by remember { mutableIntStateOf(prefs.morphSeed) }
-                    var morphIndex by remember { mutableIntStateOf(0) }
-                    val variants = remember(baseSeed) { MorphWallpaper.seeds(baseSeed, 6) }
-                    val safe = morphIndex.coerceIn(0, variants.lastIndex)
+                    var baseSeed by remember { mutableIntStateOf(prefs.meshSeed) }
+                    var meshIndex by remember { mutableIntStateOf(0) }
+                    val variants = remember(baseSeed) { MeshWallpaper.seeds(baseSeed, 6) }
+                    val safe = meshIndex.coerceIn(0, variants.lastIndex)
                     val metrics = context.resources.displayMetrics
                     WallpaperGallery(
                         title = stringResource(cat.labelRes).uppercase(),
                         count = variants.size,
                         selectedIndex = safe,
-                        onSelect = { morphIndex = it },
+                        onSelect = { meshIndex = it },
                         onBack = { category = null },
                         onApply = {
                             val variant = variants[safe]
                             showSheet {
-                                com.github.gezimos.inkos.ui.dialogs.SheetTitle(stringResource(R.string.morph_noise))
+                                com.github.gezimos.inkos.ui.dialogs.SheetTitle(stringResource(R.string.mesh_noise))
                                 NoisePickerRow(seed = variant, bg = bgInt, fg = fgInt, onSelect = { noise ->
                                     dismissSheet()
-                                    prefs.morphSeed = variant
-                                    openSetSheet(WallpaperUtility.morphIdFor(noise), null)
+                                    prefs.meshSeed = variant
+                                    openSetSheet(WallpaperUtility.meshIdFor(noise), null)
                                 })
                             }
                         },
                         showStatusBar = showStatusBar,
                         titleFontSize = titleFontSize,
                         headerAction = {
-                            HeaderPill(stringResource(R.string.morph_generate), fontSize) {
+                            HeaderPill(stringResource(R.string.mesh_generate), fontSize) {
                                 baseSeed = kotlin.random.Random.nextInt()
-                                morphIndex = 0
+                                meshIndex = 0
                             }
                         },
                         item = { index, large, modifier ->
                             val w = if (large) metrics.widthPixels / 2 else metrics.widthPixels / 8
                             val h = if (large) metrics.heightPixels / 2 else metrics.heightPixels / 8
-                            MorphPreview(variants[index], bgInt, fgInt, w, h, MorphWallpaper.NOISE_OFF, modifier)
+                            MeshPreview(variants[index], bgInt, fgInt, w, h, MeshWallpaper.NOISE_OFF, modifier)
                         }
                     )
                 }
@@ -330,17 +338,14 @@ fun WallpaperUI(
                 com.github.gezimos.inkos.ui.dialogs.SetWallpaperSheet(
                     onSetForHome = {
                         val rid = currentImageResourceId; val path = currentImagePath; showSetWallpaperScreen = false
-                        Prefs(context).apply { inkosWallpaperPath = null; if (backgroundOpacity == 255) backgroundOpacity = 0 }
                         setAndroidWallpaper(android.app.WallpaperManager.FLAG_SYSTEM, rid, path)
                     },
                     onSetForLockScreen = {
                         val rid = currentImageResourceId; val path = currentImagePath; showSetWallpaperScreen = false
-                        Prefs(context).apply { inkosWallpaperPath = null; if (backgroundOpacity == 255) backgroundOpacity = 0 }
                         setAndroidWallpaper(android.app.WallpaperManager.FLAG_LOCK, rid, path)
                     },
                     onSetForBoth = {
                         val rid = currentImageResourceId; val path = currentImagePath; showSetWallpaperScreen = false
-                        Prefs(context).apply { inkosWallpaperPath = null; if (backgroundOpacity == 255) backgroundOpacity = 0 }
                         setAndroidWallpaper(android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK, rid, path)
                     },
                     onSetInkOSNoCrop = {
@@ -390,25 +395,25 @@ private fun WallpaperCategoryList(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp.scaled(screenScale))
                 .padding(top = 12.dp.scaled(screenScale), bottom = 24.dp.scaled(screenScale)),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
             WallpaperCategory.entries.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     row.forEach { cat ->
                         val interaction = remember(cat) { MutableInteractionSource() }
                         val focused = interaction.collectIsFocusedAsState().value
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight()
                                 .clickable(interactionSource = interaction, indication = null) { onSelect(cat) }
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .weight(1f)
+                                    .aspectRatio(1f)
                                     .clip(cardShape)
                                     .background(bgColor)
                                     .border(if (focused) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), textColor, cardShape),
@@ -418,7 +423,8 @@ private fun WallpaperCategoryList(
                                 when (cat) {
                                     WallpaperCategory.Halftone -> WallpaperPreviewContent(R.drawable.japan2, bgColor, textColor, fill)
                                     WallpaperCategory.Geometric -> WallpaperPreviewContent(WallpaperUtility.WAVE_CENTER, bgColor, textColor, fill)
-                                    WallpaperCategory.Morph -> MorphPreview(prefs.morphSeed, bgInt, fgInt, metrics.widthPixels / 6, metrics.heightPixels / 6, MorphWallpaper.NOISE_OFF, fill)
+                                    WallpaperCategory.Mesh -> MeshPreview(prefs.meshSeed, bgInt, fgInt, metrics.widthPixels / 6, metrics.heightPixels / 6, MeshWallpaper.NOISE_OFF, fill)
+                                    WallpaperCategory.Patterns -> PatternPreview(PatternWallpaper.TILES, bgInt, fgInt, fill)
                                     WallpaperCategory.Photos -> if (latestPhoto != null) PhotoPreview(latestPhoto, 8, fill) else Icon(
                                         Icons.Rounded.PhotoLibrary,
                                         contentDescription = null,
@@ -655,10 +661,21 @@ private fun PhotoPreview(file: File, sampleSize: Int, modifier: Modifier) {
 }
 
 @Composable
-private fun MorphPreview(seed: Int, bg: Int, fg: Int, width: Int, height: Int, noise: Int, modifier: Modifier) {
+private fun MeshPreview(seed: Int, bg: Int, fg: Int, width: Int, height: Int, noise: Int, modifier: Modifier) {
     val bitmap by produceState<ImageBitmap?>(null, seed, bg, fg, width, height, noise) {
         value = withContext(Dispatchers.Default) {
-            MorphWallpaper.render(width, height, bg, fg, seed, noise).asImageBitmap()
+            MeshWallpaper.render(width, height, bg, fg, seed, noise).asImageBitmap()
+        }
+    }
+    bitmap?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) } ?: Box(modifier)
+}
+
+@Composable
+private fun PatternPreview(id: Int, bg: Int, fg: Int, modifier: Modifier) {
+    val metrics = LocalContext.current.resources.displayMetrics
+    val bitmap by produceState<ImageBitmap?>(null, id, bg, fg) {
+        value = withContext(Dispatchers.Default) {
+            PatternWallpaper.render(metrics.widthPixels / 3, metrics.heightPixels / 3, bg, fg, id).asImageBitmap()
         }
     }
     bitmap?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) } ?: Box(modifier)
@@ -679,7 +696,7 @@ private fun NoisePickerRow(seed: Int, bg: Int, fg: Int, onSelect: (Int) -> Unit)
                     .clickable(interactionSource = interactionSource, indication = null) { onSelect(level) },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                MorphPreview(
+                MeshPreview(
                     seed, bg, fg, metrics.widthPixels / 4, metrics.heightPixels / 6, level,
                     Modifier.fillMaxWidth().aspectRatio(0.8f).clip(shape)
                         .border(if (isFocused) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), Theme.colors.text, shape)
@@ -705,6 +722,7 @@ private fun WallpaperPreviewContent(
     when {
         resourceId == -1 -> Box(modifier.background(androidx.compose.ui.graphics.Color.White))
         resourceId == -2 -> Box(modifier.background(androidx.compose.ui.graphics.Color.Black))
+        PatternWallpaper.isPattern(resourceId) -> PatternPreview(resourceId, bgColor.toArgb(), fgColor.toArgb(), modifier)
         resourceId <= -3 -> GeneratedPatternPreview(resourceId, bgColor, fgColor, modifier)
         else -> {
             val fgR = fgColor.red; val fgG = fgColor.green; val fgB = fgColor.blue

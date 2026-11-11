@@ -50,6 +50,23 @@ private val FONT_WEIGHT_KEYS = com.github.gezimos.inkos.data.FONT_WEIGHT_CONTEXT
 private data class DailyUsage(val totalMs: Long = 0L, val offlineMs: Long = 0L, val unlocks: Int = 0)
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    fun applyUiScale(modeId: Int, scale: Float) {
+        getPrefs().uiScaleMode = modeId
+        setSettingsSize((16 * scale).toInt())
+        setClockSize((48 * scale).toInt())
+        setAppSize((27 * scale).toInt())
+        setDateSize((18 * scale).toInt())
+        setQuoteSize((18 * scale).toInt())
+        setNotificationsTextSize((18 * scale).toInt())
+        setLettersTextSize((18 * scale).toInt())
+        setLettersTitleSize((36 * scale).toInt())
+        setAppDrawerSize((24 * scale).toInt())
+        setTextPaddingSize((10 * scale).toInt())
+        setAppDrawerGap((8 * scale).toInt())
+        setTopWidgetMargin((32 * scale).toInt())
+        setBottomWidgetMargin((32 * scale).toInt())
+    }
     private val appContext by lazy { application.applicationContext }
     private val prefs = Prefs(appContext)
     private val appsRepository = com.github.gezimos.inkos.data.repository.AppsRepository.getInstance(application)

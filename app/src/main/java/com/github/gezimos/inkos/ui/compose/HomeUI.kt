@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Palette
@@ -838,8 +839,8 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
                 val generatedBitmap = remember(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface) {
                     try {
                         val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)
-                        if (com.github.gezimos.inkos.helper.WallpaperUtility.isMorph(preset.wallpaperResourceId)) {
-                            wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface, preset.morphSeed, wu.screenWidth / 3, wu.screenHeight / 3)
+                        if (com.github.gezimos.inkos.helper.WallpaperUtility.isMesh(preset.wallpaperResourceId)) {
+                            wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface, preset.meshSeed, wu.screenWidth / 3, wu.screenHeight / 3)
                         } else {
                             wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface)
                         }
@@ -879,6 +880,7 @@ fun QuickMenuSheet(
     onEditMode: () -> Unit,
     onEditFavorites: () -> Unit,
     onLookFeel: () -> Unit,
+    onGuide: () -> Unit,
     onAbout: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -950,6 +952,18 @@ fun QuickMenuSheet(
             focusVerticalPadding = 16.dp,
             onClick = {
                 onLookFeel()
+                onDismiss()
+            }
+        )
+
+        SettingsComposable.SettingsHomeItem(
+            title = stringResource(R.string.guide),
+            imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+            horizontalPadding = 0.dp,
+            verticalPadding = 8.dp,
+            focusVerticalPadding = 16.dp,
+            onClick = {
+                onGuide()
                 onDismiss()
             }
         )

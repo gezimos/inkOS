@@ -61,7 +61,7 @@ data class ThemePreset(
     val textShadow: Boolean = wallpaperResourceId != null,
     val lightBackgroundOpacity: Int? = null,
     val lightPageOpacity: Int? = null,
-    val morphSeed: Int? = null,
+    val meshSeed: Int? = null,
 ) {
     fun backgroundOpacityFor(isDark: Boolean): Int? =
         if (!isDark && lightBackgroundOpacity != null) lightBackgroundOpacity else backgroundOpacity
@@ -206,7 +206,7 @@ object ThemePresets {
             appSize = 28,
             appDrawerSize = 26,
             backgroundOpacity = 175,
-            wallpaperResourceId = R.drawable.sf_left,
+            wallpaperResourceId = R.drawable.japan_left,
         ),
         // 7. Leaf
         ThemePreset(
@@ -401,10 +401,10 @@ object ThemePresets {
             backgroundOpacity = 160,
             wallpaperResourceId = R.drawable.forrest,
         ),
-        // 15. Morph
+        // 15. Mesh
         ThemePreset(
-            name = "Morph",
-            nameRes = R.string.theme_preset_morph,
+            name = "Mesh",
+            nameRes = R.string.theme_preset_mesh,
             lightTextColor = AndroidColor.parseColor("#2E0A3E"),
             lightBackgroundColor = AndroidColor.parseColor("#F4EEF6"),
             darkTextColor = AndroidColor.parseColor("#BDC3C7"),
@@ -436,8 +436,8 @@ object ThemePresets {
             bottomWidgetMargin = 37,
             backgroundOpacity = 0,
             pageOpacity = 0,
-            wallpaperResourceId = WallpaperUtility.MORPH_NOISE_LOW,
-            morphSeed = 7,
+            wallpaperResourceId = WallpaperUtility.MESH_NOISE_LOW,
+            meshSeed = 7,
         )
     )
 }

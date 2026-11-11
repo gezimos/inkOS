@@ -13,7 +13,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-object MorphWallpaper {
+object MeshWallpaper {
 
     const val NOISE_OFF = 0
     const val NOISE_LOW = 1
@@ -38,6 +38,30 @@ object MorphWallpaper {
     )
 
     fun seeds(baseSeed: Int, count: Int): List<Int> = List(count) { baseSeed + it * 7919 }
+
+    fun patternPalette(bg: Int, fg: Int, seed: Int): IntArray {
+        val rnd = Random(seed)
+        val base = FloatArray(3).also { toOklab(bg, it) }
+        val text = FloatArray(3).also { toOklab(fg, it) }
+        val dark = base[0] < 0.6f
+        val reference = when {
+            chroma(text) > 0.06f -> hueOf(text)
+            chroma(base) > 0.04f -> hueOf(base)
+            else -> null
+        }
+        val candidates = reference?.let { ref -> FAMILIES.filter { f -> f.any { hueDistance(it, ref) < 30f } } }?.takeIf { it.isNotEmpty() } ?: FAMILIES
+        val family = candidates[rnd.nextInt(candidates.size)]
+        val ground = base.copyOf().also { it[0] = if (dark) it[0].coerceAtMost(0.08f) else it[0].coerceAtLeast(0.96f) }
+        val colors = IntArray(4)
+        colors[0] = fromOklab(ground[0], ground[1], ground[2])
+        for (i in 0 until 3) {
+            val hue = family[i] + rnd.nextFloat() * 12f - 6f
+            val lab = if (dark) lch(0.36f + rnd.nextFloat() * 0.12f, 0.12f + rnd.nextFloat() * 0.05f, hue)
+            else lch(0.78f + rnd.nextFloat() * 0.08f, 0.08f + rnd.nextFloat() * 0.04f, hue)
+            colors[i + 1] = fromOklab(lab[0], lab[1], lab[2])
+        }
+        return colors
+    }
 
     fun render(width: Int, height: Int, bg: Int, fg: Int, seed: Int, noise: Int): Bitmap {
         val w = width.coerceAtLeast(1)

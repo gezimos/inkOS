@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -59,6 +62,8 @@ internal fun PreviewCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: Dp = 10.dp,
+    bordered: Boolean = true,
+    radio: Boolean = false,
     preview: @Composable () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -71,7 +76,7 @@ internal fun PreviewCard(
                     .fillMaxWidth()
                     .then(if (height != null) Modifier.height(height) else Modifier)
                     .focusHalo(interaction, shape)
-                    .border(borderWidth, Theme.colors.text, shape)
+                    .then(if (bordered) Modifier.border(borderWidth, Theme.colors.text, shape) else Modifier)
                     .padding(contentPadding)
                     .clipToBounds()
                     .focusProperties { onEnter = { cancelFocusChange() } }
@@ -80,13 +85,33 @@ internal fun PreviewCard(
             ) {
                 preview()
             }
-            Text(
-                text = label,
-                style = if (selected) SettingsTheme.typography.title else SettingsTheme.typography.item,
-                color = Theme.colors.text,
-                maxLines = 1,
-                modifier = Modifier.padding(top = 6.dp, start = 6.dp)
-            )
+            if (radio) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 2.dp)
+                ) {
+                    RadioButton(
+                        selected = selected,
+                        onClick = null,
+                        colors = RadioButtonDefaults.colors(selectedColor = Theme.colors.text, unselectedColor = Theme.colors.text)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = label,
+                        style = SettingsTheme.typography.item,
+                        color = Theme.colors.text,
+                        maxLines = 1
+                    )
+                }
+            } else {
+                Text(
+                    text = label,
+                    style = if (selected) SettingsTheme.typography.title else SettingsTheme.typography.item,
+                    color = Theme.colors.text,
+                    maxLines = 1,
+                    modifier = Modifier.padding(top = 6.dp, start = 6.dp)
+                )
+            }
         }
         Box(
             modifier = Modifier
