@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
+import com.github.gezimos.inkos.ui.common.inkOsSafeDrawingPadding
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -22,7 +22,7 @@ import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.system.getHexForOpacity
 import com.github.gezimos.inkos.style.LocalPrefs
 import com.github.gezimos.inkos.style.SettingsTheme
-import com.github.gezimos.inkos.ui.compose.ColorEditorUI
+import com.github.gezimos.inkos.ui.settings.ColorEditorUI
 
 class ColorEditorFragment : Fragment() {
 

@@ -28,7 +28,7 @@ import com.github.gezimos.inkos.helper.icon.IconUtility
 import com.github.gezimos.inkos.helper.apps.ScreenTimeHelper
 import com.github.gezimos.inkos.helper.system.isinkosDefault
 import com.github.gezimos.inkos.services.NotificationManager
-import com.github.gezimos.inkos.ui.compose.HomeUiRenderState
+import com.github.gezimos.inkos.ui.home.HomeUiRenderState
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -2585,7 +2585,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val hasDateRow = !ClockStyles.hasBuiltInDate(state.effectiveClockStyle) && state.showDateRow &&
             (state.showDate || state.showDateBatteryCombo || state.showWeather || state.showNotificationCount)
         val dateLine = state.dateSize * scale * fontScale * 1.25f + 4f
-        val dateRowDp = (com.github.gezimos.inkos.ui.compose.CLOCK_DATE_GAP * scale - 10f) + when {
+        val dateRowDp = (com.github.gezimos.inkos.ui.home.CLOCK_DATE_GAP * scale - 10f) + when {
             !hasDateRow -> 0f
             state.dateRowTwoLines || state.dateRowMode != 0 -> dateLine * 1.65f + 2f
             else -> dateLine

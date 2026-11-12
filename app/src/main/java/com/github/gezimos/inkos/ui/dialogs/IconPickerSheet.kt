@@ -51,7 +51,7 @@ import com.github.gezimos.inkos.helper.icon.IconPackUtility
 import com.github.gezimos.inkos.helper.icon.IconUtility
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
+import com.github.gezimos.inkos.ui.settings.SettingsComposable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

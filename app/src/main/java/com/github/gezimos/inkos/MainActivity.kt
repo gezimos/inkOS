@@ -250,7 +250,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             KeyEvent.KEYCODE_HOME -> {
-                com.github.gezimos.inkos.ui.HomeFragmentCompose.sendGoToFirstPageSignal()
+                com.github.gezimos.inkos.ui.home.HomeFragmentCompose.sendGoToFirstPageSignal()
                 backToHomeScreen()
                 true
             }
@@ -807,8 +807,8 @@ class MainActivity : AppCompatActivity() {
         try {
             val fragments = supportFragmentManager.fragments
             for (frag in fragments) {
-                if (frag is com.github.gezimos.inkos.ui.HomeFragmentCompose) continue
-                if (frag is com.github.gezimos.inkos.ui.compose.TranslucentPage && frag.isTranslucent()) continue
+                if (frag is com.github.gezimos.inkos.ui.home.HomeFragmentCompose) continue
+                if (frag is com.github.gezimos.inkos.ui.common.TranslucentPage && frag.isTranslucent()) continue
 
                 if (frag !is androidx.navigation.fragment.NavHostFragment) {
                     try {
@@ -826,8 +826,8 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val childFrags = frag.childFragmentManager.fragments
                     for (cf in childFrags) {
-                        if (cf is com.github.gezimos.inkos.ui.HomeFragmentCompose) continue
-                        if (cf is com.github.gezimos.inkos.ui.compose.TranslucentPage && cf.isTranslucent()) continue
+                        if (cf is com.github.gezimos.inkos.ui.home.HomeFragmentCompose) continue
+                        if (cf is com.github.gezimos.inkos.ui.common.TranslucentPage && cf.isTranslucent()) continue
 
                         val cv = cf.view
                         if (cv != null) {
@@ -846,8 +846,8 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) {
             val fragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment)
             val homeFragment =
-                fragment?.childFragmentManager?.fragments?.find { it is com.github.gezimos.inkos.ui.HomeFragmentCompose } as? com.github.gezimos.inkos.ui.HomeFragmentCompose
-            if (homeFragment != null && com.github.gezimos.inkos.ui.HomeFragmentCompose.isHomeVisible) {
+                fragment?.childFragmentManager?.fragments?.find { it is com.github.gezimos.inkos.ui.home.HomeFragmentCompose } as? com.github.gezimos.inkos.ui.home.HomeFragmentCompose
+            if (homeFragment != null && com.github.gezimos.inkos.ui.home.HomeFragmentCompose.isHomeVisible) {
                 homeFragment.onWindowFocusGained()
             }
             einkHelper?.let {

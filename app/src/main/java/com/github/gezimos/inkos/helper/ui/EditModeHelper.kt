@@ -174,7 +174,7 @@ import androidx.navigation.fragment.findNavController
 import com.github.gezimos.inkos.BuildConfig
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.ClockStyles
-import com.github.gezimos.inkos.ui.compose.EditOutline
+import com.github.gezimos.inkos.ui.home.EditOutline
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.apps.ProfileManager
@@ -190,7 +190,7 @@ import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
+import com.github.gezimos.inkos.ui.settings.SettingsComposable
 import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
@@ -1332,7 +1332,7 @@ object EditModeHelper {
                     )
                 }
 
-                SettingRow(label = stringResource(R.string.themes), value = com.github.gezimos.inkos.ui.compose.getChosenThemeDisplayName(context), note = stringResource(R.string.desc_theme_preset), icon = Icons.Rounded.Palette) {
+                SettingRow(label = stringResource(R.string.themes), value = com.github.gezimos.inkos.ui.settings.getChosenThemeDisplayName(context), note = stringResource(R.string.desc_theme_preset), icon = Icons.Rounded.Palette) {
                     currentSheet?.dismiss()
                     fragment.findNavController().navigate(R.id.themePresetsFragment)
                 }
@@ -2080,17 +2080,17 @@ object EditModeHelper {
                                 onUpdate()
                             },
                             onNeedsPermission = { widgetId, bindIntent ->
-                                val homeFragment = fragment as? com.github.gezimos.inkos.ui.HomeFragmentCompose
+                                val homeFragment = fragment as? com.github.gezimos.inkos.ui.home.HomeFragmentCompose
                                 if (homeFragment != null) {
                                     homeFragment.pendingWidgetId = widgetId
                                     homeFragment.widgetBindLauncher.launch(bindIntent)
                                 } else {
-                                    com.github.gezimos.inkos.ui.HomeFragmentCompose.pendingWidgetPickerSignal = true
+                                    com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingWidgetPickerSignal = true
                                     try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
                                 }
                             },
                             onNeedsConfigure = { widgetId, configIntent ->
-                                val homeFragment = fragment as? com.github.gezimos.inkos.ui.HomeFragmentCompose
+                                val homeFragment = fragment as? com.github.gezimos.inkos.ui.home.HomeFragmentCompose
                                 if (homeFragment != null) {
                                     homeFragment.pendingWidgetId = widgetId
                                     try {
@@ -2100,7 +2100,7 @@ object EditModeHelper {
                                         context.showLongToast(context.getString(R.string.toast_widget_config_unavailable))
                                     }
                                 } else {
-                                    com.github.gezimos.inkos.ui.HomeFragmentCompose.pendingWidgetPickerSignal = false
+                                    com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingWidgetPickerSignal = false
                                     try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
                                 }
                             }
@@ -2738,7 +2738,7 @@ object EditModeHelper {
         }
     }
 
-    fun showWidgetsSettings(context: Context, fragment: com.github.gezimos.inkos.ui.WidgetFragment, prefs: Prefs) {
+    fun showWidgetsSettings(context: Context, fragment: com.github.gezimos.inkos.ui.widgets.WidgetFragment, prefs: Prefs) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
         dialogManager.onAfterDismiss = { if (fragment.isAdded) showWidgetsSettings(context, fragment, prefs) }
@@ -2772,7 +2772,7 @@ object EditModeHelper {
         }
     }
 
-    fun showPageWidgetSettings(context: Context, fragment: com.github.gezimos.inkos.ui.WidgetFragment, prefs: Prefs, widgetId: Int) {
+    fun showPageWidgetSettings(context: Context, fragment: com.github.gezimos.inkos.ui.widgets.WidgetFragment, prefs: Prefs, widgetId: Int) {
         currentSheet?.dismiss()
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
         dialogManager.onAfterDismiss = {
@@ -2915,7 +2915,7 @@ object EditModeHelper {
 
     @Composable
     private fun PageWallpaperRow(context: Context, dialogManager: ComposeDialogManager, vm: com.github.gezimos.inkos.MainViewModel, page: Constants.Page, label: String = stringResource(R.string.wallpaper_visibility), enabled: Boolean = true) {
-        val visibility = 100 - (com.github.gezimos.inkos.ui.compose.rememberPageOpacity(page) * 100 / 255)
+        val visibility = 100 - (com.github.gezimos.inkos.ui.common.rememberPageOpacity(page) * 100 / 255)
         SettingRow(label = label, value = "$visibility%", enabled = enabled, note = stringResource(R.string.desc_wallpaper_opacity), icon = Icons.Rounded.Opacity) {
             currentSheet?.dismiss()
             dialogManager.showSliderDialog(
@@ -3024,7 +3024,7 @@ object EditModeHelper {
     }
 
     private fun openSettings(fragment: Fragment, route: String) {
-        val settings = fragment as? com.github.gezimos.inkos.ui.SettingsFragment
+        val settings = fragment as? com.github.gezimos.inkos.ui.settings.SettingsFragment
         if (settings != null) {
             currentSheet?.dismiss()
             settings.openRoute(route)

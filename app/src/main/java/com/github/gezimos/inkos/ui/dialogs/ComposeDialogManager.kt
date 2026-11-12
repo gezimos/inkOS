@@ -15,8 +15,8 @@ import com.github.gezimos.inkos.helper.apps.AppFolders
 import com.github.gezimos.inkos.helper.system.loadFile
 import com.github.gezimos.inkos.helper.system.storeFile
 import com.github.gezimos.inkos.helper.apps.AppReloader
-import com.github.gezimos.inkos.ui.compose.AppContextMenuSheet
-import com.github.gezimos.inkos.ui.compose.QuickMenuSheet
+import com.github.gezimos.inkos.ui.drawer.AppContextMenuSheet
+import com.github.gezimos.inkos.ui.home.QuickMenuSheet
 class ComposeDialogManager(val context: Context, val activity: Activity) {
 
     private val prefs by lazy { Prefs(context) }

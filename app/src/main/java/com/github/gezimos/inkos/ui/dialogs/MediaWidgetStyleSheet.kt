@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.ui.compose.AudioWidgetStylePreview
-import com.github.gezimos.inkos.ui.compose.HomeUiRenderState
+import com.github.gezimos.inkos.ui.home.AudioWidgetStylePreview
+import com.github.gezimos.inkos.ui.home.HomeUiRenderState
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable

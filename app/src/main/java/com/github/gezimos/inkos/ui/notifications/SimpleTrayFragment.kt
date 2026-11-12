@@ -49,7 +49,7 @@ import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import kotlinx.coroutines.launch
 
 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
-class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
+class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentPage {
 
     override fun isTranslucent(): Boolean = true
 
@@ -370,11 +370,11 @@ class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Trans
                 }
             }
 
-            val mapped = com.github.gezimos.inkos.ui.compose.NavHelper.mapNotificationsKey(prefs, keyCode, event)
-            if (mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.None) return@setOnKeyListener false
+            val mapped = com.github.gezimos.inkos.ui.common.NavHelper.mapNotificationsKey(prefs, keyCode, event)
+            if (mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.None) return@setOnKeyListener false
 
-            if (mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.PageUp ||
-                mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.PageDown) {
+            if (mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.PageUp ||
+                mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.PageDown) {
                 return@setOnKeyListener false
             }
 
@@ -390,7 +390,7 @@ class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Trans
             }
 
             when (mapped) {
-                com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.Dismiss -> {
+                com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.Dismiss -> {
                     when (event.action) {
                         KeyEvent.ACTION_DOWN -> {
                             dismissKeyDownTime = System.currentTimeMillis()
@@ -468,7 +468,7 @@ class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Trans
                     }
                     true
                 }
-                com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.Open -> {
+                com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.Open -> {
                     val notifIndex = pagerState.currentPage * prefs.notificationsPerPage
                     val (pkg, notif) = validNotifications.getOrNull(notifIndex) ?: return@setOnKeyListener true
                     NotificationManager.getInstance(requireContext())

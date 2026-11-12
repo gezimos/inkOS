@@ -28,8 +28,8 @@ import com.github.gezimos.inkos.data.DateRowMode
 import com.github.gezimos.inkos.data.DateStyle
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
-import com.github.gezimos.inkos.ui.compose.ClockStylePreview
-import com.github.gezimos.inkos.ui.compose.HomeUiRenderState
+import com.github.gezimos.inkos.ui.home.ClockStylePreview
+import com.github.gezimos.inkos.ui.home.HomeUiRenderState
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable

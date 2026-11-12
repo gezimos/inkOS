@@ -1,12 +1,12 @@
 package com.github.gezimos.inkos.ui.dialogs
 
 import android.app.Activity
-import com.github.gezimos.inkos.ui.compose.toImageVector
+import com.github.gezimos.inkos.ui.home.toImageVector
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
-import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageIndicator
+import com.github.gezimos.inkos.ui.settings.SettingsComposable.PageIndicator
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.rounded.FileOpen
 import com.github.gezimos.inkos.helper.icon.IconPackUtility
@@ -133,7 +133,7 @@ import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
+import com.github.gezimos.inkos.ui.settings.SettingsComposable
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 class ComposeBottomSheetHost(private val activity: Activity) {

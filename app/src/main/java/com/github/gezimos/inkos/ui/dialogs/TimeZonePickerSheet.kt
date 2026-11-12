@@ -38,7 +38,7 @@ import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.helper.time.TimeZones
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
+import com.github.gezimos.inkos.ui.settings.SettingsComposable
 
 @Composable
 fun TimeZonePickerSheet(

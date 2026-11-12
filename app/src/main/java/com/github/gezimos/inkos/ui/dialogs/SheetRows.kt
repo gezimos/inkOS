@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
-import com.github.gezimos.inkos.ui.compose.rowValueWidth
+import com.github.gezimos.inkos.ui.settings.SettingsComposable
+import com.github.gezimos.inkos.ui.settings.rowValueWidth
 
 @Composable
 fun SettingRow(label: String, value: String, enabled: Boolean = true, note: String? = null, trailingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {

@@ -21,11 +21,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
+import com.github.gezimos.inkos.ui.common.inkOsSafeDrawingPadding
 import com.github.gezimos.inkos.data.Constants
-import com.github.gezimos.inkos.ui.compose.pageBackground
-import com.github.gezimos.inkos.ui.compose.textShadow
-import com.github.gezimos.inkos.ui.compose.rememberPageOpacity
+import com.github.gezimos.inkos.ui.common.pageBackground
+import com.github.gezimos.inkos.ui.common.textShadow
+import com.github.gezimos.inkos.ui.common.rememberPageOpacity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -73,11 +73,11 @@ import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.EditModeOverlay
-import com.github.gezimos.inkos.ui.compose.SettingsComposable.DashedSeparator
+import com.github.gezimos.inkos.ui.home.EditModeOverlay
+import com.github.gezimos.inkos.ui.settings.SettingsComposable.DashedSeparator
 import kotlinx.coroutines.launch
 
-class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentPage {
+class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentPage {
 
     override fun isTranslucent(): Boolean = true
 
@@ -156,10 +156,10 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
         view.setOnKeyListener { v, keyCode, event ->
 
 
-            val mapped = com.github.gezimos.inkos.ui.compose.NavHelper.mapNotificationsKey(prefs, keyCode, event)
-            if (mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.None) return@setOnKeyListener false
+            val mapped = com.github.gezimos.inkos.ui.common.NavHelper.mapNotificationsKey(prefs, keyCode, event)
+            if (mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.None) return@setOnKeyListener false
 
-            if (mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.PageUp || mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.PageDown) {
+            if (mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.PageUp || mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.PageDown) {
                 return@setOnKeyListener false
             }
 
@@ -175,7 +175,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
             }
 
             when (mapped) {
-                com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.Dismiss -> {
+                com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.Dismiss -> {
                     // Dismiss current notification
                     val (pkg, notif) = validNotifications.getOrNull(pagerState.currentPage) ?: return@setOnKeyListener true
                     if (notif.notificationKey != null) {
@@ -197,7 +197,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                     }
                     true
                 }
-                com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.Open -> {
+                com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.Open -> {
                     val (pkg, notif) = validNotifications.getOrNull(pagerState.currentPage) ?: return@setOnKeyListener true
                     NotificationManager.getInstance(requireContext())
                         .openNotification(pkg, notif.notificationKey, notif.conversationId, removeAfterOpen = true)
@@ -324,7 +324,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
         }
 
         // One-time tooltip for Letters (only after notification permission granted)
-        com.github.gezimos.inkos.ui.compose.OneTimeTooltip(
+        com.github.gezimos.inkos.ui.common.OneTimeTooltip(
             key = "tooltip_letters_shown",
             title = stringResource(R.string.shortcut_letters_short),
             lines = listOf(

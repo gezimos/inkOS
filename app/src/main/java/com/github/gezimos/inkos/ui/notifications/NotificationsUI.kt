@@ -132,18 +132,18 @@ import com.github.gezimos.inkos.services.NotificationService
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.AppIconBox
-import com.github.gezimos.inkos.ui.compose.rememberAppIconBitmap
-import com.github.gezimos.inkos.ui.compose.EditModeOverlay
-import com.github.gezimos.inkos.ui.compose.HubFocusZone
-import com.github.gezimos.inkos.ui.compose.NavHelper
-import com.github.gezimos.inkos.ui.compose.SimpleTrayFocusZone
-import com.github.gezimos.inkos.ui.compose.gestureHelper
+import com.github.gezimos.inkos.ui.common.AppIconBox
+import com.github.gezimos.inkos.ui.common.rememberAppIconBitmap
+import com.github.gezimos.inkos.ui.home.EditModeOverlay
+import com.github.gezimos.inkos.ui.common.HubFocusZone
+import com.github.gezimos.inkos.ui.common.NavHelper
+import com.github.gezimos.inkos.ui.common.SimpleTrayFocusZone
+import com.github.gezimos.inkos.ui.common.gestureHelper
 import com.github.gezimos.inkos.data.Constants
-import com.github.gezimos.inkos.ui.compose.pageBackground
-import com.github.gezimos.inkos.ui.compose.textShadow
-import com.github.gezimos.inkos.ui.compose.rememberPageOpacity
-import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
+import com.github.gezimos.inkos.ui.common.pageBackground
+import com.github.gezimos.inkos.ui.common.textShadow
+import com.github.gezimos.inkos.ui.common.rememberPageOpacity
+import com.github.gezimos.inkos.ui.common.inkOsSafeDrawingPadding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -535,7 +535,7 @@ fun HubScreen(
     val notifFontFamilyGlobal = remember(notifTypefaceGlobal) { notifTypefaceGlobal?.let { FontFamily(it) } ?: FontFamily.Default }
 
     val pageDragThreshold = with(density) { 48.dp.toPx() }
-    val keyPressTracker = remember { com.github.gezimos.inkos.ui.compose.KeyPressTracker() }
+    val keyPressTracker = remember { com.github.gezimos.inkos.ui.common.KeyPressTracker() }
 
     DisposableEffect(pagerState, coroutineScope, filteredNotifications, composeView) {
         composeView.setTag(0xdeadbeef.toInt(), pagerState)
@@ -1898,7 +1898,7 @@ fun SimpleTrayScreen(
     val baseFontSize = prefs.notificationsTextSize * screenScale
 
     val pageDragThreshold = with(density) { 48.dp.toPx() }
-    val keyPressTracker = remember { com.github.gezimos.inkos.ui.compose.KeyPressTracker() }
+    val keyPressTracker = remember { com.github.gezimos.inkos.ui.common.KeyPressTracker() }
 
     Box(
         modifier = Modifier
@@ -3167,7 +3167,7 @@ internal fun notificationRoleFamily(fontContext: String, role: com.github.gezimo
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = androidx.compose.runtime.remember(context) { com.github.gezimos.inkos.data.Prefs(context) }
     val path = if (fontContext == "lettersTitle") prefs.getCustomFontPath("lettersTitle") else prefs.getCustomFontPathForContext(fontContext)
-    return com.github.gezimos.inkos.ui.compose.rememberRoleFontFamily(
+    return com.github.gezimos.inkos.ui.common.rememberRoleFontFamily(
         prefs.getFontForContext(fontContext), path, prefs.getFontWeight(fontContext), role
     )
 }
