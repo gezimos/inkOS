@@ -56,29 +56,6 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
-    fun showIconStylePicker(
-        currentMode: Int,
-        currentIconPack: String,
-        iconPacks: List<Pair<String, String>>,
-        showIcons: Boolean = true,
-        currentIconShape: Int = 0,
-        onSelect: (mode: Int, packPackage: String?) -> Unit,
-        onShapeSelect: ((Int) -> Unit)? = null
-    ) {
-        sheetHost.show {
-            IconStylePickerSheet(
-                currentMode = currentMode,
-                currentIconPack = currentIconPack,
-                iconPacks = iconPacks,
-                showIcons = showIcons,
-                currentIconShape = currentIconShape,
-                onSelect = onSelect,
-                onShapeSelect = onShapeSelect,
-                onDismiss = sheetHost::dismiss
-            )
-        }
-    }
-
     fun showShortcutIconPicker(
         currentIcon: Constants.ShortcutIcon,
         onSelect: (Constants.ShortcutIcon) -> Unit
@@ -212,12 +189,6 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
-    fun showNumberKeysHelpSheet() {
-        sheetHost.show {
-            NumberKeysHelpSheet(onDismiss = sheetHost::dismiss)
-        }
-    }
-
     fun showEditModeInfoSheet() {
         sheetHost.show {
             EditModeInfoSheet()
@@ -276,26 +247,6 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
     
-    fun showGroupedShortcutsDialog(
-        context: Context,
-        title: String,
-        pinnedGroup: ShortcutGroup?,
-        appGroups: List<ShortcutGroup>,
-        selectedKeys: Set<String>,
-        onSelectionChanged: (Set<String>) -> Unit
-    ) {
-        sheetHost.show {
-            GroupedMultiChoiceSheet(
-                title = title,
-                pinnedGroup = pinnedGroup,
-                appGroups = appGroups,
-                selectedKeys = selectedKeys,
-                onSelectionChanged = onSelectionChanged,
-                onDismiss = sheetHost::dismiss
-            )
-        }
-    }
-
     fun showTabbedShortcutsDialog(
         title: String,
         appGroups: List<ShortcutGroup>,
@@ -576,10 +527,11 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
-    fun showHomeLayoutPicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
+    fun showHomeLayoutPicker(viewModel: MainViewModel, initialTab: Int = 0, onChanged: () -> Unit = {}) {
         sheetHost.show {
             HomeLayoutSheet(
                 viewModel = viewModel,
+                initialTab = initialTab,
                 onSelect = {
                     viewModel.setHomeLayout(it)
                     onChanged()
@@ -609,5 +561,16 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
 
     fun dismissAll() {
         sheetHost.dismiss()
+    }
+
+    fun openChild(onBack: (() -> Unit)?, show: () -> Unit) {
+        onAfterDismiss = null
+        sheetHost.dismiss()
+        show()
+        onAfterDismiss = onBack
+    }
+
+    fun swapSheet(show: () -> Unit) {
+        openChild(sheetHost.onDismissed, show)
     }
 }

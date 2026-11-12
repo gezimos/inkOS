@@ -11,6 +11,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import com.github.gezimos.inkos.style.scaled
@@ -169,7 +171,8 @@ internal fun HomeAppsPager(
     showDpadMode: Boolean = false,
     dpadActivatedAppId: Int? = null,
     onDpadActivatedHandled: (Int) -> Unit = {},
-    outlineTargets: MutableMap<Any, androidx.compose.ui.geometry.Rect>? = null
+    outlineTargets: MutableMap<Any, androidx.compose.ui.geometry.Rect>? = null,
+    editMode: Boolean = false
 ) {
     val screenScale = rememberScreenScale()
     val scaledAppTextSize = state.appTextSize * screenScale
@@ -264,6 +267,12 @@ internal fun HomeAppsPager(
         if (state.textIslandsInverted) Theme.colors.background else Theme.colors.text
     } else Theme.colors.background
 
+    val editTapModifier = if (editMode && appsOnPage.isNotEmpty()) {
+        Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            callbacks.onAppClick(appsOnPage.first())
+        }
+    } else Modifier
+
     val appButton: @Composable (HomeAppUiState, Int, Boolean) -> Unit = { app, gravity, measuring ->
         Box(modifier = Modifier.reportOutline(!measuring, app.id, outlineTargets)) {
             HomeAppButton(
@@ -317,6 +326,7 @@ internal fun HomeAppsPager(
             }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
             val avail = if (constraints.hasBoundedWidth) (constraints.maxWidth - gap).coerceAtLeast(0) else l + r
             val (leftCol, rightCol) = dualColumnWidths(l, r, avail)
+            val hit = if (editMode) subcompose("editHit") { Box(modifier = editTapModifier) } else emptyList()
             val columns = subcompose("columns") {
                 listOf(appsOnPage.take(half), appsOnPage.drop(half)).forEach { columnApps ->
                     Column(
@@ -339,7 +349,9 @@ internal fun HomeAppsPager(
                 else -> 0
             }
             val height = constraints.constrainHeight(maxOf(left.height, right.height))
+            val hitPlaceable = hit.firstOrNull()?.measure(androidx.compose.ui.unit.Constraints.fixed(leftCol + gap + rightCol, height))
             layout(width, height) {
+                hitPlaceable?.placeRelative(startX, 0)
                 left.placeRelative(startX, 0)
                 right.placeRelative(startX + leftCol + gap, 0)
             }
@@ -352,7 +364,12 @@ internal fun HomeAppsPager(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = horizontalAlignment
         ) {
-            appsOnPage.forEach { appButton(it, textAlign, false) }
+            Column(
+                modifier = if (editMode) Modifier.width(IntrinsicSize.Max).then(editTapModifier) else Modifier,
+                horizontalAlignment = horizontalAlignment
+            ) {
+                appsOnPage.forEach { appButton(it, textAlign, false) }
+            }
         }
     }
 }

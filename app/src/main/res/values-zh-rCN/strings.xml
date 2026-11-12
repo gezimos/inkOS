@@ -10,7 +10,6 @@
 
     <!-- Common labels -->
     <string name="cancel">取消</string>
-    <string name="open">打开</string>
     <string name="browse">浏览</string>
     <string name="hide">隐藏</string>
     <string name="unhide">取消隐藏</string>
@@ -41,7 +40,6 @@
     <string name="deselect_all">全不选</string>
     <string name="btn_paste">粘贴</string>
     <string name="btn_back">返回</string>
-    <string name="btn_back_arrow">← 返回</string>
     <string name="btn_back_upper">返回</string>
     <string name="btn_skip">跳过</string>
     <string name="btn_select">选择</string>
@@ -94,8 +92,6 @@
     <!-- Settings section titles -->
     <string name="clock_section">时钟</string>
     <string name="date_row_section">日期行</string>
-    <string name="bottom_widgets">底部小部件</string>
-    <string name="layout_positioning">布局与位置</string>
     <string name="visibility_display">显示与可见性</string>
     <string name="element_colors">颜色</string>
     <string name="donate">捐赠</string>
@@ -104,8 +100,6 @@
     <string name="desc_about">致谢与支持</string>
     <string name="tooltip_pinch_settings">在空白处双指捏合可打开设置</string>
     <string name="extra_features">附加功能</string>
-    <string name="icons_buttons">图标与按钮</string>
-    <string name="text_islands_section">文字色块</string>
     <string name="system_section">系统</string>
     <string name="other_functions">其他功能</string>
 
@@ -114,17 +108,14 @@
     <string name="exit_edit_mode">退出编辑模式</string>
 
     <!-- Home settings -->
-    <string name="home_apps">主屏应用</string>
     <string name="apps_on_home_screen">应用数量</string>
     <string name="pages_on_home_screen">页面数量</string>
-    <string name="enable_home_pager">页面指示点</string>
     <string name="home_page_reset">总是回到第一页</string>
     <string name="bottom_swipe_deadzone">底部滑动盲区</string>
     <string name="lock_home_apps">锁定主屏应用</string>
     <string name="lock_settings">锁定设置</string>
     <string name="longpress_app_info">长按查看应用信息</string>
     <string name="extend_home_apps_area">扩大点击区域</string>
-    <string name="home_apps_alignment">主屏应用对齐</string>
     <string name="home_quote_alignment">小部件对齐</string>
     <string name="app_size_gap">大小/间距</string>
     <string name="nr_apps_pages">应用/页面数量</string>
@@ -141,7 +132,6 @@
     <string name="date_format">日期格式</string>
     <string name="show_date">日期</string>
     <string name="show_battery">显示电量</string>
-    <string name="show_notification_count">显示通知数</string>
 
     <!-- Bottom widgets -->
     <string name="bottom_widget">底部小部件</string>
@@ -184,16 +174,13 @@
     <string name="events_today_time">今天 %1$s</string>
 
     <!-- Notifications -->
-    <string name="show_notification_badge">星号提示</string>
     <string name="label_notifications">通知标签</string>
     <string name="badge_indicator">提示符号</string>
     <string name="badge_character_limit">字符上限</string>
-    <string name="show_media_playing_indicator">播放时显示星号</string>
     <string name="show_media_playing_name">显示播放名称</string>
     <string name="show_sender_name">发件人名称</string>
     <string name="show_conversation_group_name">群组名称</string>
     <string name="show_message">消息内容</string>
-    <string name="clear_conversation_on_app_open">打开应用时清除</string>
     <string name="letters_window">Letters 窗口</string>
     <string name="letters_allowlist">Letters 应用</string>
     <string name="push_notifications">开启通知</string>
@@ -213,7 +200,6 @@
     <string name="app_drawer_alignment">对齐</string>
     <string name="az_filter">A-Z 筛选</string>
     <string name="filtering">筛选</string>
-    <string name="show_icons">显示图标</string>
     <string name="sort_order">排序方式</string>
     <string name="hide_home_apps">隐藏主屏应用</string>
     <string name="search_hidden_apps">搜索已隐藏应用</string>
@@ -236,9 +222,7 @@
     <string name="app_notification_font">通知角标字体</string>
     <string name="title_label">标题</string>
     <string name="title_font">标题字体</string>
-    <string name="title_size">标题大小</string>
     <string name="body_font">正文字体</string>
-    <string name="body_text_size">正文大小</string>
     <string name="home_fonts">主屏字体</string>
     <string name="reset_all">全部重置</string>
     <string name="add_custom_font">添加字体…</string>
@@ -246,8 +230,6 @@
     <string name="no_custom_fonts">没有自定义字体</string>
 
     <!-- Sizes -->
-    <string name="clock_text_size">时钟大小</string>
-    <string name="date_text_size">日期大小</string>
     <string name="quote_text_size">小部件大小</string>
     <string name="app_drawer_size">应用列表大小</string>
     <string name="app_padding_size">应用间距</string>
@@ -268,7 +250,6 @@
     <string name="theme_mode">主题模式</string>
     <string name="background_color">背景</string>
     <string name="text_color">文字颜色</string>
-    <string name="button_corners">按钮与色块圆角</string>
     <string name="text_islands">开启文字色块</string>
     <string name="invert_islands">反转色块</string>
     <string name="show_status_bar">显示状态栏</string>
@@ -296,7 +277,6 @@
     <string name="swipe_right_app">向右长滑</string>
     <string name="swipe_up_app">向上长滑</string>
     <string name="swipe_down_app">向下长滑</string>
-    <string name="swipe_threshold_ratios">滑动阈值</string>
     <string name="short_swipe_ratio">短滑动</string>
     <string name="long_swipe_ratio">长滑动</string>
     <string name="edge_swipe_back">边缘滑动返回</string>
@@ -306,16 +286,8 @@
     <string name="dpad_keypad_settings_title">按键映射</string>
     <string name="desc_dpad_keypad_settings">数字键、方向键与音量键</string>
     <string name="number_keys_section">数字键</string>
-    <string name="dpad_section">方向键与音量键</string>
     <string name="volume_up_key">音量加</string>
     <string name="volume_down_key">音量减</string>
-    <string name="keys_help_title">按键说明</string>
-    <string name="keys_help_hold">长按数字键可执行下方为其指定的动作。未指定动作时长按无效。</string>
-    <string name="keys_help_tap">轻按数字键即可输入电话号码。联系人会同时按号码和按键字母匹配，因此输入 5646 就能找到 John。</string>
-    <string name="keys_help_defaults">长按 1 搜索，长按 9 打开快捷菜单。两者都是普通动作，可以移到任意按键。</string>
-    <string name="key_slot_title">长按 %1$s</string>
-    <string name="dpad_left_key">方向键左</string>
-    <string name="dpad_right_key">方向键右</string>
     <string name="dpad_keys_tip_title">数字键</string>
     <string name="dpad_keys_tip_body">长按数字键执行其动作。1 搜索，9 快捷菜单。</string>
     <string name="dpad_keys_tip_body2">轻按数字即可拨号。全部可在设置、按键映射中修改。</string>
@@ -330,7 +302,7 @@
     <string name="keys_tap_intro">在主屏幕轻点数字键会打开拨号界面并输入该数字。</string>
     <string name="keys_tap_dial">轻点拨号</string>
     <string name="desc_keys_tap_dial">关闭后忽略数字键的轻点</string>
-    <string name="desc_dial_contacts_permission">用于拨号时匹配联系人</string>
+    <string name="desc_dial_contacts_permission">拨号时匹配联系人</string>
     <string name="dial_matching_section">联系人匹配</string>
     <string name="dial_match_numbers">按号码匹配</string>
     <string name="desc_dial_match_numbers">5646 可找到以 5646 开头的号码</string>
@@ -339,8 +311,6 @@
 
     <!-- Call screen -->
     <string name="call_screen_title">拨号器</string>
-    <string name="call_number_hint">号码</string>
-    <string name="call_dial_number">拨打 %1$s</string>
 
     <!-- Gesture actions -->
     <string name="open_app">应用</string>
@@ -451,14 +421,13 @@
     <string name="option_all">全部</string>
 
     <!-- Icon style -->
-    <string name="icon_style">图标样式</string>
     <string name="icon_shape">图标形状</string>
     <string name="icon_none">无</string>
     <string name="icon_inkos">着色</string>
     <string name="icon_minimal">字形</string>
     <string name="icon_filled">填充</string>
     <string name="icon_tint_contrast">着色对比度</string>
-    <string name="desc_icon_tint_contrast">着色图标的对比度（0.0× 柔和，1.0× 正常，3.0× 强烈）</string>
+    <string name="desc_icon_tint_contrast">着色图标对比度</string>
     <string name="icon_system">系统</string>
     <string name="icon_preview_text">Ab</string>
 
@@ -692,37 +661,29 @@
     <string name="desc_lock_home_apps">防止重新排列应用</string>
     <string name="desc_longpress_app_info">长按查看应用信息</string>
     <string name="desc_lock_settings">用生物识别锁定设置</string>
-    <string name="desc_app_padding">主屏应用之间的间距</string>
-    <string name="desc_home_y_offset">应用的垂直位置</string>
-    <string name="desc_top_widget_margin">时钟/日期上方留白</string>
-    <string name="desc_bottom_widget_margin">底部小部件下方留白</string>
-    <string name="desc_home_apps_num">主屏收藏应用数量</string>
-    <string name="desc_home_pages_num">主屏页面数量</string>
     <string name="desc_page_indicator">显示页面指示圆点</string>
     <string name="desc_page_reset">始终返回第一页</string>
     <string name="desc_bottom_swipe_deadzone">忽略靠近底部的翻页滑动</string>
     <string name="desc_home_alignment">主屏应用对齐方式</string>
     <string name="desc_clock_format">12 小时、24 小时或系统</string>
     <string name="desc_show_am_pm">在时钟上显示上午/下午</string>
-    <string name="desc_show_clock_seconds">显示秒数（默认、方框、横排样式）</string>
+    <string name="desc_show_clock_seconds">时钟显示秒</string>
     <string name="desc_dual_clocks">带时区的第二时钟</string>
-    <string name="desc_second_clock_zone">第二个时钟显示的城市或时区</string>
+    <string name="desc_second_clock_zone">城市或时区</string>
     <string name="desc_show_date">在主屏显示日期</string>
     <string name="desc_date_format">日期显示格式</string>
     <string name="desc_show_battery">在日期旁显示电量</string>
     <string name="desc_notification_count">未读通知数量</string>
     <string name="notification_count_origin">通知来源</string>
-    <string name="desc_notification_style">计数反映并打开的界面：SimpleTray、Letters、Hub 或安卓通知栏</string>
-    <string name="desc_audio_widget">播放时自动显示媒体控件</string>
-    <string name="desc_bottom_widget">选择底部小部件</string>
+    <string name="desc_notification_style">计数打开的页面</string>
+    <string name="desc_audio_widget">播放时显示媒体控件</string>
+    <string name="desc_bottom_widget">底部小组件</string>
     <string name="desc_events_calendar">日程使用的日历</string>
     <string name="desc_events_filter">按时间范围筛选日程</string>
     <string name="desc_quote_text">自定义引言文字</string>
     <string name="desc_quote_alignment">底部小部件对齐</string>
     <string name="desc_choose_widget">选择一个 Android 小部件</string>
     <string name="desc_widget_height">Android 小部件高度</string>
-    <string name="desc_widget_margin_start">小部件左边距</string>
-    <string name="desc_widget_margin_end">小部件右边距</string>
     <string name="desc_remove_widget">移除当前小部件</string>
     <string name="desc_extend_area">主屏应用占满宽度</string>
     <string name="desc_all_apps">浏览全部已安装应用</string>
@@ -744,9 +705,6 @@
     <string name="desc_element_colors">编辑背景与文字颜色</string>
     <string name="desc_wallpaper">选择壁纸</string>
     <string name="desc_wallpaper_opacity">设置壁纸不透明度</string>
-    <string name="desc_show_icons">在名称旁显示图标</string>
-    <string name="desc_icon_pack">选择图标包</string>
-    <string name="desc_icon_shape">图标遮罩的形状</string>
     <string name="desc_button_corners">界面按钮的圆角样式</string>
     <string name="highlight_style">高亮样式</string>
     <string name="desc_highlight_style">菜单和列表中的焦点标记</string>
@@ -756,18 +714,9 @@
     <string name="desc_vibration_strength">调整所有振动的强度</string>
     <string name="desc_status_bar">显示系统状态栏</string>
     <string name="desc_navigation_bar">显示系统导航栏</string>
-    <string name="desc_double_tap">双击动作</string>
     <string name="desc_clock_tap">点击时钟的动作</string>
     <string name="desc_date_tap">点击日期的动作</string>
     <string name="desc_quote_tap">点击引言的动作</string>
-    <string name="desc_short_swipe_left">向左短滑动作</string>
-    <string name="desc_short_swipe_right">向右短滑动作</string>
-    <string name="desc_short_swipe_up">向上短滑动作</string>
-    <string name="desc_short_swipe_down">向下短滑动作</string>
-    <string name="desc_swipe_left">向左长滑动作</string>
-    <string name="desc_swipe_right">向右长滑动作</string>
-    <string name="desc_swipe_up">向上长滑动作</string>
-    <string name="desc_swipe_down">向下长滑动作</string>
     <string name="desc_short_swipe">短滑动灵敏度</string>
     <string name="desc_long_swipe">长滑动灵敏度</string>
     <string name="desc_edge_swipe">从边缘滑动返回</string>
@@ -788,7 +737,7 @@
     <string name="desc_letters_filter">Letters 应用筛选</string>
     <string name="desc_noti_per_page">每页通知数量</string>
     <string name="desc_bottom_nav">底部按钮</string>
-    <string name="desc_brightness_slider">在 SimpleTray 显示亮度滑块</string>
+    <string name="desc_brightness_slider">SimpleTray 亮度滑块</string>
     <string name="desc_simple_tray_filter">SimpleTray 应用筛选</string>
     <string name="accessibility_permission_title">需要无障碍权限</string>
     <string name="accessibility_permission_message">inkOS 需要无障碍服务权限才能执行此手势动作（锁定屏幕、最近任务、通知栏、快捷设置或电源菜单）。\n\n此服务只执行你指定的系统动作，不会读取屏幕内容、收集个人数据或传输任何信息，所有处理都留在你的设备上。\n\n我们将带你前往无障碍设置，开启 inkOS 动作服务。</string>
@@ -801,29 +750,14 @@
     <string name="battery_manager_unavailable">此设备不支持电池管理设置。</string>
     <string name="default_quote_text">保持热爱</string>
     <string name="events_hide_controls">隐藏箭头与图标</string>
-    <string name="quote_size">引言大小</string>
-    <string name="quote_font_2">引言字体</string>
-    <string name="text_size">文字大小</string>
-    <string name="widget_height_label">"小部件高度："</string>
-    <string name="left_margin_label">"左边距："</string>
-    <string name="right_margin_label">"右边距："</string>
     <string name="click_quote_action">点击引言动作</string>
     <string name="set">设置</string>
     <string name="home_apps_alignment_2">应用对齐</string>
-    <string name="top_widget_margin_label">"顶部小部件边距："</string>
-    <string name="bottom_widget_margin_label">"底部小部件边距："</string>
-    <string name="home_apps_y_offset_label">"主屏应用垂直偏移："</string>
     <string name="corners">圆角</string>
-    <string name="double_tap_action">双击动作</string>
-    <string name="app_text_size_label">"应用文字大小："</string>
-    <string name="app_gap_label">"应用间距："</string>
-    <string name="number_of_home_apps_label">"主屏应用数量："</string>
-    <string name="number_of_pages_label">"页面数量："</string>
     <string name="page_indicators">页面指示器</string>
     <string name="notification_badge">通知角标</string>
     <string name="media_playing_badge">播放角标</string>
     <string name="all_notification_settings">全部通知设置 &gt;</string>
-    <string name="app_size_label">"应用大小："</string>
     <string name="enable_icons">启用图标</string>
     <string name="enable_search">启用搜索</string>
     <string name="search_contacts_2">搜索联系人</string>
@@ -832,7 +766,6 @@
     <string name="search_music_2">搜索音乐</string>
     <string name="search_files_2">搜索文件</string>
     <string name="count_hidden_suffix">" 个已隐藏"</string>
-    <string name="count_selected_suffix">" 个已选择"</string>
     <string name="clear_conversation_on_app_open_2">打开应用时清除会话</string>
     <string name="all_notification_settings_2">全部通知设置 &gt;</string>
     <string name="close">关闭</string>
@@ -970,10 +903,10 @@
     <string name="settings_support_title">支持</string>
     <string name="work_profile_paused_suffix">"（已暂停）"</string>
     <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
-    <string name="desc_change_default_launcher">选择用作主屏的启动器</string>
+    <string name="desc_change_default_launcher">选择主屏幕应用</string>
     <string name="desc_onboarding">再看一遍设置向导</string>
     <string name="desc_guide">了解手势与操作方式</string>
-    <string name="desc_restart_inkos">无需重启设备即可重启 inkOS</string>
+    <string name="desc_restart_inkos">无需重启设备即可重启</string>
     <string name="desc_exit_inkos">切换到其他启动器</string>
     <string name="chooser_choose_launcher">选择你的启动器</string>
     <string name="option_apps_count_suffix">" 个应用"</string>
@@ -1195,7 +1128,7 @@
     <string name="screen_time_split">区分在线 / 离线</string>
     <string name="screen_time_show_unlocks">显示解锁次数</string>
     <string name="screen_time">屏幕使用时间</string>
-    <string name="desc_screen_time">查看手机使用时间中在线应用和离线应用各占多少，以及解锁次数。显示在主屏幕的总使用时间小部件和最近使用中的最常用里。</string>
+    <string name="desc_screen_time">在线与离线时间及解锁次数</string>
     <string name="screen_time_format">时间格式</string>
     <string name="option_time_hours_minutes">时·分</string>
     <string name="option_time_hours">整小时</string>
@@ -1244,7 +1177,6 @@
     <string name="tooltip_app_folders_title">文件夹</string>
     <string name="tooltip_app_folders_add">长按任意应用并选择“添加到文件夹”即可将应用分组。</string>
     <string name="tooltip_app_folders_edit">要选择文件夹中的应用，请长按文件夹并点按“编辑应用”，或打开文件夹并点按顶部的铅笔。</string>
-    <string name="date_row_layout">日期样式</string>
     <string name="date_row_one_line">一行</string>
     <string name="date_row_two_lines">两行</string>
     <string name="date_row_next_event">下一个日程</string>
@@ -1258,16 +1190,14 @@
     <string name="auto_media_widget_section">自动媒体小部件</string>
     <string name="date_row_items_none">无</string>
     <string name="date_row_icons">图标</string>
-    <string name="option_show">显示</string>
     <string name="note_only_for_styles">仅适用于 %1$s</string>
-    <string name="date_row_built_in">%1$s 时钟会在时钟内显示日期行。</string>
     <string name="date_row_set_by_clock">由 %1$s 时钟决定</string>
     <string name="clock_date_section">时钟和日期</string>
-    <string name="desc_clock_date_style">时钟和日期样式，或选择自定义分别设置</string>
+    <string name="desc_clock_date_style">时钟和日期样式</string>
     <string name="show_date_row_date">显示日期</string>
     <string name="show_date_row_notifications">显示通知</string>
     <string name="home_layout">主屏幕布局</string>
-    <string name="desc_home_layout">时钟、应用和小部件的位置</string>
+    <string name="desc_home_layout">布局和边距</string>
     <string name="home_layout_classic">经典</string>
     <string name="home_layout_top">顶部</string>
     <string name="home_layout_thumb">偏下</string>
@@ -1300,18 +1230,12 @@
     <string name="replace_app">替换应用</string>
     <string name="home_apps_columns">双列</string>
     <string name="home_apps_column_gap">列间距</string>
-    <string name="desc_notification_count_origin">设置通知计数的来源：Simple Tray、Hub、Letters 或 Android 本身。点击计数会打开对应页面。</string>
+    <string name="desc_notification_count_origin">计数来源</string>
     <string name="edit_mode_info">点击背景、时钟和日期、应用或底部小组件即可编辑其设置，每次更改都会实时预览。</string>
     <string name="clock_date_style">时钟/日期样式</string>
     <string name="direction_up">上</string>
     <string name="direction_down">下</string>
     <string name="search_sources">搜索选项</string>
-    <string name="source_contacts">联系人</string>
-    <string name="source_web">网页</string>
-    <string name="source_settings">设置</string>
-    <string name="source_music">音乐</string>
-    <string name="source_files">文件</string>
-    <string name="source_hidden_apps">隐藏的应用</string>
     <string name="typo_size">大小</string>
     <string name="typo_weight">粗细</string>
     <string name="typo_letters_title">Letters 标题</string>
@@ -1325,11 +1249,76 @@
     <string name="desc_search_sources">选择搜索范围</string>
     <string name="desc_drawer_font_size">应用列表字体大小</string>
     <string name="desc_drawer_customizations">间距、文字大小、对齐和图标</string>
-    <string name="desc_clock_sheet">样式、格式、秒和第二时钟</string>
-    <string name="desc_date_row_sheet">日期、电池、天气和通知</string>
-    <string name="desc_apps_sheet">数量、页数、间距、对齐和布局</string>
+    <string name="desc_date_row_sheet">日期、电池、天气</string>
+    <string name="desc_apps_sheet">数量、页数、对齐</string>
     <string name="desc_show_home_apps">在主屏幕上显示应用列表</string>
-    <string name="desc_home_apps_columns">将主屏幕应用分为两列</string>
-    <string name="home_widgets_section">小组件</string>
+    <string name="desc_home_apps_columns">两列应用</string>
     <string name="option_choose">选择</string>
+    <string name="desc_clock_align">时钟和日期的对齐方式</string>
+    <string name="desc_vis_clock">在主屏幕显示时钟</string>
+    <string name="desc_vis_bottom_widget">在主屏幕显示底部小组件</string>
+    <string name="desc_audio_widget_position">小部件上方或日期下方</string>
+    <string name="desc_audio_widget_style">媒体控件的外观</string>
+    <string name="desc_date_row_icons">日期行项目旁的图标</string>
+    <string name="desc_events_hide_controls">隐藏箭头和日历图标</string>
+    <string name="desc_shortcut_icon">这一侧显示的图标</string>
+    <string name="desc_shortcut_action">点按此图标的操作</string>
+    <string name="desc_shortcut_page_dots">图标之间的页面圆点</string>
+    <string name="desc_hide_outline">图标周围无边框</string>
+    <string name="desc_usage_period">使用时间统计的范围</string>
+    <string name="desc_shortcut_icon_size">快捷方式图标的大小</string>
+    <string name="desc_widget_size_margins">高度和左右边距</string>
+    <string name="desc_margin_offset">上下边距和应用偏移</string>
+    <string name="desc_nr_apps_pages">主屏幕上的应用和页面数量</string>
+    <string name="desc_badge_indicator">通知标记的样式</string>
+    <string name="desc_universal_visibility">所有屏幕相同</string>
+    <string name="desc_text_shadow">壁纸上文字的阴影</string>
+    <string name="desc_screen_time_short">在线与离线时间及解锁次数</string>
+    <string name="desc_screen_time_format">时间的显示格式</string>
+    <string name="desc_online_apps">计为在线时间的应用</string>
+    <string name="desc_screen_time_split">分别显示在线和离线时间</string>
+    <string name="desc_screen_time_unlocks">显示解锁次数</string>
+    <string name="desc_default_view">最近使用默认打开的列表</string>
+    <string name="desc_most_used_unit">以时间、金钱或咖啡显示使用量</string>
+    <string name="desc_currency_symbol">费用旁显示的符号</string>
+    <string name="desc_hourly_rate">你一小时时间的价值</string>
+    <string name="desc_unit_emoji">自定义单位的表情符号</string>
+    <string name="desc_coffee_price">一杯咖啡的价格</string>
+    <string name="desc_widgets_edit_mode">拖动边缘调整小组件大小</string>
+    <string name="desc_replace_widget">选择其他小组件</string>
+    <string name="desc_move_widget">更改小组件顺序</string>
+    <string name="desc_widget_colors">主题、灰度或对比度</string>
+    <string name="desc_widget_borders">在小组件周围绘制边框</string>
+    <string name="desc_hub_filter">在 Hub 中显示的应用</string>
+    <string name="desc_usage_permission">统计应用使用情况所需</string>
+    <string name="desc_drawer_size_gap">抽屉文字大小和间距</string>
+    <string name="desc_filtering_sheet">A-Z 筛选、排序方式和主屏幕应用</string>
+    <string name="desc_app_folders">将应用分组到文件夹</string>
+    <string name="edit_functions">功能</string>
+    <string name="edit_mode_help">编辑模式使用说明</string>
+    <string name="desc_edit_mode_help">可以点按编辑的内容</string>
+    <string name="desc_notif_home">应用上的标记和标签</string>
+    <string name="desc_notif_chat">发送者、群组和消息</string>
+    <string name="desc_notif_tray">通知列表和筛选</string>
+    <string name="desc_letters_title_text">Letters 顶部的文字</string>
+    <string name="desc_theme_sheet">缩放、颜色和壁纸</string>
+    <string name="desc_icons_sheet">图标样式、形状和着色</string>
+    <string name="desc_islands_sheet">岛块、圆角和焦点</string>
+    <string name="desc_gestures_swipes">短滑动和长滑动</string>
+    <string name="desc_gestures_taps">双击、时钟、日期和引言</string>
+    <string name="desc_gestures_other">灵敏度、边缘返回和按键</string>
+    <string name="tab_margins">边距</string>
+    <string name="pages_auto">自动</string>
+    <string name="desc_tab_style">字体、大小和外观</string>
+    <string name="desc_tab_function">显示内容</string>
+    <string name="desc_tab_gestures">点按操作</string>
+    <string name="row_app_style">应用样式</string>
+    <string name="row_app_icons">应用图标</string>
+    <string name="row_pages_other">页面及其他</string>
+    <string name="row_clock_style">时钟/日期样式</string>
+    <string name="row_clock_function">时钟功能</string>
+    <string name="row_clock_gestures">时钟/日期手势</string>
+    <string name="row_widget_style">小部件样式</string>
+    <string name="row_widget_gestures">小部件手势</string>
+    <string name="font_note">字体：%1$s</string>
 </resources>

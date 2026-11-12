@@ -32,7 +32,7 @@ fun AudioWidgetStyleSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 520.dp)
-                .verticalScroll(rememberScrollState())
+                .fadingScroll()
         ) {
             listOf(0 to R.string.option_default, 1 to R.string.audio_widget_style_minimal, 2 to R.string.audio_widget_style_card, 3 to R.string.audio_widget_style_cover).forEach { (option, label) ->
                 PreviewCard(

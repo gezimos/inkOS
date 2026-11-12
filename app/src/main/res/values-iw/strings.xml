@@ -10,7 +10,6 @@
 
     <!-- Common labels -->
     <string name="cancel">ביטול</string>
-    <string name="open">פתיחה</string>
     <string name="browse">עיון</string>
     <string name="hide">הסתרה</string>
     <string name="unhide">הצגה</string>
@@ -41,7 +40,6 @@
     <string name="deselect_all">ביטול הבחירה</string>
     <string name="btn_paste">הדבקה</string>
     <string name="btn_back">חזרה</string>
-    <string name="btn_back_arrow">← חזרה</string>
     <string name="btn_back_upper">חזרה</string>
     <string name="btn_skip">דילוג</string>
     <string name="btn_select">בחירה</string>
@@ -94,8 +92,6 @@
     <!-- Settings section titles -->
     <string name="clock_section">שעון</string>
     <string name="date_row_section">שורת התאריך</string>
-    <string name="bottom_widgets">ווידג\'טים תחתונים</string>
-    <string name="layout_positioning">פריסה ומיקום</string>
     <string name="visibility_display">נראות ותצוגה</string>
     <string name="element_colors">צבעים</string>
     <string name="donate">תרומה</string>
@@ -104,8 +100,6 @@
     <string name="desc_about">קרדיטים ותמיכה</string>
     <string name="tooltip_pinch_settings">צביטה באזור ריק פותחת את ההגדרות</string>
     <string name="extra_features">תוספות</string>
-    <string name="icons_buttons">סמלים וכפתורים</string>
-    <string name="text_islands_section">איי טקסט</string>
     <string name="system_section">מערכת</string>
     <string name="other_functions">פעולות נוספות</string>
 
@@ -114,17 +108,14 @@
     <string name="exit_edit_mode">יציאה ממצב עריכה</string>
 
     <!-- Home settings -->
-    <string name="home_apps">אפליקציות במסך הבית</string>
     <string name="apps_on_home_screen">מספר אפליקציות</string>
     <string name="pages_on_home_screen">מספר עמודים</string>
-    <string name="enable_home_pager">מחוון עמודים</string>
     <string name="home_page_reset">חזרה לעמוד הראשון</string>
     <string name="bottom_swipe_deadzone">אזור מת בתחתית</string>
     <string name="lock_home_apps">נעילת האפליקציות</string>
     <string name="lock_settings">נעילת ההגדרות</string>
     <string name="longpress_app_info">לחיצה ארוכה: פרטי אפליקציה</string>
     <string name="extend_home_apps_area">הרחבת אזור הלחיצה</string>
-    <string name="home_apps_alignment">יישור האפליקציות</string>
     <string name="home_quote_alignment">יישור הווידג\'ט</string>
     <string name="app_size_gap">גודל/מרווח</string>
     <string name="nr_apps_pages">אפליקציות/עמודים</string>
@@ -141,7 +132,6 @@
     <string name="date_format">תבנית תאריך</string>
     <string name="show_date">תאריך</string>
     <string name="show_battery">הצגת סוללה</string>
-    <string name="show_notification_count">הצגת מספר התראות</string>
 
     <!-- Bottom widgets -->
     <string name="bottom_widget">ווידג\'ט תחתון</string>
@@ -184,16 +174,13 @@
     <string name="events_today_time">היום %1$s</string>
 
     <!-- Notifications -->
-    <string name="show_notification_badge">כוכבית להתראה</string>
     <string name="label_notifications">תוויות התראה</string>
     <string name="badge_indicator">סימן המחוון</string>
     <string name="badge_character_limit">מגבלת תווים</string>
-    <string name="show_media_playing_indicator">כוכבית בזמן נגינה</string>
     <string name="show_media_playing_name">שם הפריט המתנגן</string>
     <string name="show_sender_name">שם השולח</string>
     <string name="show_conversation_group_name">שם הקבוצה</string>
     <string name="show_message">תוכן ההודעה</string>
-    <string name="clear_conversation_on_app_open">ניקוי בפתיחת האפליקציה</string>
     <string name="letters_window">חלון Letters</string>
     <string name="letters_allowlist">אפליקציות Letters</string>
     <string name="push_notifications">הפעלת התראות</string>
@@ -213,7 +200,6 @@
     <string name="app_drawer_alignment">יישור</string>
     <string name="az_filter">סינון א-ת</string>
     <string name="filtering">סינון</string>
-    <string name="show_icons">הצגת סמלים</string>
     <string name="sort_order">סדר מיון</string>
     <string name="hide_home_apps">הסתרת אפליקציות הבית</string>
     <string name="search_hidden_apps">חיפוש במוסתרות</string>
@@ -236,9 +222,7 @@
     <string name="app_notification_font">גופן תג ההתראה</string>
     <string name="title_label">כותרת</string>
     <string name="title_font">גופן הכותרת</string>
-    <string name="title_size">גודל הכותרת</string>
     <string name="body_font">גופן הטקסט</string>
-    <string name="body_text_size">גודל הטקסט</string>
     <string name="home_fonts">גופני מסך הבית</string>
     <string name="reset_all">איפוס הכול</string>
     <string name="add_custom_font">הוספת גופן…</string>
@@ -246,8 +230,6 @@
     <string name="no_custom_fonts">אין גופנים מותאמים</string>
 
     <!-- Sizes -->
-    <string name="clock_text_size">גודל השעון</string>
-    <string name="date_text_size">גודל התאריך</string>
     <string name="quote_text_size">גודל הווידג\'ט</string>
     <string name="app_drawer_size">גודל רשימת האפליקציות</string>
     <string name="app_padding_size">מרווח בין אפליקציות</string>
@@ -268,7 +250,6 @@
     <string name="theme_mode">מצב ערכת הנושא</string>
     <string name="background_color">רקע</string>
     <string name="text_color">צבע הטקסט</string>
-    <string name="button_corners">פינות כפתורים ואיים</string>
     <string name="text_islands">הפעלת איי טקסט</string>
     <string name="invert_islands">היפוך האיים</string>
     <string name="show_status_bar">שורת הסטטוס</string>
@@ -296,7 +277,6 @@
     <string name="swipe_right_app">ארוכה ימינה</string>
     <string name="swipe_up_app">ארוכה למעלה</string>
     <string name="swipe_down_app">ארוכה למטה</string>
-    <string name="swipe_threshold_ratios">ספי החלקה</string>
     <string name="short_swipe_ratio">החלקה קצרה</string>
     <string name="long_swipe_ratio">החלקה ארוכה</string>
     <string name="edge_swipe_back">החלקה מהקצה לחזרה</string>
@@ -306,16 +286,8 @@
     <string name="dpad_keypad_settings_title">מיפוי מקשים</string>
     <string name="desc_dpad_keypad_settings">מקשי ספרות, ניווט ועוצמה</string>
     <string name="number_keys_section">מקשי ספרות</string>
-    <string name="dpad_section">מקשי ניווט ועוצמה</string>
     <string name="volume_up_key">הגברת עוצמה</string>
     <string name="volume_down_key">הנמכת עוצמה</string>
-    <string name="keys_help_title">איך המקשים עובדים</string>
-    <string name="keys_help_hold">לחיצה ארוכה על מקש ספרה מפעילה את הפעולה שהוגדרה לו למטה. מקש ללא פעולה לא עושה דבר.</string>
-    <string name="keys_help_tap">הקשה קצרה על מקש ספרה מתחילה חיוג. אנשי קשר מותאמים גם לפי מספר וגם לפי אותיות המקלדת, כך ש-5646 מוצא את John.</string>
-    <string name="keys_help_defaults">לחיצה ארוכה על 1 לחיפוש ועל 9 לתפריט המהיר. שתיהן פעולות רגילות וניתן להעביר אותן לכל מקש.</string>
-    <string name="key_slot_title">לחיצה ארוכה על %1$s</string>
-    <string name="dpad_left_key">מקש ניווט שמאלה</string>
-    <string name="dpad_right_key">מקש ניווט ימינה</string>
     <string name="dpad_keys_tip_title">מקשי ספרות</string>
     <string name="dpad_keys_tip_body">לחיצה ארוכה על ספרה מפעילה את פעולתה. 1 לחיפוש, 9 לתפריט המהיר.</string>
     <string name="dpad_keys_tip_body2">הקשה על ספרה מתחילה חיוג. הכול ניתן לשינוי בהגדרות, מיפוי מקשים.</string>
@@ -330,7 +302,7 @@
     <string name="keys_tap_intro">הקשה על מקש ספרה במסך הבית פותחת את מסך החיוג עם הספרה.</string>
     <string name="keys_tap_dial">הקשה לחיוג</string>
     <string name="desc_keys_tap_dial">כבה כדי להתעלם מהקשות על מקשי הספרות</string>
-    <string name="desc_dial_contacts_permission">כדי למצוא אנשי קשר בזמן חיוג</string>
+    <string name="desc_dial_contacts_permission">התאמת אנשי קשר בחיוג</string>
     <string name="dial_matching_section">חיפוש אנשי קשר</string>
     <string name="dial_match_numbers">חיפוש לפי מספר</string>
     <string name="desc_dial_match_numbers">5646 מוצא מספר שמתחיל ב-5646</string>
@@ -339,8 +311,6 @@
 
     <!-- Call screen -->
     <string name="call_screen_title">חייגן</string>
-    <string name="call_number_hint">מספר</string>
-    <string name="call_dial_number">התקשרות אל %1$s</string>
 
     <!-- Gesture actions -->
     <string name="open_app">אפליקציות</string>
@@ -451,14 +421,13 @@
     <string name="option_all">הכול</string>
 
     <!-- Icon style -->
-    <string name="icon_style">סגנון הסמלים</string>
     <string name="icon_shape">צורת הסמל</string>
     <string name="icon_none">ללא</string>
     <string name="icon_inkos">גוון</string>
     <string name="icon_minimal">גליף</string>
     <string name="icon_filled">מלא</string>
     <string name="icon_tint_contrast">ניגודיות הגוון</string>
-    <string name="desc_icon_tint_contrast">ניגודיות סמלים מגוונים (0.0× רך, 1.0× רגיל, 3.0× קיצוני)</string>
+    <string name="desc_icon_tint_contrast">ניגודיות סמלים צבועים</string>
     <string name="icon_system">מערכת</string>
     <string name="icon_preview_text">Ab</string>
 
@@ -692,37 +661,29 @@
     <string name="desc_lock_home_apps">מניעת סידור מחדש</string>
     <string name="desc_longpress_app_info">לחיצה ארוכה לפרטי אפליקציה</string>
     <string name="desc_lock_settings">נעילה ביומטרית להגדרות</string>
-    <string name="desc_app_padding">מרווח בין אפליקציות הבית</string>
-    <string name="desc_home_y_offset">מיקום אנכי של האפליקציות</string>
-    <string name="desc_top_widget_margin">רווח מעל השעון והתאריך</string>
-    <string name="desc_bottom_widget_margin">רווח מתחת לווידג\'ט</string>
-    <string name="desc_home_apps_num">מספר המועדפים במסך הבית</string>
-    <string name="desc_home_pages_num">מספר העמודים במסך הבית</string>
     <string name="desc_page_indicator">הצגת נקודות עמודים</string>
     <string name="desc_page_reset">חזרה תמיד לעמוד הראשון</string>
     <string name="desc_bottom_swipe_deadzone">התעלמות מהחלקות בתחתית</string>
     <string name="desc_home_alignment">יישור אפליקציות הבית</string>
     <string name="desc_clock_format">12 או 24 שעות, או מערכת</string>
     <string name="desc_show_am_pm">הצגת AM/PM בשעון</string>
-    <string name="desc_show_clock_seconds">שניות (רגיל, מלבן, אופקי)</string>
+    <string name="desc_show_clock_seconds">הצגת שניות בשעון</string>
     <string name="desc_dual_clocks">שעון שני עם אזור זמן</string>
-    <string name="desc_second_clock_zone">העיר או אזור הזמן שמוצגים בשעון השני</string>
+    <string name="desc_second_clock_zone">עיר או אזור זמן</string>
     <string name="desc_show_date">הצגת תאריך במסך הבית</string>
     <string name="desc_date_format">תבנית הצגת התאריך</string>
     <string name="desc_show_battery">מצב הסוללה ליד התאריך</string>
     <string name="desc_notification_count">מספר ההתראות שלא נקראו</string>
     <string name="notification_count_origin">מקור ההתראות</string>
-    <string name="desc_notification_style">איזה מסך הספירה משקפת ופותחת: SimpleTray, ‏Letters, ‏Hub או מגירת ההתראות של אנדרואיד</string>
-    <string name="desc_audio_widget">הצגה אוטומטית של פקדי מדיה בזמן ניגון</string>
-    <string name="desc_bottom_widget">בחירת הווידג\'ט התחתון</string>
+    <string name="desc_notification_style">מה המונה פותח</string>
+    <string name="desc_audio_widget">פקדי מדיה בזמן ניגון</string>
+    <string name="desc_bottom_widget">הווידג׳ט בתחתית</string>
     <string name="desc_events_calendar">היומן לאירועים</string>
     <string name="desc_events_filter">סינון אירועים לפי טווח זמן</string>
     <string name="desc_quote_text">טקסט ציטוט מותאם</string>
     <string name="desc_quote_alignment">יישור הווידג\'ט התחתון</string>
     <string name="desc_choose_widget">בחירת ווידג\'ט אנדרואיד</string>
     <string name="desc_widget_height">גובה ווידג\'ט אנדרואיד</string>
-    <string name="desc_widget_margin_start">שוליים שמאליים של הווידג\'ט</string>
-    <string name="desc_widget_margin_end">שוליים ימניים של הווידג\'ט</string>
     <string name="desc_remove_widget">הסרת הווידג\'ט הנוכחי</string>
     <string name="desc_extend_area">רוחב מלא לאפליקציות הבית</string>
     <string name="desc_all_apps">עיון בכל האפליקציות המותקנות</string>
@@ -744,9 +705,6 @@
     <string name="desc_element_colors">עריכת הרקע והטקסט</string>
     <string name="desc_wallpaper">בחירת טפט</string>
     <string name="desc_wallpaper_opacity">הגדרת אטימות הטפט</string>
-    <string name="desc_show_icons">סמלים לצד השמות</string>
-    <string name="desc_icon_pack">בחירת חבילת סמלים</string>
-    <string name="desc_icon_shape">צורת מסכות הסמלים</string>
     <string name="desc_button_corners">סגנון פינות הכפתורים</string>
     <string name="highlight_style">סגנון ההדגשה</string>
     <string name="desc_highlight_style">סימון המיקוד בתפריטים וברשימות</string>
@@ -756,18 +714,9 @@
     <string name="desc_vibration_strength">כוונון עוצמת כל הרטטים</string>
     <string name="desc_status_bar">הצגת שורת הסטטוס</string>
     <string name="desc_navigation_bar">הצגת סרגל הניווט</string>
-    <string name="desc_double_tap">פעולת ההקשה הכפולה</string>
     <string name="desc_clock_tap">פעולת לחיצה על השעון</string>
     <string name="desc_date_tap">פעולת לחיצה על התאריך</string>
     <string name="desc_quote_tap">פעולת לחיצה על הציטוט</string>
-    <string name="desc_short_swipe_left">החלקה קצרה שמאלה</string>
-    <string name="desc_short_swipe_right">החלקה קצרה ימינה</string>
-    <string name="desc_short_swipe_up">החלקה קצרה למעלה</string>
-    <string name="desc_short_swipe_down">החלקה קצרה למטה</string>
-    <string name="desc_swipe_left">החלקה ארוכה שמאלה</string>
-    <string name="desc_swipe_right">החלקה ארוכה ימינה</string>
-    <string name="desc_swipe_up">החלקה ארוכה למעלה</string>
-    <string name="desc_swipe_down">החלקה ארוכה למטה</string>
     <string name="desc_short_swipe">רגישות החלקה קצרה</string>
     <string name="desc_long_swipe">רגישות החלקה ארוכה</string>
     <string name="desc_edge_swipe">החלקה מהקצה לחזרה</string>
@@ -788,7 +737,7 @@
     <string name="desc_letters_filter">סינון אפליקציות Letters</string>
     <string name="desc_noti_per_page">התראות לכל עמוד</string>
     <string name="desc_bottom_nav">כפתורים תחתונים</string>
-    <string name="desc_brightness_slider">הצגת מחוון הבהירות ב-SimpleTray</string>
+    <string name="desc_brightness_slider">מחוון בהירות ב-SimpleTray</string>
     <string name="desc_simple_tray_filter">סינון אפליקציות SimpleTray</string>
     <string name="accessibility_permission_title">נדרשת הרשאת נגישות</string>
     <string name="accessibility_permission_message">‏inkOS זקוק לשירות הנגישות כדי לבצע את פעולת המחווה הזו (נעילת מסך, אפליקציות אחרונות, מגירת התראות, הגדרות מהירות או תפריט כיבוי).\n\nהשירות מבצע רק את פעולת המערכת שהגדרת. הוא אינו קורא תוכן מסך, אינו אוסף נתונים אישיים ואינו מעביר מידע. הכול נשאר במכשיר שלך.\n\nתועבר להגדרות הנגישות כדי להפעיל את שירות הפעולות של inkOS.</string>
@@ -801,29 +750,14 @@
     <string name="battery_manager_unavailable">הגדרות ניהול הסוללה אינן זמינות במכשיר הזה.</string>
     <string name="default_quote_text">תישאר בהשראה</string>
     <string name="events_hide_controls">הסתרת חצים וסמל</string>
-    <string name="quote_size">גודל הציטוט</string>
-    <string name="quote_font_2">גופן הציטוט</string>
-    <string name="text_size">גודל הטקסט</string>
-    <string name="widget_height_label">"גובה הווידג\'ט: "</string>
-    <string name="left_margin_label">"שוליים שמאליים: "</string>
-    <string name="right_margin_label">"שוליים ימניים: "</string>
     <string name="click_quote_action">פעולת לחיצה על הציטוט</string>
     <string name="set">הגדרה</string>
     <string name="home_apps_alignment_2">יישור האפליקציות</string>
-    <string name="top_widget_margin_label">"שוליים עליונים: "</string>
-    <string name="bottom_widget_margin_label">"שוליים תחתונים: "</string>
-    <string name="home_apps_y_offset_label">"היסט אנכי: "</string>
     <string name="corners">פינות</string>
-    <string name="double_tap_action">פעולת הקשה כפולה</string>
-    <string name="app_text_size_label">"גודל טקסט האפליקציות: "</string>
-    <string name="app_gap_label">"מרווח בין אפליקציות: "</string>
-    <string name="number_of_home_apps_label">"מספר אפליקציות הבית: "</string>
-    <string name="number_of_pages_label">"מספר עמודים: "</string>
     <string name="page_indicators">מחווני עמודים</string>
     <string name="notification_badge">תג התראה</string>
     <string name="media_playing_badge">תג נגינה</string>
     <string name="all_notification_settings">כל הגדרות ההתראות &gt;</string>
-    <string name="app_size_label">"גודל האפליקציות: "</string>
     <string name="enable_icons">הפעלת סמלים</string>
     <string name="enable_search">הפעלת חיפוש</string>
     <string name="search_contacts_2">חיפוש אנשי קשר</string>
@@ -832,7 +766,6 @@
     <string name="search_music_2">חיפוש מוזיקה</string>
     <string name="search_files_2">חיפוש קבצים</string>
     <string name="count_hidden_suffix">" מוסתרות"</string>
-    <string name="count_selected_suffix">" נבחרו"</string>
     <string name="clear_conversation_on_app_open_2">ניקוי השיחה בפתיחת האפליקציה</string>
     <string name="all_notification_settings_2">כל הגדרות ההתראות &gt;</string>
     <string name="close">סגירה</string>
@@ -970,10 +903,10 @@
     <string name="settings_support_title">תמיכה</string>
     <string name="work_profile_paused_suffix">" (מושהה)"</string>
     <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
-    <string name="desc_change_default_launcher">בחירת המשגר שישמש כמסך הבית</string>
+    <string name="desc_change_default_launcher">בחירת אפליקציית בית</string>
     <string name="desc_onboarding">הצגת אשף ההגדרה שוב</string>
     <string name="desc_guide">ללמוד את המחוות והפעולות</string>
-    <string name="desc_restart_inkos">הפעלה מחדש של inkOS בלי לאתחל את המכשיר</string>
+    <string name="desc_restart_inkos">הפעלה מחדש ללא אתחול</string>
     <string name="desc_exit_inkos">מעבר למשגר אחר</string>
     <string name="chooser_choose_launcher">בחר את המשגר שלך</string>
     <string name="option_apps_count_suffix">" אפליקציות"</string>
@@ -1195,7 +1128,7 @@
     <string name="screen_time_split">פיצול מקוון / לא מקוון</string>
     <string name="screen_time_show_unlocks">הצג פתיחות נעילה</string>
     <string name="screen_time">זמן מסך</string>
-    <string name="desc_screen_time">ראה כמה מזמן הטלפון שלך הולך לאפליקציות מקוונות לעומת לא מקוונות, וכמה פעמים אתה פותח אותו. מוצג בווידג׳ט השימוש הכולל במסך הבית ותחת הכי בשימוש באחרונים.</string>
+    <string name="desc_screen_time">זמן מקוון מול לא מקוון ופתיחות</string>
     <string name="screen_time_format">תבנית זמן</string>
     <string name="option_time_hours_minutes">שעות ודקות</string>
     <string name="option_time_hours">שעות מעוגלות</string>
@@ -1244,7 +1177,6 @@
     <string name="tooltip_app_folders_title">תיקיות</string>
     <string name="tooltip_app_folders_add">לחיצה ארוכה על אפליקציה ובחירה ב\"הוספה לתיקייה\" מקבצת אפליקציות.</string>
     <string name="tooltip_app_folders_edit">כדי לבחור את האפליקציות בתיקייה, לחצו עליה לחיצה ארוכה ובחרו בעריכת אפליקציות, או פתחו אותה והקישו על העיפרון למעלה.</string>
-    <string name="date_row_layout">סגנון תאריך</string>
     <string name="date_row_one_line">שורה אחת</string>
     <string name="date_row_two_lines">שתי שורות</string>
     <string name="date_row_next_event">האירוע הבא</string>
@@ -1258,16 +1190,14 @@
     <string name="auto_media_widget_section">ווידג׳ט מדיה אוטומטי</string>
     <string name="date_row_items_none">ללא</string>
     <string name="date_row_icons">סמלים</string>
-    <string name="option_show">הצג</string>
     <string name="note_only_for_styles">רק עבור %1$s</string>
-    <string name="date_row_built_in">שעון %1$s מציג את שורת התאריך בתוכו.</string>
     <string name="date_row_set_by_clock">נקבע על ידי שעון %1$s</string>
     <string name="clock_date_section">שעון ותאריך</string>
-    <string name="desc_clock_date_style">מראה השעון והתאריך, או מותאם אישית כדי להגדיר אותם בנפרד</string>
+    <string name="desc_clock_date_style">מראה השעון והתאריך</string>
     <string name="show_date_row_date">הצג תאריך</string>
     <string name="show_date_row_notifications">הצג התראות</string>
     <string name="home_layout">פריסת מסך הבית</string>
-    <string name="desc_home_layout">היכן נמצאים השעון, האפליקציות והווידג׳ט</string>
+    <string name="desc_home_layout">פריסה ושוליים</string>
     <string name="home_layout_classic">קלאסי</string>
     <string name="home_layout_top">למעלה</string>
     <string name="home_layout_thumb">נמוך</string>
@@ -1300,18 +1230,12 @@
     <string name="replace_app">החלפת אפליקציה</string>
     <string name="home_apps_columns">שתי עמודות</string>
     <string name="home_apps_column_gap">רווח בין עמודות</string>
-    <string name="desc_notification_count_origin">קובע מאיפה מגיע מונה ההתראות: Simple Tray, Hub, Letters או Android עצמו. הקשה על המונה פותחת את הדף הזה.</string>
+    <string name="desc_notification_count_origin">מקור המונה</string>
     <string name="edit_mode_info">הקש על הרקע, השעון והתאריך, האפליקציות או הווידג׳ט התחתון כדי לערוך את ההגדרות שלהם, עם תצוגה מקדימה חיה של כל שינוי.</string>
     <string name="clock_date_style">סגנון שעון/תאריך</string>
     <string name="direction_up">למעלה</string>
     <string name="direction_down">למטה</string>
     <string name="search_sources">אפשרויות חיפוש</string>
-    <string name="source_contacts">אנשי קשר</string>
-    <string name="source_web">אינטרנט</string>
-    <string name="source_settings">הגדרות</string>
-    <string name="source_music">מוזיקה</string>
-    <string name="source_files">קבצים</string>
-    <string name="source_hidden_apps">אפליקציות מוסתרות</string>
     <string name="typo_size">גודל</string>
     <string name="typo_weight">משקל</string>
     <string name="typo_letters_title">כותרת Letters</string>
@@ -1325,11 +1249,76 @@
     <string name="desc_search_sources">בחר במה החיפוש יחפש</string>
     <string name="desc_drawer_font_size">גודל הגופן ברשימה</string>
     <string name="desc_drawer_customizations">מרווח, גודל טקסט, יישור וסמלים</string>
-    <string name="desc_clock_sheet">סגנון, פורמט, שניות ושעון שני</string>
-    <string name="desc_date_row_sheet">תאריך, סוללה, מזג אוויר והתראות</string>
-    <string name="desc_apps_sheet">מספר, עמודים, מרווח, יישור ופריסה</string>
+    <string name="desc_date_row_sheet">תאריך, סוללה, מזג אוויר</string>
+    <string name="desc_apps_sheet">מספר, עמודים, יישור</string>
     <string name="desc_show_home_apps">הצגת רשימת האפליקציות במסך הבית</string>
-    <string name="desc_home_apps_columns">פיצול אפליקציות הבית לשתי עמודות</string>
-    <string name="home_widgets_section">ווידג׳טים</string>
+    <string name="desc_home_apps_columns">שתי עמודות אפליקציות</string>
     <string name="option_choose">בחירה</string>
+    <string name="desc_clock_align">יישור השעון והתאריך</string>
+    <string name="desc_vis_clock">הצגת השעון במסך הבית</string>
+    <string name="desc_vis_bottom_widget">הצגת הווידג׳ט התחתון במסך הבית</string>
+    <string name="desc_audio_widget_position">מעל הווידג׳ט או מתחת לתאריך</string>
+    <string name="desc_audio_widget_style">מראה פקדי המדיה</string>
+    <string name="desc_date_row_icons">סמלים ליד פריטי שורת התאריך</string>
+    <string name="desc_events_hide_controls">הסתרת החצים וסמל לוח השנה</string>
+    <string name="desc_shortcut_icon">הסמל שמוצג בצד הזה</string>
+    <string name="desc_shortcut_action">מה קורה בהקשה על הסמל</string>
+    <string name="desc_shortcut_page_dots">נקודות עמודים בין הסמלים</string>
+    <string name="desc_hide_outline">ללא מסגרת סביב הסמלים</string>
+    <string name="desc_usage_period">טווח הזמן של השימוש</string>
+    <string name="desc_shortcut_icon_size">גודל סמלי הקיצורים</string>
+    <string name="desc_widget_size_margins">גובה ושוליים בצדדים</string>
+    <string name="desc_margin_offset">שוליים עליונים ותחתונים, היסט אפליקציות</string>
+    <string name="desc_nr_apps_pages">כמה אפליקציות ועמודים במסך הבית</string>
+    <string name="desc_badge_indicator">סגנון סימון ההתראה</string>
+    <string name="desc_universal_visibility">זהה בכל מסך</string>
+    <string name="desc_text_shadow">צל מאחורי טקסט מעל הטפט</string>
+    <string name="desc_screen_time_short">זמן מקוון מול לא מקוון ופתיחות</string>
+    <string name="desc_screen_time_format">איך הזמנים נכתבים</string>
+    <string name="desc_online_apps">אפליקציות שנחשבות זמן מקוון</string>
+    <string name="desc_screen_time_split">הצגת זמן מקוון ולא מקוון בנפרד</string>
+    <string name="desc_screen_time_unlocks">הצגת מספר פתיחות המכשיר</string>
+    <string name="desc_default_view">באיזו רשימה נפתחים האחרונים</string>
+    <string name="desc_most_used_unit">הצגת שימוש כזמן, כסף או קפה</string>
+    <string name="desc_currency_symbol">הסמל שמוצג ליד העלויות</string>
+    <string name="desc_hourly_rate">כמה שווה שעה מהזמן שלך</string>
+    <string name="desc_unit_emoji">אימוג׳י ליחידה המותאמת</string>
+    <string name="desc_coffee_price">מחיר של קפה אחד</string>
+    <string name="desc_widgets_edit_mode">גרירת קצוות הווידג׳ט לשינוי גודל</string>
+    <string name="desc_replace_widget">בחירת ווידג׳ט אחר</string>
+    <string name="desc_move_widget">שינוי סדר הווידג׳טים</string>
+    <string name="desc_widget_colors">ערכת נושא, אפור או ניגודיות</string>
+    <string name="desc_widget_borders">ציור מסגרת סביב הווידג׳טים</string>
+    <string name="desc_hub_filter">אפליקציות שמוצגות ב־Hub</string>
+    <string name="desc_usage_permission">נדרש לספירת השימוש באפליקציות</string>
+    <string name="desc_drawer_size_gap">גודל הטקסט והמרווח במגירה</string>
+    <string name="desc_filtering_sheet">מסנן A-Z, סדר מיון ואפליקציות הבית</string>
+    <string name="desc_app_folders">קיבוץ אפליקציות בתיקיות</string>
+    <string name="edit_functions">פונקציות</string>
+    <string name="edit_mode_help">איך מצב עריכה עובד</string>
+    <string name="desc_edit_mode_help">על מה אפשר להקיש כדי לערוך</string>
+    <string name="desc_notif_home">תגים ותוויות על אפליקציות</string>
+    <string name="desc_notif_chat">שולח, קבוצה והודעה</string>
+    <string name="desc_notif_tray">רשימת התראות ומסנן</string>
+    <string name="desc_letters_title_text">הטקסט בראש Letters</string>
+    <string name="desc_theme_sheet">גודל, צבעים וטפט</string>
+    <string name="desc_icons_sheet">סגנון, צורה וגוון סמלים</string>
+    <string name="desc_islands_sheet">איים, פינות ומיקוד</string>
+    <string name="desc_gestures_swipes">החלקות קצרות וארוכות</string>
+    <string name="desc_gestures_taps">הקשה כפולה, שעון, תאריך וציטוט</string>
+    <string name="desc_gestures_other">רגישות, חזרה מהקצה ומקשים</string>
+    <string name="tab_margins">שוליים</string>
+    <string name="pages_auto">אוטומטי</string>
+    <string name="desc_tab_style">גופנים, גודל ומראה</string>
+    <string name="desc_tab_function">מה מוצג</string>
+    <string name="desc_tab_gestures">פעולות הקשה</string>
+    <string name="row_app_style">סגנון אפליקציות</string>
+    <string name="row_app_icons">סמלי אפליקציות</string>
+    <string name="row_pages_other">עמודים ועוד</string>
+    <string name="row_clock_style">סגנון שעון/תאריך</string>
+    <string name="row_clock_function">פונקציית שעון</string>
+    <string name="row_clock_gestures">מחוות שעון/תאריך</string>
+    <string name="row_widget_style">סגנון ווידג׳ט</string>
+    <string name="row_widget_gestures">מחוות ווידג׳ט</string>
+    <string name="font_note">גופן: %1$s</string>
 </resources>

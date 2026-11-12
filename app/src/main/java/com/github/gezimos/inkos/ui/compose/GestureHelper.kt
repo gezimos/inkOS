@@ -28,6 +28,7 @@ import com.github.gezimos.common.openAlarmApp
 import com.github.gezimos.common.openCameraApp
 import com.github.gezimos.common.openDialerApp
 import com.github.gezimos.inkos.MainViewModel
+import com.github.gezimos.inkos.effectiveHomePages
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
@@ -227,7 +228,7 @@ object GestureHelper {
     private fun actionHasEffect(viewModel: MainViewModel?, action: Action): Boolean {
         val state = viewModel?.homeUiState?.value ?: return true
         return when (action) {
-            Action.NextPage -> state.currentPage < state.homePagesNum - 1
+            Action.NextPage -> state.currentPage < state.effectiveHomePages() - 1
             Action.PreviousPage -> state.currentPage > 0
             else -> true
         }

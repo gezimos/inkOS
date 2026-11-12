@@ -10,7 +10,6 @@
 
     <!-- Common labels -->
     <string name="cancel">Скасувати</string>
-    <string name="open">Відкрити</string>
     <string name="browse">Огляд</string>
     <string name="hide">Приховати</string>
     <string name="unhide">Показати</string>
@@ -41,7 +40,6 @@
     <string name="deselect_all">Зняти вибір</string>
     <string name="btn_paste">Вставити</string>
     <string name="btn_back">Назад</string>
-    <string name="btn_back_arrow">← Назад</string>
     <string name="btn_back_upper">НАЗАД</string>
     <string name="btn_skip">ПРОПУСТИТИ</string>
     <string name="btn_select">ВИБРАТИ</string>
@@ -94,8 +92,6 @@
     <!-- Settings section titles -->
     <string name="clock_section">Годинник</string>
     <string name="date_row_section">Рядок дати</string>
-    <string name="bottom_widgets">Нижні віджети</string>
-    <string name="layout_positioning">Розташування</string>
     <string name="visibility_display">Видимість і показ</string>
     <string name="element_colors">Кольори</string>
     <string name="donate">Підтримати</string>
@@ -104,8 +100,6 @@
     <string name="desc_about">Подяки та підтримка</string>
     <string name="tooltip_pinch_settings">Зведіть пальці на порожньому місці, щоб відкрити налаштування</string>
     <string name="extra_features">Додатки</string>
-    <string name="icons_buttons">Значки та кнопки</string>
-    <string name="text_islands_section">Текстові острівці</string>
     <string name="system_section">Система</string>
     <string name="other_functions">Інші функції</string>
 
@@ -114,17 +108,14 @@
     <string name="exit_edit_mode">Вийти з редагування</string>
 
     <!-- Home settings -->
-    <string name="home_apps">Застосунки на головному</string>
     <string name="apps_on_home_screen">Кількість застосунків</string>
     <string name="pages_on_home_screen">Кількість сторінок</string>
-    <string name="enable_home_pager">Індикатор сторінок</string>
     <string name="home_page_reset">Повернення на 1-шу сторінку</string>
     <string name="bottom_swipe_deadzone">Мертва зона знизу</string>
     <string name="lock_home_apps">Заблокувати застосунки</string>
     <string name="lock_settings">Заблокувати налаштування</string>
     <string name="longpress_app_info">Довгий натиск: про застосунок</string>
     <string name="extend_home_apps_area">Розширити область натиску</string>
-    <string name="home_apps_alignment">Вирівнювання застосунків</string>
     <string name="home_quote_alignment">Вирівнювання віджета</string>
     <string name="app_size_gap">Розмір/відступ</string>
     <string name="nr_apps_pages">Застосунків/сторінок</string>
@@ -141,7 +132,6 @@
     <string name="date_format">Формат дати</string>
     <string name="show_date">Дата</string>
     <string name="show_battery">Показувати заряд</string>
-    <string name="show_notification_count">Показувати лічильник</string>
 
     <!-- Bottom widgets -->
     <string name="bottom_widget">Нижній віджет</string>
@@ -184,16 +174,13 @@
     <string name="events_today_time">Сьогодні %1$s</string>
 
     <!-- Notifications -->
-    <string name="show_notification_badge">Зірочка</string>
     <string name="label_notifications">Підписи</string>
     <string name="badge_indicator">Індикатор</string>
     <string name="badge_character_limit">Ліміт символів</string>
-    <string name="show_media_playing_indicator">Зірочка під час відтворення</string>
     <string name="show_media_playing_name">Назва треку</string>
     <string name="show_sender_name">Ім\'я відправника</string>
     <string name="show_conversation_group_name">Назва групи</string>
     <string name="show_message">Повідомлення</string>
-    <string name="clear_conversation_on_app_open">Очищати при відкритті</string>
     <string name="letters_window">Вікно Letters</string>
     <string name="letters_allowlist">Застосунки Letters</string>
     <string name="push_notifications">Увімкнути сповіщення</string>
@@ -213,7 +200,6 @@
     <string name="app_drawer_alignment">Вирівнювання</string>
     <string name="az_filter">Фільтр А-Я</string>
     <string name="filtering">Фільтрація</string>
-    <string name="show_icons">Показувати значки</string>
     <string name="sort_order">Сортування</string>
     <string name="hide_home_apps">Приховати застосунки головного</string>
     <string name="search_hidden_apps">Шукати приховані</string>
@@ -236,9 +222,7 @@
     <string name="app_notification_font">Шрифт значків</string>
     <string name="title_label">Заголовок</string>
     <string name="title_font">Шрифт заголовка</string>
-    <string name="title_size">Розмір заголовка</string>
     <string name="body_font">Шрифт тексту</string>
-    <string name="body_text_size">Розмір тексту</string>
     <string name="home_fonts">Шрифти головного</string>
     <string name="reset_all">Скинути все</string>
     <string name="add_custom_font">Додати шрифт…</string>
@@ -246,8 +230,6 @@
     <string name="no_custom_fonts">Немає власних шрифтів</string>
 
     <!-- Sizes -->
-    <string name="clock_text_size">Розмір годинника</string>
-    <string name="date_text_size">Розмір дати</string>
     <string name="quote_text_size">Розмір віджета</string>
     <string name="app_drawer_size">Розмір списку</string>
     <string name="app_padding_size">Відступ між застосунками</string>
@@ -268,7 +250,6 @@
     <string name="theme_mode">Режим теми</string>
     <string name="background_color">Тло</string>
     <string name="text_color">Колір тексту</string>
-    <string name="button_corners">Кути кнопок та острівців</string>
     <string name="text_islands">Увімкнути острівці</string>
     <string name="invert_islands">Інвертувати острівці</string>
     <string name="show_status_bar">Рядок стану</string>
@@ -296,7 +277,6 @@
     <string name="swipe_right_app">Довгий праворуч</string>
     <string name="swipe_up_app">Довгий вгору</string>
     <string name="swipe_down_app">Довгий вниз</string>
-    <string name="swipe_threshold_ratios">Пороги свайпів</string>
     <string name="short_swipe_ratio">Короткий свайп</string>
     <string name="long_swipe_ratio">Довгий свайп</string>
     <string name="edge_swipe_back">Назад свайпом від краю</string>
@@ -306,16 +286,8 @@
     <string name="dpad_keypad_settings_title">Клавіші</string>
     <string name="desc_dpad_keypad_settings">Цифри, D-pad і гучність</string>
     <string name="number_keys_section">Цифрові клавіші</string>
-    <string name="dpad_section">D-pad і гучність</string>
     <string name="volume_up_key">Гучність +</string>
     <string name="volume_down_key">Гучність −</string>
-    <string name="keys_help_title">Як працюють клавіші</string>
-    <string name="keys_help_hold">Утримуйте цифрову клавішу, щоб виконати призначену нижче дію. Без призначення нічого не станеться.</string>
-    <string name="keys_help_tap">Коротко натисніть цифру, щоб набрати номер. Контакти шукаються одночасно за номером і за літерами на клавішах, тож 5646 знаходить John.</string>
-    <string name="keys_help_defaults">Утримання 1 відкриває пошук, 9 — швидке меню. Це звичайні дії, їх можна призначити на будь-яку клавішу.</string>
-    <string name="key_slot_title">Утримання %1$s</string>
-    <string name="dpad_left_key">D-pad ліворуч</string>
-    <string name="dpad_right_key">D-pad праворуч</string>
     <string name="dpad_keys_tip_title">Цифрові клавіші</string>
     <string name="dpad_keys_tip_body">Утримуйте цифру для її дії. 1 — пошук, 9 — швидке меню.</string>
     <string name="dpad_keys_tip_body2">Натисніть цифру, щоб набрати номер. Усе змінюється в розділі Налаштування, Клавіші.</string>
@@ -330,7 +302,7 @@
     <string name="keys_tap_intro">Дотик до цифрової клавіші на головному екрані відкриває екран набору з цією цифрою.</string>
     <string name="keys_tap_dial">Дотик для набору</string>
     <string name="desc_keys_tap_dial">Вимкніть, щоб ігнорувати дотики до цифрових клавіш</string>
-    <string name="desc_dial_contacts_permission">Щоб знаходити контакти під час набору</string>
+    <string name="desc_dial_contacts_permission">Пошук контактів під час набору</string>
     <string name="dial_matching_section">Пошук контактів</string>
     <string name="dial_match_numbers">Шукати за номером</string>
     <string name="desc_dial_match_numbers">5646 знайде номер, що починається з 5646</string>
@@ -339,8 +311,6 @@
 
     <!-- Call screen -->
     <string name="call_screen_title">Набір номера</string>
-    <string name="call_number_hint">Номер</string>
-    <string name="call_dial_number">Подзвонити %1$s</string>
 
     <!-- Gesture actions -->
     <string name="open_app">Застосунки</string>
@@ -451,14 +421,13 @@
     <string name="option_all">Усі</string>
 
     <!-- Icon style -->
-    <string name="icon_style">Стиль значків</string>
     <string name="icon_shape">Форма значків</string>
     <string name="icon_none">Немає</string>
     <string name="icon_inkos">Тоновані</string>
     <string name="icon_minimal">Гліф</string>
     <string name="icon_filled">Залиті</string>
     <string name="icon_tint_contrast">Контраст тонування</string>
-    <string name="desc_icon_tint_contrast">Контраст тонованих значків (0,0× м\'яко, 1,0× звичайно, 3,0× сильно)</string>
+    <string name="desc_icon_tint_contrast">Контраст тонованих значків</string>
     <string name="icon_system">Системні</string>
     <string name="icon_preview_text">Аб</string>
 
@@ -692,37 +661,29 @@
     <string name="desc_lock_home_apps">Заборонити перестановку</string>
     <string name="desc_longpress_app_info">Довгий натиск: відомості</string>
     <string name="desc_lock_settings">Біометричний захист</string>
-    <string name="desc_app_padding">Відступ між застосунками</string>
-    <string name="desc_home_y_offset">Положення по вертикалі</string>
-    <string name="desc_top_widget_margin">Місце над годинником</string>
-    <string name="desc_bottom_widget_margin">Місце під віджетом</string>
-    <string name="desc_home_apps_num">Обраних на головному</string>
-    <string name="desc_home_pages_num">Сторінок на головному</string>
     <string name="desc_page_indicator">Показувати точки сторінок</string>
     <string name="desc_page_reset">Завжди на 1-шу сторінку</string>
     <string name="desc_bottom_swipe_deadzone">Ігнорувати свайпи знизу</string>
     <string name="desc_home_alignment">Вирівняти застосунки</string>
     <string name="desc_clock_format">12 год, 24 год або система</string>
     <string name="desc_show_am_pm">Показувати AM/PM</string>
-    <string name="desc_show_clock_seconds">Секунди (Звичайний, Рамка, Гориз.)</string>
+    <string name="desc_show_clock_seconds">Секунди на годиннику</string>
     <string name="desc_dual_clocks">Другий годинник із поясом</string>
-    <string name="desc_second_clock_zone">Місто або часовий пояс другого годинника</string>
+    <string name="desc_second_clock_zone">Місто або часовий пояс</string>
     <string name="desc_show_date">Дата на головному</string>
     <string name="desc_date_format">Формат показу дати</string>
     <string name="desc_show_battery">Заряд поруч із датою</string>
     <string name="desc_notification_count">Кількість непрочитаних</string>
     <string name="notification_count_origin">Джерело сповіщень</string>
-    <string name="desc_notification_style">Що відображає та відкриває лічильник: SimpleTray, Letters, Hub або шторку Android</string>
-    <string name="desc_audio_widget">Показувати керування медіа під час відтворення</string>
-    <string name="desc_bottom_widget">Вибрати нижній віджет</string>
+    <string name="desc_notification_style">Що відкриває лічильник</string>
+    <string name="desc_audio_widget">Керування під час відтворення</string>
+    <string name="desc_bottom_widget">Нижній віджет</string>
     <string name="desc_events_calendar">Календар для подій</string>
     <string name="desc_events_filter">Фільтр за періодом</string>
     <string name="desc_quote_text">Власний текст цитати</string>
     <string name="desc_quote_alignment">Вирівняти нижній віджет</string>
     <string name="desc_choose_widget">Вибрати віджет Android</string>
     <string name="desc_widget_height">Висота віджета</string>
-    <string name="desc_widget_margin_start">Відступ ліворуч</string>
-    <string name="desc_widget_margin_end">Відступ праворуч</string>
     <string name="desc_remove_widget">Прибрати поточний віджет</string>
     <string name="desc_extend_area">Уся ширина для застосунків</string>
     <string name="desc_all_apps">Усі встановлені застосунки</string>
@@ -744,9 +705,6 @@
     <string name="desc_element_colors">Змінити тло й текст</string>
     <string name="desc_wallpaper">Вибрати шпалери</string>
     <string name="desc_wallpaper_opacity">Прозорість шпалер</string>
-    <string name="desc_show_icons">Значки поруч із назвами</string>
-    <string name="desc_icon_pack">Вибрати набір значків</string>
-    <string name="desc_icon_shape">Форма масок значків</string>
     <string name="desc_button_corners">Стиль кутів кнопок</string>
     <string name="highlight_style">Стиль виділення</string>
     <string name="desc_highlight_style">Індикатор фокуса в меню та списках</string>
@@ -756,18 +714,9 @@
     <string name="desc_vibration_strength">Сила всіх вібрацій</string>
     <string name="desc_status_bar">Системний рядок стану</string>
     <string name="desc_navigation_bar">Системна панель навігації</string>
-    <string name="desc_double_tap">Дія подвійного натиску</string>
     <string name="desc_clock_tap">Дія натиску на годинник</string>
     <string name="desc_date_tap">Дія натиску на дату</string>
     <string name="desc_quote_tap">Дія натиску на цитату</string>
-    <string name="desc_short_swipe_left">Короткий ліворуч</string>
-    <string name="desc_short_swipe_right">Короткий праворуч</string>
-    <string name="desc_short_swipe_up">Короткий вгору</string>
-    <string name="desc_short_swipe_down">Короткий вниз</string>
-    <string name="desc_swipe_left">Довгий ліворуч</string>
-    <string name="desc_swipe_right">Довгий праворуч</string>
-    <string name="desc_swipe_up">Довгий вгору</string>
-    <string name="desc_swipe_down">Довгий вниз</string>
     <string name="desc_short_swipe">Чутливість короткого</string>
     <string name="desc_long_swipe">Чутливість довгого</string>
     <string name="desc_edge_swipe">Свайп від краю для повернення</string>
@@ -788,7 +737,7 @@
     <string name="desc_letters_filter">Фільтр застосунків Letters</string>
     <string name="desc_noti_per_page">Сповіщень на сторінку</string>
     <string name="desc_bottom_nav">Нижні кнопки</string>
-    <string name="desc_brightness_slider">Повзунок яскравості в SimpleTray</string>
+    <string name="desc_brightness_slider">Яскравість у SimpleTray</string>
     <string name="desc_simple_tray_filter">Фільтр застосунків SimpleTray</string>
     <string name="accessibility_permission_title">Потрібні спец. можливості</string>
     <string name="accessibility_permission_message">inkOS потрібен доступ до служби спеціальних можливостей, щоб виконати цей жест (блокування екрана, нещодавні застосунки, панель сповіщень, швидкі налаштування чи меню живлення).\n\nСлужба виконує лише призначену вами системну дію. Вона не читає вміст екрана, не збирає особисті дані й нічого не передає. Усе залишається на вашому пристрої.\n\nМи відкриємо налаштування спеціальних можливостей, щоб увімкнути службу дій inkOS.</string>
@@ -801,29 +750,14 @@
     <string name="battery_manager_unavailable">Керування батареєю недоступне на цьому пристрої.</string>
     <string name="default_quote_text">Залишайтеся натхненними</string>
     <string name="events_hide_controls">Приховати стрілки та значок</string>
-    <string name="quote_size">Розмір цитати</string>
-    <string name="quote_font_2">Шрифт цитати</string>
-    <string name="text_size">Розмір тексту</string>
-    <string name="widget_height_label">"Висота віджета: "</string>
-    <string name="left_margin_label">"Відступ ліворуч: "</string>
-    <string name="right_margin_label">"Відступ праворуч: "</string>
     <string name="click_quote_action">Дія натиску на цитату</string>
     <string name="set">Задати</string>
     <string name="home_apps_alignment_2">Вирівнювання застосунків</string>
-    <string name="top_widget_margin_label">"Відступ зверху: "</string>
-    <string name="bottom_widget_margin_label">"Відступ знизу: "</string>
-    <string name="home_apps_y_offset_label">"Зсув по вертикалі: "</string>
     <string name="corners">Кути</string>
-    <string name="double_tap_action">Дія подвійного натиску</string>
-    <string name="app_text_size_label">"Розмір тексту: "</string>
-    <string name="app_gap_label">"Відступ між застосунками: "</string>
-    <string name="number_of_home_apps_label">"Кількість застосунків: "</string>
-    <string name="number_of_pages_label">"Кількість сторінок: "</string>
     <string name="page_indicators">Індикатори сторінок</string>
     <string name="notification_badge">Значок сповіщення</string>
     <string name="media_playing_badge">Значок відтворення</string>
     <string name="all_notification_settings">Усі налаштування сповіщень &gt;</string>
-    <string name="app_size_label">"Розмір застосунків: "</string>
     <string name="enable_icons">Увімкнути значки</string>
     <string name="enable_search">Увімкнути пошук</string>
     <string name="search_contacts_2">Шукати контакти</string>
@@ -832,7 +766,6 @@
     <string name="search_music_2">Шукати музику</string>
     <string name="search_files_2">Шукати файли</string>
     <string name="count_hidden_suffix">" приховано"</string>
-    <string name="count_selected_suffix">" вибрано"</string>
     <string name="clear_conversation_on_app_open_2">Очищати листування при відкритті</string>
     <string name="all_notification_settings_2">Усі налаштування сповіщень &gt;</string>
     <string name="close">Закрити</string>
@@ -970,10 +903,10 @@
     <string name="settings_support_title">Підтримка</string>
     <string name="work_profile_paused_suffix">" (призупинено)"</string>
     <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
-    <string name="desc_change_default_launcher">Виберіть лаунчер для головного екрана</string>
+    <string name="desc_change_default_launcher">Вибір домашнього застосунку</string>
     <string name="desc_onboarding">Пройти налаштування знову</string>
     <string name="desc_guide">Вивчити жести й керування</string>
-    <string name="desc_restart_inkos">Перезапустити inkOS без перезавантаження</string>
+    <string name="desc_restart_inkos">Перезапуск без перезавантаження</string>
     <string name="desc_exit_inkos">Перейти до іншого лаунчера</string>
     <string name="chooser_choose_launcher">Виберіть лаунчер</string>
     <string name="option_apps_count_suffix">" застосунків"</string>
@@ -1195,7 +1128,7 @@
     <string name="screen_time_split">Розділити онлайн / офлайн</string>
     <string name="screen_time_show_unlocks">Показувати розблокування</string>
     <string name="screen_time">Екранний час</string>
-    <string name="desc_screen_time">Дізнайтеся, скільки часу з телефоном припадає на онлайн- і офлайн-застосунки та як часто ви його розблоковуєте. Показується у віджеті загального використання на головному екрані та в розділі Найчастіше використовувані в Нещодавніх.</string>
+    <string name="desc_screen_time">Час онлайн і офлайн, розблокування</string>
     <string name="screen_time_format">Формат часу</string>
     <string name="option_time_hours_minutes">Год і хв</string>
     <string name="option_time_hours">Округл. год</string>
@@ -1244,7 +1177,6 @@
     <string name="tooltip_app_folders_title">Папки</string>
     <string name="tooltip_app_folders_add">Утримуйте застосунок і виберіть «Додати до папки», щоб згрупувати застосунки.</string>
     <string name="tooltip_app_folders_edit">Щоб вибрати застосунки папки, утримуйте її й торкніться «Змінити застосунки» або відкрийте її й торкніться олівця вгорі.</string>
-    <string name="date_row_layout">Стиль дати</string>
     <string name="date_row_one_line">Один рядок</string>
     <string name="date_row_two_lines">Два рядки</string>
     <string name="date_row_next_event">Наступна подія</string>
@@ -1258,16 +1190,14 @@
     <string name="auto_media_widget_section">Автовіджет медіа</string>
     <string name="date_row_items_none">Немає</string>
     <string name="date_row_icons">Значки</string>
-    <string name="option_show">Показати</string>
     <string name="note_only_for_styles">Лише для: %1$s</string>
-    <string name="date_row_built_in">Годинник «%1$s» показує рядок дати всередині.</string>
     <string name="date_row_set_by_clock">Задається годинником «%1$s»</string>
     <string name="clock_date_section">Годинник і дата</string>
-    <string name="desc_clock_date_style">Вигляд годинника й дати або «Власний», щоб налаштувати їх окремо</string>
+    <string name="desc_clock_date_style">Вигляд годинника й дати</string>
     <string name="show_date_row_date">Показувати дату</string>
     <string name="show_date_row_notifications">Показувати сповіщення</string>
     <string name="home_layout">Макет головного екрана</string>
-    <string name="desc_home_layout">Де розташовані годинник, застосунки й віджет</string>
+    <string name="desc_home_layout">Макет і відступи</string>
     <string name="home_layout_classic">Класичний</string>
     <string name="home_layout_top">Зверху</string>
     <string name="home_layout_thumb">Низько</string>
@@ -1300,18 +1230,12 @@
     <string name="replace_app">Замінити застосунок</string>
     <string name="home_apps_columns">Два стовпці</string>
     <string name="home_apps_column_gap">Відступ між колонками</string>
-    <string name="desc_notification_count_origin">Визначає джерело лічильника сповіщень: Simple Tray, Hub, Letters або сам Android. Натискання на лічильник відкриває цю сторінку.</string>
+    <string name="desc_notification_count_origin">Джерело лічильника</string>
     <string name="edit_mode_info">Натисніть на фон, годинник і дату, застосунки або нижній віджет, щоб змінити їхні налаштування з живим переглядом кожної зміни.</string>
     <string name="clock_date_style">Стиль годинника/дати</string>
     <string name="direction_up">Вгору</string>
     <string name="direction_down">Вниз</string>
     <string name="search_sources">Параметри пошуку</string>
-    <string name="source_contacts">Контакти</string>
-    <string name="source_web">Інтернет</string>
-    <string name="source_settings">Налаштування</string>
-    <string name="source_music">Музика</string>
-    <string name="source_files">Файли</string>
-    <string name="source_hidden_apps">Приховані додатки</string>
     <string name="typo_size">Розмір</string>
     <string name="typo_weight">Насиченість</string>
     <string name="typo_letters_title">Заголовок Letters</string>
@@ -1325,11 +1249,76 @@
     <string name="desc_search_sources">Виберіть, де шукати</string>
     <string name="desc_drawer_font_size">Розмір шрифту в списку</string>
     <string name="desc_drawer_customizations">Відступ, розмір тексту, вирівнювання та значки</string>
-    <string name="desc_clock_sheet">Стиль, формат, секунди та другий годинник</string>
-    <string name="desc_date_row_sheet">Дата, батарея, погода та сповіщення</string>
-    <string name="desc_apps_sheet">Кількість, сторінки, відступ, вирівнювання та макет</string>
+    <string name="desc_date_row_sheet">Дата, батарея, погода</string>
+    <string name="desc_apps_sheet">Кількість, сторінки, вирівнювання</string>
     <string name="desc_show_home_apps">Показувати список застосунків на головному екрані</string>
-    <string name="desc_home_apps_columns">Розділити застосунки головного екрана на дві колонки</string>
-    <string name="home_widgets_section">Віджети</string>
+    <string name="desc_home_apps_columns">Дві колонки застосунків</string>
     <string name="option_choose">Вибрати</string>
+    <string name="desc_clock_align">Вирівнювання годинника й дати</string>
+    <string name="desc_vis_clock">Показувати годинник на головному екрані</string>
+    <string name="desc_vis_bottom_widget">Показувати нижній віджет на головному екрані</string>
+    <string name="desc_audio_widget_position">Над віджетом або під датою</string>
+    <string name="desc_audio_widget_style">Вигляд керування медіа</string>
+    <string name="desc_date_row_icons">Значки біля елементів рядка дати</string>
+    <string name="desc_events_hide_controls">Сховати стрілки та значок календаря</string>
+    <string name="desc_shortcut_icon">Значок на цьому боці</string>
+    <string name="desc_shortcut_action">Що робить натискання на значок</string>
+    <string name="desc_shortcut_page_dots">Крапки сторінок між значками</string>
+    <string name="desc_hide_outline">Без рамки навколо значків</string>
+    <string name="desc_usage_period">Період обліку використання</string>
+    <string name="desc_shortcut_icon_size">Розмір значків ярликів</string>
+    <string name="desc_widget_size_margins">Висота та бічні відступи</string>
+    <string name="desc_margin_offset">Верхній і нижній відступи, зсув застосунків</string>
+    <string name="desc_nr_apps_pages">Скільки застосунків і сторінок на головному екрані</string>
+    <string name="desc_badge_indicator">Стиль позначки сповіщення</string>
+    <string name="desc_universal_visibility">Однаково всюди</string>
+    <string name="desc_text_shadow">Тінь за текстом поверх шпалер</string>
+    <string name="desc_screen_time_short">Час онлайн і офлайн та розблокування</string>
+    <string name="desc_screen_time_format">Як записується час</string>
+    <string name="desc_online_apps">Застосунки, що рахуються як час онлайн</string>
+    <string name="desc_screen_time_split">Показувати час онлайн і офлайн окремо</string>
+    <string name="desc_screen_time_unlocks">Показувати, як часто ви розблоковуєте</string>
+    <string name="desc_default_view">Який список відкривається в нещодавніх</string>
+    <string name="desc_most_used_unit">Показувати використання як час, гроші чи каву</string>
+    <string name="desc_currency_symbol">Символ поруч із вартістю</string>
+    <string name="desc_hourly_rate">Скільки коштує година вашого часу</string>
+    <string name="desc_unit_emoji">Емодзі для власної одиниці</string>
+    <string name="desc_coffee_price">Ціна однієї кави</string>
+    <string name="desc_widgets_edit_mode">Перетягніть краї, щоб змінити розмір</string>
+    <string name="desc_replace_widget">Вибрати інший віджет</string>
+    <string name="desc_move_widget">Змінити порядок віджетів</string>
+    <string name="desc_widget_colors">Тема, сірий або контраст</string>
+    <string name="desc_widget_borders">Малювати рамку навколо віджетів</string>
+    <string name="desc_hub_filter">Застосунки в Hub</string>
+    <string name="desc_usage_permission">Потрібно для підрахунку використання застосунків</string>
+    <string name="desc_drawer_size_gap">Розмір тексту та відступ у меню</string>
+    <string name="desc_filtering_sheet">Фільтр A-Z, сортування та застосунки головного екрана</string>
+    <string name="desc_app_folders">Групувати застосунки в теки</string>
+    <string name="edit_functions">Функції</string>
+    <string name="edit_mode_help">Як працює режим редагування</string>
+    <string name="desc_edit_mode_help">Що можна натиснути для редагування</string>
+    <string name="desc_notif_home">Значки й підписи на застосунках</string>
+    <string name="desc_notif_chat">Відправник, група й повідомлення</string>
+    <string name="desc_notif_tray">Список сповіщень і фільтр</string>
+    <string name="desc_letters_title_text">Текст угорі Letters</string>
+    <string name="desc_theme_sheet">Масштаб, кольори та шпалери</string>
+    <string name="desc_icons_sheet">Стиль, форма й відтінок значків</string>
+    <string name="desc_islands_sheet">Острови, кути й фокус</string>
+    <string name="desc_gestures_swipes">Короткі й довгі свайпи</string>
+    <string name="desc_gestures_taps">Подвійне натискання, годинник, дата й цитата</string>
+    <string name="desc_gestures_other">Чутливість, край і клавіші</string>
+    <string name="tab_margins">Відступи</string>
+    <string name="pages_auto">Авто</string>
+    <string name="desc_tab_style">Шрифти, розмір і вигляд</string>
+    <string name="desc_tab_function">Що показує</string>
+    <string name="desc_tab_gestures">Дії при натисканні</string>
+    <string name="row_app_style">Стиль застосунків</string>
+    <string name="row_app_icons">Значки застосунків</string>
+    <string name="row_pages_other">Сторінки та інше</string>
+    <string name="row_clock_style">Стиль годинника/дати</string>
+    <string name="row_clock_function">Функції годинника</string>
+    <string name="row_clock_gestures">Жести годинника/дати</string>
+    <string name="row_widget_style">Стиль віджета</string>
+    <string name="row_widget_gestures">Жести віджета</string>
+    <string name="font_note">Шрифт: %1$s</string>
 </resources>

@@ -39,14 +39,29 @@
 - **Device settings as App Shortcuts.** Settings pages like Wi-Fi or Bluetooth can be added to the drawer or assigned to a gesture.
 - **Search Files opens the Search Folders sheet** so you can choose which folders are searched.
 - **Home Apps, Clock, Date Row, Auto Media Widget and Bottom Widget settings use the Edit Mode sheets.** On the Home settings page, each one is a single row that opens the same sheet as tapping it in Edit Mode. Shortcuts in those sheets to Fonts, Gestures or D-pad now open that settings page in place.
-- **Drawer Customizations sheet.** Gap between apps, drawer text size, alignment and Show icons are in one sheet in drawer settings.
-- **Search Options sheet.** Contacts, Web, Settings, Music, Files and Hidden apps moved from separate switches into one Search Options row in drawer settings, with Contacts to show and Search folders inside it.
+- **Folders in drawer settings.** A Folders row lists your folders with their app counts. Tap one to choose its apps, or tap New folder to name one and pick its apps.
+- **Notifications settings open the Edit Mode Notifications sheet.** The page keeps the push notifications switch, then Home Notifications, Chat Notifications, Letters and SimpleTray each open their tab. The badge app filter moved into the Home tab.
+- **Settings pages fade at the bottom** when there is more to scroll, like the sheets.
+- **Replace App stands out in the Quick Menu.** Long-pressing a home app shows Replace App (or Select App) outlined above the other entries.
+- **Look & Feel opens the Edit Mode sheets.** Theme, Icons and Islands/Corners are one row each, opening the Theme tab of the Background sheet, the Icons tab of the Apps sheet, or the Islands/Corners tab. System keeps vibration. The navigation bar switch moved next to the status bar in the Theme tab.
+- **Gestures sheet.** Opened from the Functions button in Edit Mode, with tabs for Swipes, Taps (double tap, clock, date, quote) and Other (swipe sensitivity, edge back, bottom deadzone, keys). It left the Background sheet. The Gestures settings page has one row per tab, and picking an action that needs a permission still asks for it.
+- **Drawer settings open the Edit Mode drawer sheet.** Style, Search Options and Filtering are one row each under Customizations, opening the Style, Search or Filtering tab. Size/Gap in the Style tab opens its own sheet.
 - **Edit icon on the favorites count**, showing that it opens the home apps settings.
 
 ### Home Screen
+- **Apps never overlap widgets.** Home apps now fit between the top and bottom widgets. Apps that don't fit move to the next page. Pages can be set to Auto to fit as many apps per page as the screen allows.
+- **Settings sections open as pages.** Home, App Drawer, Look & Feel, Gestures and Notifications entries now open full Settings pages with the same options as the Edit Mode sheets. Edit Mode keeps its sheets.
+- **Icons on every setting.** Rows on Settings pages and in Edit Mode sheets now have an icon, and rows without a value show a chevron.
+- **Edit Mode shows every frame.** The dashed outline around the clock, apps, media widget and bottom widget is always visible in Edit Mode, so it's clear where to tap.
+- **Reset moved to the sheet title.** Sliders no longer have their own reset icon, so values can't be reset by a stray tap. The reset button in a sheet's title restores all of its sliders, and is greyed out when they are already at their defaults.
 - **Tap the Android widget to edit it.** In Edit Mode, tapping the home Android widget opens its settings instead of interacting with it; the floating edit button is gone.
 - **Hold Back to leave Edit Mode.** Long-pressing the Back key exits Edit Mode.
-- **Edit Mode help.** An info button above the eye button explains what you can tap to edit.
+- **Descriptions in Edit Mode sheets.** Every row in the Edit Mode sheets has a short line under it saying what it does. Font rows show the font name there, with size and weight on the right.
+- **Sheets fade at the bottom when there is more to scroll.** The last visible row fades into the background so it is clear the sheet continues.
+- **Edit Mode help.** "How Edit Mode works" is now in the Show on Home sheet (the eye button).
+- **Functions button in Edit Mode.** Replaces the info button. It opens shortcuts to Gestures, Notifications, Advanced and Extras, for parts of home that are hard to tap.
+- **Notifications sheet in Edit Mode.** Opened from the Functions button, with tabs for Home, Chat, Letters and Simple Tray. Chat adds sender name, group name and message preview, which were only in Settings before. The Notifications tab left the Apps sheet.
+- **Edit Mode sheets scroll.** Sheets with many rows no longer cut off the last description.
 - **Two columns of home apps.** A Dual Columns switch next to the number of apps and pages, in Settings and the Edit Mode sheets. Each column sizes to its longest name and the pair follows the apps alignment, with a Column Gap slider for the space between them.
 - **Long-pressing a home app opens the Quick Menu.** Replace App (or Select App on an empty slot) is the first entry, followed by settings, Edit Mode and the rest. Long-pressing the bottom widget or the Clock & Date opens the Quick Menu too.
 - **Show Weather.** Temperature and condition icon on the date row, read from Mudita Weather or Google's At a Glance. Tapping it opens the weather app.

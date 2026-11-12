@@ -10,7 +10,6 @@
 
     <!-- Common labels -->
     <string name="cancel">キャンセル</string>
-    <string name="open">開く</string>
     <string name="browse">参照</string>
     <string name="hide">非表示</string>
     <string name="unhide">再表示</string>
@@ -41,7 +40,6 @@
     <string name="deselect_all">選択を解除</string>
     <string name="btn_paste">貼り付け</string>
     <string name="btn_back">戻る</string>
-    <string name="btn_back_arrow">← 戻る</string>
     <string name="btn_back_upper">戻る</string>
     <string name="btn_skip">スキップ</string>
     <string name="btn_select">選択</string>
@@ -94,8 +92,6 @@
     <!-- Settings section titles -->
     <string name="clock_section">時計</string>
     <string name="date_row_section">日付の行</string>
-    <string name="bottom_widgets">下部ウィジェット</string>
-    <string name="layout_positioning">レイアウトと位置</string>
     <string name="visibility_display">表示設定</string>
     <string name="element_colors">色</string>
     <string name="donate">寄付</string>
@@ -104,8 +100,6 @@
     <string name="desc_about">クレジットとサポート</string>
     <string name="tooltip_pinch_settings">何もない場所をピンチすると設定が開きます</string>
     <string name="extra_features">その他の機能</string>
-    <string name="icons_buttons">アイコンとボタン</string>
-    <string name="text_islands_section">テキストの背景</string>
     <string name="system_section">システム</string>
     <string name="other_functions">その他の機能</string>
 
@@ -114,17 +108,14 @@
     <string name="exit_edit_mode">編集モードを終了</string>
 
     <!-- Home settings -->
-    <string name="home_apps">ホームのアプリ</string>
     <string name="apps_on_home_screen">アプリの数</string>
     <string name="pages_on_home_screen">ページ数</string>
-    <string name="enable_home_pager">ページインジケーター</string>
     <string name="home_page_reset">常に1ページ目に戻る</string>
     <string name="bottom_swipe_deadzone">下端のスワイプ無効領域</string>
     <string name="lock_home_apps">ホームのアプリをロック</string>
     <string name="lock_settings">設定をロック</string>
     <string name="longpress_app_info">長押しでアプリ情報</string>
     <string name="extend_home_apps_area">タップ領域を広げる</string>
-    <string name="home_apps_alignment">ホームのアプリの配置</string>
     <string name="home_quote_alignment">ウィジェットの配置</string>
     <string name="app_size_gap">サイズ/間隔</string>
     <string name="nr_apps_pages">アプリ/ページ数</string>
@@ -141,7 +132,6 @@
     <string name="date_format">日付の形式</string>
     <string name="show_date">日付</string>
     <string name="show_battery">電池残量を表示</string>
-    <string name="show_notification_count">通知件数を表示</string>
 
     <!-- Bottom widgets -->
     <string name="bottom_widget">下部ウィジェット</string>
@@ -184,16 +174,13 @@
     <string name="events_today_time">今日 %1$s</string>
 
     <!-- Notifications -->
-    <string name="show_notification_badge">アスタリスク表示</string>
     <string name="label_notifications">通知ラベル</string>
     <string name="badge_indicator">表示記号</string>
     <string name="badge_character_limit">文字数の上限</string>
-    <string name="show_media_playing_indicator">再生中のアスタリスク</string>
     <string name="show_media_playing_name">再生中の曲名</string>
     <string name="show_sender_name">送信者名</string>
     <string name="show_conversation_group_name">グループ名</string>
     <string name="show_message">メッセージ本文</string>
-    <string name="clear_conversation_on_app_open">アプリを開いたら消去</string>
     <string name="letters_window">Letters ウィンドウ</string>
     <string name="letters_allowlist">Letters のアプリ</string>
     <string name="push_notifications">通知を有効にする</string>
@@ -213,7 +200,6 @@
     <string name="app_drawer_alignment">配置</string>
     <string name="az_filter">A-Z フィルター</string>
     <string name="filtering">絞り込み</string>
-    <string name="show_icons">アイコンを表示</string>
     <string name="sort_order">並び順</string>
     <string name="hide_home_apps">ホームのアプリを隠す</string>
     <string name="search_hidden_apps">非表示のアプリも検索</string>
@@ -236,9 +222,7 @@
     <string name="app_notification_font">通知バッジのフォント</string>
     <string name="title_label">タイトル</string>
     <string name="title_font">タイトルのフォント</string>
-    <string name="title_size">タイトルのサイズ</string>
     <string name="body_font">本文のフォント</string>
-    <string name="body_text_size">本文のサイズ</string>
     <string name="home_fonts">ホームのフォント</string>
     <string name="reset_all">すべてリセット</string>
     <string name="add_custom_font">フォントを追加…</string>
@@ -246,8 +230,6 @@
     <string name="no_custom_fonts">カスタムフォントなし</string>
 
     <!-- Sizes -->
-    <string name="clock_text_size">時計のサイズ</string>
-    <string name="date_text_size">日付のサイズ</string>
     <string name="quote_text_size">ウィジェットのサイズ</string>
     <string name="app_drawer_size">アプリ一覧のサイズ</string>
     <string name="app_padding_size">アプリ間の間隔</string>
@@ -268,7 +250,6 @@
     <string name="theme_mode">テーマモード</string>
     <string name="background_color">背景</string>
     <string name="text_color">文字色</string>
-    <string name="button_corners">ボタンと背景の角</string>
     <string name="text_islands">テキスト背景を使う</string>
     <string name="invert_islands">背景色を反転</string>
     <string name="show_status_bar">ステータスバー</string>
@@ -296,7 +277,6 @@
     <string name="swipe_right_app">長く右へ</string>
     <string name="swipe_up_app">長く上へ</string>
     <string name="swipe_down_app">長く下へ</string>
-    <string name="swipe_threshold_ratios">スワイプのしきい値</string>
     <string name="short_swipe_ratio">短いスワイプ</string>
     <string name="long_swipe_ratio">長いスワイプ</string>
     <string name="edge_swipe_back">端からスワイプで戻る</string>
@@ -306,16 +286,8 @@
     <string name="dpad_keypad_settings_title">キー割り当て</string>
     <string name="desc_dpad_keypad_settings">数字キー、方向キー、音量キー</string>
     <string name="number_keys_section">数字キー</string>
-    <string name="dpad_section">方向キーと音量キー</string>
     <string name="volume_up_key">音量アップ</string>
     <string name="volume_down_key">音量ダウン</string>
-    <string name="keys_help_title">キーの使い方</string>
-    <string name="keys_help_hold">数字キーを長押しすると、下で割り当てた動作を実行します。割り当てのないキーは何もしません。</string>
-    <string name="keys_help_tap">数字キーを短く押すと電話番号の入力が始まります。連絡先は番号とキーの文字の両方で同時に検索されるため、5646 で John が見つかります。</string>
-    <string name="keys_help_defaults">1 の長押しで検索、9 の長押しでクイックメニューが開きます。どちらも通常の動作なので、任意のキーに移せます。</string>
-    <string name="key_slot_title">%1$s を長押し</string>
-    <string name="dpad_left_key">方向キー左</string>
-    <string name="dpad_right_key">方向キー右</string>
     <string name="dpad_keys_tip_title">数字キー</string>
     <string name="dpad_keys_tip_body">数字キーを長押しすると動作を実行します。1 は検索、9 はクイックメニュー。</string>
     <string name="dpad_keys_tip_body2">数字を押すと電話番号を入力できます。設定、キー割り当てですべて変更できます。</string>
@@ -330,7 +302,7 @@
     <string name="keys_tap_intro">ホーム画面で数字キーをタップすると、その数字が入力された発信画面が開きます。</string>
     <string name="keys_tap_dial">タップで発信</string>
     <string name="desc_keys_tap_dial">オフにすると数字キーのタップを無視します</string>
-    <string name="desc_dial_contacts_permission">発信中に連絡先を検索するため</string>
+    <string name="desc_dial_contacts_permission">発信中に連絡先を照合</string>
     <string name="dial_matching_section">連絡先の検索</string>
     <string name="dial_match_numbers">電話番号で検索</string>
     <string name="desc_dial_match_numbers">5646 で 5646 から始まる番号を検索</string>
@@ -339,8 +311,6 @@
 
     <!-- Call screen -->
     <string name="call_screen_title">ダイヤラー</string>
-    <string name="call_number_hint">番号</string>
-    <string name="call_dial_number">%1$s に発信</string>
 
     <!-- Gesture actions -->
     <string name="open_app">アプリ</string>
@@ -451,14 +421,13 @@
     <string name="option_all">すべて</string>
 
     <!-- Icon style -->
-    <string name="icon_style">アイコンのスタイル</string>
     <string name="icon_shape">アイコンの形</string>
     <string name="icon_none">なし</string>
     <string name="icon_inkos">単色</string>
     <string name="icon_minimal">グリフ</string>
     <string name="icon_filled">塗りつぶし</string>
     <string name="icon_tint_contrast">単色のコントラスト</string>
-    <string name="desc_icon_tint_contrast">単色アイコンのコントラスト（0.0× 弱い、1.0× 標準、3.0× 強い）</string>
+    <string name="desc_icon_tint_contrast">色付きアイコンのコントラスト</string>
     <string name="icon_system">システム</string>
     <string name="icon_preview_text">Ab</string>
 
@@ -692,37 +661,29 @@
     <string name="desc_lock_home_apps">並べ替えを防ぐ</string>
     <string name="desc_longpress_app_info">長押しでアプリ情報</string>
     <string name="desc_lock_settings">設定を生体認証でロック</string>
-    <string name="desc_app_padding">ホームのアプリ間の間隔</string>
-    <string name="desc_home_y_offset">アプリの垂直位置</string>
-    <string name="desc_top_widget_margin">時計と日付の上の余白</string>
-    <string name="desc_bottom_widget_margin">下部ウィジェットの下の余白</string>
-    <string name="desc_home_apps_num">ホームのお気に入り件数</string>
-    <string name="desc_home_pages_num">ホームのページ数</string>
     <string name="desc_page_indicator">ページの点を表示</string>
     <string name="desc_page_reset">常に1ページ目へ戻る</string>
     <string name="desc_bottom_swipe_deadzone">画面下端のスワイプを無視</string>
     <string name="desc_home_alignment">ホームのアプリの配置</string>
     <string name="desc_clock_format">12時間、24時間、システム</string>
     <string name="desc_show_am_pm">時計に午前/午後を表示</string>
-    <string name="desc_show_clock_seconds">秒を表示（標準、枠、横並び）</string>
+    <string name="desc_show_clock_seconds">時計に秒を表示</string>
     <string name="desc_dual_clocks">タイムゾーン付きの2つ目の時計</string>
-    <string name="desc_second_clock_zone">2つ目の時計に表示する都市またはタイムゾーン</string>
+    <string name="desc_second_clock_zone">都市またはタイムゾーン</string>
     <string name="desc_show_date">ホーム画面に日付を表示</string>
     <string name="desc_date_format">日付の表示形式</string>
     <string name="desc_show_battery">日付の横に電池残量</string>
     <string name="desc_notification_count">未読の通知件数</string>
     <string name="notification_count_origin">通知の取得元</string>
-    <string name="desc_notification_style">カウントが示し、開く画面: SimpleTray、Letters、Hub、Android の通知シェード</string>
-    <string name="desc_audio_widget">再生中にメディア操作を自動表示</string>
-    <string name="desc_bottom_widget">下部ウィジェットを選ぶ</string>
+    <string name="desc_notification_style">カウントで開く画面</string>
+    <string name="desc_audio_widget">再生中のメディア操作</string>
+    <string name="desc_bottom_widget">下部のウィジェット</string>
     <string name="desc_events_calendar">予定に使うカレンダー</string>
     <string name="desc_events_filter">期間で予定を絞り込む</string>
     <string name="desc_quote_text">自分で決めた引用文</string>
     <string name="desc_quote_alignment">下部ウィジェットの配置</string>
     <string name="desc_choose_widget">Android ウィジェットを選ぶ</string>
     <string name="desc_widget_height">Android ウィジェットの高さ</string>
-    <string name="desc_widget_margin_start">ウィジェットの左余白</string>
-    <string name="desc_widget_margin_end">ウィジェットの右余白</string>
     <string name="desc_remove_widget">現在のウィジェットを削除</string>
     <string name="desc_extend_area">ホームのアプリを全幅に</string>
     <string name="desc_all_apps">インストール済みのアプリ一覧</string>
@@ -744,9 +705,6 @@
     <string name="desc_element_colors">背景と文字の色を編集</string>
     <string name="desc_wallpaper">壁紙を選ぶ</string>
     <string name="desc_wallpaper_opacity">壁紙の不透明度を設定</string>
-    <string name="desc_show_icons">名前の横にアイコンを表示</string>
-    <string name="desc_icon_pack">アイコンパックを選ぶ</string>
-    <string name="desc_icon_shape">アイコンマスクの形</string>
     <string name="desc_button_corners">ボタンの角のスタイル</string>
     <string name="highlight_style">選択の表示スタイル</string>
     <string name="desc_highlight_style">メニューや一覧のフォーカス表示</string>
@@ -756,18 +714,9 @@
     <string name="desc_vibration_strength">すべての振動の強さを調整</string>
     <string name="desc_status_bar">システムのステータスバーを表示</string>
     <string name="desc_navigation_bar">システムのナビゲーションバーを表示</string>
-    <string name="desc_double_tap">ダブルタップの動作</string>
     <string name="desc_clock_tap">時計をタップしたときの動作</string>
     <string name="desc_date_tap">日付をタップしたときの動作</string>
     <string name="desc_quote_tap">引用をタップしたときの動作</string>
-    <string name="desc_short_swipe_left">短く左への動作</string>
-    <string name="desc_short_swipe_right">短く右への動作</string>
-    <string name="desc_short_swipe_up">短く上への動作</string>
-    <string name="desc_short_swipe_down">短く下への動作</string>
-    <string name="desc_swipe_left">長く左への動作</string>
-    <string name="desc_swipe_right">長く右への動作</string>
-    <string name="desc_swipe_up">長く上への動作</string>
-    <string name="desc_swipe_down">長く下への動作</string>
     <string name="desc_short_swipe">短いスワイプの感度</string>
     <string name="desc_long_swipe">長いスワイプの感度</string>
     <string name="desc_edge_swipe">端からスワイプして戻る</string>
@@ -788,7 +737,7 @@
     <string name="desc_letters_filter">Letters のアプリ絞り込み</string>
     <string name="desc_noti_per_page">1ページの通知件数</string>
     <string name="desc_bottom_nav">下部のボタン</string>
-    <string name="desc_brightness_slider">SimpleTray に明るさスライダーを表示</string>
+    <string name="desc_brightness_slider">SimpleTrayの明るさ</string>
     <string name="desc_simple_tray_filter">SimpleTray のアプリ絞り込み</string>
     <string name="accessibility_permission_title">ユーザー補助の権限が必要です</string>
     <string name="accessibility_permission_message">このジェスチャー動作（画面のロック、最近のアプリ、通知シェード、クイック設定、電源メニュー）を実行するには、inkOS にユーザー補助サービスの権限が必要です。\n\nこのサービスは割り当てたシステム操作を実行するだけです。画面の内容を読んだり、個人データを集めたり、情報を送信したりはせず、すべての処理は端末内で完結します。\n\ninkOS アクションサービスを有効にするため、ユーザー補助の設定画面へ移動します。</string>
@@ -801,29 +750,14 @@
     <string name="battery_manager_unavailable">この端末では電池管理の設定を利用できません。</string>
     <string name="default_quote_text">ひらめきを大切に</string>
     <string name="events_hide_controls">矢印とアイコンを隠す</string>
-    <string name="quote_size">引用のサイズ</string>
-    <string name="quote_font_2">引用のフォント</string>
-    <string name="text_size">文字サイズ</string>
-    <string name="widget_height_label">"ウィジェットの高さ: "</string>
-    <string name="left_margin_label">"左の余白: "</string>
-    <string name="right_margin_label">"右の余白: "</string>
     <string name="click_quote_action">引用をタップしたときの動作</string>
     <string name="set">設定</string>
     <string name="home_apps_alignment_2">アプリの配置</string>
-    <string name="top_widget_margin_label">"上部ウィジェットの余白: "</string>
-    <string name="bottom_widget_margin_label">"下部ウィジェットの余白: "</string>
-    <string name="home_apps_y_offset_label">"ホームのアプリの垂直位置: "</string>
     <string name="corners">角</string>
-    <string name="double_tap_action">ダブルタップの動作</string>
-    <string name="app_text_size_label">"アプリの文字サイズ: "</string>
-    <string name="app_gap_label">"アプリの間隔: "</string>
-    <string name="number_of_home_apps_label">"ホームのアプリ数: "</string>
-    <string name="number_of_pages_label">"ページ数: "</string>
     <string name="page_indicators">ページ表示</string>
     <string name="notification_badge">通知バッジ</string>
     <string name="media_playing_badge">再生中バッジ</string>
     <string name="all_notification_settings">通知設定をすべて表示 &gt;</string>
-    <string name="app_size_label">"アプリのサイズ: "</string>
     <string name="enable_icons">アイコンを使う</string>
     <string name="enable_search">検索を使う</string>
     <string name="search_contacts_2">連絡先を検索</string>
@@ -832,7 +766,6 @@
     <string name="search_music_2">音楽を検索</string>
     <string name="search_files_2">ファイルを検索</string>
     <string name="count_hidden_suffix">" 件非表示"</string>
-    <string name="count_selected_suffix">" 件選択中"</string>
     <string name="clear_conversation_on_app_open_2">アプリを開いたら会話を消去</string>
     <string name="all_notification_settings_2">通知設定をすべて表示 &gt;</string>
     <string name="close">閉じる</string>
@@ -970,10 +903,10 @@
     <string name="settings_support_title">サポート</string>
     <string name="work_profile_paused_suffix">"（一時停止中）"</string>
     <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
-    <string name="desc_change_default_launcher">ホーム画面に使うランチャーを選ぶ</string>
+    <string name="desc_change_default_launcher">ホームアプリを選択</string>
     <string name="desc_onboarding">初期設定をもう一度見る</string>
     <string name="desc_guide">ジェスチャーと操作を学ぶ</string>
-    <string name="desc_restart_inkos">端末を再起動せずに inkOS を再起動</string>
+    <string name="desc_restart_inkos">再起動せずにリスタート</string>
     <string name="desc_exit_inkos">別のランチャーに切り替える</string>
     <string name="chooser_choose_launcher">ランチャーを選択</string>
     <string name="option_apps_count_suffix">" 件"</string>
@@ -1195,7 +1128,7 @@
     <string name="screen_time_split">オンライン / オフラインを分ける</string>
     <string name="screen_time_show_unlocks">ロック解除回数を表示</string>
     <string name="screen_time">スクリーンタイム</string>
-    <string name="desc_screen_time">スマートフォンの使用時間のうちオンラインアプリとオフラインアプリの割合と、ロック解除の回数を確認できます。ホームの合計使用時間ウィジェットと、履歴のよく使うアプリに表示されます。</string>
+    <string name="desc_screen_time">オンラインとオフラインの時間とロック解除</string>
     <string name="screen_time_format">時間の表示形式</string>
     <string name="option_time_hours_minutes">時間・分</string>
     <string name="option_time_hours">時間（概数）</string>
@@ -1244,7 +1177,6 @@
     <string name="tooltip_app_folders_title">フォルダ</string>
     <string name="tooltip_app_folders_add">アプリを長押しして「フォルダに追加」を選ぶと、アプリをまとめられます。</string>
     <string name="tooltip_app_folders_edit">フォルダのアプリを選ぶには、フォルダを長押しして「アプリを編集」をタップするか、開いて上部の鉛筆をタップします。</string>
-    <string name="date_row_layout">日付のスタイル</string>
     <string name="date_row_one_line">1行</string>
     <string name="date_row_two_lines">2行</string>
     <string name="date_row_next_event">次の予定</string>
@@ -1258,16 +1190,14 @@
     <string name="auto_media_widget_section">自動メディアウィジェット</string>
     <string name="date_row_items_none">なし</string>
     <string name="date_row_icons">アイコン</string>
-    <string name="option_show">表示</string>
     <string name="note_only_for_styles">%1$sのみ</string>
-    <string name="date_row_built_in">%1$sの時計は日付の行を時計の中に表示します。</string>
     <string name="date_row_set_by_clock">%1$sの時計で決まります</string>
     <string name="clock_date_section">時計と日付</string>
-    <string name="desc_clock_date_style">時計と日付のスタイル、または個別に設定するカスタム</string>
+    <string name="desc_clock_date_style">時計と日付のスタイル</string>
     <string name="show_date_row_date">日付を表示</string>
     <string name="show_date_row_notifications">通知を表示</string>
     <string name="home_layout">ホームのレイアウト</string>
-    <string name="desc_home_layout">時計、アプリ、ウィジェットの配置</string>
+    <string name="desc_home_layout">レイアウトと余白</string>
     <string name="home_layout_classic">クラシック</string>
     <string name="home_layout_top">上</string>
     <string name="home_layout_thumb">低め</string>
@@ -1300,18 +1230,12 @@
     <string name="replace_app">アプリを置き換え</string>
     <string name="home_apps_columns">2列表示</string>
     <string name="home_apps_column_gap">列の間隔</string>
-    <string name="desc_notification_count_origin">通知カウントの取得元を設定します：Simple Tray、Hub、Letters、またはAndroid本体。カウントをタップするとそのページが開きます。</string>
+    <string name="desc_notification_count_origin">カウントの取得元</string>
     <string name="edit_mode_info">背景、時計と日付、アプリ、下部ウィジェットをタップすると設定を編集でき、変更はすぐにプレビューされます。</string>
     <string name="clock_date_style">時計/日付のスタイル</string>
     <string name="direction_up">上</string>
     <string name="direction_down">下</string>
     <string name="search_sources">検索オプション</string>
-    <string name="source_contacts">連絡先</string>
-    <string name="source_web">ウェブ</string>
-    <string name="source_settings">設定</string>
-    <string name="source_music">音楽</string>
-    <string name="source_files">ファイル</string>
-    <string name="source_hidden_apps">非表示アプリ</string>
     <string name="typo_size">サイズ</string>
     <string name="typo_weight">太さ</string>
     <string name="typo_letters_title">Letters タイトル</string>
@@ -1325,11 +1249,76 @@
     <string name="desc_search_sources">検索する対象を選択</string>
     <string name="desc_drawer_font_size">アプリ一覧の文字サイズ</string>
     <string name="desc_drawer_customizations">間隔、文字サイズ、配置、アイコン</string>
-    <string name="desc_clock_sheet">スタイル、形式、秒、2つ目の時計</string>
-    <string name="desc_date_row_sheet">日付、バッテリー、天気、通知</string>
-    <string name="desc_apps_sheet">数、ページ、間隔、配置、レイアウト</string>
+    <string name="desc_date_row_sheet">日付、電池、天気</string>
+    <string name="desc_apps_sheet">数、ページ、配置</string>
     <string name="desc_show_home_apps">ホーム画面にアプリ一覧を表示</string>
-    <string name="desc_home_apps_columns">ホームのアプリを2列に分ける</string>
-    <string name="home_widgets_section">ウィジェット</string>
+    <string name="desc_home_apps_columns">アプリを2列に</string>
     <string name="option_choose">選択</string>
+    <string name="desc_clock_align">時計と日付の配置</string>
+    <string name="desc_vis_clock">ホームに時計を表示</string>
+    <string name="desc_vis_bottom_widget">ホームに下部ウィジェットを表示</string>
+    <string name="desc_audio_widget_position">ウィジェットの上か日付の下</string>
+    <string name="desc_audio_widget_style">メディア操作の見た目</string>
+    <string name="desc_date_row_icons">日付行の項目の横にアイコン</string>
+    <string name="desc_events_hide_controls">矢印とカレンダーアイコンを隠す</string>
+    <string name="desc_shortcut_icon">この側に表示するアイコン</string>
+    <string name="desc_shortcut_action">このアイコンをタップしたときの動作</string>
+    <string name="desc_shortcut_page_dots">アイコンの間にページドット</string>
+    <string name="desc_hide_outline">アイコンの枠線なし</string>
+    <string name="desc_usage_period">使用時間の対象期間</string>
+    <string name="desc_shortcut_icon_size">ショートカットアイコンのサイズ</string>
+    <string name="desc_widget_size_margins">高さと左右の余白</string>
+    <string name="desc_margin_offset">上下の余白とアプリの位置</string>
+    <string name="desc_nr_apps_pages">ホームのアプリ数とページ数</string>
+    <string name="desc_badge_indicator">通知マークのスタイル</string>
+    <string name="desc_universal_visibility">全画面で同じ</string>
+    <string name="desc_text_shadow">壁紙の上の文字に影</string>
+    <string name="desc_screen_time_short">オンラインとオフラインの時間、ロック解除</string>
+    <string name="desc_screen_time_format">時間の表記方法</string>
+    <string name="desc_online_apps">オンライン時間として数えるアプリ</string>
+    <string name="desc_screen_time_split">オンラインとオフラインを分けて表示</string>
+    <string name="desc_screen_time_unlocks">ロック解除の回数を表示</string>
+    <string name="desc_default_view">最近使用で最初に開くリスト</string>
+    <string name="desc_most_used_unit">使用量を時間、お金、コーヒーで表示</string>
+    <string name="desc_currency_symbol">費用と一緒に表示する記号</string>
+    <string name="desc_hourly_rate">あなたの1時間の価値</string>
+    <string name="desc_unit_emoji">カスタム単位の絵文字</string>
+    <string name="desc_coffee_price">コーヒー1杯の値段</string>
+    <string name="desc_widgets_edit_mode">端をドラッグしてサイズを変更</string>
+    <string name="desc_replace_widget">別のウィジェットを選ぶ</string>
+    <string name="desc_move_widget">ウィジェットの順番を変更</string>
+    <string name="desc_widget_colors">テーマ、グレー、コントラスト</string>
+    <string name="desc_widget_borders">ウィジェットに枠線を描く</string>
+    <string name="desc_hub_filter">Hubに表示するアプリ</string>
+    <string name="desc_usage_permission">アプリの使用時間の集計に必要</string>
+    <string name="desc_drawer_size_gap">ドロワーの文字サイズと間隔</string>
+    <string name="desc_filtering_sheet">A-Zフィルター、並び順、ホームのアプリ</string>
+    <string name="desc_app_folders">アプリをフォルダにまとめる</string>
+    <string name="edit_functions">機能</string>
+    <string name="edit_mode_help">編集モードの使い方</string>
+    <string name="desc_edit_mode_help">タップして編集できるもの</string>
+    <string name="desc_notif_home">アプリのバッジとラベル</string>
+    <string name="desc_notif_chat">送信者、グループ、メッセージ</string>
+    <string name="desc_notif_tray">通知リストとフィルター</string>
+    <string name="desc_letters_title_text">Letters上部のテキスト</string>
+    <string name="desc_theme_sheet">スケール、色、壁紙</string>
+    <string name="desc_icons_sheet">アイコンのスタイル、形、色調</string>
+    <string name="desc_islands_sheet">アイランド、角、フォーカス</string>
+    <string name="desc_gestures_swipes">短いスワイプと長いスワイプ</string>
+    <string name="desc_gestures_taps">ダブルタップ、時計、日付、引用</string>
+    <string name="desc_gestures_other">感度、端からの戻る、キー</string>
+    <string name="tab_margins">余白</string>
+    <string name="pages_auto">自動</string>
+    <string name="desc_tab_style">フォント、サイズ、外観</string>
+    <string name="desc_tab_function">表示内容</string>
+    <string name="desc_tab_gestures">タップ操作</string>
+    <string name="row_app_style">アプリのスタイル</string>
+    <string name="row_app_icons">アプリのアイコン</string>
+    <string name="row_pages_other">ページなど</string>
+    <string name="row_clock_style">時計/日付のスタイル</string>
+    <string name="row_clock_function">時計の機能</string>
+    <string name="row_clock_gestures">時計/日付のジェスチャー</string>
+    <string name="row_widget_style">ウィジェットのスタイル</string>
+    <string name="row_widget_gestures">ウィジェットのジェスチャー</string>
+    <string name="font_note">フォント: %1$s</string>
 </resources>

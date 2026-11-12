@@ -10,7 +10,6 @@
 
     <!-- Common labels -->
     <string name="cancel">Annulla</string>
-    <string name="open">Apri</string>
     <string name="browse">Sfoglia</string>
     <string name="hide">Nascondi</string>
     <string name="unhide">Mostra</string>
@@ -41,7 +40,6 @@
     <string name="deselect_all">Deseleziona tutto</string>
     <string name="btn_paste">Incolla</string>
     <string name="btn_back">Indietro</string>
-    <string name="btn_back_arrow">← Indietro</string>
     <string name="btn_back_upper">INDIETRO</string>
     <string name="btn_skip">SALTA</string>
     <string name="btn_select">SCEGLI</string>
@@ -94,8 +92,6 @@
     <!-- Settings section titles -->
     <string name="clock_section">Orologio</string>
     <string name="date_row_section">Riga della data</string>
-    <string name="bottom_widgets">Widget in basso</string>
-    <string name="layout_positioning">Disposizione e posizione</string>
     <string name="visibility_display">Visibilità</string>
     <string name="element_colors">Colori</string>
     <string name="donate">Dona</string>
@@ -104,8 +100,6 @@
     <string name="desc_about">Crediti e supporto</string>
     <string name="tooltip_pinch_settings">Pizzica in un\'area vuota per aprire le impostazioni</string>
     <string name="extra_features">Extra</string>
-    <string name="icons_buttons">Icone e pulsanti</string>
-    <string name="text_islands_section">Isole di testo</string>
     <string name="system_section">Sistema</string>
     <string name="other_functions">Altre funzioni</string>
 
@@ -114,17 +108,14 @@
     <string name="exit_edit_mode">Esci dalla modifica</string>
 
     <!-- Home settings -->
-    <string name="home_apps">App nella home</string>
     <string name="apps_on_home_screen">Numero di app</string>
     <string name="pages_on_home_screen">Numero di pagine</string>
-    <string name="enable_home_pager">Indicatore di pagina</string>
     <string name="home_page_reset">Torna alla 1ª pagina</string>
     <string name="bottom_swipe_deadzone">Zona morta in basso</string>
     <string name="lock_home_apps">Blocca le app della home</string>
     <string name="lock_settings">Blocca le impostazioni</string>
     <string name="longpress_app_info">Tieni premuto: info app</string>
     <string name="extend_home_apps_area">Estendi l\'area toccabile</string>
-    <string name="home_apps_alignment">Allineamento delle app</string>
     <string name="home_quote_alignment">Allineamento widget</string>
     <string name="app_size_gap">Dimensione/spazio</string>
     <string name="nr_apps_pages">App/pagine</string>
@@ -141,7 +132,6 @@
     <string name="date_format">Formato data</string>
     <string name="show_date">Data</string>
     <string name="show_battery">Mostra la batteria</string>
-    <string name="show_notification_count">Mostra il conteggio</string>
 
     <!-- Bottom widgets -->
     <string name="bottom_widget">Widget in basso</string>
@@ -184,16 +174,13 @@
     <string name="events_today_time">Oggi %1$s</string>
 
     <!-- Notifications -->
-    <string name="show_notification_badge">Asterisco</string>
     <string name="label_notifications">Etichette</string>
     <string name="badge_indicator">Indicatore</string>
     <string name="badge_character_limit">Limite di caratteri</string>
-    <string name="show_media_playing_indicator">Asterisco in riproduzione</string>
     <string name="show_media_playing_name">Nome del brano</string>
     <string name="show_sender_name">Nome del mittente</string>
     <string name="show_conversation_group_name">Nome del gruppo</string>
     <string name="show_message">Messaggio</string>
-    <string name="clear_conversation_on_app_open">Cancella all\'apertura</string>
     <string name="letters_window">Finestra Letters</string>
     <string name="letters_allowlist">App di Letters</string>
     <string name="push_notifications">Attiva le notifiche</string>
@@ -213,7 +200,6 @@
     <string name="app_drawer_alignment">Allineamento</string>
     <string name="az_filter">Filtro A-Z</string>
     <string name="filtering">Filtri</string>
-    <string name="show_icons">Mostra le icone</string>
     <string name="sort_order">Ordinamento</string>
     <string name="hide_home_apps">Nascondi le app della home</string>
     <string name="search_hidden_apps">Cerca anche le nascoste</string>
@@ -236,9 +222,7 @@
     <string name="app_notification_font">Carattere dei badge</string>
     <string name="title_label">Titolo</string>
     <string name="title_font">Carattere del titolo</string>
-    <string name="title_size">Dimensione del titolo</string>
     <string name="body_font">Carattere del testo</string>
-    <string name="body_text_size">Dimensione del testo</string>
     <string name="home_fonts">Caratteri della home</string>
     <string name="reset_all">Ripristina tutto</string>
     <string name="add_custom_font">Aggiungi carattere…</string>
@@ -246,8 +230,6 @@
     <string name="no_custom_fonts">Nessun carattere personale</string>
 
     <!-- Sizes -->
-    <string name="clock_text_size">Dimensione dell\'orologio</string>
-    <string name="date_text_size">Dimensione della data</string>
     <string name="quote_text_size">Dimensione del widget</string>
     <string name="app_drawer_size">Dimensione dell\'elenco</string>
     <string name="app_padding_size">Spazio tra le app</string>
@@ -268,7 +250,6 @@
     <string name="theme_mode">Modalità tema</string>
     <string name="background_color">Sfondo</string>
     <string name="text_color">Colore del testo</string>
-    <string name="button_corners">Angoli di pulsanti e isole</string>
     <string name="text_islands">Attiva le isole di testo</string>
     <string name="invert_islands">Inverti le isole</string>
     <string name="show_status_bar">Barra di stato</string>
@@ -296,7 +277,6 @@
     <string name="swipe_right_app">Lungo a destra</string>
     <string name="swipe_up_app">Lungo verso l\'alto</string>
     <string name="swipe_down_app">Lungo verso il basso</string>
-    <string name="swipe_threshold_ratios">Soglie di scorrimento</string>
     <string name="short_swipe_ratio">Scorrimento breve</string>
     <string name="long_swipe_ratio">Scorrimento lungo</string>
     <string name="edge_swipe_back">Torna indietro dal bordo</string>
@@ -306,16 +286,8 @@
     <string name="dpad_keypad_settings_title">Assegnazione tasti</string>
     <string name="desc_dpad_keypad_settings">Tasti numerici, D-pad e volume</string>
     <string name="number_keys_section">Tasti numerici</string>
-    <string name="dpad_section">D-pad e volume</string>
     <string name="volume_up_key">Volume su</string>
     <string name="volume_down_key">Volume giù</string>
-    <string name="keys_help_title">Come funzionano i tasti</string>
-    <string name="keys_help_hold">Tieni premuto un tasto numerico per eseguire l\'azione assegnata qui sotto. Un tasto senza azione non fa nulla.</string>
-    <string name="keys_help_tap">Premi brevemente un tasto numerico per comporre un numero. I contatti vengono trovati sia dal numero sia dalle lettere dei tasti, quindi 5646 trova John.</string>
-    <string name="keys_help_defaults">Tieni premuto 1 per cercare e 9 per il menu rapido. Sono azioni normali e puoi spostarle su qualsiasi tasto.</string>
-    <string name="key_slot_title">Tieni premuto %1$s</string>
-    <string name="dpad_left_key">D-pad sinistra</string>
-    <string name="dpad_right_key">D-pad destra</string>
     <string name="dpad_keys_tip_title">Tasti numerici</string>
     <string name="dpad_keys_tip_body">Tieni premuto un numero per la sua azione. 1 cerca, 9 apre il menu rapido.</string>
     <string name="dpad_keys_tip_body2">Premi un numero per comporre. Puoi cambiare tutto in Impostazioni, Assegnazione tasti.</string>
@@ -330,7 +302,7 @@
     <string name="keys_tap_intro">Toccando un tasto numerico nella schermata iniziale si apre la schermata di chiamata con quella cifra.</string>
     <string name="keys_tap_dial">Tocca per comporre</string>
     <string name="desc_keys_tap_dial">Disattiva per ignorare i tocchi sui tasti numerici</string>
-    <string name="desc_dial_contacts_permission">Per trovare contatti durante la composizione</string>
+    <string name="desc_dial_contacts_permission">Trova contatti mentre componi</string>
     <string name="dial_matching_section">Ricerca contatti</string>
     <string name="dial_match_numbers">Cerca per numero</string>
     <string name="desc_dial_match_numbers">5646 trova un numero che inizia con 5646</string>
@@ -339,8 +311,6 @@
 
     <!-- Call screen -->
     <string name="call_screen_title">Tastierino</string>
-    <string name="call_number_hint">Numero</string>
-    <string name="call_dial_number">Chiama %1$s</string>
 
     <!-- Gesture actions -->
     <string name="open_app">App</string>
@@ -451,14 +421,13 @@
     <string name="option_all">Tutte</string>
 
     <!-- Icon style -->
-    <string name="icon_style">Stile delle icone</string>
     <string name="icon_shape">Forma delle icone</string>
     <string name="icon_none">Nessuna</string>
     <string name="icon_inkos">Tinta unita</string>
     <string name="icon_minimal">Glifo</string>
     <string name="icon_filled">Piene</string>
     <string name="icon_tint_contrast">Contrasto della tinta</string>
-    <string name="desc_icon_tint_contrast">Contrasto delle icone a tinta unita (0,0× tenue, 1,0× normale, 3,0× marcato)</string>
+    <string name="desc_icon_tint_contrast">Contrasto icone colorate</string>
     <string name="icon_system">Sistema</string>
     <string name="icon_preview_text">Ab</string>
 
@@ -692,37 +661,29 @@
     <string name="desc_lock_home_apps">Impedisci di riordinare</string>
     <string name="desc_longpress_app_info">Tieni premuto per le info</string>
     <string name="desc_lock_settings">Blocco biometrico</string>
-    <string name="desc_app_padding">Spazio tra le app</string>
-    <string name="desc_home_y_offset">Posizione verticale delle app</string>
-    <string name="desc_top_widget_margin">Spazio sopra l\'orologio</string>
-    <string name="desc_bottom_widget_margin">Spazio sotto il widget</string>
-    <string name="desc_home_apps_num">Preferiti nella home</string>
-    <string name="desc_home_pages_num">Pagine nella home</string>
     <string name="desc_page_indicator">Mostra i punti di pagina</string>
     <string name="desc_page_reset">Torna sempre alla 1ª pagina</string>
     <string name="desc_bottom_swipe_deadzone">Ignora gli scorrimenti in basso</string>
     <string name="desc_home_alignment">Allinea le app della home</string>
     <string name="desc_clock_format">12 h, 24 h o di sistema</string>
     <string name="desc_show_am_pm">Mostra AM/PM sull\'orologio</string>
-    <string name="desc_show_clock_seconds">Secondi (Predefinito, Riquadro, Orizzontale)</string>
+    <string name="desc_show_clock_seconds">Secondi sull\'orologio</string>
     <string name="desc_dual_clocks">Secondo orologio con fuso</string>
-    <string name="desc_second_clock_zone">Città o fuso orario del secondo orologio</string>
+    <string name="desc_second_clock_zone">Città o fuso orario</string>
     <string name="desc_show_date">Data nella home</string>
     <string name="desc_date_format">Formato di visualizzazione</string>
     <string name="desc_show_battery">Batteria accanto alla data</string>
     <string name="desc_notification_count">Notifiche non lette</string>
     <string name="notification_count_origin">Origine notifiche</string>
-    <string name="desc_notification_style">Quale schermata riflette e apre il contatore: SimpleTray, Letters, Hub o il pannello Android</string>
-    <string name="desc_audio_widget">Mostra i controlli multimediali durante la riproduzione</string>
-    <string name="desc_bottom_widget">Scegli il widget in basso</string>
+    <string name="desc_notification_style">Cosa apre il contatore</string>
+    <string name="desc_audio_widget">Controlli durante la riproduzione</string>
+    <string name="desc_bottom_widget">Widget in basso</string>
     <string name="desc_events_calendar">Calendario degli eventi</string>
     <string name="desc_events_filter">Filtra gli eventi per periodo</string>
     <string name="desc_quote_text">Testo della citazione</string>
     <string name="desc_quote_alignment">Allinea il widget in basso</string>
     <string name="desc_choose_widget">Scegli un widget Android</string>
     <string name="desc_widget_height">Altezza del widget Android</string>
-    <string name="desc_widget_margin_start">Margine sinistro del widget</string>
-    <string name="desc_widget_margin_end">Margine destro del widget</string>
     <string name="desc_remove_widget">Rimuovi il widget attuale</string>
     <string name="desc_extend_area">Larghezza piena per le app</string>
     <string name="desc_all_apps">Sfoglia tutte le app installate</string>
@@ -744,9 +705,6 @@
     <string name="desc_element_colors">Modifica sfondo e testo</string>
     <string name="desc_wallpaper">Scegli lo sfondo</string>
     <string name="desc_wallpaper_opacity">Imposta l\'opacità</string>
-    <string name="desc_show_icons">Icone accanto ai nomi</string>
-    <string name="desc_icon_pack">Scegli un pacchetto icone</string>
-    <string name="desc_icon_shape">Forma delle maschere</string>
     <string name="desc_button_corners">Stile degli angoli</string>
     <string name="highlight_style">Stile di selezione</string>
     <string name="desc_highlight_style">Indicatore di selezione nei menu</string>
@@ -756,18 +714,9 @@
     <string name="desc_vibration_strength">Intensità di tutte le vibrazioni</string>
     <string name="desc_status_bar">Barra di stato del sistema</string>
     <string name="desc_navigation_bar">Barra di navigazione</string>
-    <string name="desc_double_tap">Azione del doppio tocco</string>
     <string name="desc_clock_tap">Azione al tocco sull\'orologio</string>
     <string name="desc_date_tap">Azione al tocco sulla data</string>
     <string name="desc_quote_tap">Azione al tocco sulla citazione</string>
-    <string name="desc_short_swipe_left">Breve a sinistra</string>
-    <string name="desc_short_swipe_right">Breve a destra</string>
-    <string name="desc_short_swipe_up">Breve verso l\'alto</string>
-    <string name="desc_short_swipe_down">Breve verso il basso</string>
-    <string name="desc_swipe_left">Lungo a sinistra</string>
-    <string name="desc_swipe_right">Lungo a destra</string>
-    <string name="desc_swipe_up">Lungo verso l\'alto</string>
-    <string name="desc_swipe_down">Lungo verso il basso</string>
     <string name="desc_short_swipe">Sensibilità del breve</string>
     <string name="desc_long_swipe">Sensibilità del lungo</string>
     <string name="desc_edge_swipe">Scorri dal bordo per tornare</string>
@@ -788,7 +737,7 @@
     <string name="desc_letters_filter">Filtro delle app di Letters</string>
     <string name="desc_noti_per_page">Notifiche per pagina</string>
     <string name="desc_bottom_nav">Pulsanti in basso</string>
-    <string name="desc_brightness_slider">Cursore luminosità in SimpleTray</string>
+    <string name="desc_brightness_slider">Luminosità in SimpleTray</string>
     <string name="desc_simple_tray_filter">Filtro delle app di SimpleTray</string>
     <string name="accessibility_permission_title">Serve l\'accessibilità</string>
     <string name="accessibility_permission_message">inkOS ha bisogno del servizio di accessibilità per eseguire questo gesto (blocco schermo, app recenti, pannello notifiche, impostazioni rapide o menu di spegnimento).\n\nIl servizio esegue solo l\'azione di sistema che hai assegnato. Non legge i contenuti dello schermo, non raccoglie dati personali e non trasmette nulla. Tutto resta sul tuo dispositivo.\n\nTi porteremo alle impostazioni di accessibilità per attivare il servizio azioni inkOS.</string>
@@ -801,29 +750,14 @@
     <string name="battery_manager_unavailable">La gestione della batteria non è disponibile su questo dispositivo.</string>
     <string name="default_quote_text">Resta ispirato</string>
     <string name="events_hide_controls">Nascondi frecce e icona</string>
-    <string name="quote_size">Dimensione della citazione</string>
-    <string name="quote_font_2">Carattere della citazione</string>
-    <string name="text_size">Dimensione del testo</string>
-    <string name="widget_height_label">"Altezza del widget: "</string>
-    <string name="left_margin_label">"Margine sinistro: "</string>
-    <string name="right_margin_label">"Margine destro: "</string>
     <string name="click_quote_action">Azione al tocco sulla citazione</string>
     <string name="set">Imposta</string>
     <string name="home_apps_alignment_2">Allineamento delle app</string>
-    <string name="top_widget_margin_label">"Margine widget in alto: "</string>
-    <string name="bottom_widget_margin_label">"Margine widget in basso: "</string>
-    <string name="home_apps_y_offset_label">"Posizione verticale: "</string>
     <string name="corners">Angoli</string>
-    <string name="double_tap_action">Azione del doppio tocco</string>
-    <string name="app_text_size_label">"Dimensione del testo: "</string>
-    <string name="app_gap_label">"Spazio tra le app: "</string>
-    <string name="number_of_home_apps_label">"Numero di app: "</string>
-    <string name="number_of_pages_label">"Numero di pagine: "</string>
     <string name="page_indicators">Indicatori di pagina</string>
     <string name="notification_badge">Badge di notifica</string>
     <string name="media_playing_badge">Badge di riproduzione</string>
     <string name="all_notification_settings">Tutte le impostazioni &gt;</string>
-    <string name="app_size_label">"Dimensione delle app: "</string>
     <string name="enable_icons">Attiva le icone</string>
     <string name="enable_search">Attiva la ricerca</string>
     <string name="search_contacts_2">Cerca contatti</string>
@@ -832,7 +766,6 @@
     <string name="search_music_2">Cerca musica</string>
     <string name="search_files_2">Cerca file</string>
     <string name="count_hidden_suffix">" nascoste"</string>
-    <string name="count_selected_suffix">" selezionate"</string>
     <string name="clear_conversation_on_app_open_2">Cancella la conversazione all\'apertura</string>
     <string name="all_notification_settings_2">Tutte le impostazioni delle notifiche &gt;</string>
     <string name="close">Chiudi</string>
@@ -970,10 +903,10 @@
     <string name="settings_support_title">Supporto</string>
     <string name="work_profile_paused_suffix">" (sospeso)"</string>
     <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
-    <string name="desc_change_default_launcher">Scegli il launcher della tua home</string>
+    <string name="desc_change_default_launcher">Scegli l\'app home</string>
     <string name="desc_onboarding">Rivedi la procedura guidata</string>
     <string name="desc_guide">Impara gesti e interazioni</string>
-    <string name="desc_restart_inkos">Riavvia inkOS senza riavviare il dispositivo</string>
+    <string name="desc_restart_inkos">Riavvia senza reboot</string>
     <string name="desc_exit_inkos">Passa a un altro launcher</string>
     <string name="chooser_choose_launcher">Scegli il tuo launcher</string>
     <string name="option_apps_count_suffix">" app"</string>
@@ -1195,7 +1128,7 @@
     <string name="screen_time_split">Dividi online / offline</string>
     <string name="screen_time_show_unlocks">Mostra sblocchi</string>
     <string name="screen_time">Tempo di utilizzo</string>
-    <string name="desc_screen_time">Vedi quanto del tempo al telefono va alle app online rispetto a quelle offline e quante volte lo sblocchi. Mostrato nel widget Utilizzo totale della home e sotto Più usate in Recenti.</string>
+    <string name="desc_screen_time">Tempo online vs offline e sblocchi</string>
     <string name="screen_time_format">Formato del tempo</string>
     <string name="option_time_hours_minutes">Ore e min</string>
     <string name="option_time_hours">Ore arrotondate</string>
@@ -1244,7 +1177,6 @@
     <string name="tooltip_app_folders_title">Cartelle</string>
     <string name="tooltip_app_folders_add">Tieni premuta un\'app e scegli Aggiungi a cartella per raggruppare le app.</string>
     <string name="tooltip_app_folders_edit">Per scegliere le app di una cartella, tienila premuta e tocca Modifica app, oppure aprila e tocca la matita in alto.</string>
-    <string name="date_row_layout">Stile data</string>
     <string name="date_row_one_line">Una riga</string>
     <string name="date_row_two_lines">Due righe</string>
     <string name="date_row_next_event">Prossimo evento</string>
@@ -1258,16 +1190,14 @@
     <string name="auto_media_widget_section">Widget multimediale automatico</string>
     <string name="date_row_items_none">Nessuno</string>
     <string name="date_row_icons">Icone</string>
-    <string name="option_show">Mostra</string>
     <string name="note_only_for_styles">Solo per %1$s</string>
-    <string name="date_row_built_in">L\'orologio %1$s mostra la riga della data al suo interno.</string>
     <string name="date_row_set_by_clock">Impostato dall\'orologio %1$s</string>
     <string name="clock_date_section">Orologio e data</string>
-    <string name="desc_clock_date_style">Stile di orologio e data, o Personalizzato per impostarli separatamente</string>
+    <string name="desc_clock_date_style">Stile di orologio e data</string>
     <string name="show_date_row_date">Mostra data</string>
     <string name="show_date_row_notifications">Mostra notifiche</string>
     <string name="home_layout">Layout della home</string>
-    <string name="desc_home_layout">Dove si trovano orologio, app e widget</string>
+    <string name="desc_home_layout">Layout e margini</string>
     <string name="home_layout_classic">Classico</string>
     <string name="home_layout_top">Alto</string>
     <string name="home_layout_thumb">Basso</string>
@@ -1300,18 +1230,12 @@
     <string name="replace_app">Sostituisci app</string>
     <string name="home_apps_columns">Due colonne</string>
     <string name="home_apps_column_gap">Spazio tra colonne</string>
-    <string name="desc_notification_count_origin">Imposta da dove proviene il contatore delle notifiche: Simple Tray, Hub, Letters o Android stesso. Toccando il contatore si apre quella pagina.</string>
+    <string name="desc_notification_count_origin">Da dove arriva il contatore</string>
     <string name="edit_mode_info">Tocca lo sfondo, l\'orologio e la data, le app o il widget in basso per modificarne le impostazioni, con anteprima dal vivo di ogni modifica.</string>
     <string name="clock_date_style">Stile orologio/data</string>
     <string name="direction_up">Su</string>
     <string name="direction_down">Giù</string>
     <string name="search_sources">Opzioni di ricerca</string>
-    <string name="source_contacts">Contatti</string>
-    <string name="source_web">Web</string>
-    <string name="source_settings">Impostazioni</string>
-    <string name="source_music">Musica</string>
-    <string name="source_files">File</string>
-    <string name="source_hidden_apps">App nascoste</string>
     <string name="typo_size">Dimensione</string>
     <string name="typo_weight">Spessore</string>
     <string name="typo_letters_title">Titolo di Letters</string>
@@ -1325,11 +1249,76 @@
     <string name="desc_search_sources">Scegli dove cerca la ricerca</string>
     <string name="desc_drawer_font_size">Dimensione nell\'elenco</string>
     <string name="desc_drawer_customizations">Spazio, dimensione testo, allineamento e icone</string>
-    <string name="desc_clock_sheet">Stile, formato, secondi e secondo orologio</string>
-    <string name="desc_date_row_sheet">Data, batteria, meteo e notifiche</string>
-    <string name="desc_apps_sheet">Numero, pagine, spaziatura, allineamento e layout</string>
+    <string name="desc_date_row_sheet">Data, batteria, meteo</string>
+    <string name="desc_apps_sheet">Numero, pagine, allineamento</string>
     <string name="desc_show_home_apps">Mostra l\'elenco delle app nella schermata home</string>
-    <string name="desc_home_apps_columns">Dividi le app della home in due colonne</string>
-    <string name="home_widgets_section">Widget</string>
+    <string name="desc_home_apps_columns">Due colonne di app</string>
     <string name="option_choose">Scegli</string>
+    <string name="desc_clock_align">Allinea orologio e data</string>
+    <string name="desc_vis_clock">Mostra l\'orologio nella home</string>
+    <string name="desc_vis_bottom_widget">Mostra il widget in basso nella home</string>
+    <string name="desc_audio_widget_position">Sopra il widget o sotto la data</string>
+    <string name="desc_audio_widget_style">Aspetto dei controlli multimediali</string>
+    <string name="desc_date_row_icons">Icone accanto agli elementi della riga data</string>
+    <string name="desc_events_hide_controls">Nascondi le frecce e l\'icona del calendario</string>
+    <string name="desc_shortcut_icon">Icona mostrata su questo lato</string>
+    <string name="desc_shortcut_action">Cosa fa il tocco su questa icona</string>
+    <string name="desc_shortcut_page_dots">Punti pagina tra le icone</string>
+    <string name="desc_hide_outline">Nessun bordo intorno alle icone</string>
+    <string name="desc_usage_period">Periodo coperto dall\'utilizzo</string>
+    <string name="desc_shortcut_icon_size">Dimensione delle icone di scorciatoia</string>
+    <string name="desc_widget_size_margins">Altezza e margini laterali</string>
+    <string name="desc_margin_offset">Margini superiore e inferiore, spostamento app</string>
+    <string name="desc_nr_apps_pages">Quante app e pagine nella home</string>
+    <string name="desc_badge_indicator">Stile del segno di notifica</string>
+    <string name="desc_universal_visibility">Uguale ovunque</string>
+    <string name="desc_text_shadow">Ombra dietro il testo sopra lo sfondo</string>
+    <string name="desc_screen_time_short">Tempo online e offline e sblocchi</string>
+    <string name="desc_screen_time_format">Come vengono scritti i tempi</string>
+    <string name="desc_online_apps">App conteggiate come tempo online</string>
+    <string name="desc_screen_time_split">Mostra separati il tempo online e offline</string>
+    <string name="desc_screen_time_unlocks">Mostra quante volte sblocchi</string>
+    <string name="desc_default_view">Quale elenco apre Recenti</string>
+    <string name="desc_most_used_unit">Mostra l\'uso come tempo, denaro o caffè</string>
+    <string name="desc_currency_symbol">Simbolo mostrato con i costi</string>
+    <string name="desc_hourly_rate">Quanto vale un\'ora del tuo tempo</string>
+    <string name="desc_unit_emoji">Emoji per l\'unità personalizzata</string>
+    <string name="desc_coffee_price">Prezzo di un caffè</string>
+    <string name="desc_widgets_edit_mode">Trascina i bordi per ridimensionare</string>
+    <string name="desc_replace_widget">Scegli un altro widget</string>
+    <string name="desc_move_widget">Cambia l\'ordine dei widget</string>
+    <string name="desc_widget_colors">Tema, grigi o contrasto</string>
+    <string name="desc_widget_borders">Disegna un bordo intorno ai widget</string>
+    <string name="desc_hub_filter">App mostrate in Hub</string>
+    <string name="desc_usage_permission">Necessario per contare l\'uso delle app</string>
+    <string name="desc_drawer_size_gap">Dimensione del testo e spaziatura del cassetto</string>
+    <string name="desc_filtering_sheet">Filtro A-Z, ordinamento e app della home</string>
+    <string name="desc_app_folders">Raggruppa le app in cartelle</string>
+    <string name="edit_functions">Funzioni</string>
+    <string name="edit_mode_help">Come funziona la modalità modifica</string>
+    <string name="desc_edit_mode_help">Cosa puoi toccare per modificare</string>
+    <string name="desc_notif_home">Badge ed etichette sulle app</string>
+    <string name="desc_notif_chat">Mittente, gruppo e messaggio</string>
+    <string name="desc_notif_tray">Elenco notifiche e filtro</string>
+    <string name="desc_letters_title_text">Testo in cima a Letters</string>
+    <string name="desc_theme_sheet">Scala, colori e sfondo</string>
+    <string name="desc_icons_sheet">Stile, forma e tinta delle icone</string>
+    <string name="desc_islands_sheet">Isole, angoli e focus</string>
+    <string name="desc_gestures_swipes">Scorrimenti brevi e lunghi</string>
+    <string name="desc_gestures_taps">Doppio tocco, orologio, data e citazione</string>
+    <string name="desc_gestures_other">Sensibilità, bordo e tasti</string>
+    <string name="tab_margins">Margini</string>
+    <string name="pages_auto">Auto</string>
+    <string name="desc_tab_style">Font, dimensione e aspetto</string>
+    <string name="desc_tab_function">Cosa mostra</string>
+    <string name="desc_tab_gestures">Azioni al tocco</string>
+    <string name="row_app_style">Stile app</string>
+    <string name="row_app_icons">Icone app</string>
+    <string name="row_pages_other">Pagine e altro</string>
+    <string name="row_clock_style">Stile orologio/data</string>
+    <string name="row_clock_function">Funzione orologio</string>
+    <string name="row_clock_gestures">Gesti orologio/data</string>
+    <string name="row_widget_style">Stile widget</string>
+    <string name="row_widget_gestures">Gesti widget</string>
+    <string name="font_note">Font: %1$s</string>
 </resources>

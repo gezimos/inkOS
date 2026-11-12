@@ -16,8 +16,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -34,6 +37,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Dialpad
@@ -127,8 +131,7 @@ fun HomeUI(
 
     val topOffset = maxOf(statusBarPadding, state.topWidgetMargin.dp)
     val outlineColor = Theme.colors.text.copy(alpha = 0.5f)
-    val activeOutline = if (showEditMode) editOutline else null
-    val outlineTargets = remember(activeOutline, state.currentPage) { androidx.compose.runtime.mutableStateMapOf<Any, androidx.compose.ui.geometry.Rect>() }
+    val outlineTargets = remember(showEditMode, state.currentPage) { androidx.compose.runtime.mutableStateMapOf<Any, androidx.compose.ui.geometry.Rect>() }
     var homeOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var headerHeightDp by remember { mutableStateOf(48.dp) }
     val homeLayout = state.homeLayout
@@ -141,10 +144,13 @@ fun HomeUI(
             .onGloballyPositioned { homeOrigin = it.positionInRoot() }
             .drawWithContent {
                 drawContent()
-                val union = outlineTargets.values.reduceOrNull { a, b ->
+                val union = outlineTargets.filterKeys { it !is String }.values.reduceOrNull { a, b ->
                     androidx.compose.ui.geometry.Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom))
                 }
                 if (union != null) drawEditOutline(union.translate(-homeOrigin), outlineColor)
+                outlineTargets.forEach { (key, rect) ->
+                    if (key is String && rect.width > 0f && rect.height > 0f) drawEditOutline(rect.translate(-homeOrigin), outlineColor)
+                }
             }
     ) {
         if (!isPreview) {
@@ -281,9 +287,57 @@ fun HomeUI(
             }
         }
 
+        val fitKey = listOf(state.appTextSize, state.appPadding, state.homeAppsColumns, state.iconSourceMode, state.fontWeights["apps"], state.allCapsApps, state.smallCapsApps, prefs.appsFont)
+        val pagerHeight = remember(fitKey) { mutableIntStateOf(0) }
+        val pagerRows = remember(fitKey) { mutableIntStateOf(0) }
+        val rowsOnPage = run {
+            val perPage = state.appsPerPage.coerceAtLeast(1)
+            val count = (state.homeApps.size - state.currentPage * perPage).coerceIn(0, perPage)
+            if (state.homeAppsColumns == 2 && count > 1) (count + 1) / 2 else count
+        }
+        val showPageDots = state.pageIndicatorVisible && state.totalPages > 1
+            && !(state.shortcutPageDots && state.bottomWidgetType == Constants.BottomWidgetType.Shortcuts.value)
+            && state.bottomWidgetType != Constants.BottomWidgetType.PageDots.value
+        val dotsBeside = HomeLayout.pageDotsBeside(homeLayout)
+        val pageDots: @Composable (Modifier, Boolean) -> Unit = { dotsModifier, horizontal ->
+            PageIndicator(
+                currentPage = state.currentPage,
+                totalPages = state.totalPages,
+                color = Theme.colors.text,
+                showTextIslands = state.textIslands,
+                textIslandsInverted = state.textIslandsInverted,
+                textIslandsShape = state.textIslandsShape,
+                dotSize = state.pageIndicatorDotSize.dp.scaled(screenScale),
+                dotSpacing = (state.pageIndicatorDotSize * 0.8f).dp.scaled(screenScale),
+                borderWidth = (state.pageIndicatorDotSize / 6f).dp.scaled(screenScale),
+                modifier = dotsModifier,
+                horizontal = horizontal,
+                reversed = horizontal && state.homeAlignment == 2
+            )
+        }
+        val dotsFixed = showPageDots && state.showHomeApps && homeLayout == HomeLayout.CLASSIC
+        val fullRows = state.appsPerPage.coerceAtLeast(1).let { if (state.homeAppsColumns == 2 && it > 1) (it + 1) / 2 else it }
+        val fullBlockPx = remember(fullRows, state.homeAppsColumns) { mutableIntStateOf(0) }
         HomeSections(
             layout = homeLayout,
             topOffset = topOffset,
+            pagerHeight = { if (pagerRows.intValue == rowsOnPage) pagerHeight.intValue else 0 },
+            rows = if (isPreview || !state.showHomeApps) 0 else rowsOnPage,
+            minBlockPx = { fullBlockPx.intValue },
+            columns = if (state.homeAppsColumns == 2) 2 else 1,
+            onFit = callbacks.onAppsFit,
+            fitKey = fitKey,
+            dots = {
+                if (dotsFixed) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 32.dp.scaled(screenScale))
+                            .textShadow(),
+                        contentAlignment = if (state.homeAlignment == 2) Alignment.CenterStart else Alignment.CenterEnd
+                    ) { pageDots(Modifier, false) }
+                }
+            },
             appsGap = appsGap,
             widgetGap = appsGap - 12.dp.scaled(screenScale),
             widgetBottomPadding = widgetBottomPadding,
@@ -315,7 +369,7 @@ fun HomeUI(
                         selectedDateItem = selectedDateItem,
                         showTextIslands = state.textIslands,
                         showEditMode = showEditMode,
-                        editOutline = if (showEditMode) editOutline else null
+                        editOutline = if (showEditMode) EditOutline.Header else null
                     )
                     if (state.showMediaWidget && state.mediaInfo != null && state.bottomWidgetType != Constants.BottomWidgetType.Media.value && state.audioWidgetPosition == 1) {
                         Spacer(modifier = Modifier.height(appsGap))
@@ -336,7 +390,7 @@ fun HomeUI(
                                 textIslandsShape = state.textIslandsShape,
                                 showEditMode = showEditMode,
                                 widgetAlignment = state.dateAlignment,
-                                modifier = Modifier.reportOutline(activeOutline == EditOutline.Media, "media", outlineTargets)
+                                modifier = Modifier.reportOutline(showEditMode, "media", outlineTargets)
                             )
                         }
                     }
@@ -352,26 +406,6 @@ fun HomeUI(
                             .textShadow()
                             .padding(vertical = HOME_SECTION_PADDING)
                     ) {
-                        val showPageDots = state.pageIndicatorVisible && state.totalPages > 1
-                            && !(state.shortcutPageDots && state.bottomWidgetType == Constants.BottomWidgetType.Shortcuts.value)
-                            && state.bottomWidgetType != Constants.BottomWidgetType.PageDots.value
-                        val dotsBeside = HomeLayout.pageDotsBeside(homeLayout)
-                        val pageDots: @Composable (Modifier, Boolean) -> Unit = { dotsModifier, horizontal ->
-                            PageIndicator(
-                                currentPage = state.currentPage,
-                                totalPages = state.totalPages,
-                                color = Theme.colors.text,
-                                showTextIslands = state.textIslands,
-                                textIslandsInverted = state.textIslandsInverted,
-                                textIslandsShape = state.textIslandsShape,
-                                dotSize = state.pageIndicatorDotSize.dp.scaled(screenScale),
-                                dotSpacing = (state.pageIndicatorDotSize * 0.8f).dp.scaled(screenScale),
-                                borderWidth = (state.pageIndicatorDotSize / 6f).dp.scaled(screenScale),
-                                modifier = dotsModifier,
-                                horizontal = horizontal,
-                                reversed = horizontal && state.homeAlignment == 2
-                            )
-                        }
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = when (state.homeAlignment) {
@@ -380,7 +414,15 @@ fun HomeUI(
                                 else -> Alignment.CenterHorizontally
                             }
                         ) {
-                            Box(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .layout { measurable, constraints ->
+                                        val min = fullBlockPx.intValue.coerceIn(constraints.minHeight, constraints.maxHeight)
+                                        val placeable = measurable.measure(constraints.copy(minHeight = min))
+                                        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                                    }
+                            ) {
                                 HomeAppsPager(
                                     state = state,
                                     callbacks = callbacks,
@@ -388,14 +430,20 @@ fun HomeUI(
                                     showDpadMode = showDpadMode,
                                     dpadActivatedAppId = dpadActivatedAppId,
                                     onDpadActivatedHandled = onDpadActivatedHandled,
-                                    outlineTargets = if (activeOutline == EditOutline.Apps) outlineTargets else null,
+                                    outlineTargets = if (showEditMode) outlineTargets else null,
+                                    editMode = showEditMode,
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .onSizeChanged {
+                                            pagerHeight.intValue = it.height
+                                            pagerRows.intValue = rowsOnPage
+                                            if (rowsOnPage == fullRows) fullBlockPx.intValue = it.height
+                                        }
                                         .onGloballyPositioned { coordinates ->
                                             onHomeAppsBoundsChanged(coordinates.boundsInRoot())
                                         }
                                 )
-                                if (showPageDots && dotsBeside) {
+                                if (showPageDots && dotsBeside && !dotsFixed) {
                                     pageDots(Modifier.align(if (state.homeAlignment == 2) Alignment.CenterStart else Alignment.CenterEnd), false)
                                 }
                             }
@@ -428,13 +476,13 @@ fun HomeUI(
                             textIslandsShape = state.textIslandsShape,
                             showEditMode = showEditMode,
                             widgetAlignment = state.quoteAlignment,
-                            modifier = Modifier.reportOutline(activeOutline == EditOutline.Media, "media", outlineTargets)
+                            modifier = Modifier.reportOutline(showEditMode, "media", outlineTargets)
                         )
                     }
 
                     Column(
                         modifier = Modifier
-                            .reportOutline(activeOutline == EditOutline.BottomWidget, "bottom", outlineTargets)
+                            .reportOutline(showEditMode, "bottom", outlineTargets)
                             .longPressOverWidget(
                             enabled = !showEditMode &&
                                 state.bottomWidgetType != Constants.BottomWidgetType.Events.value &&
@@ -602,9 +650,9 @@ fun HomeUI(
             ) {
                 HomeVisibilityButton(
                     shape = state.textIslandsShape,
-                    onClick = callbacks.onEditModeInfoClick,
-                    icon = Icons.Rounded.Info,
-                    contentDescription = stringResource(R.string.edit_mode)
+                    onClick = callbacks.onEditFunctionsClick,
+                    icon = Icons.Rounded.Functions,
+                    contentDescription = stringResource(R.string.edit_functions)
                 )
                 HomeVisibilityButton(
                     shape = state.textIslandsShape,
@@ -885,23 +933,31 @@ fun QuickMenuSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    remember { Prefs(context) }
+    val slotShape = remember { com.github.gezimos.inkos.helper.ShapeHelper.getRoundedCornerShape(Prefs(context).textIslandsShape, pillRadius = 50.dp, roundedRadius = 8.dp) }
 
     SheetTitle(stringResource(R.string.quick_menu))
 
     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         if (slotTitle != null && onSlotAction != null) {
-            SettingsComposable.SettingsHomeItem(
-                title = slotTitle,
-                imageVector = slotIcon,
-                horizontalPadding = 0.dp,
-                verticalPadding = 8.dp,
-                focusVerticalPadding = 16.dp,
-                onClick = {
-                    onDismiss()
-                    onSlotAction()
-                }
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.5.dp, Theme.colors.text, slotShape)
+                    .padding(horizontal = 12.dp)
+            ) {
+                SettingsComposable.SettingsHomeItem(
+                    title = slotTitle,
+                    imageVector = slotIcon,
+                    horizontalPadding = 0.dp,
+                    verticalPadding = 8.dp,
+                    focusVerticalPadding = 16.dp,
+                    onClick = {
+                        onDismiss()
+                        onSlotAction()
+                    }
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
         }
         // inkOS Settings
         SettingsComposable.SettingsHomeItem(
@@ -989,6 +1045,13 @@ private val HOME_SECTION_PADDING = 10.dp
 private fun HomeSections(
     layout: Int,
     topOffset: Dp,
+    pagerHeight: () -> Int,
+    rows: Int,
+    minBlockPx: () -> Int,
+    columns: Int,
+    onFit: (Int) -> Unit,
+    fitKey: Any,
+    dots: @Composable () -> Unit,
     appsGap: Dp,
     widgetGap: Dp,
     widgetBottomPadding: Dp,
@@ -997,14 +1060,16 @@ private fun HomeSections(
     apps: @Composable () -> Unit,
     widget: @Composable () -> Unit
 ) {
+    val fitMemo = remember(fitKey) { floatArrayOf(-1f, 0f) }
     Layout(
-        contents = listOf(header, apps, widget),
+        contents = listOf(header, apps, widget, dots),
         modifier = Modifier.fillMaxSize()
-    ) { (headerMeasurables, appsMeasurables, widgetMeasurables), constraints ->
+    ) { (headerMeasurables, appsMeasurables, widgetMeasurables, dotsMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val headerPlaceables = headerMeasurables.map { it.measure(loose) }
         val appsPlaceables = appsMeasurables.map { it.measure(loose) }
         val widgetPlaceables = widgetMeasurables.map { it.measure(loose) }
+        val dotsPlaceables = dotsMeasurables.map { it.measure(loose) }
         val height = constraints.maxHeight
         val pad = HOME_SECTION_PADDING.toPx()
         val gap = appsGap.toPx()
@@ -1023,16 +1088,32 @@ private fun HomeSections(
             widgetGap = widgetGap.toPx(),
             widgetBottomPadding = bottom
         )
+        val widgetTop = positions.widgetTop ?: (height - bottom - widgetHeight)
+        val rowsPx = pagerHeight()
+        if (rows > 0 && rowsPx > 0) {
+            val after = if (HomeLayout.widgetFollowsApps(layout)) widgetGap.toPx() else gap
+            val space = height - topOffset.toPx() - bottom - headerHeight - widgetHeight - gap - after
+            val fitRows = ((space - (appsHeight - maxOf(rowsPx, minBlockPx()))) / (rowsPx.toFloat() / rows)).toInt().coerceAtLeast(1)
+            val fresh = kotlin.math.abs(space - fitMemo[0]) > 1f
+            val fit = if (fresh) fitRows else minOf(fitRows, fitMemo[1].toInt())
+            if (fresh || fit != fitMemo[1].toInt()) {
+                fitMemo[0] = space
+                fitMemo[1] = fit.toFloat()
+                onFit(fit * columns)
+            }
+        }
         val appsTop = when {
             HomeLayout.appsAnchorTop(layout) -> positions.headerTop + headerHeight + gap
             HomeLayout.appsAnchorBottom(layout) -> height - bottom - widgetHeight - gap - appsHeight
-            else -> (height - appsHeight) / 2f + appsYOffset.toPx()
+            else -> ((height - appsHeight) / 2f + appsYOffset.toPx())
+                .coerceAtMost(widgetTop - gap - appsHeight)
+                .coerceAtLeast(positions.headerTop + headerHeight + gap)
         }
-        val widgetTop = positions.widgetTop ?: (height - bottom - widgetHeight)
         layout(constraints.maxWidth, height) {
             headerPlaceables.forEach { it.place(0, (positions.headerTop - pad).roundToInt()) }
             appsPlaceables.forEach { it.place(0, (appsTop - pad).roundToInt()) }
             widgetPlaceables.forEach { it.place(0, widgetTop.roundToInt()) }
+            dotsPlaceables.forEach { it.place(0, (height - it.height) / 2) }
         }
     }
 }

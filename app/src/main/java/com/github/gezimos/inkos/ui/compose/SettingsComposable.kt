@@ -1,6 +1,7 @@
 package com.github.gezimos.inkos.ui.compose
 
 
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -258,7 +259,7 @@ object SettingsComposable {
                 .pillHighlight(isHighlighted, 6.dp, prefTextColor, outerVertical = focusVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val iconBoxSize = 24.dp.scaled(screenScale)
+            val iconBoxSize = 20.dp.scaled(screenScale)
             if (imageVector != null) {
                 Image(
                     imageVector,
@@ -474,6 +475,7 @@ object SettingsComposable {
         description: String? = null,
         horizontalPadding: Dp = SettingsTheme.color.horizontalPadding,
         verticalPadding: Dp = 10.dp.scaled(rememberScreenScale()),
+        icon: ImageVector? = null,
         onCheckedChange: (Boolean) -> Unit
     ) {
         val interactionSource = remember { MutableInteractionSource() }
@@ -503,6 +505,7 @@ object SettingsComposable {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                RowIcon(icon, if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = text,
@@ -521,11 +524,13 @@ object SettingsComposable {
                         )
                     }
                 }
-                CustomToggleSwitch(
-                    checked = defaultState,
-                    onCheckedChange = { if (enabled) onCheckedChange(it) },
-                    tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor
-                )
+                Box(modifier = Modifier.padding(end = 8.dp)) {
+                    CustomToggleSwitch(
+                        checked = defaultState,
+                        onCheckedChange = { if (enabled) onCheckedChange(it) },
+                        tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else switchContentColor
+                    )
+                }
             }
         }
     }
@@ -541,6 +546,7 @@ object SettingsComposable {
         optionAlignment: Int? = null,
         horizontalPadding: Dp = SettingsTheme.color.horizontalPadding,
         verticalPadding: Dp = 10.dp.scaled(rememberScreenScale()),
+        icon: ImageVector? = null,
         onClick: () -> Unit = {},
     ) {
         val interactionSource = remember { MutableInteractionSource() }
@@ -569,6 +575,7 @@ object SettingsComposable {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val textColor = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
+                RowIcon(icon, textColor)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
@@ -588,102 +595,43 @@ object SettingsComposable {
                 }
 
                 if (optionAlignment != null) {
-                    AlignmentIcon(
-                        alignment = optionAlignment,
-                        tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
+                    Box(modifier = Modifier.padding(end = 8.dp)) {
+                        AlignmentIcon(
+                            alignment = optionAlignment,
+                            tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
+                        )
+                    }
+                } else if (option.isEmpty()) {
+                    androidx.compose.material3.Icon(
+                        imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, fontColor, prefBackgroundColor),
+                        modifier = Modifier.padding(start = 12.dp).size(24.dp)
                     )
                 } else {
                     Text(
                         text = option,
-                        style = SettingsTheme.typography.item,
+                        style = SettingsTheme.typography.item.copy(fontFamily = SettingsTheme.typography.title.fontFamily),
                         fontSize = fontSize,
                         color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, fontColor, prefBackgroundColor),
                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                        modifier = Modifier.rowValueWidth()
+                        modifier = Modifier.rowValueWidth().padding(end = 8.dp)
                     )
                 }
             }
         }
     }
-
     @Composable
-    fun SettingsSelectWithDualColorPreview(
-        title: String,
-        color1: Color,
-        color2: Color,
-        fontSize: TextUnit = TextUnit.Unspecified,
-        enabled: Boolean = true,
-        description: String? = null,
-        horizontalPadding: Dp = SettingsTheme.color.horizontalPadding,
-        verticalPadding: Dp = 10.dp.scaled(rememberScreenScale()),
-        onClick: () -> Unit = {},
-    ) {
-        val interactionSource = remember { MutableInteractionSource() }
-        val isFocused = interactionSource.collectIsFocusedAsState().value
-        val isHighlighted = isFocused
-        val prefTextColor = Theme.colors.text
-        val prefBackgroundColor = Theme.colors.background
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(
-                    enabled = enabled,
-                    onClick = {
-                        try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
-                        onClick()
-                    },
-                    interactionSource = interactionSource,
-                    indication = null
-                )
-                .padding(horizontal = horizontalPadding)
-                .padding(vertical = verticalPadding)
-                .pillHighlight(isHighlighted, 6.dp, prefTextColor)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = SettingsTheme.typography.item,
-                        fontSize = fontSize,
-                        color = if (!enabled) prefTextColor.copy(alpha = 0.4f) else highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
-                    )
-                    if (description != null) {
-                        val descFontSize = if (fontSize.isSpecified) (fontSize.value * 0.65f).sp else (SettingsTheme.typography.title.fontSize.value * 0.65f).sp
-                        Text(
-                            text = description,
-                            style = SettingsTheme.typography.description,
-                            fontSize = descFontSize,
-                            color = highlightContentColor(isHighlighted, SettingsTheme.typography.title.color, prefBackgroundColor)
-                        )
-                    }
-                }
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(16.dp)
-                            .border(1.5.dp, highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor), CircleShape)
-                            .padding(1.5.dp)
-                            .border(1.dp, Color.White, CircleShape)
-                            .background(color1, CircleShape)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(16.dp)
-                            .border(1.5.dp, highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor), CircleShape)
-                            .padding(1.5.dp)
-                            .border(1.dp, Color.White, CircleShape)
-                            .background(color2, CircleShape)
-                    )
-                }
-            }
-        }
+    private fun RowIcon(icon: ImageVector?, tint: Color) {
+        if (icon == null) return
+        val screenScale = rememberScreenScale()
+        Image(
+            icon,
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(tint),
+            modifier = Modifier.size(20.dp.scaled(screenScale))
+        )
+        Spacer(modifier = Modifier.width(16.dp.scaled(screenScale)))
     }
 
     @Composable

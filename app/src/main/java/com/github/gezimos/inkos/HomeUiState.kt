@@ -1,7 +1,6 @@
 package com.github.gezimos.inkos
 
 import com.github.gezimos.inkos.data.ClockModule
-import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.HomeAppUiState
 import com.github.gezimos.inkos.helper.CalendarEventsHelper
@@ -34,6 +33,7 @@ data class HomeUiState(
     val showAudioWidget: Boolean = false,
     val homeAppsNum: Int = 8,
     val homePagesNum: Int = 1,
+    val homeAppsFit: Int = 0,
     val homeAppsColumns: Int = 1,
     val homeAppsColumnGap: Int = 32,
     val appTheme: Constants.Theme = Constants.Theme.Light,
@@ -216,3 +216,13 @@ data class ClockState(
     val secondClockText: String = "",
     val secondAmPmText: String = ""
 )
+
+fun homePaging(count: Int, pagesSetting: Int, fit: Int): Pair<Int, Int> {
+    val n = count.coerceAtLeast(1)
+    val wanted = if (pagesSetting > 0) (n + pagesSetting - 1) / pagesSetting else n
+    val perPage = if (fit > 0) minOf(wanted, fit) else wanted
+    val pages = (n + perPage - 1) / perPage
+    return perPage to if (pagesSetting > 0 && perPage == wanted) maxOf(pagesSetting, pages) else pages
+}
+
+fun HomeUiState.effectiveHomePages(): Int = homePaging(homeApps.size, homePagesNum, homeAppsFit).second

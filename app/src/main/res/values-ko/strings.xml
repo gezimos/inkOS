@@ -10,7 +10,6 @@
 
     <!-- Common labels -->
     <string name="cancel">취소</string>
-    <string name="open">열기</string>
     <string name="browse">찾아보기</string>
     <string name="hide">숨기기</string>
     <string name="unhide">숨김 해제</string>
@@ -41,7 +40,6 @@
     <string name="deselect_all">전체 해제</string>
     <string name="btn_paste">붙여넣기</string>
     <string name="btn_back">뒤로</string>
-    <string name="btn_back_arrow">← 뒤로</string>
     <string name="btn_back_upper">뒤로</string>
     <string name="btn_skip">건너뛰기</string>
     <string name="btn_select">선택</string>
@@ -94,8 +92,6 @@
     <!-- Settings section titles -->
     <string name="clock_section">시계</string>
     <string name="date_row_section">날짜 줄</string>
-    <string name="bottom_widgets">하단 위젯</string>
-    <string name="layout_positioning">배치와 위치</string>
     <string name="visibility_display">표시 여부</string>
     <string name="element_colors">색상</string>
     <string name="donate">후원</string>
@@ -104,8 +100,6 @@
     <string name="desc_about">제작진 및 지원</string>
     <string name="tooltip_pinch_settings">빈 곳을 오므리면 설정이 열립니다</string>
     <string name="extra_features">부가 기능</string>
-    <string name="icons_buttons">아이콘과 버튼</string>
-    <string name="text_islands_section">텍스트 배경</string>
     <string name="system_section">시스템</string>
     <string name="other_functions">기타 기능</string>
 
@@ -114,17 +108,14 @@
     <string name="exit_edit_mode">편집 모드 종료</string>
 
     <!-- Home settings -->
-    <string name="home_apps">홈 화면 앱</string>
     <string name="apps_on_home_screen">앱 개수</string>
     <string name="pages_on_home_screen">페이지 수</string>
-    <string name="enable_home_pager">페이지 표시점</string>
     <string name="home_page_reset">항상 첫 페이지로</string>
     <string name="bottom_swipe_deadzone">하단 스와이프 제외</string>
     <string name="lock_home_apps">홈 화면 앱 잠금</string>
     <string name="lock_settings">설정 잠금</string>
     <string name="longpress_app_info">길게 눌러 앱 정보</string>
     <string name="extend_home_apps_area">터치 영역 넓히기</string>
-    <string name="home_apps_alignment">홈 화면 앱 정렬</string>
     <string name="home_quote_alignment">위젯 정렬</string>
     <string name="app_size_gap">크기/간격</string>
     <string name="nr_apps_pages">앱/페이지 수</string>
@@ -141,7 +132,6 @@
     <string name="date_format">날짜 형식</string>
     <string name="show_date">날짜</string>
     <string name="show_battery">배터리 표시</string>
-    <string name="show_notification_count">알림 개수 표시</string>
 
     <!-- Bottom widgets -->
     <string name="bottom_widget">하단 위젯</string>
@@ -184,16 +174,13 @@
     <string name="events_today_time">오늘 %1$s</string>
 
     <!-- Notifications -->
-    <string name="show_notification_badge">별표 알림</string>
     <string name="label_notifications">알림 라벨</string>
     <string name="badge_indicator">표시 기호</string>
     <string name="badge_character_limit">글자 수 제한</string>
-    <string name="show_media_playing_indicator">재생 중 별표</string>
     <string name="show_media_playing_name">재생 중인 곡 이름</string>
     <string name="show_sender_name">보낸 사람 이름</string>
     <string name="show_conversation_group_name">그룹 이름</string>
     <string name="show_message">메시지 내용</string>
-    <string name="clear_conversation_on_app_open">앱 열면 지우기</string>
     <string name="letters_window">Letters 창</string>
     <string name="letters_allowlist">Letters 앱</string>
     <string name="push_notifications">알림 사용</string>
@@ -213,7 +200,6 @@
     <string name="app_drawer_alignment">정렬</string>
     <string name="az_filter">A-Z 필터</string>
     <string name="filtering">필터링</string>
-    <string name="show_icons">아이콘 표시</string>
     <string name="sort_order">정렬 순서</string>
     <string name="hide_home_apps">홈 화면 앱 숨기기</string>
     <string name="search_hidden_apps">숨긴 앱도 검색</string>
@@ -236,9 +222,7 @@
     <string name="app_notification_font">알림 배지 글꼴</string>
     <string name="title_label">제목</string>
     <string name="title_font">제목 글꼴</string>
-    <string name="title_size">제목 크기</string>
     <string name="body_font">본문 글꼴</string>
-    <string name="body_text_size">본문 크기</string>
     <string name="home_fonts">홈 화면 글꼴</string>
     <string name="reset_all">모두 초기화</string>
     <string name="add_custom_font">글꼴 추가…</string>
@@ -246,8 +230,6 @@
     <string name="no_custom_fonts">사용자 글꼴 없음</string>
 
     <!-- Sizes -->
-    <string name="clock_text_size">시계 크기</string>
-    <string name="date_text_size">날짜 크기</string>
     <string name="quote_text_size">위젯 크기</string>
     <string name="app_drawer_size">앱 목록 크기</string>
     <string name="app_padding_size">앱 사이 간격</string>
@@ -268,7 +250,6 @@
     <string name="theme_mode">테마 모드</string>
     <string name="background_color">배경</string>
     <string name="text_color">글자 색</string>
-    <string name="button_corners">버튼과 배경 모서리</string>
     <string name="text_islands">텍스트 배경 사용</string>
     <string name="invert_islands">배경 색 반전</string>
     <string name="show_status_bar">상태 표시줄</string>
@@ -296,7 +277,6 @@
     <string name="swipe_right_app">길게 오른쪽</string>
     <string name="swipe_up_app">길게 위로</string>
     <string name="swipe_down_app">길게 아래로</string>
-    <string name="swipe_threshold_ratios">스와이프 기준값</string>
     <string name="short_swipe_ratio">짧은 스와이프</string>
     <string name="long_swipe_ratio">긴 스와이프</string>
     <string name="edge_swipe_back">가장자리 스와이프로 뒤로</string>
@@ -306,16 +286,8 @@
     <string name="dpad_keypad_settings_title">키 매핑</string>
     <string name="desc_dpad_keypad_settings">숫자, 방향, 음량 키</string>
     <string name="number_keys_section">숫자 키</string>
-    <string name="dpad_section">방향 키와 음량 키</string>
     <string name="volume_up_key">음량 올리기</string>
     <string name="volume_down_key">음량 내리기</string>
-    <string name="keys_help_title">키 사용법</string>
-    <string name="keys_help_hold">숫자 키를 길게 누르면 아래에 지정한 동작이 실행됩니다. 지정하지 않은 키는 아무 동작도 하지 않습니다.</string>
-    <string name="keys_help_tap">숫자 키를 짧게 누르면 전화번호 입력이 시작됩니다. 연락처는 번호와 키패드 문자 양쪽으로 동시에 검색되어, 5646을 누르면 John이 나옵니다.</string>
-    <string name="keys_help_defaults">1을 길게 누르면 검색, 9를 길게 누르면 빠른 메뉴가 열립니다. 둘 다 일반 동작이라 어떤 키로든 옮길 수 있습니다.</string>
-    <string name="key_slot_title">%1$s 길게 누르기</string>
-    <string name="dpad_left_key">방향 키 왼쪽</string>
-    <string name="dpad_right_key">방향 키 오른쪽</string>
     <string name="dpad_keys_tip_title">숫자 키</string>
     <string name="dpad_keys_tip_body">숫자 키를 길게 눌러 동작을 실행합니다. 1은 검색, 9는 빠른 메뉴.</string>
     <string name="dpad_keys_tip_body2">숫자를 누르면 전화번호를 입력합니다. 설정, 키 매핑에서 모두 바꿀 수 있습니다.</string>
@@ -330,7 +302,7 @@
     <string name="keys_tap_intro">홈 화면에서 숫자 키를 탭하면 그 숫자가 입력된 전화 걸기 화면이 열립니다.</string>
     <string name="keys_tap_dial">탭하여 전화 걸기</string>
     <string name="desc_keys_tap_dial">끄면 숫자 키 탭을 무시합니다</string>
-    <string name="desc_dial_contacts_permission">전화를 걸 때 연락처를 찾기 위해</string>
+    <string name="desc_dial_contacts_permission">전화 걸 때 연락처 찾기</string>
     <string name="dial_matching_section">연락처 검색</string>
     <string name="dial_match_numbers">번호로 검색</string>
     <string name="desc_dial_match_numbers">5646으로 5646으로 시작하는 번호 검색</string>
@@ -339,8 +311,6 @@
 
     <!-- Call screen -->
     <string name="call_screen_title">다이얼러</string>
-    <string name="call_number_hint">번호</string>
-    <string name="call_dial_number">%1$s에게 전화</string>
 
     <!-- Gesture actions -->
     <string name="open_app">앱</string>
@@ -451,14 +421,13 @@
     <string name="option_all">전체</string>
 
     <!-- Icon style -->
-    <string name="icon_style">아이콘 스타일</string>
     <string name="icon_shape">아이콘 모양</string>
     <string name="icon_none">없음</string>
     <string name="icon_inkos">단색</string>
     <string name="icon_minimal">글리프</string>
     <string name="icon_filled">채움</string>
     <string name="icon_tint_contrast">단색 대비</string>
-    <string name="desc_icon_tint_contrast">단색 아이콘 대비 (0.0× 약함, 1.0× 보통, 3.0× 강함)</string>
+    <string name="desc_icon_tint_contrast">틴트 아이콘 대비</string>
     <string name="icon_system">시스템</string>
     <string name="icon_preview_text">Ab</string>
 
@@ -692,37 +661,29 @@
     <string name="desc_lock_home_apps">앱 재배치 방지</string>
     <string name="desc_longpress_app_info">길게 눌러 앱 정보 보기</string>
     <string name="desc_lock_settings">설정에 생체 인증 잠금</string>
-    <string name="desc_app_padding">홈 화면 앱 사이 간격</string>
-    <string name="desc_home_y_offset">앱의 세로 위치</string>
-    <string name="desc_top_widget_margin">시계와 날짜 위 여백</string>
-    <string name="desc_bottom_widget_margin">하단 위젯 아래 여백</string>
-    <string name="desc_home_apps_num">홈 화면 즐겨찾기 개수</string>
-    <string name="desc_home_pages_num">홈 화면 페이지 수</string>
     <string name="desc_page_indicator">페이지 표시점 보기</string>
     <string name="desc_page_reset">항상 첫 페이지로 복귀</string>
     <string name="desc_bottom_swipe_deadzone">화면 아래쪽 스와이프 무시</string>
     <string name="desc_home_alignment">홈 화면 앱 정렬</string>
     <string name="desc_clock_format">12시간, 24시간, 시스템</string>
     <string name="desc_show_am_pm">시계에 오전/오후 표시</string>
-    <string name="desc_show_clock_seconds">초 표시 (기본, 상자, 가로)</string>
+    <string name="desc_show_clock_seconds">시계에 초 표시</string>
     <string name="desc_dual_clocks">시간대가 다른 두 번째 시계</string>
-    <string name="desc_second_clock_zone">두 번째 시계에 표시할 도시 또는 시간대</string>
+    <string name="desc_second_clock_zone">도시 또는 시간대</string>
     <string name="desc_show_date">홈 화면에 날짜 표시</string>
     <string name="desc_date_format">날짜 표시 형식</string>
     <string name="desc_show_battery">날짜 옆에 배터리 표시</string>
     <string name="desc_notification_count">읽지 않은 알림 개수</string>
     <string name="notification_count_origin">알림 출처</string>
-    <string name="desc_notification_style">개수가 반영하고 여는 화면: SimpleTray, Letters, Hub 또는 안드로이드 알림 창</string>
-    <string name="desc_audio_widget">재생 중 미디어 컨트롤 자동 표시</string>
-    <string name="desc_bottom_widget">하단 위젯 선택</string>
+    <string name="desc_notification_style">카운트가 여는 화면</string>
+    <string name="desc_audio_widget">재생 중 미디어 컨트롤</string>
+    <string name="desc_bottom_widget">하단 위젯</string>
     <string name="desc_events_calendar">일정에 사용할 캘린더</string>
     <string name="desc_events_filter">기간별 일정 필터</string>
     <string name="desc_quote_text">직접 입력한 인용구</string>
     <string name="desc_quote_alignment">하단 위젯 정렬</string>
     <string name="desc_choose_widget">안드로이드 위젯 선택</string>
     <string name="desc_widget_height">안드로이드 위젯 높이</string>
-    <string name="desc_widget_margin_start">위젯 왼쪽 여백</string>
-    <string name="desc_widget_margin_end">위젯 오른쪽 여백</string>
     <string name="desc_remove_widget">현재 위젯 제거</string>
     <string name="desc_extend_area">홈 화면 앱을 전체 너비로</string>
     <string name="desc_all_apps">설치된 앱 모두 보기</string>
@@ -744,9 +705,6 @@
     <string name="desc_element_colors">배경과 글자 색 편집</string>
     <string name="desc_wallpaper">배경화면 선택</string>
     <string name="desc_wallpaper_opacity">배경화면 투명도 설정</string>
-    <string name="desc_show_icons">이름 옆에 아이콘 표시</string>
-    <string name="desc_icon_pack">아이콘 팩 선택</string>
-    <string name="desc_icon_shape">아이콘 마스크 모양</string>
     <string name="desc_button_corners">버튼 모서리 스타일</string>
     <string name="highlight_style">선택 표시 스타일</string>
     <string name="desc_highlight_style">메뉴와 목록의 포커스 표시</string>
@@ -756,18 +714,9 @@
     <string name="desc_vibration_strength">모든 진동의 세기 조정</string>
     <string name="desc_status_bar">시스템 상태 표시줄 표시</string>
     <string name="desc_navigation_bar">시스템 탐색 바 표시</string>
-    <string name="desc_double_tap">두 번 탭 동작</string>
     <string name="desc_clock_tap">시계 탭 동작</string>
     <string name="desc_date_tap">날짜 탭 동작</string>
     <string name="desc_quote_tap">인용구 탭 동작</string>
-    <string name="desc_short_swipe_left">짧게 왼쪽 동작</string>
-    <string name="desc_short_swipe_right">짧게 오른쪽 동작</string>
-    <string name="desc_short_swipe_up">짧게 위로 동작</string>
-    <string name="desc_short_swipe_down">짧게 아래로 동작</string>
-    <string name="desc_swipe_left">길게 왼쪽 동작</string>
-    <string name="desc_swipe_right">길게 오른쪽 동작</string>
-    <string name="desc_swipe_up">길게 위로 동작</string>
-    <string name="desc_swipe_down">길게 아래로 동작</string>
     <string name="desc_short_swipe">짧은 스와이프 민감도</string>
     <string name="desc_long_swipe">긴 스와이프 민감도</string>
     <string name="desc_edge_swipe">가장자리에서 밀어 뒤로</string>
@@ -788,7 +737,7 @@
     <string name="desc_letters_filter">Letters 앱 필터</string>
     <string name="desc_noti_per_page">페이지당 알림 수</string>
     <string name="desc_bottom_nav">하단 버튼</string>
-    <string name="desc_brightness_slider">SimpleTray에 밝기 슬라이더 표시</string>
+    <string name="desc_brightness_slider">SimpleTray 밝기 슬라이더</string>
     <string name="desc_simple_tray_filter">SimpleTray 앱 필터</string>
     <string name="accessibility_permission_title">접근성 권한 필요</string>
     <string name="accessibility_permission_message">이 제스처 동작(화면 잠금, 최근 앱, 알림 창, 빠른 설정, 전원 메뉴)을 실행하려면 inkOS에 접근성 서비스 권한이 필요합니다.\n\n이 서비스는 지정한 시스템 동작만 실행합니다. 화면 내용을 읽거나 개인 데이터를 수집하거나 정보를 전송하지 않으며, 모든 처리는 기기 안에서 이루어집니다.\n\ninkOS 동작 서비스를 켤 수 있도록 접근성 설정으로 이동합니다.</string>
@@ -801,29 +750,14 @@
     <string name="battery_manager_unavailable">이 기기에서는 배터리 관리 설정을 사용할 수 없습니다.</string>
     <string name="default_quote_text">영감을 잃지 마세요</string>
     <string name="events_hide_controls">화살표와 아이콘 숨기기</string>
-    <string name="quote_size">인용구 크기</string>
-    <string name="quote_font_2">인용구 글꼴</string>
-    <string name="text_size">글자 크기</string>
-    <string name="widget_height_label">"위젯 높이: "</string>
-    <string name="left_margin_label">"왼쪽 여백: "</string>
-    <string name="right_margin_label">"오른쪽 여백: "</string>
     <string name="click_quote_action">인용구 탭 동작</string>
     <string name="set">설정</string>
     <string name="home_apps_alignment_2">앱 정렬</string>
-    <string name="top_widget_margin_label">"상단 위젯 여백: "</string>
-    <string name="bottom_widget_margin_label">"하단 위젯 여백: "</string>
-    <string name="home_apps_y_offset_label">"홈 화면 앱 세로 위치: "</string>
     <string name="corners">모서리</string>
-    <string name="double_tap_action">두 번 탭 동작</string>
-    <string name="app_text_size_label">"앱 글자 크기: "</string>
-    <string name="app_gap_label">"앱 간격: "</string>
-    <string name="number_of_home_apps_label">"홈 화면 앱 개수: "</string>
-    <string name="number_of_pages_label">"페이지 수: "</string>
     <string name="page_indicators">페이지 표시</string>
     <string name="notification_badge">알림 배지</string>
     <string name="media_playing_badge">재생 배지</string>
     <string name="all_notification_settings">모든 알림 설정 &gt;</string>
-    <string name="app_size_label">"앱 크기: "</string>
     <string name="enable_icons">아이콘 사용</string>
     <string name="enable_search">검색 사용</string>
     <string name="search_contacts_2">연락처 검색</string>
@@ -832,7 +766,6 @@
     <string name="search_music_2">음악 검색</string>
     <string name="search_files_2">파일 검색</string>
     <string name="count_hidden_suffix">"개 숨김"</string>
-    <string name="count_selected_suffix">"개 선택됨"</string>
     <string name="clear_conversation_on_app_open_2">앱을 열면 대화 지우기</string>
     <string name="all_notification_settings_2">모든 알림 설정 &gt;</string>
     <string name="close">닫기</string>
@@ -970,10 +903,10 @@
     <string name="settings_support_title">지원</string>
     <string name="work_profile_paused_suffix">" (일시중지됨)"</string>
     <string name="desc_credits_open_source_prefix">"mLauncher, oLauncher — "</string>
-    <string name="desc_change_default_launcher">홈 화면으로 쓸 런처 선택</string>
+    <string name="desc_change_default_launcher">홈 앱 선택</string>
     <string name="desc_onboarding">설정 마법사 다시 보기</string>
     <string name="desc_guide">제스처와 조작법 익히기</string>
-    <string name="desc_restart_inkos">기기 재부팅 없이 inkOS 다시 시작</string>
+    <string name="desc_restart_inkos">재부팅 없이 다시 시작</string>
     <string name="desc_exit_inkos">다른 런처로 전환</string>
     <string name="chooser_choose_launcher">런처를 선택하세요</string>
     <string name="option_apps_count_suffix">"개 앱"</string>
@@ -1195,7 +1128,7 @@
     <string name="screen_time_split">온라인 / 오프라인 구분</string>
     <string name="screen_time_show_unlocks">잠금 해제 횟수 표시</string>
     <string name="screen_time">스크린 타임</string>
-    <string name="desc_screen_time">휴대폰 사용 시간 중 온라인 앱과 오프라인 앱의 비중과 잠금 해제 횟수를 확인합니다. 홈의 총 사용 시간 위젯과 최근 항목의 자주 사용에 표시됩니다.</string>
+    <string name="desc_screen_time">온라인/오프라인 시간과 잠금 해제</string>
     <string name="screen_time_format">시간 형식</string>
     <string name="option_time_hours_minutes">시간·분</string>
     <string name="option_time_hours">시간 반올림</string>
@@ -1244,7 +1177,6 @@
     <string name="tooltip_app_folders_title">폴더</string>
     <string name="tooltip_app_folders_add">앱을 길게 누르고 폴더에 추가를 선택하면 앱을 묶을 수 있습니다.</string>
     <string name="tooltip_app_folders_edit">폴더의 앱을 고르려면 폴더를 길게 누르고 앱 편집을 탭하거나, 폴더를 열고 위쪽의 연필을 탭하세요.</string>
-    <string name="date_row_layout">날짜 스타일</string>
     <string name="date_row_one_line">한 줄</string>
     <string name="date_row_two_lines">두 줄</string>
     <string name="date_row_next_event">다음 일정</string>
@@ -1258,16 +1190,14 @@
     <string name="auto_media_widget_section">자동 미디어 위젯</string>
     <string name="date_row_items_none">없음</string>
     <string name="date_row_icons">아이콘</string>
-    <string name="option_show">표시</string>
     <string name="note_only_for_styles">%1$s 전용</string>
-    <string name="date_row_built_in">%1$s 시계는 날짜 행을 시계 안에 표시합니다.</string>
     <string name="date_row_set_by_clock">%1$s 시계에서 설정됨</string>
     <string name="clock_date_section">시계 및 날짜</string>
-    <string name="desc_clock_date_style">시계와 날짜 스타일, 또는 따로 설정하는 사용자 지정</string>
+    <string name="desc_clock_date_style">시계와 날짜 스타일</string>
     <string name="show_date_row_date">날짜 표시</string>
     <string name="show_date_row_notifications">알림 표시</string>
     <string name="home_layout">홈 레이아웃</string>
-    <string name="desc_home_layout">시계, 앱, 위젯의 위치</string>
+    <string name="desc_home_layout">레이아웃과 여백</string>
     <string name="home_layout_classic">클래식</string>
     <string name="home_layout_top">위</string>
     <string name="home_layout_thumb">낮게</string>
@@ -1300,18 +1230,12 @@
     <string name="replace_app">앱 교체</string>
     <string name="home_apps_columns">2열 보기</string>
     <string name="home_apps_column_gap">열 간격</string>
-    <string name="desc_notification_count_origin">알림 카운트의 출처를 설정합니다: Simple Tray, Hub, Letters 또는 Android 자체. 카운트를 탭하면 해당 페이지가 열립니다.</string>
+    <string name="desc_notification_count_origin">카운트 출처</string>
     <string name="edit_mode_info">배경, 시계와 날짜, 앱 또는 하단 위젯을 탭하면 설정을 편집할 수 있으며 모든 변경 사항이 실시간으로 미리 보입니다.</string>
     <string name="clock_date_style">시계/날짜 스타일</string>
     <string name="direction_up">위</string>
     <string name="direction_down">아래</string>
     <string name="search_sources">검색 옵션</string>
-    <string name="source_contacts">연락처</string>
-    <string name="source_web">웹</string>
-    <string name="source_settings">설정</string>
-    <string name="source_music">음악</string>
-    <string name="source_files">파일</string>
-    <string name="source_hidden_apps">숨긴 앱</string>
     <string name="typo_size">크기</string>
     <string name="typo_weight">굵기</string>
     <string name="typo_letters_title">Letters 제목</string>
@@ -1325,11 +1249,76 @@
     <string name="desc_search_sources">검색할 대상을 선택</string>
     <string name="desc_drawer_font_size">앱 목록 글자 크기</string>
     <string name="desc_drawer_customizations">간격, 글자 크기, 정렬, 아이콘</string>
-    <string name="desc_clock_sheet">스타일, 형식, 초, 두 번째 시계</string>
-    <string name="desc_date_row_sheet">날짜, 배터리, 날씨, 알림</string>
-    <string name="desc_apps_sheet">개수, 페이지, 간격, 정렬, 레이아웃</string>
+    <string name="desc_date_row_sheet">날짜, 배터리, 날씨</string>
+    <string name="desc_apps_sheet">개수, 페이지, 정렬</string>
     <string name="desc_show_home_apps">홈 화면에 앱 목록 표시</string>
-    <string name="desc_home_apps_columns">홈 앱을 두 열로 나누기</string>
-    <string name="home_widgets_section">위젯</string>
+    <string name="desc_home_apps_columns">앱 두 열</string>
     <string name="option_choose">선택</string>
+    <string name="desc_clock_align">시계와 날짜 정렬</string>
+    <string name="desc_vis_clock">홈에 시계 표시</string>
+    <string name="desc_vis_bottom_widget">홈에 하단 위젯 표시</string>
+    <string name="desc_audio_widget_position">위젯 위 또는 날짜 아래</string>
+    <string name="desc_audio_widget_style">미디어 컨트롤 모양</string>
+    <string name="desc_date_row_icons">날짜 행 항목 옆 아이콘</string>
+    <string name="desc_events_hide_controls">화살표와 캘린더 아이콘 숨기기</string>
+    <string name="desc_shortcut_icon">이쪽에 표시할 아이콘</string>
+    <string name="desc_shortcut_action">이 아이콘을 탭하면 하는 동작</string>
+    <string name="desc_shortcut_page_dots">아이콘 사이 페이지 점</string>
+    <string name="desc_hide_outline">아이콘 테두리 없음</string>
+    <string name="desc_usage_period">사용 시간 집계 기간</string>
+    <string name="desc_shortcut_icon_size">바로가기 아이콘 크기</string>
+    <string name="desc_widget_size_margins">높이와 좌우 여백</string>
+    <string name="desc_margin_offset">위아래 여백, 앱 위치</string>
+    <string name="desc_nr_apps_pages">홈의 앱 수와 페이지 수</string>
+    <string name="desc_badge_indicator">알림 표시 스타일</string>
+    <string name="desc_universal_visibility">모든 화면에서 동일</string>
+    <string name="desc_text_shadow">배경화면 위 글자에 그림자</string>
+    <string name="desc_screen_time_short">온라인과 오프라인 시간, 잠금 해제</string>
+    <string name="desc_screen_time_format">시간 표시 방식</string>
+    <string name="desc_online_apps">온라인 시간으로 계산할 앱</string>
+    <string name="desc_screen_time_split">온라인과 오프라인 시간을 나눠 표시</string>
+    <string name="desc_screen_time_unlocks">잠금 해제 횟수 표시</string>
+    <string name="desc_default_view">최근 항목이 처음 여는 목록</string>
+    <string name="desc_most_used_unit">사용량을 시간, 돈, 커피로 표시</string>
+    <string name="desc_currency_symbol">비용과 함께 표시할 기호</string>
+    <string name="desc_hourly_rate">내 시간 1시간의 가치</string>
+    <string name="desc_unit_emoji">사용자 단위 이모지</string>
+    <string name="desc_coffee_price">커피 한 잔 가격</string>
+    <string name="desc_widgets_edit_mode">가장자리를 끌어 크기 조절</string>
+    <string name="desc_replace_widget">다른 위젯 선택</string>
+    <string name="desc_move_widget">위젯 순서 변경</string>
+    <string name="desc_widget_colors">테마, 회색조 또는 대비</string>
+    <string name="desc_widget_borders">위젯에 테두리 그리기</string>
+    <string name="desc_hub_filter">Hub에 표시할 앱</string>
+    <string name="desc_usage_permission">앱 사용 시간 집계에 필요</string>
+    <string name="desc_drawer_size_gap">서랍 글자 크기와 간격</string>
+    <string name="desc_filtering_sheet">A-Z 필터, 정렬 순서, 홈 앱</string>
+    <string name="desc_app_folders">앱을 폴더로 묶기</string>
+    <string name="edit_functions">기능</string>
+    <string name="edit_mode_help">편집 모드 사용법</string>
+    <string name="desc_edit_mode_help">탭해서 편집할 수 있는 항목</string>
+    <string name="desc_notif_home">앱 배지와 라벨</string>
+    <string name="desc_notif_chat">보낸 사람, 그룹, 메시지</string>
+    <string name="desc_notif_tray">알림 목록과 필터</string>
+    <string name="desc_letters_title_text">Letters 상단 텍스트</string>
+    <string name="desc_theme_sheet">배율, 색상, 배경화면</string>
+    <string name="desc_icons_sheet">아이콘 스타일, 모양, 색조</string>
+    <string name="desc_islands_sheet">아일랜드, 모서리, 포커스</string>
+    <string name="desc_gestures_swipes">짧은 스와이프와 긴 스와이프</string>
+    <string name="desc_gestures_taps">두 번 탭, 시계, 날짜, 인용</string>
+    <string name="desc_gestures_other">감도, 가장자리 뒤로, 키</string>
+    <string name="tab_margins">여백</string>
+    <string name="pages_auto">자동</string>
+    <string name="desc_tab_style">글꼴, 크기, 모양</string>
+    <string name="desc_tab_function">표시 내용</string>
+    <string name="desc_tab_gestures">탭 동작</string>
+    <string name="row_app_style">앱 스타일</string>
+    <string name="row_app_icons">앱 아이콘</string>
+    <string name="row_pages_other">페이지 및 기타</string>
+    <string name="row_clock_style">시계/날짜 스타일</string>
+    <string name="row_clock_function">시계 기능</string>
+    <string name="row_clock_gestures">시계/날짜 제스처</string>
+    <string name="row_widget_style">위젯 스타일</string>
+    <string name="row_widget_gestures">위젯 제스처</string>
+    <string name="font_note">글꼴: %1$s</string>
 </resources>

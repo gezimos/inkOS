@@ -186,6 +186,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showAudioWidget = prefs.showAudioWidgetEnabled,
         homeAppsNum = prefs.homeAppsNum,
         homePagesNum = prefs.homePagesNum,
+        homeAppsFit = prefs.homeAppsFit,
         homeAppsColumns = prefs.homeAppsColumns,
         homeAppsColumnGap = prefs.homeAppsColumnGap,
         appTheme = prefs.appTheme,
@@ -394,11 +395,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         @Suppress("UNCHECKED_CAST")
         val iconCodes = values[5] as Map<String, String>
         val clock = values[7] as ClockState
-        val appsPerPage = if (homeUi.homePagesNum > 0) {
-            kotlin.math.ceil(homeUi.homeApps.size.toDouble() / homeUi.homePagesNum).toInt().coerceAtLeast(1)
-        } else {
-            homeUi.homeApps.size.coerceAtLeast(1)
-        }
+        val (appsPerPage, totalPages) = homePaging(homeUi.homeApps.size, homeUi.homePagesNum, homeUi.homeAppsFit)
         
         // Compute notification count from selected source
         val notificationCount = when (homeUi.notificationCountSource) {
@@ -468,7 +465,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             backgroundOpacity = homeUi.backgroundOpacity,
             textColor = homeUi.textColor,
             appsPerPage = appsPerPage,
-            totalPages = homeUi.homePagesNum,
+            totalPages = totalPages,
             homeAppsColumns = homeUi.homeAppsColumns,
             homeAppsColumnGap = homeUi.homeAppsColumnGap,
             currentPage = homeUi.currentPage,
@@ -580,6 +577,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setHomePagesNum(value: Int) {
         prefs.homePagesNum = value
         _homeUiState.value = _homeUiState.value.copy(homePagesNum = value)
+        clampCurrentPage()
+    }
+
+    fun setHomeAppsFit(value: Int) {
+        if (_homeUiState.value.homeAppsFit == value) return
+        prefs.homeAppsFit = value
+        _homeUiState.value = _homeUiState.value.copy(homeAppsFit = value)
+        clampCurrentPage()
+    }
+
+    private fun clampCurrentPage() {
+        val state = _homeUiState.value
+        val last = maxOf(state.effectiveHomePages() - 1, 0)
+        if (state.currentPage > last) _homeUiState.value = state.copy(currentPage = last)
     }
 
     fun setEdgeSwipeBackEnabled(enabled: Boolean) {
@@ -963,14 +974,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ================================================================================
 
     fun setCurrentPage(page: Int) {
-        val totalPages = _homeUiState.value.homePagesNum
+        val totalPages = _homeUiState.value.effectiveHomePages()
         val clampedPage = page.coerceIn(0, maxOf(totalPages - 1, 0))
         _homeUiState.value = _homeUiState.value.copy(currentPage = clampedPage)
     }
 
     fun nextPage() {
         val currentPage = _homeUiState.value.currentPage
-        val totalPages = _homeUiState.value.homePagesNum
+        val totalPages = _homeUiState.value.effectiveHomePages()
         if (currentPage < totalPages - 1) {
             setCurrentPage(currentPage + 1)
         }

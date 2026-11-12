@@ -56,7 +56,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -85,13 +84,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -108,18 +106,15 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -467,8 +462,7 @@ fun StepperSlider(
     maxValue: Int,
     step: Int = 1,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    defaultValue: Int? = null
+    enabled: Boolean = true
 ) {
     if (maxValue < minValue) return
     val screenScale = rememberScreenScale()
@@ -571,27 +565,6 @@ fun StepperSlider(
             Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.cd_increase), tint = Theme.colors.text, modifier = Modifier.size(20.dp.scaled(screenScale)))
         }
 
-        if (defaultValue != null) {
-            val resetTarget = defaultValue.coerceIn(minValue, maxValue)
-            val atDefault = value == resetTarget
-            val resetInteraction = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
-                    .size(32.dp.scaled(screenScale))
-                    .focusHalo(resetInteraction, CircleShape)
-                    .clickable(enabled = enabled && !atDefault, interactionSource = resetInteraction, indication = null) {
-                        onValueChange(resetTarget)
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.RestartAlt,
-                    contentDescription = stringResource(R.string.reset),
-                    tint = Theme.colors.text.copy(alpha = if (atDefault) 0.38f else 1f),
-                    modifier = Modifier.size(22.dp.scaled(screenScale))
-                )
-            }
-        }
     }
 
 }
@@ -611,41 +584,14 @@ fun SliderSheet(
 ) {
     var sliderValue by remember { mutableIntStateOf(currentValue) }
 
-    if (defaultValue == null) {
-        SheetTitle(title)
-    } else {
-        val screenScale = rememberScreenScale()
-        val atDefault = sliderValue == defaultValue
-        val resetInteraction = remember { MutableInteractionSource() }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp.scaled(screenScale)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = title.uppercase(),
-                style = SettingsTheme.typography.header,
-                color = Theme.colors.text,
-                modifier = Modifier.weight(1f)
-            )
-            Box(
-                modifier = Modifier
-                    .size(32.dp.scaled(screenScale))
-                    .focusHalo(resetInteraction, CircleShape)
-                    .clickable(enabled = !atDefault, interactionSource = resetInteraction, indication = null) {
-                        sliderValue = defaultValue
-                        if (liveUpdate) onValueSelected(defaultValue)
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.RestartAlt,
-                    contentDescription = stringResource(R.string.reset),
-                    tint = Theme.colors.text.copy(alpha = if (atDefault) 0.38f else 1f),
-                    modifier = Modifier.size(22.dp.scaled(screenScale))
-                )
-            }
-        }
-    }
+    SheetTitle(
+        title,
+        onReset = defaultValue?.let { d -> {
+            sliderValue = d
+            if (liveUpdate) onValueSelected(d)
+        } },
+        resetEnabled = sliderValue != defaultValue
+    )
     Text(
         text = valueFormatter(sliderValue),
         style = SettingsTheme.typography.item,
@@ -1173,30 +1119,14 @@ fun GestureActionPickerSheet(
         else -> title
     }
     val defaultAction = remember(flag, resetAction) { resetAction ?: gestureDefaultAction(context, flag) }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Box(modifier = Modifier.weight(1f)) { SheetTitle(gestureTabTitle) }
-        if (defaultAction != null) {
-            val atDefault = currentAction == defaultAction
-            val resetInteraction = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
-                    .size(32.dp.scaled(rememberScreenScale()))
-                    .focusHalo(resetInteraction, CircleShape)
-                    .clickable(enabled = !atDefault, interactionSource = resetInteraction, indication = null) {
-                        onSelect(defaultAction, null)
-                        onDismiss()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.RestartAlt,
-                    contentDescription = stringResource(R.string.reset),
-                    tint = Theme.colors.text.copy(alpha = if (atDefault) 0.38f else 1f),
-                    modifier = Modifier.size(22.dp.scaled(rememberScreenScale()))
-                )
-            }
-        }
-    }
+    SheetTitle(
+        gestureTabTitle,
+        onReset = defaultAction?.let { action -> {
+            onSelect(action, null)
+            onDismiss()
+        } },
+        resetEnabled = currentAction != defaultAction
+    )
     Column(modifier = Modifier.fillMaxWidth()) {
         SheetTabRow(
             selectedIndex = selectedTabIndex.intValue,
@@ -1518,105 +1448,6 @@ data class ShortcutItem(
     val key: String,
     val label: String
 )
-
-@Composable
-fun GroupedMultiChoiceSheet(
-    title: String,
-    pinnedGroup: ShortcutGroup?,
-    appGroups: List<ShortcutGroup>,
-    selectedKeys: Set<String>,
-    onSelectionChanged: (Set<String>) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val currentSelection = remember { mutableStateOf(selectedKeys.toMutableSet()) }
-    val checkShapeContext = LocalContext.current
-    val checkShape = remember { ShapeHelper.getRoundedCornerShape(Prefs(checkShapeContext).textIslandsShape, pillRadius = 50.dp, roundedRadius = 4.dp) }
-
-    fun toggleItem(key: String) {
-        val newSelection = currentSelection.value.toMutableSet()
-        if (newSelection.contains(key)) {
-            newSelection.remove(key)
-        } else {
-            newSelection.add(key)
-        }
-        currentSelection.value = newSelection
-        onSelectionChanged(newSelection)
-    }
-
-    fun toggleGroup(group: ShortcutGroup) {
-        val groupKeys = group.items.map { it.key }.toSet()
-        val allSelected = groupKeys.all { currentSelection.value.contains(it) }
-        val newSelection = currentSelection.value.toMutableSet()
-        if (allSelected) {
-            // Deselect all in group
-            newSelection.removeAll(groupKeys)
-        } else {
-            // Select all in group
-            newSelection.addAll(groupKeys)
-        }
-        currentSelection.value = newSelection
-        onSelectionChanged(newSelection)
-    }
-    
-    fun isGroupFullySelected(group: ShortcutGroup): Boolean {
-        return group.items.all { currentSelection.value.contains(it.key) }
-    }
-    
-    fun isGroupPartiallySelected(group: ShortcutGroup): Boolean {
-        val selectedCount = group.items.count { currentSelection.value.contains(it.key) }
-        return selectedCount > 0 && selectedCount < group.items.size
-    }
-
-    SheetTitle(title)
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        // Pinned shortcuts section
-        if (pinnedGroup != null && pinnedGroup.items.isNotEmpty()) {
-            item {
-                GroupHeader(
-                    groupName = pinnedGroup.groupName,
-                    isFullySelected = isGroupFullySelected(pinnedGroup),
-                    isPartiallySelected = isGroupPartiallySelected(pinnedGroup),
-                    checkShape = checkShape,
-                    onClick = { toggleGroup(pinnedGroup) }
-                )
-            }
-            items(pinnedGroup.items) { item ->
-                ShortcutItemRow(
-                    item = item,
-                    isSelected = currentSelection.value.contains(item.key),
-                    onToggle = { toggleItem(item.key) },
-                    indented = true,
-                    checkShape = checkShape
-                )
-            }
-            item {
-                Spacer(Modifier.height(8.dp))
-            }
-        }
-        
-        // App groups
-        appGroups.forEach { group ->
-            item {
-                GroupHeader(
-                    groupName = group.groupName,
-                    isFullySelected = isGroupFullySelected(group),
-                    isPartiallySelected = isGroupPartiallySelected(group),
-                    checkShape = checkShape,
-                    onClick = { toggleGroup(group) }
-                )
-            }
-            items(group.items) { item ->
-                ShortcutItemRow(
-                    item = item,
-                    isSelected = currentSelection.value.contains(item.key),
-                    onToggle = { toggleItem(item.key) },
-                    indented = true,
-                    checkShape = checkShape
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun GroupHeader(
@@ -2282,33 +2113,6 @@ fun GestureVsPageConflictSheet(onDismiss: () -> Unit) {
 }
 
 @Composable
-fun NumberKeysHelpSheet(onDismiss: () -> Unit) {
-    SheetTitle(stringResource(R.string.keys_help_title))
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.keys_help_hold),
-            style = SettingsTheme.typography.item,
-            color = Theme.colors.text
-        )
-        Text(
-            text = stringResource(R.string.keys_help_tap),
-            style = SettingsTheme.typography.item,
-            color = Theme.colors.text
-        )
-        Text(
-            text = stringResource(R.string.keys_help_defaults),
-            style = SettingsTheme.typography.item,
-            color = Theme.colors.text
-        )
-    }
-}
-
-@Composable
 fun EditModeInfoSheet() {
     SheetTitle(stringResource(R.string.edit_mode))
     Text(
@@ -2434,7 +2238,7 @@ fun SetWallpaperSheet(
 
     Column(
         verticalArrangement = Arrangement.spacedBy(0.dp),
-        modifier = Modifier.verticalScroll(rememberScrollState())
+        modifier = Modifier.fadingScroll()
     ) {
         if (!showAndroidOptions) {
             SettingsComposable.SettingsHomeItem(
@@ -2960,17 +2764,60 @@ private fun Constants.ShortcutIcon.labelRes(): Int = when (this) {
 }
 
 @Composable
-fun SheetTitle(text: String) {
+fun Modifier.fadingScroll(): Modifier {
+    val state = rememberScrollState()
+    return this.bottomFade(state).verticalScroll(state)
+}
+
+@Composable
+fun Modifier.bottomFade(state: androidx.compose.foundation.ScrollState): Modifier {
+    val bg = Theme.colors.background
+    val fade = 48.dp
+    return this.drawWithContent {
+        drawContent()
+        if (state.canScrollForward) {
+            val h = fade.toPx().coerceAtMost(size.height)
+            drawRect(
+                brush = Brush.verticalGradient(listOf(bg.copy(alpha = 0f), bg), startY = size.height - h, endY = size.height),
+                topLeft = Offset(0f, size.height - h),
+                size = Size(size.width, h)
+            )
+        }
+    }
+}
+
+@Composable
+fun SheetTitle(text: String, onReset: (() -> Unit)? = null, resetEnabled: Boolean = true) {
     val screenScale = rememberScreenScale()
-    Text(
-        text = text.uppercase(),
-        style = SettingsTheme.typography.header,
-        color = Theme.colors.text,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp.scaled(screenScale)),
-        textAlign = TextAlign.Start
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp.scaled(screenScale)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text.uppercase(),
+            style = SettingsTheme.typography.header,
+            color = Theme.colors.text,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.weight(1f)
+        )
+        if (onReset != null) {
+            val resetInteraction = remember { MutableInteractionSource() }
+            Box(
+                modifier = Modifier
+                    .size(32.dp.scaled(screenScale))
+                    .focusHalo(resetInteraction, CircleShape)
+                    .clickable(enabled = resetEnabled, interactionSource = resetInteraction, indication = null) { onReset() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RestartAlt,
+                    contentDescription = stringResource(R.string.reset),
+                    tint = Theme.colors.text.copy(alpha = if (resetEnabled) 1f else 0.38f),
+                    modifier = Modifier.size(22.dp.scaled(screenScale))
+                )
+            }
+        }
+    }
 }
 
 @Composable

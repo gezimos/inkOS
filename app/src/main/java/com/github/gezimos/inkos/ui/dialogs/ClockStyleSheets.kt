@@ -58,7 +58,7 @@ fun ClockDateStyleSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 520.dp)
-                .verticalScroll(rememberScrollState())
+                .fadingScroll()
         ) {
             if (tab == 0) ClockTab(state, ui.clockModule, onSelectClock)
             else DateTab(state, ui, onSelectDate)

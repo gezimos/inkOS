@@ -1,5 +1,7 @@
 package com.github.gezimos.inkos.ui.dialogs
 
+import androidx.compose.material.icons.rounded.TextFormat
+import androidx.compose.material.icons.rounded.Title
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -8,8 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,24 +17,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.gezimos.inkos.helper.utils.VibrationHelper
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
-import com.github.gezimos.inkos.ui.compose.rowValueWidth
 import android.content.Context
 import com.github.gezimos.inkos.MainViewModel
 import com.github.gezimos.inkos.R
@@ -66,6 +64,7 @@ class TypeRow(
     val value: String,
     val enabled: Boolean = true,
     val note: String? = null,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     val onClick: () -> Unit
 )
 
@@ -76,67 +75,40 @@ fun TypographySheet(
     sliders: List<TypeSlider>,
     extraRows: List<TypeRow> = emptyList()
 ) {
+    val values = remember(sliders) { sliders.map { it.value }.toMutableStateList() }
     Column(modifier = Modifier.fillMaxWidth()) {
-        SheetTitle(title)
+        SheetTitle(
+            title,
+            onReset = if (sliders.any { it.default != null }) {
+                {
+                    sliders.forEachIndexed { i, slider ->
+                        val d = slider.default ?: return@forEachIndexed
+                        if (values[i] != d) {
+                            values[i] = d
+                            slider.onChange(d)
+                        }
+                    }
+                }
+            } else null,
+            resetEnabled = sliders.indices.any { sliders[it].default != null && values[it] != sliders[it].default }
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 520.dp)
-                .verticalScroll(rememberScrollState())
+                .fadingScroll()
         ) {
             if (font != null) FontCard(font)
-            sliders.forEach { slider ->
-                SheetSlider(slider.label, slider.value, slider.min, slider.max, slider.default, slider.step, slider.note, slider.onChange)
+            sliders.forEachIndexed { i, slider ->
+                SheetSlider(slider.label, values[i], slider.min, slider.max, slider.default, slider.step, slider.note) {
+                    values[i] = it
+                    slider.onChange(it)
+                }
             }
             if (extraRows.isNotEmpty()) Spacer(modifier = Modifier.height(12.dp))
-            extraRows.forEach { SheetValueRow(it) }
+            extraRows.forEach { row -> SettingRow(row.label, row.value, enabled = row.enabled, note = row.note, icon = row.icon, onClick = row.onClick) }
             Spacer(modifier = Modifier.height(8.dp))
         }
-    }
-}
-
-@Composable
-fun SheetValueRow(row: TypeRow) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused = interactionSource.collectIsFocusedAsState().value
-    val isHighlighted = row.enabled && isFocused
-    val textColor = Theme.colors.text
-    val bgColor = Theme.colors.background
-    val contentColor = SettingsComposable.highlightContentColor(isHighlighted, textColor, bgColor)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = row.enabled,
-                onClick = {
-                    try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
-                    row.onClick()
-                }
-            )
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) {
-                Modifier.pillHighlight(isHighlighted, 6.dp, textColor, outerVertical = 14.dp)
-            })
-            .alpha(if (row.enabled) 1f else 0.5f),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = row.label, color = contentColor, style = SettingsTheme.typography.item)
-            if (row.note != null) {
-                Text(text = row.note, color = contentColor, style = SettingsTheme.typography.item, fontSize = SettingsTheme.typography.item.fontSize * 0.7f)
-            }
-        }
-        Text(
-            text = row.value,
-            color = contentColor,
-            style = SettingsTheme.typography.item,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-            modifier = Modifier.rowValueWidth()
-        )
     }
 }
 
@@ -196,10 +168,10 @@ private fun FontCard(font: TypeFont) {
 }
 
 @Composable
-fun SheetSlider(label: String, value: Int, min: Int, max: Int, default: Int?, step: Int = 1, note: String? = null, onChange: (Int) -> Unit) {
-    var current by remember(label) { mutableIntStateOf(value.coerceIn(min, max)) }
+fun SheetSlider(label: String, value: Int, min: Int, max: Int, default: Int?, step: Int = 1, note: String? = null, format: (Int) -> String = { it.toString() }, onChange: (Int) -> Unit) {
+    var current by remember(label, value) { mutableIntStateOf(value.coerceIn(min, max)) }
     Spacer(modifier = Modifier.height(12.dp))
-    Text(text = "$label: $current", style = SettingsTheme.typography.item, color = Theme.colors.text)
+    Text(text = "$label: ${format(current)}", style = SettingsTheme.typography.item, color = Theme.colors.text)
     if (note != null) {
         Text(text = note, style = SettingsTheme.typography.item, color = Theme.colors.text, fontSize = SettingsTheme.typography.item.fontSize * 0.7f)
     }
@@ -212,50 +184,8 @@ fun SheetSlider(label: String, value: Int, min: Int, max: Int, default: Int?, st
         },
         minValue = min,
         maxValue = max,
-        step = step,
-        defaultValue = default
+        step = step
     )
-}
-
-@Composable
-fun SheetToggleRow(label: String, checked: Boolean, enabled: Boolean = true, note: String? = null, onToggle: (Boolean) -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused = interactionSource.collectIsFocusedAsState().value
-    val isHighlighted = enabled && isFocused
-    val textColor = Theme.colors.text
-    val bgColor = Theme.colors.background
-    val contentColor = SettingsComposable.highlightContentColor(isHighlighted, textColor, bgColor)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = enabled,
-                onClick = {
-                    try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
-                    onToggle(!checked)
-                }
-            )
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) {
-                Modifier.pillHighlight(isHighlighted, 6.dp, textColor, outerVertical = 14.dp)
-            })
-            .alpha(if (enabled) 1f else 0.5f),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = label, color = contentColor, style = SettingsTheme.typography.item)
-            if (note != null) {
-                Text(text = note, color = contentColor, style = SettingsTheme.typography.item, fontSize = SettingsTheme.typography.item.fontSize * 0.7f)
-            }
-        }
-        SettingsComposable.CustomToggleSwitch(
-            checked = checked,
-            onCheckedChange = { if (enabled) onToggle(it) },
-            tint = contentColor
-        )
-    }
 }
 
 enum class TypeElement(val ctx: String, val labelRes: Int, val pickerRes: Int) {
@@ -312,12 +242,15 @@ object TypographyEditor {
     fun currentWeight(prefs: Prefs, el: TypeElement, info: Pair<IntRange, Int>): Int =
         (prefs.fontWeights()[el.ctx] ?: info.second).coerceIn(info.first)
 
-    fun fontName(prefs: Prefs, el: TypeElement): String {
-        val font = prefs.getFontForContext(el.ctx)
+    fun fontName(prefs: Prefs, el: TypeElement): String = fontDisplayName(prefs, prefs.getFontForContext(el.ctx), el.ctx)
+
+    fun fontNote(context: Context, prefs: Prefs, el: TypeElement): String = context.getString(R.string.font_note, fontName(prefs, el))
+
+    fun fontDisplayName(prefs: Prefs, font: Constants.FontFamily, contextKey: String): String {
         val name = if (font == Constants.FontFamily.Custom) {
-            val path = if (el.ctx == "notifications") {
+            val path = if (contextKey == "notifications") {
                 prefs.getCustomFontPath("notifications") ?: prefs.getCustomFontPath("universal")
-            } else prefs.getCustomFontPathForContext(el.ctx)
+            } else prefs.getCustomFontPathForContext(contextKey)
             path?.let { File(it).name } ?: font.name
         } else font.name
         return if (name.length > 12) "${name.take(12)}..." else name
@@ -329,8 +262,6 @@ object TypographyEditor {
         return parts.joinToString(" · ")
     }
 
-    fun rowValue(context: Context, prefs: Prefs, vm: MainViewModel, el: TypeElement): String =
-        fontName(prefs, el) + " · " + sizeSpec(context, prefs, vm, el).value
 
     fun show(
         context: Context,
@@ -355,11 +286,11 @@ object TypographyEditor {
             prefs.getCustomFontPathForContext(el.ctx)?.let { Constants.FontFamily.Custom.getFont(context, it) }
         } else fontNow.getFont(context)
         val font = TypeFont(fontName(prefs, el), typeface, !fontLocked) {
-            dialogManager.onAfterDismiss = null
-            dialogManager.dismissAll()
-            pickFont {
-                onChanged()
-                dialogManager.onAfterDismiss = reopen
+            dialogManager.openChild(reopen) {
+                pickFont {
+                    onChanged()
+                    dialogManager.onAfterDismiss = reopen
+                }
             }
         }
         val sliders = mutableListOf(
@@ -379,20 +310,19 @@ object TypographyEditor {
         }
         val extraRows = mutableListOf<TypeRow>()
         if (el == TypeElement.LettersTitle) {
-            extraRows += TypeRow(context.getString(R.string.title_label), prefs.lettersTitle) {
-                dialogManager.onAfterDismiss = null
-                dialogManager.dismissAll()
-                dialogManager.showInputDialog(context, context.getString(R.string.title_label), prefs.lettersTitle) { newTitle ->
-                    vm.setLettersTitle(newTitle.replace("\n", ""))
-                    onChanged()
-                    dialogManager.onAfterDismiss = reopen
+            extraRows += TypeRow(context.getString(R.string.title_label), prefs.lettersTitle, icon = androidx.compose.material.icons.Icons.Rounded.Title) {
+                dialogManager.openChild(reopen) {
+                    dialogManager.showInputDialog(context, context.getString(R.string.title_label), prefs.lettersTitle) { newTitle ->
+                        vm.setLettersTitle(newTitle.replace("\n", ""))
+                        onChanged()
+                    }
                 }
             }
         }
         if (el == TypeElement.Apps) {
             val labels = listOf(context.getString(R.string.app_name_mode_normal), context.getString(R.string.small_caps_apps), context.getString(R.string.app_name_mode_all_caps))
             val mode = when { prefs.allCapsApps -> 2; prefs.smallCapsApps -> 1; else -> 0 }
-            extraRows += TypeRow(context.getString(R.string.app_name_mode), labels[mode]) {
+            extraRows += TypeRow(context.getString(R.string.app_name_mode), labels[mode], icon = androidx.compose.material.icons.Icons.Rounded.TextFormat) {
                 val next = (mode + 1) % 3
                 vm.setSmallCapsApps(next == 1); vm.setAllCapsApps(next == 2)
                 onChanged()
@@ -404,5 +334,47 @@ object TypographyEditor {
             TypographySheet(title = title, font = font, sliders = sliders, extraRows = extraRows)
         }
         dialogManager.onAfterDismiss = onClosed
+    }
+}
+
+@Composable
+fun DrawerSizeGapSheet(vm: MainViewModel, onChanged: () -> Unit = {}) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ui by vm.homeUiState.collectAsState()
+    val defaults = remember { Prefs.defaults(context) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SheetTitle(
+            stringResource(R.string.app_size_gap),
+            onReset = {
+                vm.setAppDrawerGap(defaults.appDrawerGap)
+                vm.setAppDrawerSize(defaults.appDrawerSize)
+                onChanged()
+            },
+            resetEnabled = ui.appDrawerGap != defaults.appDrawerGap || ui.appDrawerSize != defaults.appDrawerSize
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 520.dp)
+                .fadingScroll()
+        ) {
+            SheetSlider(
+                label = stringResource(R.string.app_padding_size),
+                value = ui.appDrawerGap,
+                min = Constants.MIN_TEXT_PADDING,
+                max = Constants.MAX_TEXT_PADDING,
+                default = defaults.appDrawerGap,
+                note = stringResource(R.string.desc_drawer_gap)
+            ) { vm.setAppDrawerGap(it); onChanged() }
+            SheetSlider(
+                label = stringResource(R.string.app_drawer_size),
+                value = ui.appDrawerSize,
+                min = Constants.MIN_APP_SIZE,
+                max = Constants.MAX_APP_SIZE,
+                default = defaults.appDrawerSize,
+                note = stringResource(R.string.desc_drawer_font_size)
+            ) { vm.setAppDrawerSize(it); onChanged() }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
     }
 }

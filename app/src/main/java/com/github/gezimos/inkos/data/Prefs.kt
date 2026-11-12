@@ -23,6 +23,7 @@ private const val DEFAULT_FAVORITES_SET = "DEFAULT_FAVORITES_SET"
 private const val LOCK_MODE = "LOCK_MODE"
 private const val HOME_APPS_NUM = "HOME_APPS_NUM"
 private const val HOME_PAGES_NUM = "HOME_PAGES_NUM"
+private const val HOME_APPS_FIT = "HOME_APPS_FIT"
 private const val HOME_APPS_COLUMNS = "HOME_APPS_COLUMNS"
 private const val HOME_APPS_COLUMN_GAP = "HOME_APPS_COLUMN_GAP"
 private const val HOME_PAGES_PAGER = "HOME_PAGES_PAGER"
@@ -1126,6 +1127,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var homePagesNum: Int
         get() = prefs.getInt(HOME_PAGES_NUM, 3)
         set(value) = prefs.edit { putInt(HOME_PAGES_NUM, value) }
+
+    var homeAppsFit: Int
+        get() = prefs.getInt(HOME_APPS_FIT, 0)
+        set(value) = prefs.edit { putInt(HOME_APPS_FIT, value) }
 
     // ------------------
     // ------------------

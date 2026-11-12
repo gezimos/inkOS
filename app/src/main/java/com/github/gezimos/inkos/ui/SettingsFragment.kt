@@ -1,5 +1,49 @@
 package com.github.gezimos.inkos.ui
 
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Contacts
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RoundedCorner
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SortByAlpha
+import androidx.compose.material.icons.rounded.Stars
+import androidx.compose.material.icons.rounded.Swipe
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Title
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import android.Manifest
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -16,14 +60,11 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,10 +77,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FormatQuote
-import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.filled.InvertColors
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -77,7 +114,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,7 +138,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.isBiometricEnabled
 import com.github.gezimos.inkos.BuildConfig
@@ -114,31 +149,22 @@ import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
-import com.github.gezimos.inkos.ui.dialogs.SwipeGestureGrid
-import com.github.gezimos.inkos.ui.dialogs.GestureCard
-import com.github.gezimos.inkos.ui.dialogs.GestureCardGrid
-import com.github.gezimos.inkos.ui.dialogs.GestureIconGlyph
-import com.github.gezimos.inkos.ui.dialogs.SearchFoldersSheet
-import com.github.gezimos.inkos.ui.dialogs.SheetToggleRow
-import com.github.gezimos.inkos.ui.dialogs.SheetSlider
-import com.github.gezimos.inkos.ui.dialogs.SheetValueRow
-import com.github.gezimos.inkos.ui.dialogs.TypeRow
 import com.github.gezimos.inkos.ui.dialogs.TypeElement
+import com.github.gezimos.inkos.ui.dialogs.fadingScroll
+import com.github.gezimos.inkos.ui.dialogs.bottomFade
+import com.github.gezimos.inkos.ui.dialogs.SettingRow
+import com.github.gezimos.inkos.helper.AppFolders
 import com.github.gezimos.inkos.ui.dialogs.TypographyEditor
 import com.github.gezimos.inkos.data.Constants.Theme.Dark
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.EditModeHelper
 import com.github.gezimos.inkos.helper.IconPackUtility
-import com.github.gezimos.inkos.helper.IconUtility
 import com.github.gezimos.inkos.helper.LanguageHelper
 import com.github.gezimos.inkos.helper.ShapeHelper
 import com.github.gezimos.inkos.helper.getHexForOpacity
 import com.github.gezimos.inkos.helper.getTrueSystemFont
-import com.github.gezimos.inkos.helper.hideNavigationBar
-import com.github.gezimos.inkos.helper.hideStatusBar
 import com.github.gezimos.inkos.helper.isinkosDefault
 import com.github.gezimos.inkos.helper.openAppInfo
-import com.github.gezimos.inkos.helper.showNavigationBar
 import com.github.gezimos.inkos.helper.showStatusBar
 import com.github.gezimos.inkos.helper.utils.AppReloader
 import com.github.gezimos.inkos.helper.utils.ProfileManager
@@ -147,13 +173,11 @@ import com.github.gezimos.inkos.listener.DeviceAdmin
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageHeader
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageIndicator
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsBody
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsHomeItem
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSelect
-import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSelectWithDualColorPreview
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsSwitch
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.SettingsTitle
 import com.github.gezimos.inkos.style.Theme
@@ -164,11 +188,9 @@ import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
 import com.github.gezimos.inkos.services.ActionService
 import com.github.gezimos.common.openAccessibilitySettings
-import kotlinx.coroutines.flow.collectLatest
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.text.Collator
 import androidx.core.net.toUri
 
 // ---------------------------------------------------------------------------
@@ -187,6 +209,7 @@ sealed interface SettingsRoute {
     data object Advanced : SettingsRoute
     data object Support : SettingsRoute
     data object Extras : SettingsRoute
+    data class Tab(val key: String, val index: Int, val titleRes: Int) : SettingsRoute
 
     fun title(context: Context): String = when (this) {
         Home -> context.getString(R.string.settings_name)
@@ -200,6 +223,7 @@ sealed interface SettingsRoute {
         Advanced -> context.getString(R.string.advanced_settings_title)
         Support -> context.getString(R.string.settings_support_title)
         Extras -> context.getString(R.string.extra_features)
+        is Tab -> context.getString(titleRes)
     }
 }
 
@@ -217,6 +241,9 @@ class SettingsFragment : Fragment() {
 
     private var currentRoute by mutableStateOf<SettingsRoute>(SettingsRoute.Home)
     private val backStack = mutableListOf<SettingsRoute>()
+    private val scrollStack = mutableListOf<Int>()
+    private var lastScroll = 0
+    private var restoreScroll = 0
 
     // Page indicator state
     private var currentPage by mutableStateOf(0)
@@ -282,9 +309,6 @@ class SettingsFragment : Fragment() {
     }
 
     // File search folder picker
-    // Bumped so the folder count re-reads after the system picker returns
-    private var folderRefreshTrigger by mutableStateOf(0)
-
     private val settingsFolderPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri ->
@@ -293,7 +317,6 @@ class SettingsFragment : Fragment() {
                 it, Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        folderRefreshTrigger++
     }
 
     // ------------------------------------------------------------------
@@ -302,6 +325,8 @@ class SettingsFragment : Fragment() {
 
     private fun navigateTo(route: SettingsRoute) {
         backStack.add(currentRoute)
+        scrollStack.add(lastScroll)
+        restoreScroll = 0
         currentRoute = route
         resetScroll()
     }
@@ -314,6 +339,7 @@ class SettingsFragment : Fragment() {
         "DpadKeypad" -> SettingsRoute.DpadKeypad
         "Fonts" -> SettingsRoute.Fonts
         "Advanced" -> SettingsRoute.Advanced
+        "Extras" -> SettingsRoute.Extras
         "Support" -> SettingsRoute.Support
         else -> null
     }
@@ -326,6 +352,7 @@ class SettingsFragment : Fragment() {
     private fun navigateBack(): Boolean {
         if (backStack.isNotEmpty()) {
             currentRoute = backStack.removeAt(backStack.lastIndex)
+            restoreScroll = scrollStack.removeLastOrNull() ?: 0
             resetScroll()
             return true
         }
@@ -339,13 +366,6 @@ class SettingsFragment : Fragment() {
         currentPage = 0
         pageCount = 1
         scrollResetTrigger++
-    }
-
-    // Signal to Compose to reveal a row that a toggle just added below the fold
-    private var scrollToBottomTrigger by mutableStateOf(0)
-
-    private fun scrollToBottom() {
-        scrollToBottomTrigger++
     }
 
     // ------------------------------------------------------------------
@@ -364,6 +384,7 @@ class SettingsFragment : Fragment() {
             val route = routeFor(routeName)
             if (route != null) {
                 backStack.add(SettingsRoute.Home)
+                scrollStack.add(0)
                 currentRoute = route
             }
         }
@@ -493,7 +514,7 @@ class SettingsFragment : Fragment() {
         contentComposeView = ComposeView(context).apply {
             setContent {
                 val uiState by viewModel.homeUiState.collectAsState()
-                val isDark = if (currentRoute is SettingsRoute.LookFeel)
+                val isDark = if (currentRoute is SettingsRoute.LookFeel || (currentRoute as? SettingsRoute.Tab)?.key == "background")
                     prefs.getResolvedTheme() == Dark
                 else uiState.appTheme == Dark
                 val settingsSize = (uiState.settingsSize - 3)
@@ -505,23 +526,17 @@ class SettingsFragment : Fragment() {
 
                     // Reset scroll when route changes
                     val resetTrigger = scrollResetTrigger
-                    LaunchedEffect(resetTrigger) {
-                        scrollState.scrollTo(0)
+                    LaunchedEffect(scrollState) {
+                        androidx.compose.runtime.snapshotFlow { scrollState.value }.collect { lastScroll = it }
                     }
-
-                    // A toggle can reveal a row past the bottom of the screen, which the user has
-                    // no way of knowing about. Wait for it to be measured, then jump to it.
-                    val bottomTrigger = scrollToBottomTrigger
-                    LaunchedEffect(bottomTrigger) {
-                        if (bottomTrigger == 0) return@LaunchedEffect
-                        val before = scrollState.maxValue
-                        kotlinx.coroutines.withTimeoutOrNull(500) {
-                            snapshotFlow { scrollState.maxValue }
-                                .first { it > before }
+                    LaunchedEffect(resetTrigger) {
+                        val target = restoreScroll
+                        if (target > 0) {
+                            kotlinx.coroutines.withTimeoutOrNull(500) {
+                                androidx.compose.runtime.snapshotFlow { scrollState.maxValue }.first { it >= target }
+                            }
                         }
-                        // Instant, not animated: a scroll animation is a burst of partial
-                        // refreshes on e-ink.
-                        scrollState.scrollTo(scrollState.maxValue)
+                        scrollState.scrollTo(target)
                     }
 
                     // Page calculation from scroll state
@@ -570,6 +585,7 @@ class SettingsFragment : Fragment() {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .bottomFade(scrollState)
                                 .verticalScroll(scrollState, enabled = false)
                         ) {
                             SettingsRouteContent(settingsSize.sp)
@@ -600,7 +616,8 @@ class SettingsFragment : Fragment() {
 
     @Composable
     private fun SettingsRouteContent(fontSize: TextUnit) {
-        when (currentRoute) {
+        when (val route = currentRoute) {
+            is SettingsRoute.Tab -> TabContent(route)
             SettingsRoute.Home -> SettingsHomeContent(fontSize)
             SettingsRoute.Features -> FeaturesContent(fontSize)
             SettingsRoute.Drawer -> DrawerContent(fontSize)
@@ -821,7 +838,7 @@ class SettingsFragment : Fragment() {
         Column(modifier = Modifier.fillMaxSize()) {
             if (isMuditaDevice) {
                 SettingsTitle(text = stringResource(R.string.eink_auto_mode), fontSize = titleFontSize)
-                SettingsSelect(
+                SettingsSelect(icon = Icons.Rounded.AutoMode, 
                     title = stringResource(R.string.eink_auto_mode),
                     option = stringResource(EinkHelper.modeNameRes(uiState.einkHelperMode)),
                     fontSize = titleFontSize,
@@ -834,21 +851,21 @@ class SettingsFragment : Fragment() {
                 )
             }
             SettingsTitle(text = stringResource(R.string.extra_features), fontSize = titleFontSize)
-            SettingsSwitch(
+            SettingsSwitch(icon = Icons.Rounded.Refresh, 
                 text = stringResource(R.string.auto_eink_refresh), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_eink_auto_refresh),
                 defaultState = uiState.einkRefreshEnabled,
                 onCheckedChange = { viewModel.setEinkRefreshEnabled(it) }
             )
             if (uiState.einkRefreshEnabled) {
-                SettingsSwitch(
+                SettingsSwitch(icon = Icons.Rounded.Home, 
                     text = stringResource(R.string.auto_refresh_home_only), fontSize = titleFontSize,
                     description = stringResource(R.string.desc_eink_home_only),
                     defaultState = uiState.einkRefreshHomeButtonOnly,
                     onCheckedChange = { viewModel.setEinkRefreshHomeButtonOnly(it) }
                 )
             }
-            SettingsSelect(
+            SettingsSelect(icon = Icons.Rounded.Timer, 
                 title = stringResource(R.string.eink_refresh_delay), option = "${uiState.einkRefreshDelay} ms", fontSize = titleFontSize,
                 description = stringResource(R.string.desc_eink_interval),
                 onClick = {
@@ -861,7 +878,7 @@ class SettingsFragment : Fragment() {
                     )
                 }
             )
-            SettingsSelect(
+            SettingsSelect(icon = Icons.Rounded.HourglassBottom, 
                 title = stringResource(R.string.screen_time),
                 option = if (uiState.showScreenTimeSplit || uiState.showUnlockCount) stringResource(R.string.enabled) else stringResource(R.string.disabled),
                 fontSize = titleFontSize,
@@ -888,7 +905,7 @@ class SettingsFragment : Fragment() {
             val languageTags = LanguageHelper.TAGS
             val languageLabels = languageTags.map { LanguageHelper.displayName(requireContext(), it) }
             val currentLanguageIndex = languageTags.indexOf(prefs.appLanguage).coerceAtLeast(0)
-            SettingsSelect(
+            SettingsSelect(icon = Icons.Rounded.Language, 
                 title = stringResource(R.string.app_language),
                 option = languageLabels[currentLanguageIndex],
                 fontSize = titleFontSize,
@@ -907,7 +924,7 @@ class SettingsFragment : Fragment() {
                     )
                 }
             )
-            SettingsSwitch(
+            SettingsSwitch(icon = Icons.Rounded.Lock, 
                 text = stringResource(R.string.lock_home_apps), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_lock_home_apps),
                 defaultState = uiState.homeLocked,
@@ -916,14 +933,14 @@ class SettingsFragment : Fragment() {
                     if (!checked) viewModel.setLongPressAppInfoEnabled(false)
                 }
             )
-            SettingsSwitch(
+            SettingsSwitch(icon = Icons.Rounded.Info, 
                 text = stringResource(R.string.longpress_app_info), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_longpress_app_info),
                 defaultState = uiState.longPressAppInfoEnabled, enabled = uiState.homeLocked,
                 onCheckedChange = { viewModel.setLongPressAppInfoEnabled(it) }
             )
             if (requireContext().isBiometricEnabled()) {
-                SettingsSwitch(
+                SettingsSwitch(icon = Icons.Rounded.AdminPanelSettings, 
                     text = stringResource(R.string.lock_settings), fontSize = titleFontSize,
                     description = stringResource(R.string.desc_lock_settings),
                     defaultState = uiState.settingsLocked,
@@ -931,24 +948,28 @@ class SettingsFragment : Fragment() {
                 )
             }
             SettingsHomeItem(
+                imageVector = Icons.Rounded.Backup,
                 title = stringResource(R.string.advanced_settings_backup_restore_title),
                 description = stringResource(R.string.desc_backup_restore),
                 titleFontSize = titleFontSize,
                 onClick = { dialogBuilder.showBackupRestoreDialog() }
             )
             SettingsHomeItem(
+                imageVector = Icons.Rounded.IosShare,
                 title = stringResource(R.string.theme_export_import),
                 description = stringResource(R.string.desc_theme_export_import),
                 titleFontSize = titleFontSize,
                 onClick = { dialogBuilder.showThemeDialog() }
             )
             SettingsHomeItem(
+                imageVector = Icons.Rounded.Home,
                 title = stringResource(changeLauncherText) + if (!isinkosDefault(requireContext())) "*" else "",
                 description = stringResource(R.string.desc_change_default_launcher),
                 titleFontSize = titleFontSize,
                 onClick = { requireContext().startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS)) }
             )
             SettingsHomeItem(
+                imageVector = Icons.Rounded.School,
                 title = stringResource(R.string.onboarding),
                 description = stringResource(R.string.desc_onboarding),
                 titleFontSize = titleFontSize,
@@ -960,18 +981,21 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsHomeItem(
+                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                 title = stringResource(R.string.guide),
                 description = stringResource(R.string.desc_guide),
                 titleFontSize = titleFontSize,
                 onClick = { findNavController().navigate(R.id.guideFragment) }
             )
             SettingsHomeItem(
+                imageVector = Icons.Rounded.RestartAlt,
                 title = stringResource(R.string.advanced_settings_restart_title),
                 description = stringResource(R.string.desc_restart_inkos),
                 titleFontSize = titleFontSize,
                 onClick = { AppReloader.restartApp(requireContext()) }
             )
             SettingsHomeItem(
+                imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
                 title = stringResource(R.string.settings_exit_inkos_title),
                 description = stringResource(R.string.desc_exit_inkos),
                 titleFontSize = titleFontSize,
@@ -993,90 +1017,63 @@ class SettingsFragment : Fragment() {
     // ==================================================================
 
     @Composable
+    private fun TabContent(route: SettingsRoute.Tab) {
+        val context = requireContext()
+        val fragment = this@SettingsFragment
+        val dm = remember(route) { ComposeDialogManager(context, requireActivity()) }
+        val onUpdate: () -> Unit = {}
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SettingsTheme.color.horizontalPadding)
+        ) {
+            when (route.key) {
+                "gestures" -> EditModeHelper.GesturesTab(context, fragment, prefs, route.index, dm, onUpdate)
+                "notifications" -> EditModeHelper.NotificationsTab(context, fragment, prefs, route.index, dm, onUpdate)
+                "drawer" -> EditModeHelper.DrawerTab(context, fragment, prefs, route.index, dm, onUpdate, settingsFolderPickerLauncher, contactsPermissionLauncher, audioPermissionLauncher)
+                "background" -> EditModeHelper.BackgroundTab(context, fragment, prefs, route.index, dm, onUpdate)
+                "apps" -> EditModeHelper.AppsTab(context, fragment, prefs, route.index, dm, onUpdate)
+                "clock" -> EditModeHelper.ClockTab(context, fragment, prefs, route.index, dm, onUpdate)
+                "bottomWidget" -> EditModeHelper.BottomWidgetTab(context, fragment, prefs, route.index, dm, onUpdate)
+                "media" -> EditModeHelper.MediaWidgetTab(fragment, dm, onUpdate)
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+
+    @Composable
     private fun FeaturesContent(fontSize: TextUnit) {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val homeUiState by viewModel.homeUiState.collectAsState()
 
+        @Composable
+        fun row(titleRes: Int, descRes: Int, key: String, tab: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, option: String = "") {
+            SettingsSelect(
+                icon = icon,
+                title = stringResource(titleRes),
+                option = option,
+                fontSize = titleFontSize,
+                description = stringResource(descRes),
+                onClick = { navigateTo(SettingsRoute.Tab(key, tab, titleRes)) }
+            )
+        }
+
         Column(modifier = Modifier.fillMaxWidth()) {
-            SettingsTitle(text = stringResource(R.string.layout_positioning), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.home_layout),
-                option = stringResource(com.github.gezimos.inkos.data.HomeLayout.nameRes(homeUiState.homeLayout)),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_home_layout),
-                onClick = { dialogBuilder.showHomeLayoutPicker(viewModel) }
-            )
-            if (com.github.gezimos.inkos.data.HomeLayout.appsOffsetAdjustable(homeUiState.homeLayout)) {
-                SettingsSelect(
-                    title = stringResource(R.string.home_apps_y_offset), option = homeUiState.homeAppsYOffset.toString(), fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_home_y_offset),
-                    onClick = {
-                        dialogBuilder.showSliderDialog(requireContext(), getString(R.string.home_apps_y_offset),
-                            Constants.MIN_HOME_APPS_Y_OFFSET, homeUiState.maxHomeAppsYOffset, homeUiState.homeAppsYOffset, defaultValue = Prefs.defaults(requireContext()).homeAppsYOffset) { viewModel.setHomeAppsYOffset(it) }
-                    }
-                )
-            }
-            SettingsSelect(
-                title = stringResource(R.string.top_widget_margin), option = homeUiState.topWidgetMargin.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_top_widget_margin),
-                onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.top_widget_margin),
-                        0, Constants.MAX_TOP_WIDGET_MARGIN, homeUiState.topWidgetMargin, defaultValue = Prefs.defaults(requireContext()).topWidgetMargin) { viewModel.setTopWidgetMargin(it) }
-                }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.bottom_widget_margin), option = homeUiState.bottomWidgetMargin.toString(), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_bottom_widget_margin),
-                onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.bottom_widget_margin),
-                        0, Constants.MAX_BOTTOM_WIDGET_MARGIN, homeUiState.bottomWidgetMargin, defaultValue = Prefs.defaults(requireContext()).bottomWidgetMargin) { viewModel.setBottomWidgetMargin(it) }
-                }
-            )
-            SettingsTitle(text = stringResource(R.string.home_apps), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.show_home_apps), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_show_home_apps),
-                defaultState = homeUiState.showHomeApps, onCheckedChange = { viewModel.setShowHomeApps(it) })
-            SettingsSelect(
-                title = stringResource(R.string.home_item_apps),
-                option = homeUiState.homeAppsNum.toString(),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_apps_sheet),
-                onClick = {
-                    EditModeHelper.showAppSettings(requireContext(), this@SettingsFragment, prefs, initialTabIndex = 2) {}
-                }
-            )
-            SettingsSwitch(text = stringResource(R.string.home_apps_columns), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_home_apps_columns),
-                defaultState = homeUiState.homeAppsColumns == 2,
-                onCheckedChange = { viewModel.setHomeAppsColumns(if (it) 2 else 1) })
+            SettingsTitle(text = stringResource(R.string.home_item_apps), fontSize = titleFontSize)
+            row(R.string.row_app_style, R.string.desc_tab_style, "apps", 0, Icons.Rounded.Menu)
+            row(R.string.row_app_icons, R.string.desc_icons_sheet, "apps", 1, Icons.Rounded.Apps)
+            row(R.string.row_pages_other, R.string.desc_apps_sheet, "apps", 2, Icons.Rounded.Layers,
+                "${homeUiState.homeAppsNum}/${if (homeUiState.homePagesNum > 0) homeUiState.homePagesNum.toString() else stringResource(R.string.pages_auto)}")
+
             val effectiveClockStyle = homeUiState.effectiveClockStyle
-            SettingsTitle(text = stringResource(R.string.home_widgets_section), fontSize = titleFontSize)
             val dateBuiltIn = homeUiState.hasClock && ClockStyles.hasBuiltInDate(effectiveClockStyle)
             val moduleName = stringResource(ClockModule.nameRes(homeUiState.clockModule))
-            SettingsSelect(title = stringResource(R.string.clock_section),
-                option = moduleName,
-                description = stringResource(R.string.desc_clock_sheet),
-                fontSize = titleFontSize, onClick = {
-                    EditModeHelper.showClockSettings(requireContext(), this@SettingsFragment, prefs, initialTab = 0) {}
-                })
-            SettingsSelect(title = stringResource(R.string.date_row_section),
-                option = if (dateBuiltIn) moduleName else stringResource(homeUiState.dateStyle.labelRes),
-                description = stringResource(R.string.desc_date_row_sheet),
-                fontSize = titleFontSize, onClick = {
-                    EditModeHelper.showClockSettings(requireContext(), this@SettingsFragment, prefs, initialTab = 2) {}
-                })
-            if (homeUiState.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
-                val styleLabels = listOf(stringResource(R.string.option_default), stringResource(R.string.audio_widget_style_minimal), stringResource(R.string.audio_widget_style_card), stringResource(R.string.audio_widget_style_cover))
-                SettingsSelect(
-                    title = stringResource(R.string.auto_media_widget_section),
-                    option = if (homeUiState.showAudioWidget) styleLabels.getOrElse(homeUiState.audioWidgetStyle) { styleLabels[0] } else stringResource(R.string.disabled),
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_audio_widget),
-                    onClick = {
-                        EditModeHelper.showAudioWidgetSettings(requireContext(), this@SettingsFragment, prefs) {}
-                    }
-                )
-            }
+            SettingsTitle(text = stringResource(R.string.clock_section), fontSize = titleFontSize)
+            row(R.string.row_clock_style, R.string.desc_tab_style, "clock", 0, Icons.Rounded.Schedule, moduleName)
+            row(R.string.row_clock_function, R.string.desc_tab_function, "clock", 1, Icons.Rounded.Checklist)
+            row(R.string.date_row_section, R.string.desc_date_row_sheet, "clock", 2, Icons.Rounded.CalendarToday, if (dateBuiltIn) moduleName else stringResource(homeUiState.dateStyle.labelRes))
+            row(R.string.row_clock_gestures, R.string.desc_tab_gestures, "clock", 3, Icons.Rounded.TouchApp)
+
             val bottomWidgetLabels = mapOf(
                 Constants.BottomWidgetType.Disabled.value to stringResource(R.string.bottom_widget_disabled),
                 Constants.BottomWidgetType.Quote.value to stringResource(R.string.bottom_widget_quote),
@@ -1087,15 +1084,16 @@ class SettingsFragment : Fragment() {
                 Constants.BottomWidgetType.PageDots.value to stringResource(R.string.bottom_widget_page_dots),
                 Constants.BottomWidgetType.Media.value to stringResource(R.string.bottom_widget_media)
             )
-            SettingsSelect(
-                title = stringResource(R.string.bottom_widget),
-                option = bottomWidgetLabels[homeUiState.bottomWidgetType] ?: stringResource(R.string.bottom_widget_disabled),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_bottom_widget),
-                onClick = {
-                    EditModeHelper.showBottomWidgetSettings(requireContext(), this@SettingsFragment, prefs) {}
-                }
-            )
+            SettingsTitle(text = stringResource(R.string.bottom_widget), fontSize = titleFontSize)
+            row(R.string.choose_android_widget, R.string.desc_bottom_widget, "bottomWidget", 0, Icons.Rounded.Widgets, bottomWidgetLabels[homeUiState.bottomWidgetType] ?: stringResource(R.string.bottom_widget_disabled))
+            row(R.string.row_widget_style, R.string.desc_tab_style, "bottomWidget", 1, Icons.Rounded.TextFields)
+            row(R.string.row_widget_gestures, R.string.desc_tab_gestures, "bottomWidget", 2, Icons.Rounded.TouchApp)
+            if (homeUiState.bottomWidgetType != Constants.BottomWidgetType.Media.value) {
+                val styleLabels = listOf(stringResource(R.string.option_default), stringResource(R.string.audio_widget_style_minimal), stringResource(R.string.audio_widget_style_card), stringResource(R.string.audio_widget_style_cover))
+                row(R.string.auto_media_widget_section, R.string.desc_audio_widget, "media", 0, Icons.Rounded.MusicNote,
+                    if (homeUiState.showAudioWidget) styleLabels.getOrElse(homeUiState.audioWidgetStyle) { styleLabels[0] } else stringResource(R.string.disabled))
+            }
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
@@ -1110,14 +1108,14 @@ class SettingsFragment : Fragment() {
         val uiState by viewModel.homeUiState.collectAsState()
         val drawerState by viewModel.appsDrawerUiState.collectAsState()
         Column {
-            SettingsSelect(
+            SettingsSelect(icon = Icons.Rounded.Apps, 
                 title = stringResource(R.string.app_drawer),
                 option = if (drawerState.appList.isEmpty()) stringResource(R.string.option_none_widget) else "${drawerState.appList.size}" + stringResource(R.string.option_apps_count_suffix),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_all_apps),
                 onClick = { navController.navigate(R.id.appsFragment, bundleOf("flag" to AppDrawerFlag.LaunchApp.toString())) }
             )
-            SettingsSelect(
+            SettingsSelect(icon = Icons.Rounded.VisibilityOff, 
                 title = stringResource(R.string.settings_hidden_apps_title),
                 option = if (drawerState.hiddenApps.isEmpty()) stringResource(R.string.option_none_widget) else "${drawerState.hiddenApps.size}" + stringResource(R.string.count_hidden_suffix),
                 fontSize = titleFontSize,
@@ -1127,7 +1125,15 @@ class SettingsFragment : Fragment() {
                     navController.navigate(R.id.appsFragment, bundleOf("flag" to AppDrawerFlag.HiddenApps.toString()))
                 }
             )
-            SettingsSelect(
+            val folderCount = remember(drawerState.appList) { AppFolders.all(requireContext()).size }
+            SettingsSelect(icon = Icons.Rounded.Folder, 
+                title = stringResource(R.string.tooltip_app_folders_title),
+                option = if (folderCount == 0) stringResource(R.string.option_none_widget) else "$folderCount",
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_app_folders),
+                onClick = { showFoldersSheet() }
+            )
+            SettingsSelect(icon = Icons.Rounded.Bolt, 
                 title = getString(R.string.app_shortcuts),
                 description = stringResource(R.string.desc_app_shortcuts),
                 option = run {
@@ -1187,186 +1193,81 @@ class SettingsFragment : Fragment() {
                 }
             )
             SettingsTitle(text = stringResource(R.string.customizations), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.customizations),
+            SettingsSelect(icon = Icons.Rounded.TextFields, 
+                title = stringResource(R.string.tab_style),
                 option = "${uiState.appDrawerGap} · ${uiState.appDrawerSize}",
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_drawer_customizations),
-                onClick = { showDrawerCustomizationsSheet() }
+                onClick = { openDrawerSheet(0) }
             )
-            SettingsTitle(text = stringResource(R.string.search), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.search), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_show_search_bar),
-                defaultState = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { viewModel.setAppDrawerSearchEnabled(it) })
-            SettingsSwitch(text = stringResource(R.string.auto_show_keyboard), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_auto_keyboard),
-                defaultState = uiState.appDrawerAutoShowKeyboard, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { viewModel.setAppDrawerAutoShowKeyboard(it) })
-            SettingsSwitch(text = stringResource(R.string.auto_launch_result), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_auto_open_result),
-                defaultState = uiState.appDrawerAutoLaunch, enabled = uiState.appDrawerSearchEnabled,
-                onCheckedChange = { viewModel.setAppDrawerAutoLaunch(it) })
             val sourcesOn = listOf(
                 uiState.appDrawerSearchContactsEnabled, uiState.appDrawerSearchWebEnabled, uiState.appDrawerSearchSettingsEnabled,
                 uiState.appDrawerSearchMusicEnabled, uiState.appDrawerSearchFilesEnabled, uiState.appDrawerSearchHiddenAppsEnabled
             ).count { it }
-            SettingsSelect(
+            SettingsSelect(icon = Icons.Rounded.Search, 
                 title = stringResource(R.string.search_sources),
-                option = "$sourcesOn/6",
+                option = if (uiState.appDrawerSearchEnabled) "$sourcesOn/6" else stringResource(R.string.disabled),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_search_sources),
-                enabled = uiState.appDrawerSearchEnabled,
-                fontColor = if (uiState.appDrawerSearchEnabled) SettingsTheme.typography.title.color else SettingsTheme.typography.title.color.copy(alpha = 0.4f),
-                onClick = { if (uiState.appDrawerSearchEnabled) showSearchSourcesSheet() }
+                onClick = { openDrawerSheet(1) }
             )
-            SettingsTitle(text = stringResource(R.string.filtering), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.az_filter), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_az_filter),
-                defaultState = uiState.appDrawerAzFilter, onCheckedChange = { viewModel.setAppDrawerAzFilter(it) })
             val sortOrderLabels = listOf(stringResource(R.string.option_az), stringResource(R.string.option_most_used), stringResource(R.string.option_last_used))
-            SettingsSelect(title = stringResource(R.string.sort_order),
-                option = sortOrderLabels.getOrElse(drawerState.appDrawerSortOrder.coerceIn(0, 2)) { stringResource(R.string.option_az) },
-                description = stringResource(R.string.desc_drawer_sort),
-                fontSize = titleFontSize, onClick = { viewModel.setAppDrawerSortOrder((drawerState.appDrawerSortOrder + 1) % 3) })
-            SettingsSwitch(text = stringResource(R.string.hide_home_apps), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_hide_home_apps),
-                defaultState = uiState.hideHomeApps, onCheckedChange = { viewModel.setHideHomeApps(!uiState.hideHomeApps) })
+            SettingsSelect(icon = Icons.Rounded.FilterList, 
+                title = stringResource(R.string.filtering),
+                option = sortOrderLabels.getOrElse(drawerState.appDrawerSortOrder.coerceIn(0, 2)) { sortOrderLabels[0] },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_filtering_sheet),
+                onClick = { openDrawerSheet(2) }
+            )
         }
     }
 
-    private fun showDrawerCustomizationsSheet() {
+    private fun showFoldersSheet() {
         if (!isAdded) return
         val context = requireContext()
-        val defaults = Prefs.defaults(context)
+        val folders = AppFolders.all(context)
         dialogBuilder.showSheet {
-            val ui by viewModel.homeUiState.collectAsState()
-            val drawer by viewModel.appsDrawerUiState.collectAsState()
-            val alignmentOptions = listOf(stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right))
             Column(modifier = Modifier.fillMaxWidth()) {
-                SheetTitle(stringResource(R.string.customizations))
+                SheetTitle(stringResource(R.string.tooltip_app_folders_title))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 520.dp)
-                        .verticalScroll(rememberScrollState())
+                        .fadingScroll()
                 ) {
-                    SheetSlider(
-                        label = stringResource(R.string.app_padding_size),
-                        value = ui.appDrawerGap,
-                        min = Constants.MIN_TEXT_PADDING,
-                        max = Constants.MAX_TEXT_PADDING,
-                        default = defaults.appDrawerGap,
-                        note = stringResource(R.string.desc_drawer_gap)
-                    ) { viewModel.setAppDrawerGap(it) }
-                    SheetSlider(
-                        label = stringResource(R.string.app_drawer_size),
-                        value = ui.appDrawerSize,
-                        min = Constants.MIN_APP_SIZE,
-                        max = Constants.MAX_APP_SIZE,
-                        default = defaults.appDrawerSize,
-                        note = stringResource(R.string.desc_drawer_font_size)
-                    ) { viewModel.setAppDrawerSize(it) }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    SheetValueRow(TypeRow(
-                        stringResource(R.string.app_drawer_alignment),
-                        alignmentOptions.getOrElse(ui.appDrawerAlignment) { alignmentOptions[0] },
-                        note = stringResource(R.string.desc_drawer_alignment)
-                    ) { viewModel.setAppDrawerAlignment((ui.appDrawerAlignment + 1) % 3) })
-                    SheetToggleRow(
-                        stringResource(R.string.show_icons),
-                        drawer.drawerShowIcons,
-                        note = stringResource(R.string.desc_drawer_icons)
-                    ) { viewModel.setDrawerShowIcons(it) }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-        }
-    }
-
-    private fun showSearchSourcesSheet() {
-        if (!isAdded) return
-        val context = requireContext()
-        val reopen: () -> Unit = { if (isAdded) showSearchSourcesSheet() }
-        dialogBuilder.showSheet {
-            val ui by viewModel.homeUiState.collectAsState()
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SheetTitle(stringResource(R.string.search_sources))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 520.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    SheetToggleRow(stringResource(R.string.source_contacts), ui.appDrawerSearchContactsEnabled, note = stringResource(R.string.desc_search_contacts)) { enabled ->
-                        if (enabled && !com.github.gezimos.inkos.helper.ContactsHelper.hasContactsPermission(context)) {
-                            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-                        } else {
-                            viewModel.setAppDrawerSearchContactsEnabled(enabled)
+                    folders.forEach { folder ->
+                        val name = prefs.getAppAlias("app_alias_${folder.packageName}").ifEmpty { folder.name }
+                        SettingRow(name, getString(R.string.app_folder_count_fmt, folder.apps.size)) {
+                            dialogBuilder.dismissAll()
+                            openFolderEditor(folder.id)
                         }
                     }
-                    if (ui.appDrawerSearchContactsEnabled) {
-                        val accounts = remember { com.github.gezimos.inkos.helper.ContactsHelper.getAvailableAccounts(context) }
-                        if (accounts.size > 1) {
-                            val selectedAccounts = ui.appDrawerSearchContactAccounts
-                            SheetValueRow(TypeRow(
-                                stringResource(R.string.contacts_to_show),
-                                if (selectedAccounts == null) stringResource(R.string.option_all) else "${selectedAccounts.size}/${accounts.size}"
-                            ) {
-                                dialogBuilder.dismissAll()
-                                dialogBuilder.onAfterDismiss = reopen
-                                dialogBuilder.showMultiChoiceDialog(
-                                    context = context,
-                                    title = getString(R.string.contacts_to_show),
-                                    items = accounts.map { it.second }.toTypedArray(),
-                                    initialChecked = BooleanArray(accounts.size) { idx -> selectedAccounts == null || accounts[idx].first in selectedAccounts },
-                                    onConfirm = { selectedIndices ->
-                                        val selected = selectedIndices.map { accounts[it].first }.toSet()
-                                        viewModel.setAppDrawerSearchContactAccounts(if (selected.size == accounts.size) null else selected)
-                                    }
-                                )
-                            })
-                        }
-                    }
-                    SheetToggleRow(stringResource(R.string.source_web), ui.appDrawerSearchWebEnabled, note = stringResource(R.string.desc_search_web)) { viewModel.setAppDrawerSearchWebEnabled(it) }
-                    SheetToggleRow(stringResource(R.string.source_settings), ui.appDrawerSearchSettingsEnabled, note = stringResource(R.string.desc_search_settings)) { viewModel.setAppDrawerSearchSettingsEnabled(it) }
-                    SheetToggleRow(stringResource(R.string.source_music), ui.appDrawerSearchMusicEnabled, note = stringResource(R.string.desc_search_music)) { enabled ->
-                        if (enabled && !com.github.gezimos.inkos.helper.MusicSearchHelper.hasAudioPermission(context)) {
-                            val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                Manifest.permission.READ_MEDIA_AUDIO
-                            } else {
-                                Manifest.permission.READ_EXTERNAL_STORAGE
+                    SettingRow(stringResource(R.string.app_folder_new), "+") {
+                        dialogBuilder.openChild({ if (isAdded) showFoldersSheet() }) {
+                            dialogBuilder.showInputDialog(context, getString(R.string.app_folder_new), "", androidx.compose.ui.text.input.KeyboardCapitalization.Sentences) { name ->
+                                if (name.isNotBlank()) {
+                                    dialogBuilder.onAfterDismiss = null
+                                    openFolderEditor(AppFolders.create(context, name))
+                                }
                             }
-                            audioPermissionLauncher.launch(permission)
-                        } else {
-                            viewModel.setAppDrawerSearchMusicEnabled(enabled)
                         }
                     }
-                    SheetToggleRow(stringResource(R.string.source_files), ui.appDrawerSearchFilesEnabled, note = stringResource(R.string.desc_search_files)) { enabled ->
-                        viewModel.setAppDrawerSearchFilesEnabled(enabled)
-                        if (enabled) {
-                            dialogBuilder.dismissAll()
-                            showSearchFoldersSheet {}
-                            dialogBuilder.onAfterDismiss = reopen
-                        }
-                    }
-                    if (ui.appDrawerSearchFilesEnabled) {
-                        val refresh = folderRefreshTrigger
-                        val folderCount = remember(refresh) { com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(context).size }
-                        SheetValueRow(TypeRow(
-                            stringResource(R.string.search_folders),
-                            if (folderCount == 0) stringResource(R.string.cd_add) else folderCount.toString()
-                        ) {
-                            dialogBuilder.dismissAll()
-                            showSearchFoldersSheet {}
-                            dialogBuilder.onAfterDismiss = reopen
-                        })
-                    }
-                    SheetToggleRow(stringResource(R.string.source_hidden_apps), ui.appDrawerSearchHiddenAppsEnabled, note = stringResource(R.string.desc_search_hidden)) { viewModel.setAppDrawerSearchHiddenAppsEnabled(it) }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
+    }
+
+    private fun openFolderEditor(id: String) {
+        if (!isAdded) return
+        findNavController().navigate(
+            R.id.appsFragment,
+            bundleOf("flag" to AppDrawerFlag.EditAppFolder.toString(), "folderId" to id)
+        )
+    }
+
+    private fun openDrawerSheet(tab: Int) {
+        navigateTo(SettingsRoute.Tab("drawer", tab, listOf(R.string.tab_style, R.string.search_sources, R.string.filtering)[tab.coerceIn(0, 2)]))
     }
 
     // ==================================================================
@@ -1384,198 +1285,35 @@ class SettingsFragment : Fragment() {
         SettingsTheme(isDarkParam) {
             Column(modifier = Modifier.fillMaxSize()) {
                 SettingsTitle(text = stringResource(R.string.visibility_display), fontSize = titleFontSize)
-
-                // UI Scale
-                val detected = remember { com.github.gezimos.inkos.style.detectScaleMode(requireContext()) }
-                val currentScaleMode = remember { mutableStateOf(prefs.uiScaleMode) }
-                val activeMode = com.github.gezimos.inkos.style.UiScaleMode.fromId(currentScaleMode.value)
-                val allModes = com.github.gezimos.inkos.style.UiScaleMode.entries.filter { it != com.github.gezimos.inkos.style.UiScaleMode.AUTO }
-                val displayLabel = if (activeMode == com.github.gezimos.inkos.style.UiScaleMode.AUTO) stringResource(detected.labelRes) + stringResource(R.string.label_auto_suffix) else stringResource(activeMode.labelRes)
-                val selectedIdx = if (activeMode == com.github.gezimos.inkos.style.UiScaleMode.AUTO) {
-                    allModes.indexOf(detected)
-                } else {
-                    allModes.indexOf(activeMode)
-                }
-                SettingsSelect(
-                    title = stringResource(R.string.ui_scale), option = displayLabel, fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_ui_scale),
-                    onClick = {
-                        dialogBuilder.showSheet {
-                            val baseSettingsSize = 16f
-                            SheetTitle(stringResource(R.string.ui_scale))
-                            allModes.forEachIndexed { index, mode ->
-                                val label = if (mode == detected) stringResource(mode.labelRes) + stringResource(R.string.label_auto_suffix) else stringResource(mode.labelRes)
-                                val interactionSource = remember { MutableInteractionSource() }
-                                val isFocused = interactionSource.collectIsFocusedAsState().value
-                                val prefTextColor = Theme.colors.text
-                                val prefBgColor = Theme.colors.background
-                                val optionFontSize = ((baseSettingsSize - 3) * 1.5f * mode.scale).sp
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable(
-                                            interactionSource = interactionSource,
-                                            indication = null
-                                        ) {
-                                            val modeId = if (mode == detected) 0 else mode.id
-                                            currentScaleMode.value = modeId
-                                            viewModel.applyUiScale(modeId, mode.scale)
-                                            requireActivity().recreate()
-                                        }
-                                        .padding(vertical = 8.dp)
-                                        .then(with(SettingsComposable) {
-                                            Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
-                                        }),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    val optionColor = SettingsComposable.highlightContentColor(isFocused, prefTextColor, prefBgColor)
-                                    RadioButton(
-                                        selected = selectedIdx == index,
-                                        onClick = null,
-                                        colors = RadioButtonDefaults.colors(
-                                            selectedColor = optionColor,
-                                            unselectedColor = optionColor
-                                        )
-                                    )
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(
-                                        text = label,
-                                        style = SettingsTheme.typography.item,
-                                        fontSize = optionFontSize,
-                                        color = optionColor
-                                    )
-                                }
-                            }
-                        }
-                    }
-                )
-
-                SettingsSelect(
-                    title = stringResource(R.string.themes),
+                SettingsSelect(icon = Icons.Rounded.Palette, 
+                    title = stringResource(R.string.tab_theme),
                     option = remember(uiState.textColor, uiState.backgroundColor) { getChosenThemeDisplayName(requireContext()) },
                     fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_theme_preset),
-                    onClick = { navController.navigate(R.id.themePresetsFragment) }
+                    description = stringResource(R.string.desc_theme_sheet),
+                    onClick = { navigateTo(SettingsRoute.Tab("background", 0, R.string.tab_theme)) }
                 )
-                SettingsSelect(
-                    title = stringResource(id = R.string.theme_mode),
-                    option = when (uiState.appTheme) { Dark -> stringResource(R.string.dark); Constants.Theme.Light -> stringResource(R.string.light); Constants.Theme.System -> stringResource(R.string.system_default) },
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_theme_mode),
-                    onClick = {
-                        val themeOptions = listOf(Constants.Theme.Light, Dark, Constants.Theme.System)
-                        val currentIndex = themeOptions.indexOf(uiState.appTheme)
-                        dialogBuilder.showSingleChoiceDialog(
-                            context = requireContext(), options = themeOptions.toTypedArray(),
-                            titleResId = R.string.theme_mode, selectedIndex = currentIndex,
-                            onItemSelected = { newTheme ->
-                                viewModel.setAppTheme(newTheme)
-                                AppCompatDelegate.setDefaultNightMode(when (newTheme) {
-                                    Constants.Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
-                                    Dark -> AppCompatDelegate.MODE_NIGHT_YES
-                                    Constants.Theme.System -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                                })
-                                requireActivity().recreate()
-                            }
-                        )
-                    }
-                )
-                SettingsSelectWithDualColorPreview(
-                    title = stringResource(R.string.element_colors),
-                    color1 = Color(uiState.backgroundColor),
-                    color2 = Color(uiState.textColor),
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_element_colors),
-                    onClick = { navController.navigate(R.id.colorEditorFragment) }
-                )
-                SettingsSelect(title = stringResource(R.string.wallpaper), option = stringResource(R.string.open), fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_wallpaper),
-                    onClick = { navController.navigate(R.id.wallpaperFragment) })
-                val wallpaperVisibility = 100 - (uiState.backgroundOpacity.coerceIn(0, 255) * 100 / 255)
-                SettingsSelect(title = stringResource(R.string.wallpaper_visibility),
-                    option = "$wallpaperVisibility%",
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_wallpaper_opacity),
-                    onClick = { com.github.gezimos.inkos.helper.EditModeHelper.showWallpaperVisibilitySettings(requireContext(), this@SettingsFragment, prefs) })
-                SettingsTitle(text = stringResource(R.string.icons_buttons), fontSize = titleFontSize)
-                SettingsSwitch(text = stringResource(R.string.show_icons), fontSize = titleFontSize, description = stringResource(R.string.desc_show_icons), defaultState = uiState.showIcons, onCheckedChange = { viewModel.setShowIcons(it) })
                 val currentStyleName = when (uiState.iconSourceMode) {
                     0 -> stringResource(R.string.shortcut_letters_short); 2 -> stringResource(R.string.system_default)
                     3 -> { val packs = IconPackUtility.getInstalledIconPacks(requireContext()); packs.firstOrNull { it.first == uiState.selectedIconPackPackage }?.second ?: stringResource(R.string.icon_pack) }
                     4 -> stringResource(R.string.icon_inkos); 5 -> stringResource(R.string.icon_minimal); 6 -> stringResource(R.string.icon_filled); else -> stringResource(R.string.shortcut_letters_short)
                 }
-                SettingsSelect(title = stringResource(R.string.icon_style), option = currentStyleName, fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_icon_pack),
-                    onClick = {
-                        val packs = IconPackUtility.getInstalledIconPacks(requireContext())
-                        val lawniconsPkg = packs.firstOrNull { IconPackUtility.isLawnicons(it.first) }?.first
-                        val otherPacks = packs.filterNot { IconPackUtility.isLawnicons(it.first) }
-                        val choices = buildList<Pair<String, () -> Unit>> {
-                            add(getString(R.string.lawnicons) to {
-                                if (lawniconsPkg != null) {
-                                    viewModel.setIconSourceMode(3); viewModel.setSelectedIconPackPackage(lawniconsPkg)
-                                } else {
-                                    android.os.Handler(android.os.Looper.getMainLooper()).post { dialogBuilder.showLawniconsInfo() }
-                                }
-                            })
-                            add(getString(R.string.icon_inkos) to { viewModel.setIconSourceMode(4) })
-                            add(getString(R.string.icon_minimal) to { viewModel.setIconSourceMode(5) })
-                            add(getString(R.string.icon_filled) to { viewModel.setIconSourceMode(6) })
-                            add(getString(R.string.icon_system) to { viewModel.setIconSourceMode(2) })
-                            otherPacks.forEach { (pkg, name) ->
-                                add(name to { viewModel.setIconSourceMode(3); viewModel.setSelectedIconPackPackage(pkg) })
-                            }
-                            add(getString(R.string.icon_letters) to { viewModel.setIconSourceMode(0) })
-                        }
-                        val labels = choices.map { it.first }
-                        val selectedIdx = when (uiState.iconSourceMode) {
-                            3 -> if (IconPackUtility.isLawnicons(uiState.selectedIconPackPackage)) 0
-                                 else otherPacks.indexOfFirst { it.first == uiState.selectedIconPackPackage }.let { if (it >= 0) 5 + it else 0 }
-                            4 -> 1; 5 -> 2; 6 -> 3; 2 -> 4
-                            else -> labels.lastIndex
-                        }
-                        dialogBuilder.showSingleChoiceDialog(
-                            context = requireContext(), options = labels.toTypedArray(),
-                            titleResId = R.string.show_icons, selectedIndex = selectedIdx,
-                            onItemSelected = { selected ->
-                                choices.getOrNull(labels.indexOf(selected))?.second?.invoke()
-                            }
-                        )
-                    })
-                val iconShapeLabels = listOf(stringResource(R.string.option_pill), stringResource(R.string.option_rounded), stringResource(R.string.option_square))
-                SettingsSelect(title = stringResource(R.string.icon_shape), option = iconShapeLabels.getOrElse(uiState.iconShape) { stringResource(R.string.option_pill) },
-                    description = stringResource(R.string.desc_icon_shape),
-                    fontSize = titleFontSize, onClick = { viewModel.setIconShape((uiState.iconShape + 1) % 3) })
-                if (uiState.iconSourceMode == 4) {
-                    SettingsSelect(
-                        title = stringResource(R.string.icon_tint_contrast),
-                        option = String.format("%.1f×", uiState.iconTintContrast / 10f),
-                        description = stringResource(R.string.desc_icon_tint_contrast),
-                        fontSize = titleFontSize,
-                        onClick = {
-                            dialogBuilder.showSliderDialog(
-                                context = requireContext(),
-                                title = getString(R.string.icon_tint_contrast),
-                                minValue = 0, maxValue = 30,
-                                currentValue = uiState.iconTintContrast,
-                                defaultValue = Prefs.defaults(requireContext()).iconTintContrast,
-                                onValueSelected = { v -> viewModel.setIconTintContrast(v) }
-                            )
-                        }
-                    )
-                }
-                SettingsSelect(title = stringResource(R.string.button_corners), option = iconShapeLabels.getOrElse(uiState.textIslandsShape) { stringResource(R.string.option_pill) },
-                    description = stringResource(R.string.desc_button_corners),
-                    fontSize = titleFontSize, onClick = { viewModel.setTextIslandsShape((uiState.textIslandsShape + 1) % 3) })
-                val highlightStyleLabels = listOf(stringResource(R.string.option_filled), stringResource(R.string.option_underline))
-                SettingsSelect(title = stringResource(R.string.highlight_style), option = highlightStyleLabels.getOrElse(uiState.highlightStyle) { stringResource(R.string.option_filled) },
-                    description = stringResource(R.string.desc_highlight_style),
-                    fontSize = titleFontSize, onClick = { viewModel.setHighlightStyle((uiState.highlightStyle + 1) % 2) })
-                SettingsTitle(text = stringResource(R.string.text_islands_section), fontSize = titleFontSize)
-                SettingsSwitch(text = stringResource(R.string.text_islands), fontSize = titleFontSize, description = stringResource(R.string.desc_text_islands), defaultState = uiState.textIslands, onCheckedChange = { viewModel.setTextIslands(it) })
-                SettingsSwitch(text = stringResource(R.string.invert_islands), fontSize = titleFontSize, description = stringResource(R.string.desc_invert_islands), defaultState = uiState.textIslandsInverted, onCheckedChange = { viewModel.setTextIslandsInverted(it) })
+                SettingsSelect(icon = Icons.Rounded.Stars, 
+                    title = stringResource(R.string.tab_icons),
+                    option = if (uiState.showIcons) currentStyleName else stringResource(R.string.disabled),
+                    fontSize = titleFontSize,
+                    description = stringResource(R.string.desc_icons_sheet),
+                    onClick = { navigateTo(SettingsRoute.Tab("apps", 1, R.string.row_app_icons)) }
+                )
+                val shapeLabels = listOf(stringResource(R.string.option_pill), stringResource(R.string.option_rounded), stringResource(R.string.option_square))
+                SettingsSelect(icon = Icons.Rounded.RoundedCorner, 
+                    title = stringResource(R.string.tab_islands_corners),
+                    option = shapeLabels.getOrElse(uiState.textIslandsShape) { shapeLabels[0] },
+                    fontSize = titleFontSize,
+                    description = stringResource(R.string.desc_islands_sheet),
+                    onClick = { navigateTo(SettingsRoute.Tab("background", 2, R.string.tab_islands_corners)) }
+                )
                 SettingsTitle(text = stringResource(R.string.system_section), fontSize = titleFontSize)
-                SettingsSwitch(text = stringResource(R.string.vibration_feedback), fontSize = titleFontSize, description = stringResource(R.string.desc_vibration), defaultState = uiState.hapticFeedback,
+                SettingsSwitch(icon = Icons.Rounded.Vibration, text = stringResource(R.string.vibration_feedback), fontSize = titleFontSize, description = stringResource(R.string.desc_vibration), defaultState = uiState.hapticFeedback,
                     onCheckedChange = { checked -> viewModel.setHapticFeedback(checked); try { VibrationHelper.setEnabled(checked) } catch (_: Exception) {} })
                 val vibrationFormatter: (Int) -> String = { v ->
                     if (v == 0) "0x" else {
@@ -1583,7 +1321,7 @@ class SettingsFragment : Fragment() {
                         "${s}x"
                     }
                 }
-                SettingsSelect(
+                SettingsSelect(icon = Icons.Rounded.GraphicEq, 
                     title = stringResource(R.string.vibration_strength),
                     option = vibrationFormatter(uiState.vibrationScale),
                     fontSize = titleFontSize,
@@ -1605,10 +1343,6 @@ class SettingsFragment : Fragment() {
                         }
                     }
                 )
-                SettingsSwitch(text = stringResource(R.string.show_status_bar), fontSize = titleFontSize, description = stringResource(R.string.desc_status_bar), defaultState = uiState.showStatusBar,
-                    onCheckedChange = { checked -> viewModel.setShowStatusBar(checked); if (checked) showStatusBar(requireActivity()) else hideStatusBar(requireActivity()) })
-                SettingsSwitch(text = stringResource(R.string.show_navigation_bar), fontSize = titleFontSize, description = stringResource(R.string.desc_navigation_bar), defaultState = uiState.showNavigationBar,
-                    onCheckedChange = { checked -> viewModel.setShowNavigationBar(checked); if (checked) showNavigationBar(requireActivity()) else hideNavigationBar(requireActivity()) })
             }
         }
     }
@@ -1619,26 +1353,6 @@ class SettingsFragment : Fragment() {
 
     private fun getOpenAppLabel(label: String): String = label
     private fun openAppDisplay(label: String): String = if (label.isEmpty()) getString(R.string.open_app) else label
-
-    private fun setGesture(flag: AppDrawerFlag, action: Action) {
-        when (flag) {
-            AppDrawerFlag.SetDoubleTap -> viewModel.setDoubleTapAction(action)
-            AppDrawerFlag.SetClickClock -> viewModel.setClickClockAction(action)
-            AppDrawerFlag.SetClickDate -> viewModel.setClickDateAction(action)
-            AppDrawerFlag.SetSwipeLeft -> viewModel.setLongSwipeLeftAction(action)
-            AppDrawerFlag.SetSwipeRight -> viewModel.setLongSwipeRightAction(action)
-            AppDrawerFlag.SetSwipeUp -> viewModel.setLongSwipeUpAction(action)
-            AppDrawerFlag.SetSwipeDown -> viewModel.setLongSwipeDownAction(action)
-            AppDrawerFlag.SetShortSwipeLeft -> viewModel.setShortSwipeLeftAction(action)
-            AppDrawerFlag.SetShortSwipeRight -> viewModel.setShortSwipeRightAction(action)
-            AppDrawerFlag.SetShortSwipeUp -> viewModel.setShortSwipeUpAction(action)
-            AppDrawerFlag.SetShortSwipeDown -> viewModel.setShortSwipeDownAction(action)
-            AppDrawerFlag.SetQuoteWidget -> viewModel.setQuoteAction(action)
-            else -> {}
-        }
-        // Delay permission check so the gesture picker sheet can dismiss first
-        view?.postDelayed({ checkGesturePermission(action) }, 300)
-    }
 
     private var permissionSheet: ComposeBottomSheetHost? = null
     private fun checkGesturePermission(action: Action) {
@@ -1694,188 +1408,25 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun showSwipeRatioSlider(titleRes: Int, currentValue: Float, minValue: Float, maxValue: Float, defaultValue: Float, onValueSelected: (Float) -> Unit) {
-        val multiplier = 100
-        dialogBuilder.showSliderDialog(
-            context = requireContext(), title = getString(titleRes),
-            minValue = (minValue * multiplier).toInt(), maxValue = (maxValue * multiplier).toInt(),
-            currentValue = (currentValue * multiplier).toInt(),
-            defaultValue = kotlin.math.round(defaultValue * multiplier).toInt(),
-            onValueSelected = { newValue -> onValueSelected(newValue / multiplier.toFloat()) }
-        )
-    }
-
     @Composable
     private fun GesturesContent(fontSize: TextUnit) {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
-        val uiState by viewModel.homeUiState.collectAsState()
-
-        val actions = Action.entries
-        val psm = remember { ProfileManager(requireContext()) }
-        val filteredActions = actions.filter {
-            (psm.isPrivateSpaceSetUp() || it != Action.TogglePrivateSpace) &&
-            (psm.hasWorkProfile() || it != Action.ToggleWorkProfile)
-        }
-        val pageActions = listOf(Action.NextPage, Action.PreviousPage)
-        val doubleTapGestureActions = filteredActions.filter { action ->
-            action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
-        }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
-        val clickClockGestureActions = filteredActions.filter { action ->
-            action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
-        }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
-        val clickDateGestureActions = filteredActions.filter { action ->
-            action !in pageActions && when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
-        }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
-        val gestureActions = filteredActions.filter { action ->
-            when (action) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
-        }.toMutableList()
-        if (!gestureActions.contains(Action.OpenAppDrawer)) gestureActions.add(Action.OpenAppDrawer)
-        if (!clickClockGestureActions.contains(Action.OpenAppDrawer)) clickClockGestureActions.add(Action.OpenAppDrawer)
-        if (!doubleTapGestureActions.contains(Action.OpenAppDrawer)) doubleTapGestureActions.add(Action.OpenAppDrawer)
-        if (!clickClockGestureActions.contains(Action.ExitLauncher)) clickClockGestureActions.add(Action.ExitLauncher)
-        if (!clickDateGestureActions.contains(Action.ExitLauncher)) clickDateGestureActions.add(Action.ExitLauncher)
-        if (!doubleTapGestureActions.contains(Action.ExitLauncher)) doubleTapGestureActions.add(Action.ExitLauncher)
-        if (!clickClockGestureActions.contains(Action.LockScreen)) clickClockGestureActions.add(Action.LockScreen)
-        if (!clickClockGestureActions.contains(Action.ShowRecents)) clickClockGestureActions.add(Action.ShowRecents)
-        if (!clickClockGestureActions.contains(Action.OpenQuickSettings)) clickClockGestureActions.add(Action.OpenQuickSettings)
-        if (!clickClockGestureActions.contains(Action.OpenPowerDialog)) clickClockGestureActions.add(Action.OpenPowerDialog)
-        if (!clickDateGestureActions.contains(Action.LockScreen)) clickDateGestureActions.add(Action.LockScreen)
-        if (!clickDateGestureActions.contains(Action.ShowRecents)) clickDateGestureActions.add(Action.ShowRecents)
-        if (!clickDateGestureActions.contains(Action.OpenQuickSettings)) clickDateGestureActions.add(Action.OpenQuickSettings)
-        if (!clickDateGestureActions.contains(Action.OpenPowerDialog)) clickDateGestureActions.add(Action.OpenPowerDialog)
-        if (!doubleTapGestureActions.contains(Action.LockScreen)) doubleTapGestureActions.add(Action.LockScreen)
-        if (!doubleTapGestureActions.contains(Action.ShowRecents)) doubleTapGestureActions.add(Action.ShowRecents)
-        if (!doubleTapGestureActions.contains(Action.OpenQuickSettings)) doubleTapGestureActions.add(Action.OpenQuickSettings)
-        if (!doubleTapGestureActions.contains(Action.OpenPowerDialog)) doubleTapGestureActions.add(Action.OpenPowerDialog)
-        val quoteGestureActions = filteredActions.filter { action ->
-            action !in pageActions && when (action) { Action.OpenLettersScreen -> prefs.notificationsEnabled; else -> true }
-        }.toMutableList().apply { if (!contains(Action.Brightness)) add(Action.Brightness) }
-        if (!quoteGestureActions.contains(Action.OpenAppDrawer)) quoteGestureActions.add(Action.OpenAppDrawer)
-        if (!quoteGestureActions.contains(Action.ExitLauncher)) quoteGestureActions.add(Action.ExitLauncher)
-        if (!quoteGestureActions.contains(Action.LockScreen)) quoteGestureActions.add(Action.LockScreen)
-        if (!quoteGestureActions.contains(Action.ShowRecents)) quoteGestureActions.add(Action.ShowRecents)
-        if (!quoteGestureActions.contains(Action.OpenQuickSettings)) quoteGestureActions.add(Action.OpenQuickSettings)
-        if (!quoteGestureActions.contains(Action.OpenPowerDialog)) quoteGestureActions.add(Action.OpenPowerDialog)
-
-        // Read so Compose re-reads the prefs-backed app labels below when an app is assigned.
-        @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
-        // Resolved once; these only change when the user's default apps change.
-        val fallbackAlarm = remember { prefs.defaultAlarmApp()?.activityLabel.orEmpty() }
-        val fallbackCalendar = remember { prefs.defaultCalendarApp()?.activityLabel.orEmpty() }
-        val fallbackCamera = remember { prefs.defaultCameraApp()?.activityLabel.orEmpty() }
-        val fallbackDialer = remember { prefs.defaultDialerApp()?.activityLabel.orEmpty() }
-        val appLabelDoubleTapAction = getOpenAppLabel(prefs.appDoubleTap.activityLabel)
-        val appLabelClickClockAction = getOpenAppLabel(prefs.appClickClock.activityLabel).ifEmpty { fallbackAlarm }
-        val appLabelClickDateAction = getOpenAppLabel(prefs.appClickDate.activityLabel).ifEmpty { fallbackCalendar }
-        val appLabelQuoteAction = getOpenAppLabel(prefs.appQuoteWidget.activityLabel)
-
         Column(modifier = Modifier.fillMaxSize()) {
-            SettingsTitle(text = stringResource(R.string.tap_click_actions), fontSize = titleFontSize)
-            fun tapLabel(action: Action, appLabel: String): String = when (action) {
-                Action.OpenApp -> openAppDisplay(appLabel)
-                Action.OpenAppDrawer -> getString(R.string.app_drawer)
-                else -> action.getString(requireContext())
+            SettingsTitle(text = stringResource(R.string.tab_gestures), fontSize = titleFontSize)
+            listOf(
+                Triple(R.string.swipe_movement, R.string.desc_gestures_swipes, 0),
+                Triple(R.string.tap_click_actions, R.string.desc_gestures_taps, 1),
+                Triple(R.string.other_functions, R.string.desc_gestures_other, 2)
+            ).forEach { (title, desc, tab) ->
+                SettingsSelect(
+                    icon = listOf(Icons.Rounded.Swipe, Icons.Rounded.TouchApp, Icons.Rounded.Tune)[tab],
+                    title = stringResource(title),
+                    option = "",
+                    fontSize = titleFontSize,
+                    description = stringResource(desc),
+                    onClick = { navigateTo(SettingsRoute.Tab("gestures", tab, title)) }
+                )
             }
-            fun pickTap(titleRes: Int, flag: AppDrawerFlag, allowed: List<Action>, current: Action, appLabel: String, allowApp: Boolean) {
-                dialogBuilder.showGestureActionPicker(requireContext(), titleRes, flag, allowed, current, appLabel, viewModel) { action, app ->
-                    if (allowApp && action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, flag) else setGesture(flag, action)
-                }
-            }
-            GestureCardGrid(
-                items = listOf(
-                    GestureCard(getString(R.string.double_tap), tapLabel(uiState.doubleTapAction, appLabelDoubleTapAction), {
-                        pickTap(R.string.double_tap, AppDrawerFlag.SetDoubleTap, doubleTapGestureActions, uiState.doubleTapAction, appLabelDoubleTapAction, false)
-                    }) { GestureIconGlyph(Icons.Rounded.TouchApp, it) },
-                    GestureCard(getString(R.string.home_item_clock), tapLabel(uiState.clickClockAction, appLabelClickClockAction), {
-                        pickTap(R.string.clock_click_app, AppDrawerFlag.SetClickClock, clickClockGestureActions, uiState.clickClockAction, appLabelClickClockAction, true)
-                    }) { GestureIconGlyph(Icons.Rounded.Schedule, it) },
-                    GestureCard(getString(R.string.home_item_date), tapLabel(uiState.clickDateAction, appLabelClickDateAction), {
-                        pickTap(R.string.date_click_app, AppDrawerFlag.SetClickDate, clickDateGestureActions, uiState.clickDateAction, appLabelClickDateAction, true)
-                    }) { GestureIconGlyph(Icons.Rounded.CalendarToday, it) },
-                    GestureCard(getString(R.string.quote_widget_label), tapLabel(uiState.quoteAction, appLabelQuoteAction), {
-                        pickTap(R.string.quote_click_app, AppDrawerFlag.SetQuoteWidget, quoteGestureActions, uiState.quoteAction, appLabelQuoteAction, true)
-                    }) { GestureIconGlyph(Icons.Rounded.FormatQuote, it) }
-                ),
-                modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = 4.dp)
-            )
-            SettingsTitle(text = stringResource(R.string.swipe_movement), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.gesture_vs_page_conflict_title),
-                option = stringResource(R.string.option_read_more),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_gesture_vs_page_conflict),
-                onClick = { dialogBuilder.showGestureVsPageConflictSheet() }
-            )
-            val swipeAppLabel: (AppDrawerFlag) -> String = { flag ->
-                when (flag) {
-                    AppDrawerFlag.SetShortSwipeUp -> prefs.appShortSwipeUp.activityLabel
-                    AppDrawerFlag.SetShortSwipeDown -> prefs.appShortSwipeDown.activityLabel
-                    AppDrawerFlag.SetShortSwipeLeft -> prefs.appShortSwipeLeft.activityLabel
-                    AppDrawerFlag.SetShortSwipeRight -> prefs.appShortSwipeRight.activityLabel
-                    AppDrawerFlag.SetSwipeUp -> prefs.appLongSwipeUp.activityLabel
-                    AppDrawerFlag.SetSwipeDown -> prefs.appLongSwipeDown.activityLabel
-                    AppDrawerFlag.SetSwipeLeft -> prefs.appLongSwipeLeft.activityLabel.ifEmpty { fallbackCamera }
-                    AppDrawerFlag.SetSwipeRight -> prefs.appLongSwipeRight.activityLabel.ifEmpty { fallbackDialer }
-                    else -> ""
-                }
-            }
-            val swipeActionOf: (AppDrawerFlag) -> Action = { flag ->
-                when (flag) {
-                    AppDrawerFlag.SetShortSwipeUp -> uiState.shortSwipeUpAction
-                    AppDrawerFlag.SetShortSwipeDown -> uiState.shortSwipeDownAction
-                    AppDrawerFlag.SetShortSwipeLeft -> uiState.shortSwipeLeftAction
-                    AppDrawerFlag.SetShortSwipeRight -> uiState.shortSwipeRightAction
-                    AppDrawerFlag.SetSwipeUp -> uiState.longSwipeUpAction
-                    AppDrawerFlag.SetSwipeDown -> uiState.longSwipeDownAction
-                    AppDrawerFlag.SetSwipeLeft -> uiState.longSwipeLeftAction
-                    else -> uiState.longSwipeRightAction
-                }
-            }
-            val onSwipeCardClick: (AppDrawerFlag, Int) -> Unit = { flag, titleRes ->
-                dialogBuilder.showGestureActionPicker(requireContext(), titleRes, flag,
-                    gestureActions, swipeActionOf(flag), swipeAppLabel(flag), viewModel) { action, app ->
-                    if (action == Action.OpenApp && app != null) viewModel.selectAppForFlag(app, flag) else setGesture(flag, action)
-                }
-            }
-            SettingsTitle(text = stringResource(R.string.short_swipes_section), fontSize = titleFontSize)
-            SwipeGestureGrid(
-                long = false, state = uiState, appLabel = swipeAppLabel, onClick = onSwipeCardClick,
-                modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = 4.dp)
-            )
-            SettingsTitle(text = stringResource(R.string.long_swipes_section), fontSize = titleFontSize)
-            SwipeGestureGrid(
-                long = true, state = uiState, appLabel = swipeAppLabel, onClick = onSwipeCardClick,
-                modifier = Modifier.padding(horizontal = SettingsTheme.color.horizontalPadding, vertical = 4.dp)
-            )
-            SettingsTitle(text = stringResource(R.string.swipe_threshold_ratios), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.short_swipe_ratio),
-                option = stringResource(R.string.swipe_ratio_display_format, uiState.shortSwipeThresholdRatio),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_short_swipe),
-                onClick = { showSwipeRatioSlider(R.string.short_swipe_ratio, uiState.shortSwipeThresholdRatio, Constants.MIN_SHORT_SWIPE_RATIO, Constants.MAX_SHORT_SWIPE_RATIO, Prefs.defaults(requireContext()).shortSwipeThresholdRatio) { viewModel.setShortSwipeThresholdRatio(it) } }
-            )
-            SettingsSelect(
-                title = stringResource(R.string.long_swipe_ratio),
-                option = stringResource(R.string.swipe_ratio_display_format, uiState.longSwipeThresholdRatio),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_long_swipe),
-                onClick = { showSwipeRatioSlider(R.string.long_swipe_ratio, uiState.longSwipeThresholdRatio, Constants.MIN_LONG_SWIPE_RATIO, Constants.MAX_LONG_SWIPE_RATIO, Prefs.defaults(requireContext()).longSwipeThresholdRatio) { viewModel.setLongSwipeThresholdRatio(it) } }
-            )
-            SettingsSwitch(text = stringResource(R.string.edge_swipe_back), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_edge_swipe),
-                defaultState = uiState.edgeSwipeBackEnabled, onCheckedChange = { viewModel.setEdgeSwipeBackEnabled(it) })
-            SettingsSwitch(text = stringResource(R.string.bottom_swipe_deadzone), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_bottom_swipe_deadzone),
-                defaultState = uiState.bottomSwipeDeadzone, onCheckedChange = { viewModel.setBottomSwipeDeadzone(it) })
-            SettingsTitle(text = stringResource(R.string.dpad_keypad_settings_title), fontSize = titleFontSize)
-            SettingsSelect(
-                title = stringResource(R.string.dpad_keypad_settings_title),
-                option = stringResource(R.string.option_read_more),
-                fontSize = titleFontSize,
-                description = stringResource(R.string.desc_dpad_keypad_settings),
-                onClick = { navigateTo(SettingsRoute.DpadKeypad) }
-            )
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
@@ -1902,6 +1453,7 @@ class SettingsFragment : Fragment() {
             val current = uiState.keyActions[slot] ?: Action.Disabled
             val appLabel = getOpenAppLabel(prefs.getKeyApp(slot).activityLabel)
             SettingsSelect(
+                icon = if (slot == Constants.KeySlot.VOLUME_DOWN) Icons.AutoMirrored.Rounded.VolumeDown else Icons.AutoMirrored.Rounded.VolumeUp,
                 title = title,
                 option = if (current == Action.OpenApp) openAppDisplay(appLabel) else current.string(),
                 fontSize = titleFontSize,
@@ -2152,7 +1704,7 @@ class SettingsFragment : Fragment() {
                     SettingsTitle(text = stringResource(R.string.number_keys_section), fontSize = titleFontSize)
                     SettingsBody(text = stringResource(R.string.keys_tap_intro), fontSize = titleFontSize)
                     tapExample(titleFontSize, matchNumbers, matchNames)
-                    SettingsSwitch(
+                    SettingsSwitch(icon = Icons.Rounded.Dialpad, 
                         text = stringResource(R.string.keys_tap_dial),
                         fontSize = titleFontSize,
                         description = stringResource(R.string.desc_keys_tap_dial),
@@ -2165,7 +1717,7 @@ class SettingsFragment : Fragment() {
 
                     SettingsTitle(text = stringResource(R.string.dial_matching_section), fontSize = titleFontSize)
                     if (!com.github.gezimos.inkos.helper.ContactsHelper.hasContactsPermission(requireContext())) {
-                        SettingsSelect(
+                        SettingsSelect(icon = Icons.Rounded.Contacts, 
                             title = stringResource(R.string.events_grant_permission),
                             option = "",
                             fontSize = titleFontSize,
@@ -2173,7 +1725,7 @@ class SettingsFragment : Fragment() {
                             onClick = { contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS) }
                         )
                     }
-                    SettingsSwitch(
+                    SettingsSwitch(icon = Icons.Rounded.Pin, 
                         text = stringResource(R.string.dial_match_numbers),
                         fontSize = titleFontSize,
                         description = stringResource(R.string.desc_dial_match_numbers),
@@ -2183,7 +1735,7 @@ class SettingsFragment : Fragment() {
                             prefs.dialMatchNumbers = enabled
                         }
                     )
-                    SettingsSwitch(
+                    SettingsSwitch(icon = Icons.Rounded.SortByAlpha, 
                         text = stringResource(R.string.dial_match_names),
                         fontSize = titleFontSize,
                         description = stringResource(R.string.desc_dial_match_names),
@@ -2209,7 +1761,7 @@ class SettingsFragment : Fragment() {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val homeUiState by viewModel.homeUiState.collectAsState()
         var universalFontState by remember { mutableStateOf(prefs.universalFont) }
-        var universalFontEnabledState by remember { mutableStateOf(prefs.universalFontEnabled) }
+        var universalFontEnabledState by remember(typoRevision.intValue) { mutableStateOf(prefs.universalFontEnabled) }
         val defaultLettersTitle = stringResource(R.string.shortcut_letters_short)
         @Suppress("UNUSED_VARIABLE") val revision = typoRevision.intValue
         @Suppress("UNUSED_VARIABLE") val weights = homeUiState.fontWeights
@@ -2232,7 +1784,7 @@ class SettingsFragment : Fragment() {
                     }
                 )
             }
-            SettingsSwitch(text = stringResource(R.string.universal_custom_font), fontSize = titleFontSize,
+            SettingsSwitch(icon = Icons.Rounded.FontDownload, text = stringResource(R.string.universal_custom_font), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_universal_font),
                 defaultState = universalFontEnabledState,
                 onCheckedChange = { enabled ->
@@ -2249,8 +1801,8 @@ class SettingsFragment : Fragment() {
                     }
                     typoRevision.intValue++
                 })
-            SettingsSelect(title = stringResource(R.string.universal_custom_font),
-                option = getFontDisplayName(universalFontState, "universal"), fontSize = titleFontSize,
+            SettingsSelect(icon = Icons.Rounded.FontDownload, title = stringResource(R.string.universal_custom_font),
+                option = TypographyEditor.fontDisplayName(prefs, universalFontState, "universal"), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_universal_font_select),
                 onClick = {
                     showFontSelectionDialogWithCustoms(R.string.universal_custom_font, "universal") { newFont, customPath ->
@@ -2286,10 +1838,20 @@ class SettingsFragment : Fragment() {
     @Composable
     private fun TypeElementRow(el: TypeElement, titleFontSize: TextUnit) {
         SettingsSelect(
+            icon = when (el) {
+                TypeElement.Settings -> Icons.Rounded.Settings
+                TypeElement.Apps -> Icons.Rounded.Menu
+                TypeElement.Clock -> Icons.Rounded.Schedule
+                TypeElement.Date -> Icons.Rounded.CalendarToday
+                TypeElement.Quote -> Icons.Rounded.FormatQuote
+                TypeElement.Labels -> Icons.Rounded.Notifications
+                TypeElement.LettersTitle -> Icons.Rounded.Title
+                TypeElement.LettersBody -> Icons.AutoMirrored.Rounded.Notes
+            },
             title = stringResource(el.labelRes),
             option = TypographyEditor.summary(requireContext(), prefs, viewModel, el),
             fontSize = titleFontSize,
-            description = getFontDisplayName(prefs.getFontForContext(el.ctx), el.ctx),
+            description = TypographyEditor.fontNote(requireContext(), prefs, el),
             onClick = { showTypographySheet(el) }
         )
     }
@@ -2302,10 +1864,15 @@ class SettingsFragment : Fragment() {
             vm = viewModel,
             prefs = prefs,
             el = el,
-            fontLocked = prefs.universalFontEnabled,
             pickFont = { done ->
                 showFontSelectionDialogWithCustoms(el.pickerRes, el.ctx) { newFont, customPath ->
+                    if (prefs.universalFontEnabled) {
+                        val differs = newFont != prefs.universalFont ||
+                            (newFont == Constants.FontFamily.Custom && customPath != prefs.getCustomFontPath("universal"))
+                        if (differs) viewModel.setUniversalFontEnabled(false)
+                    }
                     TypographyEditor.setFont(viewModel, el, newFont, customPath)
+                    typoRevision.intValue++
                     done()
                 }
             },
@@ -2314,33 +1881,6 @@ class SettingsFragment : Fragment() {
     }
 
     // --- Font helpers ---
-
-    private fun getFontDisplayName(font: Constants.FontFamily, contextKey: String): String {
-        val fontName = if (font == Constants.FontFamily.Custom) {
-            val path = if (contextKey == "notifications") {
-                prefs.getCustomFontPath("notifications") ?: prefs.getCustomFontPath("universal")
-            } else { prefs.getCustomFontPathForContext(contextKey) }
-            path?.let { File(it).name } ?: font.name
-        } else { font.name }
-        return if (fontName.length > 12) "${fontName.take(12)}..." else fontName
-    }
-
-    private fun showSearchFoldersSheet(onFolderCountChanged: (Int) -> Unit) {
-        dialogBuilder.showSheet {
-            SearchFoldersSheet(
-                context = requireContext(),
-                onAddFolder = {
-                    dialogBuilder.dismissAll()
-                    settingsFolderPickerLauncher.launch(null)
-                },
-                onRemoveFolder = { uri ->
-                    com.github.gezimos.inkos.helper.FileSearchHelper.removeFolderAccess(requireContext(), uri)
-                },
-                onFolderCountChanged = onFolderCountChanged,
-                onDismiss = { dialogBuilder.dismissAll() }
-            )
-        }
-    }
 
     private fun showFontSelectionDialogWithCustoms(titleResId: Int, contextKey: String, onFontSelected: (Constants.FontFamily, String?) -> Unit) {
         val fontFamilyEntries = com.github.gezimos.inkos.helper.FontCoverage.selectable()
@@ -2368,7 +1908,7 @@ class SettingsFragment : Fragment() {
             customOptions = customFontOptions, customFonts = customFontTypefaces,
             selectedIndex = selectedIndex,
             isBuiltInFont = { option -> oflFontOptions.contains(option) },
-            onInfoClick = { dialogBuilder.dismissAll(); dialogBuilder.showFontLicenseSheet() },
+            onInfoClick = { dialogBuilder.swapSheet { dialogBuilder.showFontLicenseSheet() } },
             addCustomFontLabel = context.getString(R.string.add_custom_font),
             onAddCustomFont = {
                 pickCustomFontFile { _, path ->
@@ -2445,7 +1985,6 @@ class SettingsFragment : Fragment() {
     // NOTIFICATIONS
     // ==================================================================
 
-    private data class AppInfo(val label: String, val packageName: String, val user: String? = null)
 
     private fun isNotificationListenerEnabled(context: Context): Boolean {
         return NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
@@ -2492,142 +2031,26 @@ class SettingsFragment : Fragment() {
         }
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            SettingsSwitch(text = stringResource(R.string.push_notifications), fontSize = titleFontSize,
+            SettingsSwitch(icon = Icons.Rounded.NotificationsActive, text = stringResource(R.string.push_notifications), fontSize = titleFontSize,
                 description = stringResource(R.string.desc_noti_access),
                 defaultState = pushNotificationsEnabled, onCheckedChange = { onPushNotificationsToggle(it) })
-            SettingsTitle(text = stringResource(R.string.notification_home), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.show_notification_badge), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_noti_dots),
-                defaultState = uiState.showNotificationBadge, enabled = pushNotificationsEnabled, onCheckedChange = { viewModel.setShowNotificationBadge(it) })
-            if (uiState.showNotificationBadge) {
-                val indicators = Constants.NotificationIndicator.entries
-                val currentIdx = uiState.notificationIndicatorStyle.coerceIn(0, indicators.lastIndex)
-                val current = indicators[currentIdx]
+            SettingsTitle(text = stringResource(R.string.cd_notifications), fontSize = titleFontSize)
+            val tabs = listOf(
+                Triple(R.string.notification_home, R.string.desc_notif_home, ""),
+                Triple(R.string.chat_notifications_section, R.string.desc_notif_chat, ""),
+                Triple(R.string.letters_window, R.string.desc_enable_letters, stringResource(if (uiState.notificationsEnabled) R.string.enabled else R.string.disabled)),
+                Triple(R.string.simple_tray_hub, R.string.desc_notif_tray, "")
+            )
+            tabs.forEachIndexed { index, (title, desc, option) ->
                 SettingsSelect(
-                    title = stringResource(R.string.badge_indicator),
-                    option = current.symbol,
+                    icon = listOf(Icons.Rounded.Home, Icons.Rounded.Forum, Icons.Rounded.Mail, Icons.Rounded.Inbox)[index],
+                    title = stringResource(title),
+                    option = option,
                     fontSize = titleFontSize,
+                    description = stringResource(desc),
                     enabled = pushNotificationsEnabled,
                     onClick = {
-                        val nextIdx = (currentIdx + 1) % indicators.size
-                        viewModel.setNotificationIndicatorStyle(nextIdx)
-                    }
-                )
-            }
-            SettingsSwitch(text = stringResource(R.string.label_notifications), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_noti_text_home),
-                defaultState = uiState.showNotificationText, enabled = pushNotificationsEnabled, onCheckedChange = { viewModel.setShowNotificationText(it) })
-            SettingsSwitch(text = stringResource(R.string.show_media_playing_indicator), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_media_indicator),
-                defaultState = uiState.showMediaIndicator, enabled = pushNotificationsEnabled, onCheckedChange = { viewModel.setShowMediaIndicator(it) })
-            SettingsSwitch(text = stringResource(R.string.show_media_playing_name), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_media_track_name),
-                defaultState = uiState.showMediaName, enabled = pushNotificationsEnabled, onCheckedChange = { viewModel.setShowMediaName(it) })
-
-            var showBadgeDialog by remember { mutableStateOf(false) }
-            SettingsSelect(title = stringResource(R.string.home_notifications_allowlist), option = uiState.allowedBadgeNotificationApps.size.toString(),
-                fontSize = titleFontSize, description = stringResource(R.string.desc_noti_app_filter), onClick = { showBadgeDialog = true }, enabled = pushNotificationsEnabled)
-            if (showBadgeDialog) {
-                LaunchedEffect(Unit) {
-                    showBadgeDialog = false
-                    showAppAllowlistDialog(getString(R.string.label_notification_apps_title), uiState.allowedBadgeNotificationApps) { viewModel.setAllowedBadgeNotificationApps(it) }
-                }
-            }
-            SettingsTitle(text = stringResource(R.string.chat_notifications_section), fontSize = titleFontSize)
-            SettingsSwitch(text = stringResource(R.string.show_sender_name), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_sender_name),
-                defaultState = uiState.showNotificationSenderName, onCheckedChange = { viewModel.setShowNotificationSenderName(it) }, enabled = pushNotificationsEnabled)
-            SettingsSwitch(text = stringResource(R.string.show_conversation_group_name), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_group_name),
-                defaultState = uiState.showNotificationGroupName, onCheckedChange = { viewModel.setShowNotificationGroupName(it) }, enabled = pushNotificationsEnabled)
-            SettingsSwitch(text = stringResource(R.string.show_message), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_message_preview),
-                defaultState = uiState.showNotificationMessage, onCheckedChange = { viewModel.setShowNotificationMessage(it) }, enabled = pushNotificationsEnabled)
-            SettingsSelect(title = stringResource(R.string.badge_character_limit), option = uiState.homeAppCharLimit.toString(),
-                fontSize = titleFontSize, enabled = pushNotificationsEnabled,
-                description = stringResource(R.string.desc_noti_char_limit),
-                onClick = {
-                    dialogBuilder.showSliderDialog(requireContext(), getString(R.string.badge_character_limit), 5, 50, uiState.homeAppCharLimit, defaultValue = Prefs.defaults(requireContext()).homeAppCharLimit) { viewModel.setHomeAppCharLimit(it) }
-                })
-            SettingsTitle(text = stringResource(R.string.letters_window), fontSize = titleFontSize)
-
-            var showAllowlistDialog by remember { mutableStateOf(false) }
-            SettingsSwitch(text = stringResource(R.string.letters_window), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_enable_letters),
-                defaultState = uiState.notificationsEnabled, onCheckedChange = { viewModel.setNotificationsEnabled(it) }, enabled = pushNotificationsEnabled)
-            SettingsSwitch(text = stringResource(R.string.clear_conversation_on_app_open), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_clear_on_open),
-                defaultState = uiState.clearConversationOnAppOpen, enabled = pushNotificationsEnabled, onCheckedChange = { viewModel.setClearConversationOnAppOpen(it) })
-            SettingsSelect(title = stringResource(R.string.letters_allowlist), option = uiState.allowedNotificationApps.size.toString(),
-                fontSize = titleFontSize, description = stringResource(R.string.desc_letters_filter), onClick = { showAllowlistDialog = true }, enabled = pushNotificationsEnabled)
-            if (showAllowlistDialog) {
-                LaunchedEffect(Unit) {
-                    showAllowlistDialog = false
-                    showAppAllowlistDialog(getString(R.string.letters_allowlist), uiState.allowedNotificationApps) { viewModel.setAllowedNotificationApps(it) }
-                }
-            }
-            SettingsTitle(text = stringResource(R.string.simple_tray_title), fontSize = titleFontSize)
-            SettingsSelect(title = stringResource(R.string.notifications_per_page), option = uiState.notificationsPerPage.toString(),
-                fontSize = titleFontSize, description = stringResource(R.string.desc_noti_per_page), onClick = { viewModel.setNotificationsPerPage((uiState.notificationsPerPage % 5) + 1) }, enabled = pushNotificationsEnabled)
-            SettingsSwitch(text = stringResource(R.string.enable_bottom_navigation), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_bottom_nav),
-                defaultState = uiState.enableBottomNav, onCheckedChange = { viewModel.setEnableBottomNav(it) }, enabled = pushNotificationsEnabled)
-            SettingsSwitch(text = stringResource(R.string.show_brightness_slider), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_brightness_slider),
-                defaultState = uiState.showBrightnessSlider, onCheckedChange = { viewModel.setShowBrightnessSlider(it) }, enabled = pushNotificationsEnabled)
-            var showSimpleTrayAllowlistDialog by remember { mutableStateOf(false) }
-            SettingsSelect(title = stringResource(R.string.simple_tray_allowlist), option = uiState.allowedSimpleTrayApps.size.toString(),
-                fontSize = titleFontSize, description = stringResource(R.string.desc_simple_tray_filter), onClick = { showSimpleTrayAllowlistDialog = true }, enabled = pushNotificationsEnabled)
-            if (showSimpleTrayAllowlistDialog) {
-                LaunchedEffect(Unit) {
-                    showSimpleTrayAllowlistDialog = false
-                    showAppAllowlistDialog(getString(R.string.simple_tray_apps), uiState.allowedSimpleTrayApps) { viewModel.setAllowedSimpleTrayApps(it) }
-                }
-            }
-        }
-    }
-
-    private fun showAppAllowlistDialog(title: String, initialSelected: Set<String>, onConfirm: (Set<String>) -> Unit) {
-        val appListFlow = viewModel.getAppList(includeHiddenApps = true)
-        viewLifecycleOwner.lifecycleScope.launch {
-            appListFlow.collectLatest { appListItems ->
-                if (appListItems.isEmpty()) return@collectLatest
-                val filteredApps = appListItems.filter {
-                    val pkg = it.activityPackage
-                    pkg.isNotBlank() && !IconUtility.isSyntheticPackage(pkg) &&
-                        !(it.isShortcut && it.shortcutId != null && IconUtility.isInkOSInternalShortcut(it.shortcutId))
-                }
-                val allApps = filteredApps.map {
-                    AppInfo(
-                        label = it.customLabel.takeIf { l -> l.isNotEmpty() } ?: it.activityLabel,
-                        packageName = it.activityPackage,
-                        user = it.user.toString()
-                    )
-                }
-                val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
-                val sortedApps = allApps.sortedWith(
-                    compareByDescending<AppInfo> { initialSelected.contains(it.packageName) }
-                        .then(compareBy(collator) { it.label })
-                )
-                val appLabels = sortedApps.map { it.label }
-                val appPackages = sortedApps.map { it.packageName }
-                val checkedItems = appPackages.mapIndexed { idx, pkg ->
-                    val userStr = sortedApps[idx].user
-                    val pkgWithUser = if (!userStr.isNullOrBlank()) "$pkg|$userStr" else pkg
-                    initialSelected.contains(pkg) || initialSelected.contains(pkgWithUser)
-                }.toBooleanArray()
-                dialogBuilder.showMultiChoiceDialog(
-                    context = requireContext(), title = title,
-                    items = appLabels.toTypedArray(), initialChecked = checkedItems,
-                    showSelectAll = true,
-                    onConfirm = { selectedIndices ->
-                        val selectedPkgs = selectedIndices.map { idx ->
-                            val pkg = appPackages[idx]
-                            val userStr = sortedApps[idx].user
-                            val pkgWithUser = if (!userStr.isNullOrBlank()) "$pkg|$userStr" else pkg
-                            if (initialSelected.contains(pkgWithUser)) pkgWithUser else pkg
-                        }.toSet()
-                        onConfirm(selectedPkgs)
+                        navigateTo(SettingsRoute.Tab("notifications", index, title))
                     }
                 )
             }
