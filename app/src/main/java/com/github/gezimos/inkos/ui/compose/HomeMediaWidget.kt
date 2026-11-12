@@ -66,7 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import androidx.compose.runtime.CompositionLocalProvider
@@ -446,8 +446,8 @@ private fun CoverMediaWidget(
     val albumArt = rememberAlbumArt(state)
     val artist = state.mediaInfo?.artist?.trim().orEmpty()
     val title = state.mediaInfo?.title?.trim().orEmpty()
-    val titleFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Emphasis)
-    val artistFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Secondary)
+    val titleFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
+    val artistFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.font.FontRole.Secondary)
     val outlineColor = if (showTextIslands) Theme.colors.text else Theme.colors.background
     val rightAligned = alignment == 2
     val playIcon = rememberVectorPainter(if (state.mediaInfo?.isPlaying == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow)
@@ -605,8 +605,8 @@ private fun CardMediaWidget(
     val albumArt = rememberAlbumArt(state)
     val songTitle = state.mediaInfo?.title?.trim()?.takeIf { it.isNotBlank() }
     val songArtist = state.mediaInfo?.artist?.trim()?.takeIf { it.isNotBlank() }
-    val titleFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Emphasis)
-    val artistFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.FontRole.Secondary)
+    val titleFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
+    val artistFontFamily = rememberRoleFontFamily(state.dateFont, state.dateCustomFontPath, state.fontWeights["date"], com.github.gezimos.inkos.helper.font.FontRole.Secondary)
     val openLabel = stringResource(R.string.media_nothing_playing)
     val songLabel = remember(songTitle, songArtist, titleFontFamily, artistFontFamily, openLabel) {
         androidx.compose.ui.text.buildAnnotatedString {

@@ -105,16 +105,16 @@ import com.github.gezimos.common.isSystemApp
 import com.github.gezimos.inkos.AppsDrawerUiState
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
-import com.github.gezimos.inkos.helper.AppFolders
+import com.github.gezimos.inkos.helper.apps.AppFolders
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.IconUtility
-import com.github.gezimos.inkos.helper.IconShape
+import com.github.gezimos.inkos.helper.icon.IconUtility
+import com.github.gezimos.inkos.helper.icon.IconShape
 import androidx.compose.ui.res.stringResource
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.IconShapeUtility
-import com.github.gezimos.inkos.helper.HighlightHelper
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.drawHighlight
+import com.github.gezimos.inkos.helper.icon.IconShapeUtility
+import com.github.gezimos.inkos.helper.ui.HighlightHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.drawHighlight
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -161,8 +161,8 @@ fun AppsDrawerLayout(
     val appFontFamily = remember(appTypefaceNullable) {
         if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
     }
-    val titleFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Title)
-    val buttonFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Emphasis)
+    val titleFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.font.FontRole.Title)
+    val buttonFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
 
     // Compute icon height once for all items
     val textMeasurer = rememberTextMeasurer()
@@ -631,7 +631,7 @@ private fun SearchField(
                     text = azFilterLetter.toString(),
                     color = Theme.colors.text,
                     fontSize = uiState.appDrawerSize.sp.scaled(screenScale),
-                    fontFamily = rememberRoleFontFamily(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Title)
+                    fontFamily = rememberRoleFontFamily(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.font.FontRole.Title)
                 )
             }
         } else {
@@ -785,7 +785,7 @@ private fun computeAppTypeFlags(app: AppListItem, context: android.content.Conte
         val isAppShortcut = app.shortcutId != null
 
         val isPinnedShortcut = if (isAppShortcut) {
-            com.github.gezimos.inkos.helper.PinnedShortcutUtility.isPinned(context, app)
+            com.github.gezimos.inkos.helper.apps.PinnedShortcutUtility.isPinned(context, app)
         } else {
             false
         }
@@ -1093,7 +1093,7 @@ fun AppItem(
                             text = saveButtonText,
                             color = saveTextColor,
                             fontSize = (uiState.appDrawerSize * 0.8f).sp.scaled(screenScale),
-                            fontFamily = rememberRoleFontFamily(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Emphasis)
+                            fontFamily = rememberRoleFontFamily(uiState.appsFont, uiState.customFontPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
                         )
                     }
                 }

@@ -5,10 +5,10 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.SmartspaceWeather
-import com.github.gezimos.inkos.helper.WeatherCondition
-import com.github.gezimos.inkos.helper.WeatherHelper
-import com.github.gezimos.inkos.helper.device.DeviceHelper
+import com.github.gezimos.inkos.helper.weather.SmartspaceWeather
+import com.github.gezimos.inkos.helper.weather.WeatherCondition
+import com.github.gezimos.inkos.helper.weather.WeatherHelper
+import com.github.gezimos.inkos.helper.system.DeviceHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

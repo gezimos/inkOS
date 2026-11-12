@@ -35,9 +35,9 @@ import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
-import com.github.gezimos.inkos.helper.EditModeHelper
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
 import com.github.gezimos.inkos.style.SettingsTheme

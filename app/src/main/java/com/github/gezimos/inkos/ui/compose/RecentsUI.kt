@@ -49,11 +49,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.AppsDrawerUiState
 import com.github.gezimos.inkos.data.AppListItem
-import com.github.gezimos.inkos.helper.IconShape
-import com.github.gezimos.inkos.helper.IconShapeUtility
-import com.github.gezimos.inkos.helper.HighlightHelper
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.drawHighlight
+import com.github.gezimos.inkos.helper.icon.IconShape
+import com.github.gezimos.inkos.helper.icon.IconShapeUtility
+import com.github.gezimos.inkos.helper.ui.HighlightHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.drawHighlight
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
@@ -74,7 +74,7 @@ fun RecentsLayout(
     paddedRecentApps: List<RecentAppItem?>,
     isCalculated: Boolean,
     showStats: Boolean = false,
-    usageLine: com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine? = null,
+    usageLine: com.github.gezimos.inkos.helper.apps.ScreenTimeHelper.UsageLine? = null,
     usagePeriod: Int = 0,
     onPeriodClick: () -> Unit = {},
     onStatsToggle: () -> Unit = {},
@@ -654,7 +654,7 @@ fun PageHeader(
     val appFontFamily = remember(appTypefaceNullable) {
         if (appTypefaceNullable != null) FontFamily(appTypefaceNullable) else FontFamily.Default
     }
-    val titleFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.FontRole.Title)
+    val titleFontFamily = rememberRoleFontFamily(uiState.appsFont, customPath, uiState.appsFontWeight, com.github.gezimos.inkos.helper.font.FontRole.Title)
     val textColor = Theme.colors.text
     val bgColor = Theme.colors.background
     val density = LocalDensity.current

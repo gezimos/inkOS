@@ -41,11 +41,11 @@ import com.github.gezimos.inkos.MainViewModel
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.ContactItem
-import com.github.gezimos.inkos.helper.ContactsHelper
-import com.github.gezimos.inkos.helper.SearchHelper
-import com.github.gezimos.inkos.helper.T9Helper
-import com.github.gezimos.inkos.helper.getHexForOpacity
+import com.github.gezimos.inkos.helper.search.ContactItem
+import com.github.gezimos.inkos.helper.search.ContactsHelper
+import com.github.gezimos.inkos.helper.search.SearchHelper
+import com.github.gezimos.inkos.helper.search.T9Helper
+import com.github.gezimos.inkos.helper.system.getHexForOpacity
 import com.github.gezimos.inkos.style.LocalPrefs
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.rememberScreenScale

@@ -31,7 +31,7 @@ class NotificationManager private constructor(private val context: Context) {
     )
 
     private fun isDirectBadgePackage(packageName: String): Boolean =
-        com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt() &&
+        com.github.gezimos.inkos.helper.system.DeviceHelper.isMuditaKompakt() &&
             packageName in DirectBadgeHelper.DIRECT_PACKAGES
 
     private val summaryCache = mutableMapOf<String, Boolean>()

@@ -6,7 +6,7 @@ import android.graphics.Typeface
 import android.util.Log
 import com.github.gezimos.common.CrashHandler
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.LanguageHelper
+import com.github.gezimos.inkos.helper.system.LanguageHelper
 
 class inkOS : Application() {
     private lateinit var prefs: Prefs
@@ -17,7 +17,7 @@ class inkOS : Application() {
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler(applicationContext))
 
         // Must run before setCustomFont replaces Typeface.DEFAULT
-        com.github.gezimos.inkos.helper.captureSystemFont()
+        com.github.gezimos.inkos.helper.system.captureSystemFont()
 
         // Initialize prefs here
         prefs = Prefs(applicationContext)

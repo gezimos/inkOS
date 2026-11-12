@@ -7,7 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import com.github.gezimos.common.showShortToast
-import com.github.gezimos.inkos.helper.PinnedShortcutUtility
+import com.github.gezimos.inkos.helper.apps.PinnedShortcutUtility
 
 /**
  * Activity that handles incoming shortcut pin requests from other apps.

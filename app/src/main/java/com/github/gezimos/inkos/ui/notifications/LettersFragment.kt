@@ -67,7 +67,7 @@ import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.EditModeHelper
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
@@ -108,7 +108,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                     horizontalArrangement = Arrangement.End
                 ) {
                     androidx.compose.material3.TextButton(onClick = {
-                        try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                        try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         host.dismiss()
                         onContinue()
                     }) {
@@ -515,7 +515,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                 text = notifTitle,
                                 style = SettingsTheme.typography.title,
                                 fontSize = notifTitleSize,
-                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("lettersTitle", com.github.gezimos.inkos.helper.FontRole.Title),
+                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("lettersTitle", com.github.gezimos.inkos.helper.font.FontRole.Title),
                                 modifier = Modifier
                                     .fillMaxWidth(),
                                 textAlign = TextAlign.Start
@@ -596,7 +596,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                 text = stringResource(R.string.cd_dismiss).uppercase(),
                                 style = SettingsTheme.typography.title,
                                 fontSize = notifTextSize,
-                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                                 color = if (canDismiss) SettingsTheme.typography.title.color else Color.Gray,
                                 modifier = Modifier.padding(start = 24.dp.scaled(screenScale), end = 24.dp.scaled(screenScale))
                             )
@@ -627,7 +627,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                                 text = stringResource(R.string.hub_open).uppercase(),
                                 style = SettingsTheme.typography.title,
                                 fontSize = notifTextSize,
-                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+                                fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                                 color = SettingsTheme.typography.title.color,
                                 modifier = Modifier.padding(start = 24.dp.scaled(screenScale), end = 24.dp.scaled(screenScale))
                             )
@@ -642,7 +642,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
     }
 
     private fun vibratePaging() {
-        com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.PAGE)
+        com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.PAGE)
     }
 
     private fun dismissAllNotifications() {
@@ -758,7 +758,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Transluc
                     text = title,
                     style = SettingsTheme.typography.title,
                     fontSize = titleFontSize * 1.2f, // Increased name size to 1.2x
-                    fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+                    fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

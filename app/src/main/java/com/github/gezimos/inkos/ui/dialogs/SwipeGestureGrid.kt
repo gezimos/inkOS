@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.style.SettingsTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints

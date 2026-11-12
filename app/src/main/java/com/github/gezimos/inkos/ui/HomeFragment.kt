@@ -64,14 +64,14 @@ import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.HomeAppUiState
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
-import com.github.gezimos.inkos.helper.AppWidgetHelper
-import com.github.gezimos.inkos.helper.EditModeHelper
-import com.github.gezimos.inkos.helper.KeyMapperHelper
-import com.github.gezimos.inkos.helper.openAppInfo
-import com.github.gezimos.inkos.helper.receivers.BatteryReceiver
-import com.github.gezimos.inkos.helper.utils.BiometricHelper
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.widget.AppWidgetHelper
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
+import com.github.gezimos.inkos.helper.input.KeyMapperHelper
+import com.github.gezimos.inkos.helper.system.openAppInfo
+import com.github.gezimos.inkos.helper.system.BatteryReceiver
+import com.github.gezimos.inkos.helper.apps.BiometricHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.common.launchCalendar
@@ -921,8 +921,8 @@ class HomeFragmentCompose : Fragment() {
             handleClockClick()
             return
         }
-        if (com.github.gezimos.inkos.helper.WeatherHelper.openApp(requireContext())) return
-        com.github.gezimos.inkos.helper.SmartspaceWeather.click()
+        if (com.github.gezimos.inkos.helper.weather.WeatherHelper.openApp(requireContext())) return
+        com.github.gezimos.inkos.helper.weather.SmartspaceWeather.click()
     }
 
     private fun handleBatteryClick() {
@@ -959,7 +959,7 @@ class HomeFragmentCompose : Fragment() {
             handleDateClick()
             return
         }
-        if (!com.github.gezimos.inkos.helper.CalendarEventsHelper.hasCalendarPermission(requireContext())) {
+        if (!com.github.gezimos.inkos.helper.time.CalendarEventsHelper.hasCalendarPermission(requireContext())) {
             handleEventsGrantPermissionClick()
             return
         }
@@ -977,7 +977,7 @@ class HomeFragmentCompose : Fragment() {
             Constants.BottomWidgetType.Quote.value ->
                 GestureHelper.handleQuoteClick(requireContext(), this, viewModel, prefs)
             Constants.BottomWidgetType.Events.value -> {
-                if (!com.github.gezimos.inkos.helper.CalendarEventsHelper.hasCalendarPermission(requireContext())) {
+                if (!com.github.gezimos.inkos.helper.time.CalendarEventsHelper.hasCalendarPermission(requireContext())) {
                     handleEventsGrantPermissionClick()
                 } else {
                     requireContext().launchCalendar()
@@ -1047,7 +1047,7 @@ class HomeFragmentCompose : Fragment() {
             }
             3 -> {
                 try {
-                    com.github.gezimos.inkos.helper.initActionService(requireContext())
+                    com.github.gezimos.inkos.helper.system.initActionService(requireContext())
                         ?.openNotificationShade()
                 } catch (_: Exception) {}
             }

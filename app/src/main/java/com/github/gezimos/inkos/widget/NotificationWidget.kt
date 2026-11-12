@@ -20,8 +20,8 @@ import com.github.gezimos.inkos.MainActivity
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
-import com.github.gezimos.inkos.helper.IconUtility
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.icon.IconUtility
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.data.Prefs
 
 class NotificationWidget : AppWidgetProvider() {

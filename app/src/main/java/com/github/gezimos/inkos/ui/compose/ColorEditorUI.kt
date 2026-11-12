@@ -41,7 +41,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.github.gezimos.inkos.MainViewModel
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale

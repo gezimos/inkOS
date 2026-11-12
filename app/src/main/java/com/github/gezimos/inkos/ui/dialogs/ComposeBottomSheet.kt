@@ -9,8 +9,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageIndicator
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.rounded.FileOpen
-import com.github.gezimos.inkos.helper.IconPackUtility
-import com.github.gezimos.inkos.helper.IconUtility
+import com.github.gezimos.inkos.helper.icon.IconPackUtility
+import com.github.gezimos.inkos.helper.icon.IconUtility
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.rounded.Restore
@@ -126,9 +126,9 @@ import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.hideNavigationBar
-import com.github.gezimos.inkos.helper.hideStatusBar
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.system.hideNavigationBar
+import com.github.gezimos.inkos.helper.system.hideStatusBar
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -1331,7 +1331,7 @@ fun MultiChoiceSheet(
                 screenScale = screenScale,
                 onClick = {
                     for (i in checkedList.indices) checkedList[i] = true
-                    try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
+                    try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
                 }
             )
             SelectAllToggleButton(
@@ -1342,7 +1342,7 @@ fun MultiChoiceSheet(
                 screenScale = screenScale,
                 onClick = {
                     for (i in checkedList.indices) checkedList[i] = false
-                    try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
+                    try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
                 }
             )
         }
@@ -2882,7 +2882,7 @@ fun SearchFoldersSheet(
     @Suppress("UNUSED_PARAMETER") onDismiss: () -> Unit
 ) {
     var folders by remember {
-        mutableStateOf(com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(context))
+        mutableStateOf(com.github.gezimos.inkos.helper.search.FileSearchHelper.getPersistedFolders(context))
     }
 
     Column(
@@ -2921,7 +2921,7 @@ fun SearchFoldersSheet(
                 Box(
                     modifier = Modifier.size(32.dp.scaled(rememberScreenScale())).clickable {
                         onRemoveFolder(uri)
-                        folders = com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(context)
+                        folders = com.github.gezimos.inkos.helper.search.FileSearchHelper.getPersistedFolders(context)
                         onFolderCountChanged(folders.size)
                     },
                     contentAlignment = Alignment.Center

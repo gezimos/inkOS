@@ -17,11 +17,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
-import com.github.gezimos.inkos.helper.MeshWallpaper
-import com.github.gezimos.inkos.helper.PatternWallpaper
+import com.github.gezimos.inkos.helper.wallpaper.MeshWallpaper
+import com.github.gezimos.inkos.helper.wallpaper.PatternWallpaper
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.github.gezimos.inkos.helper.WallpaperCategory
+import com.github.gezimos.inkos.helper.wallpaper.WallpaperCategory
 import java.io.File
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -70,8 +70,8 @@ import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.R
 import androidx.compose.ui.res.stringResource
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.WallpaperUtility
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale

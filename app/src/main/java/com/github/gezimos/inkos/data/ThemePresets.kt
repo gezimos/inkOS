@@ -2,7 +2,7 @@ package com.github.gezimos.inkos.data
 
 import android.graphics.Color as AndroidColor
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.WallpaperUtility
+import com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility
 
 data class ThemePreset(
     val name: String,

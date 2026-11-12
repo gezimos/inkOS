@@ -64,10 +64,10 @@ import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.AppFolders
-import com.github.gezimos.inkos.helper.EditModeHelper
-import com.github.gezimos.inkos.helper.getHexForOpacity
-import com.github.gezimos.inkos.helper.openAppInfo
+import com.github.gezimos.inkos.helper.apps.AppFolders
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
+import com.github.gezimos.inkos.helper.system.getHexForOpacity
+import com.github.gezimos.inkos.helper.system.openAppInfo
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -76,7 +76,7 @@ import com.github.gezimos.inkos.ui.compose.AZSidebar
 import com.github.gezimos.inkos.ui.compose.AppsDrawerLayout
 import com.github.gezimos.inkos.ui.compose.EditModeOverlay
 import com.github.gezimos.inkos.ui.compose.NavHelper
-import com.github.gezimos.inkos.helper.SearchHelper
+import com.github.gezimos.inkos.helper.search.SearchHelper
 import com.github.gezimos.inkos.ui.compose.gestureHelper
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
 import androidx.core.net.toUri
@@ -449,9 +449,9 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                 LaunchedEffect(appsDrawer.appDrawerSearchContactsEnabled, appsDrawer.appDrawerSearchContactAccounts) {
                     if (appsDrawer.appDrawerSearchContactsEnabled) {
                         allContacts = withContext(Dispatchers.IO) {
-                            if (com.github.gezimos.inkos.helper.ContactsHelper.hasContactsPermission(requireContext())) {
-                                com.github.gezimos.inkos.helper.ContactsHelper.searchContacts(requireContext(), "", listAll = true, allowedAccounts = appsDrawer.appDrawerSearchContactAccounts)
-                                    .map { com.github.gezimos.inkos.helper.ContactsHelper.convertToAppListItem(it) }
+                            if (com.github.gezimos.inkos.helper.search.ContactsHelper.hasContactsPermission(requireContext())) {
+                                com.github.gezimos.inkos.helper.search.ContactsHelper.searchContacts(requireContext(), "", listAll = true, allowedAccounts = appsDrawer.appDrawerSearchContactAccounts)
+                                    .map { com.github.gezimos.inkos.helper.search.ContactsHelper.convertToAppListItem(it) }
                             } else emptyList()
                         }
                     } else {
@@ -466,7 +466,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                     derivedStateOf {
                         val q = state.searchQuery.text.lowercase()
                         if (q.isBlank() || !appsDrawer.appDrawerSearchSettingsEnabled) emptyList()
-                        else com.github.gezimos.inkos.helper.SettingsSearchHelper.search(requireContext(), q)
+                        else com.github.gezimos.inkos.helper.search.SettingsSearchHelper.search(requireContext(), q)
                     }
                 }
                 LaunchedEffect(state.searchQuery.text) {
@@ -499,8 +499,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
 
                     val musicDeferred: Deferred<List<AppListItem>>? = if (wantMusic && cachedMusic == null) {
                         async(Dispatchers.IO) {
-                            if (com.github.gezimos.inkos.helper.MusicSearchHelper.hasAudioPermission(requireContext())) {
-                                com.github.gezimos.inkos.helper.MusicSearchHelper.search(requireContext(), query)
+                            if (com.github.gezimos.inkos.helper.search.MusicSearchHelper.hasAudioPermission(requireContext())) {
+                                com.github.gezimos.inkos.helper.search.MusicSearchHelper.search(requireContext(), query)
                             } else emptyList()
                         }
                     } else null
@@ -508,8 +508,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                     val filesDeferred: Deferred<List<AppListItem>>? = if (wantFiles && cachedFiles == null) {
                         async(Dispatchers.IO) {
                             withTimeoutOrNull(2000) {
-                                if (com.github.gezimos.inkos.helper.FileSearchHelper.hasFolderAccess(requireContext())) {
-                                    com.github.gezimos.inkos.helper.FileSearchHelper.search(requireContext(), query)
+                                if (com.github.gezimos.inkos.helper.search.FileSearchHelper.hasFolderAccess(requireContext())) {
+                                    com.github.gezimos.inkos.helper.search.FileSearchHelper.search(requireContext(), query)
                                 } else emptyList()
                             } ?: emptyList()
                         }
@@ -553,7 +553,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
 
                                 // A digits-only query means the keypad sent numbers rather than
                                 // letters, so score it as T9. No toggle: it only ever adds matches.
-                                val t9Active = com.github.gezimos.inkos.helper.T9Helper.isT9Query(normalizedQuery)
+                                val t9Active = com.github.gezimos.inkos.helper.search.T9Helper.isT9Query(normalizedQuery)
 
                                 fun scoreApp(app: AppListItem): Int {
                                     val aliasScore = SearchHelper.scorePreNormalized(app.normalizedLabel, normalizedQuery, 100, app.label)
@@ -561,7 +561,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                         SearchHelper.scorePreNormalized(it, normalizedQuery, 100, app.activityLabel)
                                     } ?: 0
                                     val t9Score = if (t9Active) {
-                                        com.github.gezimos.inkos.helper.T9Helper.score(app.normalizedLabel, normalizedQuery, 100)
+                                        com.github.gezimos.inkos.helper.search.T9Helper.score(app.normalizedLabel, normalizedQuery, 100)
                                     } else 0
                                     return maxOf(aliasScore, origScore, t9Score)
                                 }
@@ -596,7 +596,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                 for (app in allContacts) {
                                     var score = SearchHelper.scorePreNormalized(app.normalizedLabel, normalizedQuery, 75, app.label)
                                     if (t9Active) {
-                                        val t9 = com.github.gezimos.inkos.helper.T9Helper.score(app.normalizedLabel, normalizedQuery, 75)
+                                        val t9 = com.github.gezimos.inkos.helper.search.T9Helper.score(app.normalizedLabel, normalizedQuery, 75)
                                         if (t9 > score) score = t9
                                     }
                                     if (score > 0) contactScored.add(app to score)
@@ -716,11 +716,11 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                 }
                 
                 fun vibratePage() {
-                    com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.PAGE)
+                    com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.PAGE)
                 }
 
                 fun vibrateFeedback() {
-                    com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.LONG_PRESS)
+                    com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.LONG_PRESS)
                 }
                 
                 fun nextPage() {
@@ -989,7 +989,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                             onAzFilterActivate = {
                                                 val letter = appsDrawer.azLetters.getOrNull(state.azFilterSelectedIndex)?.toString()
                                                 if (letter != null) {
-                                                    try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
+                                                    try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
                                                     val newFilter = if (letter == "★") null else letter.firstOrNull()?.uppercaseChar()
                                                     state.azFilterLetter = newFilter
                                                     setCurrentPageSafe(0)
@@ -1206,7 +1206,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                                     state.azFilterLetter = null
                                                     setCurrentPageSafe(0)
                                                     if (toggledProfile || clearedFilter) {
-                                                        try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                                                        try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                                                     }
                                                 }
                                             }
@@ -1294,7 +1294,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                     }
                                 },
                                 onRename = { pkg, newName ->
-                                    try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                                    try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                                     if (newName.isEmpty()) {
                                         val parts = pkg.split("|", limit = 2)
                                         val app = displayApps.find { it.activityPackage == parts[0] && (parts.size < 2 || it.shortcutId == parts[1]) }
@@ -1425,7 +1425,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                     containerHeightPx = containerSize.height,
                                     selectedLetter = state.azFilterLetter,
                                     onLetterSelected = { letter ->
-                                        try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.AZ_FILTER) } catch (_: Exception) {}
+                                        try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.AZ_FILTER) } catch (_: Exception) {}
                                         try {
                                             state.privateSpaceFilter = false
                                             val newFilter = if (letter == "★") null else letter.firstOrNull()?.uppercaseChar()
@@ -1437,7 +1437,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                     },
                                     onTouchStart = { /* no-op */ },
                                     onTouchEnd = { finalLetter ->
-                                        try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
+                                        try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
                                         try {
                                             val newFilter = if (finalLetter == null || finalLetter == "★") null else finalLetter.firstOrNull()?.uppercaseChar()
                                             if (newFilter != state.azFilterLetter) {
@@ -1453,7 +1453,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                         state.azFilterSelectedIndex = index
                                         val letter = azLetters.getOrNull(index)?.toString()
                                         if (letter != null) {
-                                            try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
+                                            try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
                                             val newFilter = if (letter == "★") null else letter.firstOrNull()?.uppercaseChar()
                                             if (newFilter != state.azFilterLetter) {
                                                 state.azFilterLetter = newFilter
@@ -1466,15 +1466,15 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
                                     showPrivateSpace = appsDrawer.hasPrivateSpace,
                                     isPrivateSpaceActive = state.privateSpaceFilter,
                                     onPrivateSpaceTap = {
-                                        try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                                        try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                                         state.privateSpaceFilter = !state.privateSpaceFilter
                                         state.azFilterLetter = null
                                         setCurrentPageSafe(0)
                                     },
                                     onPrivateSpaceLongPress = {
-                                        try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
+                                        try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
                                         try {
-                                            com.github.gezimos.inkos.helper.utils.ProfileManager(requireContext())
+                                            com.github.gezimos.inkos.helper.apps.ProfileManager(requireContext())
                                                 .togglePrivateSpaceLock(showToast = true, launchSettings = false)
                                         } catch (_: Exception) {}
                                         state.privateSpaceFilter = false
@@ -1510,8 +1510,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
         }
         if (app.activityPackage.startsWith(Constants.INTERNAL_CONTACT_PREFIX)) {
             val contactId = app.activityPackage.removePrefix(Constants.INTERNAL_CONTACT_PREFIX)
-            val lookupKey = com.github.gezimos.inkos.helper.ContactsHelper.getLookupKey(requireContext(), contactId) ?: contactId
-            com.github.gezimos.inkos.helper.ContactsHelper.launchContactQuickActions(
+            val lookupKey = com.github.gezimos.inkos.helper.search.ContactsHelper.getLookupKey(requireContext(), contactId) ?: contactId
+            com.github.gezimos.inkos.helper.search.ContactsHelper.launchContactQuickActions(
                 requireContext(),
                 contactId,
                 lookupKey
@@ -1528,18 +1528,18 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
 
         if (app.activityPackage == Constants.INTERNAL_SETTINGS) {
             // Action string is stored in activityClass
-            com.github.gezimos.inkos.helper.SettingsSearchHelper.launch(requireContext(), app.activityClass)
+            com.github.gezimos.inkos.helper.search.SettingsSearchHelper.launch(requireContext(), app.activityClass)
             return
         }
 
         if (app.activityPackage == Constants.INTERNAL_MUSIC) {
             // Content URI is stored in activityClass
-            com.github.gezimos.inkos.helper.MusicSearchHelper.launch(requireContext(), app.activityClass)
+            com.github.gezimos.inkos.helper.search.MusicSearchHelper.launch(requireContext(), app.activityClass)
             return
         }
 
         if (app.activityPackage == Constants.INTERNAL_FILES) {
-            com.github.gezimos.inkos.helper.FileSearchHelper.launch(requireContext(), app.activityClass)
+            com.github.gezimos.inkos.helper.search.FileSearchHelper.launch(requireContext(), app.activityClass)
             return
         }
 
@@ -1594,10 +1594,10 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.compose.Translucent
         if (app.shortcutId != null) {
             val key = "${app.activityPackage}|${app.shortcutId}|${app.user}"
             val allShortcuts = try {
-                com.github.gezimos.inkos.helper.getAllAppShortcuts(requireContext())
+                com.github.gezimos.inkos.helper.system.getAllAppShortcuts(requireContext())
             } catch (_: Exception) { emptyList() }
             val effectiveSelected = if (!prefs.hasSelectedAppShortcutsBeenSet()) {
-                com.github.gezimos.inkos.helper.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID).toMutableSet()
+                com.github.gezimos.inkos.helper.system.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID).toMutableSet()
             } else {
                 prefs.selectedAppShortcuts.toMutableSet()
             }

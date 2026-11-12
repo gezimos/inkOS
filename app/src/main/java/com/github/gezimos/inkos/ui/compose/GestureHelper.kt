@@ -34,13 +34,13 @@ import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.initActionService
+import com.github.gezimos.inkos.helper.system.initActionService
 import com.github.gezimos.inkos.data.repository.AppsRepository
-import com.github.gezimos.inkos.helper.utils.AppReloader
-import com.github.gezimos.inkos.helper.utils.BrightnessHelper
-import com.github.gezimos.inkos.helper.utils.EinkRefreshHelper
-import com.github.gezimos.inkos.helper.utils.ProfileManager
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.apps.AppReloader
+import com.github.gezimos.inkos.helper.display.BrightnessHelper
+import com.github.gezimos.inkos.helper.display.EinkRefreshHelper
+import com.github.gezimos.inkos.helper.apps.ProfileManager
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import kotlin.math.abs
 
 object GestureHelper {

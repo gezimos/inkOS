@@ -76,10 +76,10 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.foundation.layout.IntrinsicSize
 import com.github.gezimos.inkos.data.DateRowMode
 import com.github.gezimos.inkos.data.Constants
-import com.github.gezimos.inkos.helper.HighlightHelper
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.focusIsland
-import com.github.gezimos.inkos.helper.underlineHighlight
+import com.github.gezimos.inkos.helper.ui.HighlightHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.focusIsland
+import com.github.gezimos.inkos.helper.ui.underlineHighlight
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
@@ -191,7 +191,7 @@ private fun SevenSegmentClock(
     val digitSpacing = sizeDp * 0.06f
     val colonWidth = sizeDp * 0.18f
     val totalWidth = digitWidth * 4 + digitSpacing * 3 + colonWidth
-    val isEink = remember { com.github.gezimos.inkos.helper.device.DeviceHelper.isEinkDevice() }
+    val isEink = remember { com.github.gezimos.inkos.helper.system.DeviceHelper.isEinkDevice() }
     val ghostBrush = remember(color, isEink) {
         if (isEink) {
             val argb = color.toArgb()
@@ -279,7 +279,7 @@ private fun MatrixGrid(
     modifier: Modifier = Modifier
 ) {
     val dotSize = dotPitchDp * 0.65f
-    val isEink = remember { com.github.gezimos.inkos.helper.device.DeviceHelper.isEinkDevice() }
+    val isEink = remember { com.github.gezimos.inkos.helper.system.DeviceHelper.isEinkDevice() }
     val ghostBrush = remember(color, isEink) {
         if (isEink) {
             val argb = color.toArgb()

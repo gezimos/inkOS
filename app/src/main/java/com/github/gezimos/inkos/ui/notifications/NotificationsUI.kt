@@ -120,12 +120,12 @@ import androidx.core.content.ContextCompat
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
-import com.github.gezimos.inkos.helper.IconShape
-import com.github.gezimos.inkos.helper.IconShapeUtility
-import com.github.gezimos.inkos.helper.IconUtility
-import com.github.gezimos.inkos.helper.utils.BrightnessHelper
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.icon.IconShape
+import com.github.gezimos.inkos.helper.icon.IconShapeUtility
+import com.github.gezimos.inkos.helper.icon.IconUtility
+import com.github.gezimos.inkos.helper.display.BrightnessHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.services.DirectBadgeHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
@@ -418,8 +418,8 @@ fun HubScreen(
         }
     }
 
-    val isEditMode by com.github.gezimos.inkos.helper.EditModeHelper.isEditModeFlow.collectAsState(
-        initial = com.github.gezimos.inkos.helper.EditModeHelper.isEditMode()
+    val isEditMode by com.github.gezimos.inkos.helper.ui.EditModeHelper.isEditModeFlow.collectAsState(
+        initial = com.github.gezimos.inkos.helper.ui.EditModeHelper.isEditMode()
     )
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(focusRestoreTrigger) {
@@ -1113,7 +1113,7 @@ private fun HubNotificationItem(
                         text = letterCode,
                         color = Theme.colors.text,
                         fontSize = if (letterCode.length > 1) (prefs.notificationsTextSize - 3).sp.scaled(screenScale) else prefs.notificationsTextSize.sp.scaled(screenScale),
-                        fontFamily = notificationRoleFamily("apps", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+                        fontFamily = notificationRoleFamily("apps", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                         textAlign = TextAlign.Center
                     )
                 } else if (imageBitmap != null) {
@@ -1138,7 +1138,7 @@ private fun HubNotificationItem(
                             text = title,
                             color = Theme.colors.text.copy(alpha = textAlpha),
                             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-                            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+                            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1239,7 +1239,7 @@ private fun HubActionPill(
             text = label,
             color = Theme.colors.text,
             fontSize = (prefs.notificationsTextSize - 4).sp.scaled(screenScale),
-            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
             maxLines = 1,
             modifier = Modifier
                 .border(1.5.dp, Theme.colors.text, pillShape)
@@ -1275,14 +1275,14 @@ private fun HubClearAllRow(
                 text = "$categoryLabel ($total)",
                 color = Theme.colors.text,
                 fontSize = (prefs.notificationsTextSize - 2).sp.scaled(screenScale),
-                fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis)
+                fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
             )
         }
         Text(
             text = if (isAllTab) stringResource(R.string.hub_clear_all) else stringResource(R.string.hub_clear),
             color = textColor,
             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
             modifier = Modifier
                 .then(
                     if (isFocused) {
@@ -2791,7 +2791,7 @@ private fun SimpleTrayClearAllRow(
             text = stringResource(R.string.hub_clear_all),
             color = textColor,
             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
             modifier = Modifier
                 .then(
                     if (isFocused) {
@@ -2821,7 +2821,7 @@ private fun SimpleTrayClearAllRow(
                     text = "$total",
                     color = Theme.colors.text,
                     fontSize = (prefs.notificationsTextSize - 2).sp.scaled(screenScale),
-                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis)
+                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
                 )
             }
         }
@@ -3062,7 +3062,7 @@ private fun NotificationCardItem(
                     text = title,
                     color = Theme.colors.text,
                     fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.FontRole.Emphasis),
+                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -3163,7 +3163,7 @@ private fun NotificationCardItem(
 }
 
 @androidx.compose.runtime.Composable
-internal fun notificationRoleFamily(fontContext: String, role: com.github.gezimos.inkos.helper.FontRole): androidx.compose.ui.text.font.FontFamily {
+internal fun notificationRoleFamily(fontContext: String, role: com.github.gezimos.inkos.helper.font.FontRole): androidx.compose.ui.text.font.FontFamily {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = androidx.compose.runtime.remember(context) { com.github.gezimos.inkos.data.Prefs(context) }
     val path = if (fontContext == "lettersTitle") prefs.getCustomFontPath("lettersTitle") else prefs.getCustomFontPathForContext(fontContext)

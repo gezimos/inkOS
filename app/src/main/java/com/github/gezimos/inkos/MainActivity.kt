@@ -27,16 +27,16 @@ import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Migration
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.databinding.ActivityMainBinding
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
-import com.github.gezimos.inkos.helper.EditModeHelper
-import com.github.gezimos.inkos.helper.hideNavigationBar
-import com.github.gezimos.inkos.helper.isTablet
-import com.github.gezimos.inkos.helper.showNavigationBar
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
+import com.github.gezimos.inkos.helper.system.hideNavigationBar
+import com.github.gezimos.inkos.helper.system.isTablet
+import com.github.gezimos.inkos.helper.system.showNavigationBar
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
 import java.io.BufferedReader
 import java.io.FileOutputStream
 import java.io.InputStreamReader
-import com.github.gezimos.inkos.helper.utils.VibrationHelper as VH
+import com.github.gezimos.inkos.helper.system.VibrationHelper as VH
 
 class MainActivity : AppCompatActivity() {
 
@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
     private var einkHelper: EinkHelper? = null
     private var wasInBackground: Boolean = false
     var allowEdgeSwipeBack: Boolean = true
-    private var backGesture: com.github.gezimos.inkos.helper.BackGesture? = null
+    private var backGesture: com.github.gezimos.inkos.helper.input.BackGesture? = null
 
     // Set when a number key's long press fired, so its key-up does not also run the short press
     @Volatile
@@ -300,7 +300,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // --- Number keys on home: hold runs the assigned action, tap types a phone number ---
-        val isDigitKey = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event) != null
+        val isDigitKey = com.github.gezimos.inkos.helper.search.SearchHelper.keyEventToDigit(event) != null
         if (isDigitKey) {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 if (event.repeatCount == 0) {
@@ -342,8 +342,8 @@ class MainActivity : AppCompatActivity() {
             // --- Volume keys for page navigation ---
             // Only the page actions carry off the home screen. Any other binding is a home slot and
             // is left to HomeFragment, so a volume key bound to Search does not hijack this list.
-            val volumeSlot = com.github.gezimos.inkos.helper.KeyMapperHelper.slotForKeyCode(event.keyCode)
-            if (volumeSlot != null && com.github.gezimos.inkos.helper.KeyMapperHelper.isVolumeKey(event.keyCode)) {
+            val volumeSlot = com.github.gezimos.inkos.helper.input.KeyMapperHelper.slotForKeyCode(event.keyCode)
+            if (volumeSlot != null && com.github.gezimos.inkos.helper.input.KeyMapperHelper.isVolumeKey(event.keyCode)) {
                 val action = prefs.getKeyAction(volumeSlot)
                 if (action == Constants.Action.NextPage || action == Constants.Action.PreviousPage) {
                     val audioWidgetHelper = AudioWidgetHelper.getInstance(this)
@@ -380,7 +380,7 @@ class MainActivity : AppCompatActivity() {
         // already been handled by fragmentKeyHandler on an earlier ACTION_DOWN.
         try {
             if (event.action == KeyEvent.ACTION_UP && !suppressKeyForwarding) {
-                val digit = com.github.gezimos.inkos.helper.SearchHelper.keyEventToDigit(event)
+                val digit = com.github.gezimos.inkos.helper.search.SearchHelper.keyEventToDigit(event)
                 if (digit != null) {
                     val onHome = ::navController.isInitialized &&
                             navController.currentDestination?.id == R.id.mainFragment
@@ -404,7 +404,7 @@ class MainActivity : AppCompatActivity() {
         try {
             if (event.action == KeyEvent.ACTION_DOWN && !suppressKeyForwarding && prefs.appDrawerSearchEnabled) {
                 try {
-                    val ch = com.github.gezimos.inkos.helper.SearchHelper.keyEventToChar(event)
+                    val ch = com.github.gezimos.inkos.helper.search.SearchHelper.keyEventToChar(event)
                     if (ch != null) {
                         try { viewModel.emitTypedChar(ch) } catch (_: Exception) {}
                         try {
@@ -489,7 +489,7 @@ class MainActivity : AppCompatActivity() {
         if (!::navController.isInitialized) return
         navController.popBackStack(R.id.mainFragment, false)
         try {
-            com.github.gezimos.inkos.helper.utils.EinkRefreshHelper.refreshEink(
+            com.github.gezimos.inkos.helper.display.EinkRefreshHelper.refreshEink(
                 this,
                 prefs,
                 null,
@@ -532,9 +532,9 @@ class MainActivity : AppCompatActivity() {
         prefs = Prefs(this)
         // Started here so the stored icons are in memory by the time the home screen composes,
         // instead of each one being fetched after the first frame is already on screen.
-        com.github.gezimos.inkos.helper.IconOverrides.load(this)
-        com.github.gezimos.inkos.helper.IconPackUtility.refreshThemedPackActive(this, prefs.iconSourceMode, prefs.selectedIconPackPackage)
-        com.github.gezimos.inkos.helper.IconUtility.warmMemoryCache(this)
+        com.github.gezimos.inkos.helper.icon.IconOverrides.load(this)
+        com.github.gezimos.inkos.helper.icon.IconPackUtility.refreshThemedPackActive(this, prefs.iconSourceMode, prefs.selectedIconPackPackage)
+        com.github.gezimos.inkos.helper.icon.IconUtility.warmMemoryCache(this)
 
         try {
             VH.init(applicationContext, prefs)
@@ -620,16 +620,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (prefs.showStatusBar) {
-            com.github.gezimos.inkos.helper.showStatusBar(this)
+            com.github.gezimos.inkos.helper.system.showStatusBar(this)
         } else {
-            com.github.gezimos.inkos.helper.hideStatusBar(this)
+            com.github.gezimos.inkos.helper.system.hideStatusBar(this)
         }
 
 
         navController = this.findNavController(R.id.nav_host_fragment)
 
         if (prefs.firstOpen) {
-            if (com.github.gezimos.inkos.helper.device.DeviceHelper.isEinkDevice()) {
+            if (com.github.gezimos.inkos.helper.system.DeviceHelper.isEinkDevice()) {
                 prefs.appTheme = Constants.Theme.Light
             }
             prefs.populateInitialFavorites()
@@ -639,7 +639,7 @@ class MainActivity : AppCompatActivity() {
 
 
         try {
-            backGesture = com.github.gezimos.inkos.helper.BackGesture(
+            backGesture = com.github.gezimos.inkos.helper.input.BackGesture(
                 binding.root,
                 navController,
                 prefs
@@ -663,7 +663,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     if (destination.id in skipIds) return@addOnDestinationChangedListener
                     if (prefs.einkRefreshEnabled && !prefs.einkRefreshHomeButtonOnly) {
-                        com.github.gezimos.inkos.helper.utils.EinkRefreshHelper.refreshEink(
+                        com.github.gezimos.inkos.helper.display.EinkRefreshHelper.refreshEink(
                             this,
                             prefs,
                             null,
@@ -687,7 +687,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     if (prefs.einkRefreshHomeButtonOnly) {
                         if (::navController.isInitialized && navController.currentDestination?.id == R.id.mainFragment) {
-                            com.github.gezimos.inkos.helper.utils.EinkRefreshHelper.refreshEink(
+                            com.github.gezimos.inkos.helper.display.EinkRefreshHelper.refreshEink(
                                 this,
                                 prefs,
                                 null,
@@ -720,9 +720,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (prefs.showStatusBar) {
-            com.github.gezimos.inkos.helper.showStatusBar(this)
+            com.github.gezimos.inkos.helper.system.showStatusBar(this)
         } else {
-            com.github.gezimos.inkos.helper.hideStatusBar(this)
+            com.github.gezimos.inkos.helper.system.hideStatusBar(this)
         }
 
         window.decorView.postDelayed({
@@ -869,9 +869,9 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     if (prefs.showStatusBar) {
-                        com.github.gezimos.inkos.helper.showStatusBar(this)
+                        com.github.gezimos.inkos.helper.system.showStatusBar(this)
                     } else {
-                        com.github.gezimos.inkos.helper.hideStatusBar(this)
+                        com.github.gezimos.inkos.helper.system.hideStatusBar(this)
                     }
                 } catch (_: Exception) {}
             }, 150)
@@ -907,7 +907,7 @@ class MainActivity : AppCompatActivity() {
     private var muditaBadgeSheetShown = false
     private fun maybeRequestMuditaBadgePermissions() {
         if (muditaBadgeSheetShown) return
-        if (!com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt()) return
+        if (!com.github.gezimos.inkos.helper.system.DeviceHelper.isMuditaKompakt()) return
         if (!com.github.gezimos.inkos.services.DirectBadgeHelper.handlesCalls(this) &&
             !com.github.gezimos.inkos.services.DirectBadgeHelper.handlesSms(this)) return
         if (!isNotificationServiceEnabled()) return

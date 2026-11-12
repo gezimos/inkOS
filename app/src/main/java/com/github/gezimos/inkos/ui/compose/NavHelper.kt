@@ -403,7 +403,7 @@ object NavHelper {
 
             // Volume keys for page navigation (if enabled)
             android.view.KeyEvent.KEYCODE_VOLUME_UP, android.view.KeyEvent.KEYCODE_VOLUME_DOWN ->
-                when (com.github.gezimos.inkos.helper.KeyMapperHelper.volumePageDelta(prefs, keyCode)) {
+                when (com.github.gezimos.inkos.helper.input.KeyMapperHelper.volumePageDelta(prefs, keyCode)) {
                     -1 -> NotificationKeyAction.PageUp
                     1 -> NotificationKeyAction.PageDown
                     else -> NotificationKeyAction.None
@@ -444,7 +444,7 @@ object NavHelper {
 
             // Volume keys for page navigation (if enabled)
             android.view.KeyEvent.KEYCODE_VOLUME_UP, android.view.KeyEvent.KEYCODE_VOLUME_DOWN ->
-                when (com.github.gezimos.inkos.helper.KeyMapperHelper.volumePageDelta(prefs, keyCode)) {
+                when (com.github.gezimos.inkos.helper.input.KeyMapperHelper.volumePageDelta(prefs, keyCode)) {
                     -1 -> AppDrawerKeyAction.PageUp
                     1 -> AppDrawerKeyAction.PageDown
                     else -> AppDrawerKeyAction.None

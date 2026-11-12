@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import com.github.gezimos.inkos.data.Constants
-import com.github.gezimos.inkos.helper.FontRole
+import com.github.gezimos.inkos.helper.font.FontRole
 
 @Composable
 fun rememberRoleFontFamily(font: Constants.FontFamily, customPath: String?, weight: Int?, role: FontRole): FontFamily {

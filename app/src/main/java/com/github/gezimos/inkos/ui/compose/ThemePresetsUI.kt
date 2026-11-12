@@ -65,7 +65,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -204,7 +204,7 @@ fun ThemePresetPicker(
             viewModel.setBackgroundOpacity(preset.backgroundOpacityFor(effectiveIsDark) ?: 255)
             com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacityFor(effectiveIsDark) ?: 255 else preset.pageOpacityFor(effectiveIsDark) ?: 255) }
             prefs.textShadowEnabled = preset.textShadow
-            Thread { com.github.gezimos.inkos.helper.WallpaperUtility(context).applyPresetWallpaper(preset) }.start()
+            Thread { com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context).applyPresetWallpaper(preset) }.start()
         }
         android.widget.Toast.makeText(context, context.getString(R.string.toast_theme_applied), android.widget.Toast.LENGTH_SHORT).show()
         onConfirmSelect?.invoke()
@@ -291,7 +291,7 @@ fun ThemePresetPicker(
                 com.github.gezimos.inkos.data.Constants.Page.entries.forEach { prefs.setPageOpacity(it, if (prefs.universalOpacityEnabled) preset.backgroundOpacityFor(effectiveIsDark) ?: 255 else preset.pageOpacityFor(effectiveIsDark) ?: 255) }
                 prefs.textShadowEnabled = preset.textShadow
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    com.github.gezimos.inkos.helper.WallpaperUtility(context).applyPresetWallpaper(preset)
+                    com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context).applyPresetWallpaper(preset)
                 }
             }
         }
@@ -625,7 +625,7 @@ fun ThemePresetsPage(
 ) {
     val homeUiState by viewModel.homeUiState.collectAsState()
     val currentThemeMode = homeUiState.appTheme
-    val einkMode = remember { mutableStateOf(com.github.gezimos.inkos.helper.device.DeviceHelper.isEinkDevice()) }
+    val einkMode = remember { mutableStateOf(com.github.gezimos.inkos.helper.system.DeviceHelper.isEinkDevice()) }
 
     val buttonShape = remember(prefs.textIslandsShape) {
         ShapeHelper.getRoundedCornerShape(

@@ -11,10 +11,10 @@ import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.MainActivity
-import com.github.gezimos.inkos.helper.AppFolders
-import com.github.gezimos.inkos.helper.loadFile
-import com.github.gezimos.inkos.helper.storeFile
-import com.github.gezimos.inkos.helper.utils.AppReloader
+import com.github.gezimos.inkos.helper.apps.AppFolders
+import com.github.gezimos.inkos.helper.system.loadFile
+import com.github.gezimos.inkos.helper.system.storeFile
+import com.github.gezimos.inkos.helper.apps.AppReloader
 import com.github.gezimos.inkos.ui.compose.AppContextMenuSheet
 import com.github.gezimos.inkos.ui.compose.QuickMenuSheet
 class ComposeDialogManager(val context: Context, val activity: Activity) {
@@ -424,7 +424,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
     }
 
     private fun isPrivateSpaceApp(app: AppListItem): Boolean = try {
-        com.github.gezimos.inkos.helper.utils.ProfileManager(context).getPrivateSpaceUser() == app.user
+        com.github.gezimos.inkos.helper.apps.ProfileManager(context).getPrivateSpaceUser() == app.user
     } catch (_: Exception) {
         false
     }
@@ -517,7 +517,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 onSelectDate = { option ->
                     viewModel.setDateStyle(option)
                     onChanged()
-                    if (option == com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT && !com.github.gezimos.inkos.helper.CalendarEventsHelper.hasCalendarPermission(context)) {
+                    if (option == com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT && !com.github.gezimos.inkos.helper.time.CalendarEventsHelper.hasCalendarPermission(context)) {
                         (activity as? MainActivity)?.requestAppPermission(android.Manifest.permission.READ_CALENDAR) {
                             viewModel.loadEvents(context)
                         }

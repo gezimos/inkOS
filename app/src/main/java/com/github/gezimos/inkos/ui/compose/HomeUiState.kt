@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontFamily
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.HomeLayout
 import com.github.gezimos.inkos.data.HomeAppUiState
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
 import com.github.gezimos.inkos.services.NotificationManager
 
 data class HomeUiRenderState(
@@ -116,7 +116,7 @@ data class HomeUiRenderState(
     val androidWidgetMarginStart: Int = 0,
     val androidWidgetMarginEnd: Int = 0,
     // Events widget
-    val eventsList: List<com.github.gezimos.inkos.helper.CalendarEventsHelper.CalendarEvent> = emptyList(),
+    val eventsList: List<com.github.gezimos.inkos.helper.time.CalendarEventsHelper.CalendarEvent> = emptyList(),
     val eventsIndex: Int = 0,
     val hasCalendarPermission: Boolean = false,
     val eventsHideControls: Boolean = false,
@@ -129,7 +129,7 @@ data class HomeUiRenderState(
     val shortcutPageDots: Boolean = false,
     val shortcutHideOutline: Boolean = false,
     // Total Usage widget
-    val usageLine: com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine = com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine()
+    val usageLine: com.github.gezimos.inkos.helper.apps.ScreenTimeHelper.UsageLine = com.github.gezimos.inkos.helper.apps.ScreenTimeHelper.UsageLine()
 )
 data class HomeUiCallbacks(
     val onAppClick: (HomeAppUiState) -> Unit,
@@ -143,7 +143,7 @@ data class HomeUiCallbacks(
     val onEventsGrantPermissionClick: () -> Unit = {},
     val onNextEventClick: () -> Unit = {},
     val onEventsCalendarClick: () -> Unit = {},
-    val onEventsEventClick: (com.github.gezimos.inkos.helper.CalendarEventsHelper.CalendarEvent) -> Unit = {},
+    val onEventsEventClick: (com.github.gezimos.inkos.helper.time.CalendarEventsHelper.CalendarEvent) -> Unit = {},
     val onEventsPrevClick: () -> Unit = {},
     val onEventsNextClick: () -> Unit = {},
     val onEventsFirstClick: () -> Unit = {},

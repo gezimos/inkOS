@@ -23,7 +23,7 @@ import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
 import com.github.gezimos.inkos.style.SettingsTheme
@@ -99,7 +99,7 @@ class HubFragment : Fragment(), com.github.gezimos.inkos.ui.compose.TranslucentP
                         showPermissionExplanationDialog(title, message, onContinue)
                     },
                     onEditModeClick = {
-                        com.github.gezimos.inkos.helper.EditModeHelper.showHubSettings(
+                        com.github.gezimos.inkos.helper.ui.EditModeHelper.showHubSettings(
                             requireContext(), this@HubFragment, prefs
                         ) { /* recomposition handles update */ }
                     },

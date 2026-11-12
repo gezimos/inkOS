@@ -59,7 +59,7 @@ import androidx.navigation.fragment.findNavController
 import com.github.gezimos.inkos.MainViewModel
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -159,12 +159,12 @@ object OnboardingScreen {
             }
         }
 
-        var isDefaultLauncher by remember { mutableStateOf(com.github.gezimos.inkos.helper.isinkosDefault(context)) }
+        var isDefaultLauncher by remember { mutableStateOf(com.github.gezimos.inkos.helper.system.isinkosDefault(context)) }
         LaunchedEffect(page) {
             if (page != 3 || isDefaultLauncher) return@LaunchedEffect
             while (!isDefaultLauncher) {
                 kotlinx.coroutines.delay(1000)
-                val current = com.github.gezimos.inkos.helper.isinkosDefault(context)
+                val current = com.github.gezimos.inkos.helper.system.isinkosDefault(context)
                 if (current) { isDefaultLauncher = true; return@LaunchedEffect }
             }
         }
@@ -183,7 +183,7 @@ object OnboardingScreen {
                 // page 0: swallow back, don't exit onboarding
             }
 
-            var einkMode by remember { mutableStateOf(com.github.gezimos.inkos.helper.device.DeviceHelper.isEinkDevice()) }
+            var einkMode by remember { mutableStateOf(com.github.gezimos.inkos.helper.system.DeviceHelper.isEinkDevice()) }
             val themePickerIndex = remember { androidx.compose.runtime.mutableIntStateOf(0) }
             val themeSelectAction = remember { mutableStateOf<(() -> Unit)?>(null) }
 

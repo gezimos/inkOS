@@ -30,7 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import android.content.Context
@@ -38,7 +38,7 @@ import com.github.gezimos.inkos.MainViewModel
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.VariableFonts
+import com.github.gezimos.inkos.helper.font.VariableFonts
 import java.io.File
 
 class TypeSlider(
@@ -118,7 +118,7 @@ private fun FontCard(font: TypeFont) {
     val screenScale = com.github.gezimos.inkos.style.rememberScreenScale()
     val textColor = Theme.colors.text
     val islandsShape = remember { com.github.gezimos.inkos.data.Prefs(context).textIslandsShape }
-    val shape = remember(islandsShape) { com.github.gezimos.inkos.helper.ShapeHelper.getRoundedCornerShape(islandsShape, pillRadius = 12.dp, roundedRadius = 6.dp) }
+    val shape = remember(islandsShape) { com.github.gezimos.inkos.helper.ui.ShapeHelper.getRoundedCornerShape(islandsShape, pillRadius = 12.dp, roundedRadius = 6.dp) }
     val interaction = remember { MutableInteractionSource() }
     val family = remember(font.typeface) { font.typeface?.let { androidx.compose.ui.text.font.FontFamily(it) } }
     Row(

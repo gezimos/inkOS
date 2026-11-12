@@ -23,7 +23,7 @@ import com.github.gezimos.common.CrashHandler
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
-import com.github.gezimos.inkos.helper.utils.SimpleEmailSender
+import com.github.gezimos.inkos.helper.system.SimpleEmailSender
 import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
 
 class CrashReportActivity : AppCompatActivity() {

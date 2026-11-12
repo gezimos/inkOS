@@ -35,7 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.TimeZones
+import com.github.gezimos.inkos.helper.time.TimeZones
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.ui.compose.SettingsComposable

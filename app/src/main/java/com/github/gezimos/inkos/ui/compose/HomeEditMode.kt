@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.scaled
 import com.github.gezimos.inkos.style.rememberScreenScale
-import com.github.gezimos.inkos.helper.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.Icon

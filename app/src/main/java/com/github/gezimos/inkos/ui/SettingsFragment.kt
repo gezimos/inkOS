@@ -153,22 +153,22 @@ import com.github.gezimos.inkos.ui.dialogs.TypeElement
 import com.github.gezimos.inkos.ui.dialogs.fadingScroll
 import com.github.gezimos.inkos.ui.dialogs.bottomFade
 import com.github.gezimos.inkos.ui.dialogs.SettingRow
-import com.github.gezimos.inkos.helper.AppFolders
+import com.github.gezimos.inkos.helper.apps.AppFolders
 import com.github.gezimos.inkos.ui.dialogs.TypographyEditor
 import com.github.gezimos.inkos.data.Constants.Theme.Dark
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.EditModeHelper
-import com.github.gezimos.inkos.helper.IconPackUtility
-import com.github.gezimos.inkos.helper.LanguageHelper
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.getHexForOpacity
-import com.github.gezimos.inkos.helper.getTrueSystemFont
-import com.github.gezimos.inkos.helper.isinkosDefault
-import com.github.gezimos.inkos.helper.openAppInfo
-import com.github.gezimos.inkos.helper.showStatusBar
-import com.github.gezimos.inkos.helper.utils.AppReloader
-import com.github.gezimos.inkos.helper.utils.ProfileManager
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
+import com.github.gezimos.inkos.helper.icon.IconPackUtility
+import com.github.gezimos.inkos.helper.system.LanguageHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.system.getHexForOpacity
+import com.github.gezimos.inkos.helper.system.getTrueSystemFont
+import com.github.gezimos.inkos.helper.system.isinkosDefault
+import com.github.gezimos.inkos.helper.system.openAppInfo
+import com.github.gezimos.inkos.helper.system.showStatusBar
+import com.github.gezimos.inkos.helper.apps.AppReloader
+import com.github.gezimos.inkos.helper.apps.ProfileManager
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.listener.DeviceAdmin
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -883,7 +883,7 @@ class SettingsFragment : Fragment() {
                 option = if (uiState.showScreenTimeSplit || uiState.showUnlockCount) stringResource(R.string.enabled) else stringResource(R.string.disabled),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_screen_time),
-                onClick = { com.github.gezimos.inkos.helper.EditModeHelper.showScreenTimeSettings(requireContext(), this@SettingsFragment, prefs) }
+                onClick = { com.github.gezimos.inkos.helper.ui.EditModeHelper.showScreenTimeSettings(requireContext(), this@SettingsFragment, prefs) }
             )
         }
     }
@@ -1137,13 +1137,13 @@ class SettingsFragment : Fragment() {
                 title = getString(R.string.app_shortcuts),
                 description = stringResource(R.string.desc_app_shortcuts),
                 option = run {
-                    val allShortcuts = com.github.gezimos.inkos.helper.getAllAppShortcuts(requireContext())
-                    val settingsPairs = com.github.gezimos.inkos.helper.SettingsSearchHelper.asShortcutItems(requireContext())
+                    val allShortcuts = com.github.gezimos.inkos.helper.system.getAllAppShortcuts(requireContext())
+                    val settingsPairs = com.github.gezimos.inkos.helper.search.SettingsSearchHelper.asShortcutItems(requireContext())
                     val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
                     val selectedRaw = prefs.selectedAppShortcuts
                     val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
                     val effectiveSelection = if (!selectionBeenSet) {
-                        com.github.gezimos.inkos.helper.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID)
+                        com.github.gezimos.inkos.helper.system.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID)
                     } else {
                         selectedRaw.filter { validKeys.contains(it) }.toSet()
                     }
@@ -1153,8 +1153,8 @@ class SettingsFragment : Fragment() {
                 },
                 fontSize = titleFontSize,
                 onClick = {
-                    val allShortcuts = com.github.gezimos.inkos.helper.getAllAppShortcuts(requireContext())
-                    val settingsPairs = com.github.gezimos.inkos.helper.SettingsSearchHelper.asShortcutItems(requireContext())
+                    val allShortcuts = com.github.gezimos.inkos.helper.system.getAllAppShortcuts(requireContext())
+                    val settingsPairs = com.github.gezimos.inkos.helper.search.SettingsSearchHelper.asShortcutItems(requireContext())
                     if (allShortcuts.isEmpty() && settingsPairs.isEmpty()) {
                         android.widget.Toast.makeText(requireContext(), getString(R.string.no_app_shortcuts), android.widget.Toast.LENGTH_SHORT).show()
                         return@SettingsSelect
@@ -1177,7 +1177,7 @@ class SettingsFragment : Fragment() {
                     val selectedRaw = prefs.selectedAppShortcuts
                     val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
                     val effectiveSelection = if (!selectionBeenSet) {
-                        com.github.gezimos.inkos.helper.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID)
+                        com.github.gezimos.inkos.helper.system.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID)
                     } else {
                         selectedRaw.filter { validKeys.contains(it) }.toSet()
                     }
@@ -1716,7 +1716,7 @@ class SettingsFragment : Fragment() {
                     )
 
                     SettingsTitle(text = stringResource(R.string.dial_matching_section), fontSize = titleFontSize)
-                    if (!com.github.gezimos.inkos.helper.ContactsHelper.hasContactsPermission(requireContext())) {
+                    if (!com.github.gezimos.inkos.helper.search.ContactsHelper.hasContactsPermission(requireContext())) {
                         SettingsSelect(icon = Icons.Rounded.Contacts, 
                             title = stringResource(R.string.events_grant_permission),
                             option = "",
@@ -1883,7 +1883,7 @@ class SettingsFragment : Fragment() {
     // --- Font helpers ---
 
     private fun showFontSelectionDialogWithCustoms(titleResId: Int, contextKey: String, onFontSelected: (Constants.FontFamily, String?) -> Unit) {
-        val fontFamilyEntries = com.github.gezimos.inkos.helper.FontCoverage.selectable()
+        val fontFamilyEntries = com.github.gezimos.inkos.helper.font.FontCoverage.selectable()
             .filter { it != Constants.FontFamily.Custom }
         val context = requireContext()
         val prefs = Prefs(context)

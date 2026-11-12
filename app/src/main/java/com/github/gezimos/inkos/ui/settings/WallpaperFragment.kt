@@ -20,7 +20,7 @@ import androidx.navigation.fragment.findNavController
 import com.github.gezimos.inkos.MainViewModel
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.getHexForOpacity
+import com.github.gezimos.inkos.helper.system.getHexForOpacity
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.ui.compose.WallpaperUI
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager

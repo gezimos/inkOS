@@ -71,7 +71,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -85,10 +85,10 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Constants
-import com.github.gezimos.inkos.helper.HighlightHelper
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.focusIsland
-import com.github.gezimos.inkos.helper.underlineHighlight
+import com.github.gezimos.inkos.helper.ui.HighlightHelper
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.ui.focusIsland
+import com.github.gezimos.inkos.helper.ui.underlineHighlight
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
@@ -185,7 +185,7 @@ internal fun QuoteBlock(
 
 @Composable
 internal fun rememberUsageLineText(
-    line: com.github.gezimos.inkos.helper.ScreenTimeHelper.UsageLine,
+    line: com.github.gezimos.inkos.helper.apps.ScreenTimeHelper.UsageLine,
     tint: androidx.compose.ui.graphics.Color
 ): Pair<androidx.compose.ui.text.AnnotatedString, Map<String, androidx.compose.foundation.text.InlineTextContent>> {
     val text = remember(line) {
@@ -338,7 +338,7 @@ internal fun EventsBlock(
         state.quoteFont.getFont(context, state.quoteCustomFontPath, state.fontWeights["quote"])
     }
     val quoteFontFamily = quoteTypeface?.let { FontFamily(it) } ?: FontFamily.Default
-    val quoteEmphasisFamily = rememberRoleFontFamily(state.quoteFont, state.quoteCustomFontPath, state.fontWeights["quote"], com.github.gezimos.inkos.helper.FontRole.Emphasis)
+    val quoteEmphasisFamily = rememberRoleFontFamily(state.quoteFont, state.quoteCustomFontPath, state.fontWeights["quote"], com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
     val blockAlignment = when (state.quoteAlignment) {
         0 -> Alignment.Start
         2 -> Alignment.End
@@ -841,7 +841,7 @@ internal fun HomeAndroidWidget(
     val latestOnMarginStartChange by androidx.compose.runtime.rememberUpdatedState(onMarginStartChange)
     val latestOnMarginEndChange by androidx.compose.runtime.rememberUpdatedState(onMarginEndChange)
 
-    val showBorder by remember { com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(context) }.showBorders.collectAsState()
+    val showBorder by remember { com.github.gezimos.inkos.helper.widget.AppWidgetHelper.getInstance(context) }.showBorders.collectAsState()
     val startFraction = marginStart / 100f
     val endFraction = marginEnd / 100f
     val widgetShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
@@ -882,7 +882,7 @@ internal fun HomeAndroidWidget(
             ) {
                 if (hasWidget) {
                     val appWidgetHelper = remember {
-                        com.github.gezimos.inkos.helper.AppWidgetHelper.getInstance(context)
+                        com.github.gezimos.inkos.helper.widget.AppWidgetHelper.getInstance(context)
                     }
                     val widgetView by appWidgetHelper.widgetViewState.collectAsState()
 

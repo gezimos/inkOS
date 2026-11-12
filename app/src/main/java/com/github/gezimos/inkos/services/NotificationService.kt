@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
 
 class NotificationService : NotificationListenerService() {
     private lateinit var notificationManager: NotificationManager
@@ -73,7 +73,7 @@ class NotificationService : NotificationListenerService() {
     }
 
     private fun isDirectBadgePackage(packageName: String): Boolean =
-        com.github.gezimos.inkos.helper.device.DeviceHelper.isMuditaKompakt() &&
+        com.github.gezimos.inkos.helper.system.DeviceHelper.isMuditaKompakt() &&
             packageName in DirectBadgeHelper.DIRECT_PACKAGES
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {

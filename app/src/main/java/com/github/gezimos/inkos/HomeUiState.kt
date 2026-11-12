@@ -3,7 +3,7 @@ package com.github.gezimos.inkos
 import com.github.gezimos.inkos.data.ClockModule
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.HomeAppUiState
-import com.github.gezimos.inkos.helper.CalendarEventsHelper
+import com.github.gezimos.inkos.helper.time.CalendarEventsHelper
 
 data class HomeUiState(
     val homeApps: List<HomeAppUiState> = emptyList(),

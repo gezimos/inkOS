@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.getTrueSystemFont
+import com.github.gezimos.inkos.helper.system.getTrueSystemFont
 
 @Immutable
 data class ReplacementTypography(
@@ -88,13 +88,13 @@ fun SettingsTheme(
             val screenScale = rememberScreenScale()
 
             val replacementTypography = remember(fontFamily, customPath, settingsSizePref, color, screenScale) {
-                fun roleFamily(role: com.github.gezimos.inkos.helper.FontRole) = androidx.compose.ui.text.font.FontFamily(
+                fun roleFamily(role: com.github.gezimos.inkos.helper.font.FontRole) = androidx.compose.ui.text.font.FontFamily(
                     fontFamily.getFont(context, customPath, null, role) ?: getTrueSystemFont()
                 )
-                val fontFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Body)
-                val titleFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Title)
-                val emphasisFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Emphasis)
-                val secondaryFam = roleFamily(com.github.gezimos.inkos.helper.FontRole.Secondary)
+                val fontFam = roleFamily(com.github.gezimos.inkos.helper.font.FontRole.Body)
+                val titleFam = roleFamily(com.github.gezimos.inkos.helper.font.FontRole.Title)
+                val emphasisFam = roleFamily(com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
+                val secondaryFam = roleFamily(com.github.gezimos.inkos.helper.font.FontRole.Secondary)
                 val baseSizeValue = (settingsSizePref - 3).toFloat() * screenScale
                 val itemSize = (baseSizeValue * 1.5f).sp
                 val sectionSize = (itemSize.value * 0.8f).sp

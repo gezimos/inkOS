@@ -72,8 +72,8 @@ import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.HomeLayout
 import com.github.gezimos.inkos.data.HomeAppUiState
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.EditModeHelper
-import com.github.gezimos.inkos.helper.IconUtility
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
+import com.github.gezimos.inkos.helper.icon.IconUtility
 import com.github.gezimos.inkos.data.ThemePreset
 import com.github.gezimos.inkos.style.AppColors
 import com.github.gezimos.inkos.style.LocalAppColors
@@ -272,7 +272,7 @@ fun HomeUI(
             // Keypad devices have no way to discover that the number keys do anything, so tell
             // them once. Android reports the D-pad itself on these phones.
             if (tooltipStep == 0 && !prefs.keypadNoticePending &&
-                com.github.gezimos.inkos.helper.device.DeviceHelper.isDpadDevice(LocalContext.current)
+                com.github.gezimos.inkos.helper.system.DeviceHelper.isDpadDevice(LocalContext.current)
             ) {
                 OneTimeTooltip(
                     key = "tooltip_dpad_keys",
@@ -739,11 +739,11 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
         val isEvents = preset.bottomWidgetType == "events"
         val fakeEventList = if (isEvents) {
             listOf(
-                com.github.gezimos.inkos.helper.CalendarEventsHelper.CalendarEvent(
+                com.github.gezimos.inkos.helper.time.CalendarEventsHelper.CalendarEvent(
                     eventId = 1L, title = "Team Standup", location = null,
                     beginTime = 1704362400000L, endTime = 1704366000000L,
                 ),
-                com.github.gezimos.inkos.helper.CalendarEventsHelper.CalendarEvent(
+                com.github.gezimos.inkos.helper.time.CalendarEventsHelper.CalendarEvent(
                     eventId = 2L, title = "Lunch", location = null,
                     beginTime = 1704376800000L, endTime = 1704380400000L,
                 ),
@@ -773,7 +773,7 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             currentPage = 0,
             notifications = emptyMap(),
             mediaInfo = if (preset.bottomWidgetType == Constants.BottomWidgetType.Media.value) {
-                com.github.gezimos.inkos.helper.AudioWidgetHelper.MediaPlayerInfo(
+                com.github.gezimos.inkos.helper.widget.AudioWidgetHelper.MediaPlayerInfo(
                     packageName = "",
                     isPlaying = false,
                     title = "Morning Walk",
@@ -886,8 +886,8 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             } else {
                 val generatedBitmap = remember(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface) {
                     try {
-                        val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)
-                        if (com.github.gezimos.inkos.helper.WallpaperUtility.isMesh(preset.wallpaperResourceId)) {
+                        val wu = com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context)
+                        if (com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility.isMesh(preset.wallpaperResourceId)) {
                             wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface, preset.meshSeed, wu.screenWidth / 3, wu.screenHeight / 3)
                         } else {
                             wu.loadGeneratedWallpaper(preset.wallpaperResourceId, bgColorInt, textColorInt, presetTypeface)
@@ -933,7 +933,7 @@ fun QuickMenuSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val slotShape = remember { com.github.gezimos.inkos.helper.ShapeHelper.getRoundedCornerShape(Prefs(context).textIslandsShape, pillRadius = 50.dp, roundedRadius = 8.dp) }
+    val slotShape = remember { com.github.gezimos.inkos.helper.ui.ShapeHelper.getRoundedCornerShape(Prefs(context).textIslandsShape, pillRadius = 50.dp, roundedRadius = 8.dp) }
 
     SheetTitle(stringResource(R.string.quick_menu))
 

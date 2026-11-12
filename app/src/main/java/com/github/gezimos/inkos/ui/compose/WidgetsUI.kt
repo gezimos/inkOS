@@ -49,7 +49,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.github.gezimos.inkos.AppsDrawerUiState
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.AppWidgetHelper
+import com.github.gezimos.inkos.helper.widget.AppWidgetHelper
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled

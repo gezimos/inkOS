@@ -1,7 +1,7 @@
 package com.github.gezimos.inkos.ui.compose
 
 import android.app.Notification
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
 import com.github.gezimos.inkos.services.NotificationManager
 
 private const val SIGNAL_PACKAGE = "org.thoughtcrime.securesms"

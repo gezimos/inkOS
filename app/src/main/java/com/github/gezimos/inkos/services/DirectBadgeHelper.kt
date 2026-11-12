@@ -13,7 +13,7 @@ import android.provider.Telephony
 import android.telecom.TelecomManager
 import androidx.core.content.ContextCompat
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.device.DeviceHelper
+import com.github.gezimos.inkos.helper.system.DeviceHelper
 
 class DirectBadgeHelper private constructor(private val context: Context) {
 

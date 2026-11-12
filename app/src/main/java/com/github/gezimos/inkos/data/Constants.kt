@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.res.ResourcesCompat
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.getTrueSystemFont
+import com.github.gezimos.inkos.helper.system.getTrueSystemFont
 
 interface EnumOption {
     @Composable
@@ -470,28 +470,28 @@ object Constants {
         System,
         Custom;
 
-        fun getFont(context: Context, customPath: String?, weight: Int?, role: com.github.gezimos.inkos.helper.FontRole): Typeface? {
-            if (role == com.github.gezimos.inkos.helper.FontRole.Body) return getFont(context, customPath, weight)
-            val resolved = com.github.gezimos.inkos.helper.FontCoverage.resolve(this)
+        fun getFont(context: Context, customPath: String?, weight: Int?, role: com.github.gezimos.inkos.helper.font.FontRole): Typeface? {
+            if (role == com.github.gezimos.inkos.helper.font.FontRole.Body) return getFont(context, customPath, weight)
+            val resolved = com.github.gezimos.inkos.helper.font.FontCoverage.resolve(this)
             val path = if (resolved == Custom) customPath ?: Prefs(context).customFontPath else null
-            val range = com.github.gezimos.inkos.helper.VariableFonts.weightRange(context, resolved, path)
+            val range = com.github.gezimos.inkos.helper.font.VariableFonts.weightRange(context, resolved, path)
                 ?: return getFont(context, customPath, weight)
-            val base = weight ?: com.github.gezimos.inkos.helper.VariableFonts.defaultWeight(resolved)
-            return com.github.gezimos.inkos.helper.VariableFonts.typeface(context, resolved, path, (base + role.weightOffset).coerceIn(range))
+            val base = weight ?: com.github.gezimos.inkos.helper.font.VariableFonts.defaultWeight(resolved)
+            return com.github.gezimos.inkos.helper.font.VariableFonts.typeface(context, resolved, path, (base + role.weightOffset).coerceIn(range))
                 ?: getFont(context, customPath, weight)
         }
 
         fun getFont(context: Context, customPath: String? = null, weight: Int? = null): Typeface? {
             val prefs = Prefs(context)
-            val resolved = com.github.gezimos.inkos.helper.FontCoverage.resolve(this)
+            val resolved = com.github.gezimos.inkos.helper.font.FontCoverage.resolve(this)
             if (weight != null && resolved == Custom) {
                 val path = customPath ?: prefs.customFontPath
-                com.github.gezimos.inkos.helper.VariableFonts.typeface(context, Custom, path, weight)?.let { return it }
+                com.github.gezimos.inkos.helper.font.VariableFonts.typeface(context, Custom, path, weight)?.let { return it }
             }
             return when (resolved) {
                 System -> getTrueSystemFont()
-                Archivo, PublicSans, ZalandoExp, Vollkorn, Manrope, SpaceGrotesk -> com.github.gezimos.inkos.helper.VariableFonts.typeface(
-                    context, resolved, null, weight ?: com.github.gezimos.inkos.helper.VariableFonts.defaultWeight(resolved)
+                Archivo, PublicSans, ZalandoExp, Vollkorn, Manrope, SpaceGrotesk -> com.github.gezimos.inkos.helper.font.VariableFonts.typeface(
+                    context, resolved, null, weight ?: com.github.gezimos.inkos.helper.font.VariableFonts.defaultWeight(resolved)
                 ) ?: getTrueSystemFont()
                 Shortstack -> ResourcesCompat.getFont(context, R.font.shortstack)
                 Custom -> {

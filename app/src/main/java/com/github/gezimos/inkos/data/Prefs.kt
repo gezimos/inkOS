@@ -6,8 +6,8 @@ import android.os.UserHandle
 import com.github.gezimos.inkos.R
 import android.util.Log
 import androidx.core.content.edit
-import com.github.gezimos.inkos.helper.getUserHandleFromString
-import com.github.gezimos.inkos.helper.isSystemInDarkMode
+import com.github.gezimos.inkos.helper.system.getUserHandleFromString
+import com.github.gezimos.inkos.helper.system.isSystemInDarkMode
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -517,7 +517,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         val resId = inkosWallpaperResourceId
         if (resId != 0) {
             try {
-                val wu = com.github.gezimos.inkos.helper.WallpaperUtility(context)
+                val wu = com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context)
                 val bitmap = if (resId < 0) wu.loadGeneratedWallpaper(resId) else wu.loadBitmapFromResource(resId)
                 if (bitmap != null) {
                     val fitted = wu.createFittedBitmap(bitmap, wu.screenWidth, wu.screenHeight)
@@ -1242,7 +1242,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             prefs.getString(SECOND_CLOCK_ZONE, null)?.let { return it }
             val hours = secondClockOffsetHours
             val local = java.util.TimeZone.getDefault()
-            val zone = if (hours == 0) local.id else com.github.gezimos.inkos.helper.TimeZones.closestToOffset(
+            val zone = if (hours == 0) local.id else com.github.gezimos.inkos.helper.time.TimeZones.closestToOffset(
                 local.getOffset(System.currentTimeMillis()) + hours * 3_600_000
             )
             prefs.edit { putString(SECOND_CLOCK_ZONE, zone) }
@@ -1435,7 +1435,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         val selected = prefs.getStringSet(SELECTED_APP_SHORTCUTS, null)
         if (selected == null) {
             // First time - pinned shortcuts are enabled
-            val pinnedShortcuts = com.github.gezimos.inkos.helper.PinnedShortcutUtility.getPinnedShortcuts(context)
+            val pinnedShortcuts = com.github.gezimos.inkos.helper.apps.PinnedShortcutUtility.getPinnedShortcuts(context)
             if (pinnedShortcuts.any { "${it.packageName}|${it.shortcutId}|${it.userHandle}" == key }) return true
             if (key.startsWith("${context.packageName}|inkos_")) return true
             return false
@@ -1670,7 +1670,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     private fun resolveDefaultApp(intent: android.content.Intent): AppListItem? {
         return try {
             // Pinned to the device locale: this shares a process-wide label cache with the app list
-            val pm = com.github.gezimos.inkos.helper.systemLocaleContext(context).packageManager
+            val pm = com.github.gezimos.inkos.helper.system.systemLocaleContext(context).packageManager
             val info = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
                 ?: return null
             val pkg = info.activityInfo?.packageName ?: return null
@@ -1698,7 +1698,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         prefs.edit { putBoolean(DEFAULT_FAVORITES_SET, true) }
         if ((0 until homeAppsNum).any { getHomeAppModel(it).activityPackage.isNotBlank() }) return
 
-        val pm = com.github.gezimos.inkos.helper.systemLocaleContext(context).packageManager
+        val pm = com.github.gezimos.inkos.helper.system.systemLocaleContext(context).packageManager
 
         fun category(category: String): android.content.Intent =
             android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(category)

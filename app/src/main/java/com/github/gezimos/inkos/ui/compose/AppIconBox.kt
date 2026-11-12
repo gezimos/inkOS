@@ -28,9 +28,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.github.gezimos.inkos.helper.IconShape
-import com.github.gezimos.inkos.helper.IconShapeUtility
-import com.github.gezimos.inkos.helper.IconUtility
+import com.github.gezimos.inkos.helper.icon.IconShape
+import com.github.gezimos.inkos.helper.icon.IconShapeUtility
+import com.github.gezimos.inkos.helper.icon.IconUtility
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -44,7 +44,7 @@ fun cachedTintFilter(color: Color): ColorFilter =
 fun themedFolderTileFilter(packageName: String, iconSourceMode: Int, tintArgb: Int, text: Color, background: Color): ColorFilter? {
     if (!com.github.gezimos.inkos.data.Constants.isAppFolder(packageName)) return null
     val plainTile = iconSourceMode == 2 ||
-        (iconSourceMode == 3 && tintArgb == 0 && com.github.gezimos.inkos.helper.IconOverrides.get(packageName) == null)
+        (iconSourceMode == 3 && tintArgb == 0 && com.github.gezimos.inkos.helper.icon.IconOverrides.get(packageName) == null)
     if (!plainTile) return null
     fun row(t: Float, b: Float): FloatArray {
         val k = t - b
@@ -78,7 +78,7 @@ fun rememberAppIconBitmap(
     iconTintContrast: Int = 10,
     bgArgb: Int = 0
 ): ImageBitmap? {
-    val overrideVersion = com.github.gezimos.inkos.helper.IconOverrides.version
+    val overrideVersion = com.github.gezimos.inkos.helper.icon.IconOverrides.version
     val cacheKey = remember(customCacheKey, packageName, iconSourceMode, selectedIconPackPackage, sizePx, activityClass, user, shortcutId, tintArgb, iconShapeId, iconTintContrast, bgArgb, overrideVersion) {
         customCacheKey ?: IconUtility.appIconCacheKey(packageName, iconSourceMode, selectedIconPackPackage, sizePx, activityClass, user, shortcutId, tintArgb, iconShapeId, bgArgb)
     }

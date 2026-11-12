@@ -29,7 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Size
@@ -47,9 +47,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
-import com.github.gezimos.inkos.helper.HighlightHelper
-import com.github.gezimos.inkos.helper.drawHighlight
-import com.github.gezimos.inkos.helper.underlineHighlight
+import com.github.gezimos.inkos.helper.ui.HighlightHelper
+import com.github.gezimos.inkos.helper.ui.drawHighlight
+import com.github.gezimos.inkos.helper.ui.underlineHighlight
 import com.github.gezimos.inkos.style.LocalPrefs
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme

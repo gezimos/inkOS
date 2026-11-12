@@ -16,11 +16,11 @@ import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.AppFolders
-import com.github.gezimos.inkos.helper.getAppsList
-import com.github.gezimos.inkos.helper.IconUtility
-import com.github.gezimos.inkos.helper.PinnedShortcutUtility
-import com.github.gezimos.inkos.helper.utils.ProfileManager
+import com.github.gezimos.inkos.helper.apps.AppFolders
+import com.github.gezimos.inkos.helper.system.getAppsList
+import com.github.gezimos.inkos.helper.icon.IconUtility
+import com.github.gezimos.inkos.helper.apps.PinnedShortcutUtility
+import com.github.gezimos.inkos.helper.apps.ProfileManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -248,7 +248,7 @@ class AppsRepository(application: Application) {
             val type = object : com.google.gson.reflect.TypeToken<List<CachedApp>>() {}.type
             val cached: List<CachedApp> = com.google.gson.Gson().fromJson(json, type) ?: return
             com.github.gezimos.inkos.data.AppInitials.configure(
-                com.github.gezimos.inkos.helper.systemLocaleContext(appContext)
+                com.github.gezimos.inkos.helper.system.systemLocaleContext(appContext)
                     .resources.configuration.locales.get(0) ?: java.util.Locale.ENGLISH
             )
             val apps = cached.mapNotNull { entry ->
@@ -398,7 +398,7 @@ class AppsRepository(application: Application) {
             refreshMutex.withLock {
             try {
                 com.github.gezimos.inkos.data.AppInitials.configure(
-                    com.github.gezimos.inkos.helper.systemLocaleContext(appContext)
+                    com.github.gezimos.inkos.helper.system.systemLocaleContext(appContext)
                         .resources.configuration.locales.get(0) ?: java.util.Locale.ENGLISH
                 )
                 // Get regular installed apps (including shortcuts)
@@ -479,7 +479,7 @@ class AppsRepository(application: Application) {
                     filteredApps.addAll(visiblePinnedShortcuts)
                 }
 
-                val settingsItems = com.github.gezimos.inkos.helper.SettingsSearchHelper.getAll(appContext)
+                val settingsItems = com.github.gezimos.inkos.helper.search.SettingsSearchHelper.getAll(appContext)
                 if (settingsItems.isNotEmpty()) {
                     val visibleSettingsItems = settingsItems.filter { app ->
                         val key = getAppKey(app)
@@ -564,7 +564,7 @@ class AppsRepository(application: Application) {
         when {
             packageName == Constants.INTERNAL_SETTINGS -> {
                 val action = shortcutId ?: return false
-                com.github.gezimos.inkos.helper.SettingsSearchHelper.launch(context, action)
+                com.github.gezimos.inkos.helper.search.SettingsSearchHelper.launch(context, action)
                 return true
             }
 
