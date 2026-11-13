@@ -67,7 +67,7 @@
     <string name="tab_style">스타일</string>
     <string name="tab_function">기능</string>
     <string name="tab_gestures">제스처</string>
-    <string name="tab_theme">테마</string>
+    <string name="tab_theme">UI &amp; 테마</string>
     <string name="tab_alignment">정렬</string>
     <string name="tab_islands_corners">배경/모서리</string>
     <string name="tab_icons">아이콘</string>
@@ -114,6 +114,8 @@
     <string name="bottom_swipe_deadzone">하단 스와이프 제외</string>
     <string name="lock_home_apps">홈 화면 앱 잠금</string>
     <string name="lock_settings">설정 잠금</string>
+    <string name="locks_title">잠금</string>
+    <string name="desc_locks">홈 앱 및 설정</string>
     <string name="longpress_app_info">길게 눌러 앱 정보</string>
     <string name="extend_home_apps_area">터치 영역 넓히기</string>
     <string name="home_quote_alignment">위젯 정렬</string>
@@ -245,7 +247,7 @@
     <string name="small_caps_apps">모두 소문자</string>
 
     <!-- Look &amp; Feel -->
-    <string name="themes">프리셋</string>
+    <string name="themes">테마</string>
     <string name="custom_theme">사용자 지정</string>
     <string name="theme_mode">테마 모드</string>
     <string name="background_color">배경</string>
@@ -342,6 +344,30 @@
     <string name="ui_scale">화면 크기 배율</string>
     <string name="onboarding">초기 설정</string>
     <string name="guide">가이드</string>
+    <string name="tooltips">도움말 풍선 다시 보기</string>
+    <string name="help">도움말</string>
+    <string name="whats_new_in">v%1$s의 새 기능</string>
+    <string name="update_title">새로운 기능</string>
+    <string name="desc_update">이 버전의 새 기능</string>
+    <string name="update_subtitle">V0.7의 새 기능</string>
+    <string name="update_widget_clock_title">시계 대신 위젯</string>
+    <string name="update_date_styles_title">새 날짜 스타일</string>
+    <string name="update_swipes_title">짧은 스와이프와 긴 스와이프</string>
+    <string name="update_font_weight_title">글꼴 두께</string>
+    <string name="update_languages_title">새 언어 14개</string>
+    <string name="update_desc_layout">홈 화면에서 시계와 앱의 위치를 고르세요: 클래식, 위, 낮게, 가운데, 모두 위, 아래. 아래는 모든 것을 엄지가 닿는 곳에 둡니다.</string>
+    <string name="update_desc_columns">홈 앱을 두 열로 표시해 한 페이지에 두 배로 담으세요.</string>
+    <string name="update_desc_edit">편집 모드가 이제 편집 중인 항목을 윤곽선으로 표시합니다. 배경, 시계, 날짜, 앱 또는 하단 위젯을 눌러 설정을 열고 변경 사항을 바로 확인하세요.</string>
+    <string name="update_desc_media">미디어 위젯에 미니멀, 카드, 커버 같은 새 스타일이 생겼습니다. 재생 중일 때 자동으로 나타나게 할 수도 있습니다.</string>
+    <string name="update_desc_widget_clock">캘린더나 날씨 같은 Android 위젯을 시계 자리에 둘 수 있습니다. 테마에 맞게 색을 바꿀 수도 있습니다.</string>
+    <string name="update_desc_date">날짜 줄에 날짜, 배터리, 알림 대신 다음 일정이나 스크린 타임을 표시할 수 있습니다.</string>
+    <string name="update_desc_folders">앱 서랍에서 앱을 폴더로 묶으세요. 앱을 길게 누르고 폴더에 추가를 선택합니다. 폴더를 열고 점 3개를 눌러 편집, 이름 변경 또는 삭제하세요.</string>
+    <string name="update_desc_widgets">여러 Android 위젯을 쌓아 두는 새 페이지입니다. 제스처, 키 또는 앱 서랍의 위젯 항목으로 여세요.</string>
+    <string name="update_desc_usage">총 사용량 위젯은 스크린 타임을 온라인 앱과 오프라인 앱으로 나누고 잠금 해제 횟수도 셀 수 있습니다.</string>
+    <string name="update_desc_swipes">짧은 스와이프와 긴 스와이프가 별도의 제스처가 되어 방향마다 두 가지 동작을 지정할 수 있습니다. 짧은 스와이프는 앱 영역으로 제한할 수 있습니다.</string>
+    <string name="update_desc_keymapper">키패드가 있는 폰은 모든 키에 동작을 지정할 수 있고, 홈 화면에서 번호를 입력하면 전화가 걸립니다.</string>
+    <string name="update_desc_weight">여러 기본 글꼴에서 두께를 조절할 수 있습니다. 직접 추가한 글꼴은 가변 글꼴을 설치해야 두께를 조절할 수 있습니다.</string>
+    <string name="update_desc_languages">inkOS가 14개 언어를 더 지원하며 오른쪽에서 왼쪽 쓰기도 지원합니다. 앱 이름은 선택한 언어를 따릅니다.</string>
     <string name="buy_me_a_coffee">Buy Me a Coffee</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="report_issues">문제 신고</string>
@@ -846,6 +872,10 @@
     <string name="tooltip_home_pages_title">홈 화면 페이지</string>
     <string name="tooltip_swipe_pages">위아래로 밀어 페이지를 넘기세요</string>
     <string name="tooltip_long_swipe_drawer">위로 길게 밀면 앱 목록이 열립니다</string>
+    <string name="tooltip_long_swipe_up">위로 길게 스와이프</string>
+    <string name="tooltip_long_swipe_down">아래로 길게 스와이프</string>
+    <string name="tooltip_long_swipe_left">왼쪽으로 길게 스와이프</string>
+    <string name="tooltip_long_swipe_right">오른쪽으로 길게 스와이프</string>
     <string name="next">다음</string>
     <string name="tap_to_choose_widget">탭하여 위젯 선택</string>
     <string name="label_mono">고정폭</string>
@@ -1057,7 +1087,7 @@
     <string name="guide_edit_wallpapers_desc">하프톤, 기하학, Mesh 그라데이션 또는 내 사진</string>
     <string name="guide_edit_wallpapers_title">배경화면</string>
     <string name="guide_edit_themes_desc">화면 스타일에서 색상, 글꼴, 배경화면을 한 번에</string>
-    <string name="guide_edit_themes_title">프리셋</string>
+    <string name="guide_edit_themes_title">테마</string>
     <string name="guide_edit_eye_desc">시계, 날짜, 앱, 위젯을 보이거나 숨깁니다</string>
     <string name="guide_edit_eye_title">눈 버튼</string>
     <string name="guide_edit_mode_desc">빠른 메뉴에서 켠 다음 시계, 앱, 위젯을 탭하세요</string>
@@ -1165,13 +1195,26 @@
     <string name="app_folder_add">폴더에 추가</string>
     <string name="app_folder_remove">폴더에서 제거</string>
     <string name="app_folder_new">새 폴더</string>
-    <string name="app_folder_edit_apps">앱 편집</string>
+    <string name="app_folder_edit_apps">폴더 편집</string>
+    <string name="app_folder_rename">폴더 이름 변경</string>
     <string name="app_folder_delete">폴더 삭제</string>
     <string name="app_folder_delete_confirm">이 폴더를 삭제할까요? 폴더의 앱은 서랍으로 돌아갑니다.</string>
     <string name="app_folder_count_fmt">앱 %1$d개</string>
     <string name="tooltip_app_folders_title">폴더</string>
     <string name="tooltip_app_folders_add">앱을 길게 누르고 폴더에 추가를 선택하면 앱을 묶을 수 있습니다.</string>
-    <string name="tooltip_app_folders_edit">폴더의 앱을 고르려면 폴더를 길게 누르고 앱 편집을 탭하거나, 폴더를 열고 위쪽의 연필을 탭하세요.</string>
+    <string name="tooltip_app_folders_edit">폴더를 열고 점 3개를 눌러 편집, 이름 변경 또는 삭제하세요.</string>
+    <string name="tooltip_drawer_hide_title">숨기기 및 삭제</string>
+    <string name="tooltip_drawer_hide_line">앱을 길게 눌러 숨기거나 삭제하세요.</string>
+    <string name="tooltip_drawer_rename_title">이름 및 아이콘</string>
+    <string name="tooltip_drawer_rename_line">앱을 길게 눌러 이름이나 아이콘을 변경하세요.</string>
+    <string name="tooltip_drawer_az_title">A-Z 필터</string>
+    <string name="tooltip_drawer_az_line">글자를 눌러 필터링하거나 글자 위를 드래그해 페이지를 이동하세요.</string>
+    <string name="tooltip_drawer_pages_title">페이지</string>
+    <string name="tooltip_drawer_pages_line">위아래로 스와이프해 페이지를 이동하세요.</string>
+    <string name="tooltip_drawer_search_line">화면 상단을 눌러 검색하세요.</string>
+    <string name="tooltip_letters_config_line">점 3개를 눌러 Letters 페이지를 설정하고 편집하세요.</string>
+    <string name="tooltip_recents_config_line">점 3개를 눌러 이 페이지를 설정하세요.</string>
+    <string name="tooltip_recents_longpress_line">앱을 길게 눌러 앱 정보 메뉴를 여세요.</string>
     <string name="date_row_one_line">한 줄</string>
     <string name="date_row_two_lines">두 줄</string>
     <string name="date_row_next_event">다음 일정</string>
@@ -1187,8 +1230,7 @@
     <string name="date_row_icons">아이콘</string>
     <string name="note_only_for_styles">%1$s 전용</string>
     <string name="date_row_set_by_clock">%1$s 시계에서 설정됨</string>
-    <string name="clock_date_section">시계 및 날짜</string>
-    <string name="desc_clock_date_style">시계와 날짜 스타일</string>
+    <string name="desc_clock_style">시계 스타일</string>
     <string name="show_date_row_date">날짜 표시</string>
     <string name="show_date_row_notifications">알림 표시</string>
     <string name="home_layout">홈 레이아웃</string>
@@ -1199,7 +1241,6 @@
     <string name="home_layout_centered">가운데</string>
     <string name="home_layout_all_top">모두 위</string>
     <string name="home_layout_all_bottom">아래</string>
-    <string name="clock_date_alignment">시계 및 날짜</string>
     <string name="clock_module_no_clock">시계 없음</string>
     <string name="show_on_home">홈에 표시</string>
     <string name="home_item_clock">시계</string>
@@ -1227,7 +1268,6 @@
     <string name="home_apps_column_gap">열 간격</string>
     <string name="desc_notification_count_origin">카운트 출처</string>
     <string name="edit_mode_info">배경, 시계와 날짜, 앱 또는 하단 위젯을 탭하면 설정을 편집할 수 있으며 모든 변경 사항이 실시간으로 미리 보입니다.</string>
-    <string name="clock_date_style">시계/날짜 스타일</string>
     <string name="direction_up">위</string>
     <string name="direction_down">아래</string>
     <string name="search_sources">검색 옵션</string>
@@ -1249,7 +1289,7 @@
     <string name="desc_show_home_apps">홈 화면에 앱 목록 표시</string>
     <string name="desc_home_apps_columns">앱 두 열</string>
     <string name="option_choose">선택</string>
-    <string name="desc_clock_align">시계와 날짜 정렬</string>
+    <string name="desc_clock_align">시계 정렬</string>
     <string name="desc_vis_clock">홈에 시계 표시</string>
     <string name="desc_vis_bottom_widget">홈에 하단 위젯 표시</string>
     <string name="desc_audio_widget_position">위젯 위 또는 날짜 아래</string>
@@ -1309,9 +1349,9 @@
     <string name="row_app_style">앱 스타일</string>
     <string name="row_app_icons">앱 아이콘</string>
     <string name="row_pages_other">페이지 및 기타</string>
-    <string name="row_clock_style">시계/날짜 스타일</string>
+    <string name="row_clock_style">시계 스타일</string>
     <string name="row_clock_function">시계 기능</string>
-    <string name="row_clock_gestures">시계/날짜 제스처</string>
+    <string name="row_clock_gestures">시계 제스처</string>
     <string name="row_widget_style">위젯 스타일</string>
     <string name="row_widget_gestures">위젯 제스처</string>
     <string name="font_note">글꼴: %1$s</string>
@@ -1329,4 +1369,11 @@
     <string name="clock_module_widget">Android 위젯</string>
     <string name="desc_top_widget_height">위젯 높이</string>
     <string name="date_row_screen_time">스크린 타임</string>
+    <string name="date_section">날짜</string>
+    <string name="row_date_style">날짜 스타일</string>
+    <string name="row_date_function">날짜 기능</string>
+    <string name="row_date_gestures">날짜 제스처</string>
+    <string name="date_gap">시계와의 간격</string>
+    <string name="desc_date_gap">시계 아래 여백</string>
+    <string name="desc_date_align">날짜 정렬</string>
 </resources>

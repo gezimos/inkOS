@@ -78,6 +78,41 @@ fun OneTimeTooltip(
         }
     }
 }
+class TooltipStep(val title: String, val line: String, val icon: ImageVector? = null)
+
+@Composable
+fun SteppedTooltip(key: String, steps: List<TooltipStep>, trigger: Boolean = true) {
+    val context = LocalContext.current
+    val prefs = remember { Prefs(context) }
+    var step by remember { mutableIntStateOf(-1) }
+
+    LaunchedEffect(trigger) {
+        if (trigger && !prefs.isTooltipShown(key)) step = 0
+    }
+
+    val current = steps.getOrNull(step) ?: return
+    val last = step == steps.lastIndex
+    TooltipBubble(
+        title = current.title,
+        lines = listOf(current.line),
+        icon = current.icon,
+        nextLabel = stringResource(if (last) R.string.done else R.string.next),
+        minContentHeight = 80.dp,
+        onNext = {
+            if (last) {
+                prefs.markTooltipShown(key)
+                step = -1
+            } else {
+                step++
+            }
+        },
+        onDismiss = {
+            prefs.markTooltipShown(key)
+            step = -1
+        }
+    )
+}
+
 @Composable
 fun TooltipBubble(
     title: String,

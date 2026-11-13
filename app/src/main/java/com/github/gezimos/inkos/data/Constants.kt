@@ -173,6 +173,7 @@ object Constants {
         const val HOME_ALIGNMENT = "HOME_ALIGNMENT"
         const val HOME_CLOCK_ALIGNMENT = "HOME_CLOCK_ALIGNMENT"
         const val HOME_DATE_ALIGNMENT = "HOME_DATE_ALIGNMENT"
+        const val DATE_GAP = "DATE_GAP"
         const val HOME_QUOTE_ALIGNMENT = "HOME_QUOTE_ALIGNMENT"
         const val HOME_APPS_Y_OFFSET = "HOME_APPS_Y_OFFSET"
 

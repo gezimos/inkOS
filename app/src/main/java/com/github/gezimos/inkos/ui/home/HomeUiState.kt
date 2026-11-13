@@ -58,6 +58,7 @@ data class HomeUiRenderState(
     val quoteSize: Int,
     val dateFont: Constants.FontFamily,
     val dateSize: Int,
+    val dateGap: Int = 10,
     val homeAlignment: Int,
     val homeLayout: Int = HomeLayout.CLASSIC,
     val clockAlignment: Int = 0,

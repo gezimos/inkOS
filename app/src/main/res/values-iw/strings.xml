@@ -67,7 +67,7 @@
     <string name="tab_style">סגנון</string>
     <string name="tab_function">פעולה</string>
     <string name="tab_gestures">מחוות</string>
-    <string name="tab_theme">ערכת נושא</string>
+    <string name="tab_theme">UI &amp; ערכת נושא</string>
     <string name="tab_alignment">יישור</string>
     <string name="tab_islands_corners">איים/פינות</string>
     <string name="tab_icons">סמלים</string>
@@ -114,6 +114,8 @@
     <string name="bottom_swipe_deadzone">אזור מת בתחתית</string>
     <string name="lock_home_apps">נעילת האפליקציות</string>
     <string name="lock_settings">נעילת ההגדרות</string>
+    <string name="locks_title">נעילות</string>
+    <string name="desc_locks">אפליקציות הבית והגדרות</string>
     <string name="longpress_app_info">לחיצה ארוכה: פרטי אפליקציה</string>
     <string name="extend_home_apps_area">הרחבת אזור הלחיצה</string>
     <string name="home_quote_alignment">יישור הווידג\'ט</string>
@@ -245,7 +247,7 @@
     <string name="small_caps_apps">אותיות קטנות</string>
 
     <!-- Look &amp; Feel -->
-    <string name="themes">ערכות מוכנות</string>
+    <string name="themes">ערכות נושא</string>
     <string name="custom_theme">מותאם</string>
     <string name="theme_mode">מצב ערכת הנושא</string>
     <string name="background_color">רקע</string>
@@ -342,6 +344,30 @@
     <string name="ui_scale">קנה מידה של הממשק</string>
     <string name="onboarding">הגדרה ראשונית</string>
     <string name="guide">מדריך</string>
+    <string name="tooltips">הצגת הטיפים שוב</string>
+    <string name="help">עזרה</string>
+    <string name="whats_new_in">מה חדש ב-v%1$s</string>
+    <string name="update_title">מה חדש</string>
+    <string name="desc_update">חדש בגרסה זו</string>
+    <string name="update_subtitle">חדש ב-V0.7</string>
+    <string name="update_widget_clock_title">וידג\'ט במקום שעון</string>
+    <string name="update_date_styles_title">סגנונות תאריך חדשים</string>
+    <string name="update_swipes_title">החלקות קצרות וארוכות</string>
+    <string name="update_font_weight_title">עובי גופן</string>
+    <string name="update_languages_title">14 שפות חדשות</string>
+    <string name="update_desc_layout">בחרו היכן יופיעו השעון והאפליקציות במסך הבית: קלאסי, למעלה, נמוך, מרכז, הכול למעלה או למטה. למטה שומר הכול בהישג האגודל.</string>
+    <string name="update_desc_columns">הציגו את אפליקציות הבית בשתי עמודות כדי להכניס פי שניים בעמוד אחד.</string>
+    <string name="update_desc_edit">מצב עריכה מסמן כעת את מה שאתם עורכים. הקישו על הרקע, השעון, התאריך, האפליקציות או הווידג\'ט התחתון כדי לפתוח את ההגדרות עם תצוגה מקדימה חיה.</string>
+    <string name="update_desc_media">לווידג\'ט המדיה יש סגנונות חדשים כמו מינימלי, כרטיס ועטיפה. הוא יכול גם להופיע מעצמו כשמשהו מתנגן.</string>
+    <string name="update_desc_widget_clock">שימו כל וידג\'ט אנדרואיד במקום השעון, כמו יומן או מזג אוויר. אפשר לצבוע אותו כך שיתאים לערכת הנושא.</string>
+    <string name="update_desc_date">שורת התאריך יכולה כעת להציג את האירוע הבא או את זמן המסך במקום התאריך, הסוללה וההתראות.</string>
+    <string name="update_desc_folders">קבצו אפליקציות לתיקיות במגירת האפליקציות. לחצו לחיצה ארוכה על אפליקציה ובחרו הוספה לתיקייה. פתחו תיקייה והקישו על 3 הנקודות כדי לערוך, לשנות שם או למחוק.</string>
+    <string name="update_desc_widgets">עמוד חדש שמציג כמה וידג\'טים של אנדרואיד זה מעל זה. פתחו אותו במחווה, במקש או מהפריט וידג\'טים במגירת האפליקציות.</string>
+    <string name="update_desc_usage">הווידג\'ט שימוש כולל יכול לפצל את זמן המסך לאפליקציות מקוונות ולא מקוונות ולספור כמה פעמים פתחתם את הטלפון.</string>
+    <string name="update_desc_swipes">החלקות קצרות וארוכות הן כעת מחוות נפרדות, כך שכל כיוון יכול לבצע שתי פעולות. אפשר להגביל החלקות קצרות לאזור האפליקציות.</string>
+    <string name="update_desc_keymapper">טלפונים עם מקלדת יכולים להקצות פעולה לכל מקש, והקלדת מספר במסך הבית מתחילה שיחה.</string>
+    <string name="update_desc_weight">עובי הגופן ניתן לכוונון בכמה מהגופנים המובנים. לגופנים משלכם, התקינו גופן משתנה כדי לשלוט בעובי.</string>
+    <string name="update_desc_languages">inkOS זמין כעת ב-14 שפות נוספות, עם תמיכה בכתיבה מימין לשמאל. שמות האפליקציות עוקבים אחרי השפה שתבחרו.</string>
     <string name="buy_me_a_coffee">Buy Me a Coffee</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="report_issues">דיווח על תקלה</string>
@@ -846,6 +872,10 @@
     <string name="tooltip_home_pages_title">עמודי מסך הבית</string>
     <string name="tooltip_swipe_pages">החלקה למעלה ולמטה מחליפה עמודים</string>
     <string name="tooltip_long_swipe_drawer">החלקה ארוכה למעלה פותחת את רשימת האפליקציות</string>
+    <string name="tooltip_long_swipe_up">החלקה ארוכה למעלה</string>
+    <string name="tooltip_long_swipe_down">החלקה ארוכה למטה</string>
+    <string name="tooltip_long_swipe_left">החלקה ארוכה שמאלה</string>
+    <string name="tooltip_long_swipe_right">החלקה ארוכה ימינה</string>
     <string name="next">הבא</string>
     <string name="tap_to_choose_widget">הקש לבחירת ווידג\'ט</string>
     <string name="label_mono">רוחב אחיד</string>
@@ -1057,7 +1087,7 @@
     <string name="guide_edit_wallpapers_desc">רסטר, גאומטרי, מעברי Mesh או התמונות שלך</string>
     <string name="guide_edit_wallpapers_title">תמונות רקע</string>
     <string name="guide_edit_themes_desc">צבעים, גופנים ותמונת רקע בהקשה אחת, במראה</string>
-    <string name="guide_edit_themes_title">ערכות מוכנות</string>
+    <string name="guide_edit_themes_title">ערכות נושא</string>
     <string name="guide_edit_eye_desc">מציג או מסתיר את השעון, התאריך, האפליקציות והווידג׳טים</string>
     <string name="guide_edit_eye_title">כפתור העין</string>
     <string name="guide_edit_mode_desc">הפעילו מהתפריט המהיר, ואז הקישו על השעון, האפליקציות או הווידג׳ט</string>
@@ -1165,13 +1195,26 @@
     <string name="app_folder_add">הוספה לתיקייה</string>
     <string name="app_folder_remove">הסרה מהתיקייה</string>
     <string name="app_folder_new">תיקייה חדשה</string>
-    <string name="app_folder_edit_apps">עריכת אפליקציות</string>
+    <string name="app_folder_edit_apps">עריכת תיקייה</string>
+    <string name="app_folder_rename">שינוי שם התיקייה</string>
     <string name="app_folder_delete">מחיקת תיקייה</string>
     <string name="app_folder_delete_confirm">למחוק את התיקייה? האפליקציות שלה יחזרו למגירה.</string>
     <string name="app_folder_count_fmt">%1$d אפליקציות</string>
     <string name="tooltip_app_folders_title">תיקיות</string>
     <string name="tooltip_app_folders_add">לחיצה ארוכה על אפליקציה ובחירה ב\"הוספה לתיקייה\" מקבצת אפליקציות.</string>
-    <string name="tooltip_app_folders_edit">כדי לבחור את האפליקציות בתיקייה, לחצו עליה לחיצה ארוכה ובחרו בעריכת אפליקציות, או פתחו אותה והקישו על העיפרון למעלה.</string>
+    <string name="tooltip_app_folders_edit">פתחו תיקייה והקישו על 3 הנקודות כדי לערוך, לשנות שם או למחוק אותה.</string>
+    <string name="tooltip_drawer_hide_title">הסתרה והסרה</string>
+    <string name="tooltip_drawer_hide_line">לחצו לחיצה ארוכה על אפליקציה כדי להסתיר או להסיר אותה.</string>
+    <string name="tooltip_drawer_rename_title">שינוי שם וסמל</string>
+    <string name="tooltip_drawer_rename_line">לחצו לחיצה ארוכה על אפליקציה כדי לשנות את שמה או את הסמל שלה.</string>
+    <string name="tooltip_drawer_az_title">סינון א-ת</string>
+    <string name="tooltip_drawer_az_line">הקישו על אות לסינון, או גררו לאורך האותיות כדי לעבור בין עמודים.</string>
+    <string name="tooltip_drawer_pages_title">עמודים</string>
+    <string name="tooltip_drawer_pages_line">החליקו למעלה ולמטה כדי לעבור בין עמודים.</string>
+    <string name="tooltip_drawer_search_line">הקישו על החלק העליון של המסך כדי לחפש.</string>
+    <string name="tooltip_letters_config_line">הקישו על 3 הנקודות כדי להגדיר ולערוך את עמוד Letters.</string>
+    <string name="tooltip_recents_config_line">הקישו על 3 הנקודות כדי להגדיר את העמוד הזה.</string>
+    <string name="tooltip_recents_longpress_line">לחצו לחיצה ארוכה על אפליקציה כדי לפתוח את תפריט המידע שלה.</string>
     <string name="date_row_one_line">שורה אחת</string>
     <string name="date_row_two_lines">שתי שורות</string>
     <string name="date_row_next_event">האירוע הבא</string>
@@ -1187,8 +1230,7 @@
     <string name="date_row_icons">סמלים</string>
     <string name="note_only_for_styles">רק עבור %1$s</string>
     <string name="date_row_set_by_clock">נקבע על ידי שעון %1$s</string>
-    <string name="clock_date_section">שעון ותאריך</string>
-    <string name="desc_clock_date_style">מראה השעון והתאריך</string>
+    <string name="desc_clock_style">מראה השעון</string>
     <string name="show_date_row_date">הצג תאריך</string>
     <string name="show_date_row_notifications">הצג התראות</string>
     <string name="home_layout">פריסת מסך הבית</string>
@@ -1199,7 +1241,6 @@
     <string name="home_layout_centered">מרכז</string>
     <string name="home_layout_all_top">הכול למעלה</string>
     <string name="home_layout_all_bottom">למטה</string>
-    <string name="clock_date_alignment">שעון ותאריך</string>
     <string name="clock_module_no_clock">ללא שעון</string>
     <string name="show_on_home">הצג במסך הבית</string>
     <string name="home_item_clock">שעון</string>
@@ -1227,7 +1268,6 @@
     <string name="home_apps_column_gap">רווח בין עמודות</string>
     <string name="desc_notification_count_origin">מקור המונה</string>
     <string name="edit_mode_info">הקש על הרקע, השעון והתאריך, האפליקציות או הווידג׳ט התחתון כדי לערוך את ההגדרות שלהם, עם תצוגה מקדימה חיה של כל שינוי.</string>
-    <string name="clock_date_style">סגנון שעון/תאריך</string>
     <string name="direction_up">למעלה</string>
     <string name="direction_down">למטה</string>
     <string name="search_sources">אפשרויות חיפוש</string>
@@ -1249,7 +1289,7 @@
     <string name="desc_show_home_apps">הצגת רשימת האפליקציות במסך הבית</string>
     <string name="desc_home_apps_columns">שתי עמודות אפליקציות</string>
     <string name="option_choose">בחירה</string>
-    <string name="desc_clock_align">יישור השעון והתאריך</string>
+    <string name="desc_clock_align">יישור השעון</string>
     <string name="desc_vis_clock">הצגת השעון במסך הבית</string>
     <string name="desc_vis_bottom_widget">הצגת הווידג׳ט התחתון במסך הבית</string>
     <string name="desc_audio_widget_position">מעל הווידג׳ט או מתחת לתאריך</string>
@@ -1309,9 +1349,9 @@
     <string name="row_app_style">סגנון אפליקציות</string>
     <string name="row_app_icons">סמלי אפליקציות</string>
     <string name="row_pages_other">עמודים ועוד</string>
-    <string name="row_clock_style">סגנון שעון/תאריך</string>
+    <string name="row_clock_style">סגנון שעון</string>
     <string name="row_clock_function">פונקציית שעון</string>
-    <string name="row_clock_gestures">מחוות שעון/תאריך</string>
+    <string name="row_clock_gestures">מחוות שעון</string>
     <string name="row_widget_style">סגנון ווידג׳ט</string>
     <string name="row_widget_gestures">מחוות ווידג׳ט</string>
     <string name="font_note">גופן: %1$s</string>
@@ -1329,4 +1369,11 @@
     <string name="clock_module_widget">ווידג\'ט אנדרואיד</string>
     <string name="desc_top_widget_height">גובה הווידג\'ט</string>
     <string name="date_row_screen_time">זמן מסך</string>
+    <string name="date_section">תאריך</string>
+    <string name="row_date_style">סגנון תאריך</string>
+    <string name="row_date_function">פונקציית תאריך</string>
+    <string name="row_date_gestures">מחוות תאריך</string>
+    <string name="date_gap">מרווח מהשעון</string>
+    <string name="desc_date_gap">רווח מתחת לשעון</string>
+    <string name="desc_date_align">יישור התאריך</string>
 </resources>

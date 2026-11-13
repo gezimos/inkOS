@@ -594,7 +594,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     }
 
     private val clockHeaderKeys = setOf(
-        CLOCK_STYLE, SHOW_CLOCK, Constants.PrefKeys.HOME_CLOCK_ALIGNMENT, Constants.PrefKeys.HOME_DATE_ALIGNMENT,
+        CLOCK_STYLE, SHOW_CLOCK, Constants.PrefKeys.HOME_CLOCK_ALIGNMENT, Constants.PrefKeys.HOME_DATE_ALIGNMENT, Constants.PrefKeys.DATE_GAP,
         Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE
     )
 
@@ -1059,6 +1059,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         }
     }
 
+    var updateNoticePending: Boolean
+        get() = prefs.getBoolean("update_notice_v07_pending", false)
+        set(value) = prefs.edit { putBoolean("update_notice_v07_pending", value) }
+
     var appVersion: Int
         get() = prefs.getInt(APP_VERSION, -1)
         set(value) = prefs.edit { putInt(APP_VERSION, value) }
@@ -1106,6 +1110,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
 
     /** Generic one-time flag accessor for tooltips */
     fun isTooltipShown(key: String): Boolean = prefs.getBoolean(key, false)
+    fun resetTooltips() {
+        prefs.edit { prefs.all.keys.filter { it.startsWith("tooltip_") }.forEach { remove(it) } }
+        tooltipReset.value++
+    }
     fun markTooltipShown(key: String) = prefs.edit { putBoolean(key, true) }
 
     var einkHelperMode: Int
@@ -2327,9 +2335,13 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var homeDateAlignment: Int
         get() {
             val v = prefs.getInt(Constants.PrefKeys.HOME_DATE_ALIGNMENT, -1)
-            return if (v == -1) homeAlignment else v
+            return if (v == -1) homeClockAlignment else v
         }
         set(value) = prefs.edit { putInt(Constants.PrefKeys.HOME_DATE_ALIGNMENT, value.coerceIn(0, 2)) }
+
+    var dateGap: Int
+        get() = prefs.getInt(Constants.PrefKeys.DATE_GAP, 10).coerceIn(0, 60)
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.DATE_GAP, value.coerceIn(0, 60)) }
 
     var homeQuoteAlignment: Int
         get() {
@@ -2538,6 +2550,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         set(value) = prefs.edit { putInt(PATTERN_SEED, value) }
 
     companion object {
+        val tooltipReset = kotlinx.coroutines.flow.MutableStateFlow(0)
         private const val DEFAULTS_FILENAME = "com.github.gezimos.inkos.defaults"
         @Volatile private var defaultsInstance: Prefs? = null
 

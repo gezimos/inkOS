@@ -67,7 +67,7 @@
     <string name="tab_style">المظهر</string>
     <string name="tab_function">الوظيفة</string>
     <string name="tab_gestures">الإيماءات</string>
-    <string name="tab_theme">السمة</string>
+    <string name="tab_theme">UI &amp; السمة</string>
     <string name="tab_alignment">المحاذاة</string>
     <string name="tab_islands_corners">الكتل/الزوايا</string>
     <string name="tab_icons">الأيقونات</string>
@@ -114,6 +114,8 @@
     <string name="bottom_swipe_deadzone">منطقة سحب سفلية معطّلة</string>
     <string name="lock_home_apps">قفل تطبيقات الرئيسية</string>
     <string name="lock_settings">قفل الإعدادات</string>
+    <string name="locks_title">الأقفال</string>
+    <string name="desc_locks">تطبيقات الرئيسية والإعدادات</string>
     <string name="longpress_app_info">ضغطة مطوّلة لمعلومات التطبيق</string>
     <string name="extend_home_apps_area">توسيع منطقة الضغط</string>
     <string name="home_quote_alignment">محاذاة الأداة</string>
@@ -245,7 +247,7 @@
     <string name="small_caps_apps">أحرف صغيرة</string>
 
     <!-- Look &amp; Feel -->
-    <string name="themes">القوالب</string>
+    <string name="themes">السمات</string>
     <string name="custom_theme">مخصّص</string>
     <string name="theme_mode">وضع السمة</string>
     <string name="background_color">الخلفية</string>
@@ -342,6 +344,30 @@
     <string name="ui_scale">حجم الواجهة</string>
     <string name="onboarding">الإعداد الأولي</string>
     <string name="guide">الدليل</string>
+    <string name="tooltips">إظهار التلميحات مجددًا</string>
+    <string name="help">مساعدة</string>
+    <string name="whats_new_in">الجديد في v%1$s</string>
+    <string name="update_title">الجديد</string>
+    <string name="desc_update">الجديد في هذا الإصدار</string>
+    <string name="update_subtitle">جديد في V0.7</string>
+    <string name="update_widget_clock_title">أداة بدل الساعة</string>
+    <string name="update_date_styles_title">أنماط تاريخ جديدة</string>
+    <string name="update_swipes_title">سحب قصير وطويل</string>
+    <string name="update_font_weight_title">سماكة الخط</string>
+    <string name="update_languages_title">14 لغة جديدة</string>
+    <string name="update_desc_layout">اختر موضع الساعة والتطبيقات على الشاشة الرئيسية: كلاسيكي، أعلى، منخفض، وسط، الكل أعلى أو أسفل. الوضع السفلي يبقي كل شيء في متناول الإبهام.</string>
+    <string name="update_desc_columns">اعرض تطبيقات الرئيسية في عمودين لتتسع الصفحة لضعف العدد.</string>
+    <string name="update_desc_edit">وضع التعديل يحدد الآن العنصر الذي تعدّله. اضغط على الخلفية أو الساعة أو التاريخ أو التطبيقات أو الأداة السفلية لفتح إعداداتها مع معاينة مباشرة لكل تغيير.</string>
+    <string name="update_desc_media">لأداة الوسائط أنماط جديدة مثل بسيط وبطاقة وغلاف. ويمكن أن تظهر تلقائيًا عند تشغيل أي محتوى.</string>
+    <string name="update_desc_widget_clock">ضع أي أداة أندرويد مكان الساعة، مثل أداة التقويم أو الطقس. ويمكن تلوينها لتطابق سمتك.</string>
+    <string name="update_desc_date">يمكن لصف التاريخ الآن عرض حدثك القادم أو وقت استخدام الشاشة بدل التاريخ والبطارية والإشعارات.</string>
+    <string name="update_desc_folders">اجمع التطبيقات في مجلدات داخل درج التطبيقات. اضغط مطولًا على تطبيق واختر إضافة إلى مجلد. افتح المجلد واضغط على النقاط الثلاث لتعديله أو إعادة تسميته أو حذفه.</string>
+    <string name="update_desc_widgets">صفحة جديدة تجمع عدة أدوات أندرويد. افتحها بإيماءة أو مفتاح أو من مدخل الأدوات في درج التطبيقات.</string>
+    <string name="update_desc_usage">يمكن لأداة إجمالي الاستخدام تقسيم وقت الشاشة إلى تطبيقات متصلة وغير متصلة وعدّ مرات فتح قفل هاتفك.</string>
+    <string name="update_desc_swipes">السحب القصير والطويل أصبحا إيماءتين منفصلتين، فيمكن لكل اتجاه تنفيذ أمرين. ويمكن حصر السحب القصير في منطقة التطبيقات.</string>
+    <string name="update_desc_keymapper">الهواتف ذات لوحة المفاتيح يمكنها تعيين إجراء لكل مفتاح، وكتابة رقم على الشاشة الرئيسية تبدأ مكالمة.</string>
+    <string name="update_desc_weight">يمكن ضبط سماكة الخط لعدد من الخطوط المضمّنة. لخطوطك الخاصة، ثبّت خطًا متغيرًا للتحكم في السماكة.</string>
+    <string name="update_desc_languages">أصبح inkOS متاحًا بـ 14 لغة إضافية مع دعم الكتابة من اليمين إلى اليسار. أسماء التطبيقات تتبع اللغة التي تختارها.</string>
     <string name="buy_me_a_coffee">Buy Me a Coffee</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="report_issues">الإبلاغ عن مشكلة</string>
@@ -846,6 +872,10 @@
     <string name="tooltip_home_pages_title">صفحات الرئيسية</string>
     <string name="tooltip_swipe_pages">اسحب للأعلى أو الأسفل للتنقّل بين الصفحات</string>
     <string name="tooltip_long_swipe_drawer">سحب طويل للأعلى يفتح قائمة التطبيقات</string>
+    <string name="tooltip_long_swipe_up">سحب طويل لأعلى</string>
+    <string name="tooltip_long_swipe_down">سحب طويل لأسفل</string>
+    <string name="tooltip_long_swipe_left">سحب طويل لليسار</string>
+    <string name="tooltip_long_swipe_right">سحب طويل لليمين</string>
     <string name="next">التالي</string>
     <string name="tap_to_choose_widget">اضغط لاختيار أداة</string>
     <string name="label_mono">أحادي المسافة</string>
@@ -1057,7 +1087,7 @@
     <string name="guide_edit_wallpapers_desc">نقطية أو هندسية أو تدرجات Mesh أو صورك</string>
     <string name="guide_edit_wallpapers_title">الخلفيات</string>
     <string name="guide_edit_themes_desc">الألوان والخطوط والخلفية بنقرة واحدة، في المظهر</string>
-    <string name="guide_edit_themes_title">القوالب</string>
+    <string name="guide_edit_themes_title">السمات</string>
     <string name="guide_edit_eye_desc">يُظهر أو يُخفي الساعة والتاريخ والتطبيقات والأدوات</string>
     <string name="guide_edit_eye_title">زر العين</string>
     <string name="guide_edit_mode_desc">فعّله من القائمة السريعة، ثم انقر على الساعة أو التطبيقات أو الأداة</string>
@@ -1165,13 +1195,26 @@
     <string name="app_folder_add">إضافة إلى مجلد</string>
     <string name="app_folder_remove">إزالة من المجلد</string>
     <string name="app_folder_new">مجلد جديد</string>
-    <string name="app_folder_edit_apps">تعديل التطبيقات</string>
+    <string name="app_folder_edit_apps">تعديل المجلد</string>
+    <string name="app_folder_rename">إعادة تسمية المجلد</string>
     <string name="app_folder_delete">حذف المجلد</string>
     <string name="app_folder_delete_confirm">هل تريد حذف هذا المجلد؟ ستعود تطبيقاته إلى درج التطبيقات.</string>
     <string name="app_folder_count_fmt">%1$d تطبيقات</string>
     <string name="tooltip_app_folders_title">المجلدات</string>
     <string name="tooltip_app_folders_add">اضغط مطولًا على أي تطبيق واختر إضافة إلى مجلد لتجميع التطبيقات.</string>
-    <string name="tooltip_app_folders_edit">لاختيار تطبيقات مجلد، اضغط عليه مطولًا واختر تعديل التطبيقات، أو افتحه واضغط على القلم في الأعلى.</string>
+    <string name="tooltip_app_folders_edit">افتح مجلدًا واضغط على النقاط الثلاث لتعديله أو إعادة تسميته أو حذفه.</string>
+    <string name="tooltip_drawer_hide_title">إخفاء وإلغاء التثبيت</string>
+    <string name="tooltip_drawer_hide_line">اضغط مطولًا على تطبيق لإخفائه أو إلغاء تثبيته.</string>
+    <string name="tooltip_drawer_rename_title">إعادة التسمية والأيقونة</string>
+    <string name="tooltip_drawer_rename_line">اضغط مطولًا على تطبيق لإعادة تسميته أو تغيير أيقونته.</string>
+    <string name="tooltip_drawer_az_title">فلتر أ-ي</string>
+    <string name="tooltip_drawer_az_line">اضغط على حرف للتصفية، أو اسحب على الحروف للتنقل بين الصفحات.</string>
+    <string name="tooltip_drawer_pages_title">الصفحات</string>
+    <string name="tooltip_drawer_pages_line">اسحب لأعلى ولأسفل للتنقل بين الصفحات.</string>
+    <string name="tooltip_drawer_search_line">اضغط على أعلى الشاشة للبحث.</string>
+    <string name="tooltip_letters_config_line">اضغط على النقاط الثلاث لضبط صفحة Letters وتعديلها.</string>
+    <string name="tooltip_recents_config_line">اضغط على النقاط الثلاث لضبط هذه الصفحة.</string>
+    <string name="tooltip_recents_longpress_line">اضغط مطولًا على تطبيق لفتح قائمة معلوماته.</string>
     <string name="date_row_one_line">سطر واحد</string>
     <string name="date_row_two_lines">سطران</string>
     <string name="date_row_next_event">الحدث التالي</string>
@@ -1187,8 +1230,7 @@
     <string name="date_row_icons">الأيقونات</string>
     <string name="note_only_for_styles">فقط لـ %1$s</string>
     <string name="date_row_set_by_clock">تحدده ساعة %1$s</string>
-    <string name="clock_date_section">الساعة والتاريخ</string>
-    <string name="desc_clock_date_style">مظهر الساعة والتاريخ</string>
+    <string name="desc_clock_style">مظهر الساعة</string>
     <string name="show_date_row_date">إظهار التاريخ</string>
     <string name="show_date_row_notifications">إظهار الإشعارات</string>
     <string name="home_layout">تخطيط الشاشة الرئيسية</string>
@@ -1199,7 +1241,6 @@
     <string name="home_layout_centered">وسط</string>
     <string name="home_layout_all_top">الكل أعلى</string>
     <string name="home_layout_all_bottom">أسفل</string>
-    <string name="clock_date_alignment">الساعة والتاريخ</string>
     <string name="clock_module_no_clock">بدون ساعة</string>
     <string name="show_on_home">إظهار في الشاشة الرئيسية</string>
     <string name="home_item_clock">الساعة</string>
@@ -1227,7 +1268,6 @@
     <string name="home_apps_column_gap">المسافة بين الأعمدة</string>
     <string name="desc_notification_count_origin">مصدر العدد</string>
     <string name="edit_mode_info">انقر على الخلفية أو الساعة والتاريخ أو التطبيقات أو الأداة السفلية لتعديل إعداداتها، مع معاينة مباشرة لكل تغيير.</string>
-    <string name="clock_date_style">نمط الساعة/التاريخ</string>
     <string name="direction_up">أعلى</string>
     <string name="direction_down">أسفل</string>
     <string name="search_sources">خيارات البحث</string>
@@ -1249,7 +1289,7 @@
     <string name="desc_show_home_apps">إظهار قائمة التطبيقات على الشاشة الرئيسية</string>
     <string name="desc_home_apps_columns">عمودان من التطبيقات</string>
     <string name="option_choose">اختر</string>
-    <string name="desc_clock_align">محاذاة الساعة والتاريخ</string>
+    <string name="desc_clock_align">محاذاة الساعة</string>
     <string name="desc_vis_clock">إظهار الساعة على الشاشة الرئيسية</string>
     <string name="desc_vis_bottom_widget">إظهار الأداة السفلية على الشاشة الرئيسية</string>
     <string name="desc_audio_widget_position">فوق الأداة أو تحت التاريخ</string>
@@ -1309,9 +1349,9 @@
     <string name="row_app_style">نمط التطبيقات</string>
     <string name="row_app_icons">أيقونات التطبيقات</string>
     <string name="row_pages_other">الصفحات وغيرها</string>
-    <string name="row_clock_style">نمط الساعة/التاريخ</string>
+    <string name="row_clock_style">نمط الساعة</string>
     <string name="row_clock_function">وظيفة الساعة</string>
-    <string name="row_clock_gestures">إيماءات الساعة/التاريخ</string>
+    <string name="row_clock_gestures">إيماءات الساعة</string>
     <string name="row_widget_style">نمط الأداة</string>
     <string name="row_widget_gestures">إيماءات الأداة</string>
     <string name="font_note">الخط: %1$s</string>
@@ -1329,4 +1369,11 @@
     <string name="clock_module_widget">أداة أندرويد</string>
     <string name="desc_top_widget_height">ارتفاع الأداة</string>
     <string name="date_row_screen_time">وقت الشاشة</string>
+    <string name="date_section">التاريخ</string>
+    <string name="row_date_style">نمط التاريخ</string>
+    <string name="row_date_function">وظيفة التاريخ</string>
+    <string name="row_date_gestures">إيماءات التاريخ</string>
+    <string name="date_gap">المسافة عن الساعة</string>
+    <string name="desc_date_gap">المسافة أسفل الساعة</string>
+    <string name="desc_date_align">محاذاة التاريخ</string>
 </resources>

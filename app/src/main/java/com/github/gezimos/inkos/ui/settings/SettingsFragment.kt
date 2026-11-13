@@ -99,6 +99,7 @@ import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -926,29 +927,14 @@ class SettingsFragment : Fragment() {
                     )
                 }
             )
-            SettingsSwitch(icon = Icons.Rounded.Lock, 
-                text = stringResource(R.string.lock_home_apps), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_lock_home_apps),
-                defaultState = uiState.homeLocked,
-                onCheckedChange = { checked ->
-                    viewModel.setHomeLocked(checked)
-                    if (!checked) viewModel.setLongPressAppInfoEnabled(false)
-                }
+            val biometricAvailable = requireContext().isBiometricEnabled()
+            SettingsHomeItem(
+                imageVector = Icons.Rounded.Lock,
+                title = stringResource(R.string.locks_title),
+                description = stringResource(R.string.desc_locks),
+                titleFontSize = titleFontSize,
+                onClick = { com.github.gezimos.inkos.helper.ui.EditModeHelper.showLockSettings(requireContext(), this@SettingsFragment, prefs, biometricAvailable) }
             )
-            SettingsSwitch(icon = Icons.Rounded.Info, 
-                text = stringResource(R.string.longpress_app_info), fontSize = titleFontSize,
-                description = stringResource(R.string.desc_longpress_app_info),
-                defaultState = uiState.longPressAppInfoEnabled, enabled = uiState.homeLocked,
-                onCheckedChange = { viewModel.setLongPressAppInfoEnabled(it) }
-            )
-            if (requireContext().isBiometricEnabled()) {
-                SettingsSwitch(icon = Icons.Rounded.AdminPanelSettings, 
-                    text = stringResource(R.string.lock_settings), fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_lock_settings),
-                    defaultState = uiState.settingsLocked,
-                    onCheckedChange = { viewModel.setSettingsLocked(it) }
-                )
-            }
             SettingsHomeItem(
                 imageVector = Icons.Rounded.Backup,
                 title = stringResource(R.string.advanced_settings_backup_restore_title),
@@ -988,6 +974,13 @@ class SettingsFragment : Fragment() {
                 description = stringResource(R.string.desc_guide),
                 titleFontSize = titleFontSize,
                 onClick = { findNavController().navigate(R.id.guideFragment) }
+            )
+            SettingsHomeItem(
+                imageVector = Icons.Rounded.NewReleases,
+                title = stringResource(R.string.update_title),
+                description = stringResource(R.string.desc_update),
+                titleFontSize = titleFontSize,
+                onClick = { findNavController().navigate(R.id.updateFragment) }
             )
             SettingsHomeItem(
                 imageVector = Icons.Rounded.RestartAlt,
@@ -1036,6 +1029,7 @@ class SettingsFragment : Fragment() {
                 "background" -> EditModeHelper.BackgroundTab(context, fragment, prefs, route.index, dm, onUpdate)
                 "apps" -> EditModeHelper.AppsTab(context, fragment, prefs, route.index, dm, onUpdate)
                 "clock" -> EditModeHelper.ClockTab(context, fragment, prefs, route.index, dm, onUpdate)
+                "date" -> EditModeHelper.DateTab(context, fragment, prefs, route.index, dm, onUpdate)
                 "bottomWidget" -> EditModeHelper.BottomWidgetTab(context, fragment, prefs, route.index, dm, onUpdate)
                 "media" -> EditModeHelper.MediaWidgetTab(fragment, dm, onUpdate)
             }
@@ -1073,8 +1067,12 @@ class SettingsFragment : Fragment() {
             SettingsTitle(text = stringResource(R.string.clock_section), fontSize = titleFontSize)
             row(R.string.row_clock_style, R.string.desc_tab_style, "clock", 0, Icons.Rounded.Schedule, moduleName)
             row(R.string.row_clock_function, R.string.desc_tab_function, "clock", 1, Icons.Rounded.Checklist)
-            row(R.string.date_row_section, R.string.desc_date_row_sheet, "clock", 2, Icons.Rounded.CalendarToday, if (dateBuiltIn) moduleName else stringResource(homeUiState.dateStyle.labelRes))
-            row(R.string.row_clock_gestures, R.string.desc_tab_gestures, "clock", 3, Icons.Rounded.TouchApp)
+            row(R.string.row_clock_gestures, R.string.desc_tab_gestures, "clock", 2, Icons.Rounded.TouchApp)
+
+            SettingsTitle(text = stringResource(R.string.date_section), fontSize = titleFontSize)
+            row(R.string.row_date_style, R.string.desc_tab_style, "date", 0, Icons.Rounded.CalendarToday, if (dateBuiltIn) moduleName else stringResource(homeUiState.dateStyle.labelRes))
+            row(R.string.row_date_function, R.string.desc_tab_function, "date", 1, Icons.Rounded.Checklist)
+            row(R.string.row_date_gestures, R.string.desc_tab_gestures, "date", 2, Icons.Rounded.TouchApp)
 
             val bottomWidgetLabels = mapOf(
                 Constants.BottomWidgetType.Disabled.value to stringResource(R.string.bottom_widget_disabled),

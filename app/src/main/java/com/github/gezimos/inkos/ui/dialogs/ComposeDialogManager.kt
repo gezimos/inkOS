@@ -1,5 +1,13 @@
 package com.github.gezimos.inkos.ui.dialogs
 
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DriveFileRenameOutline
+import androidx.compose.material.icons.rounded.Checklist
 import android.app.Activity
 import android.content.Context
 import androidx.compose.ui.graphics.Color
@@ -34,8 +42,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onEditMode: () -> Unit,
         onEditFavorites: () -> Unit,
         onLookFeel: () -> Unit,
-        onGuide: () -> Unit,
-        onAbout: () -> Unit,
+        onHelp: () -> Unit,
         slotTitle: String? = null,
         slotIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
         onSlotAction: (() -> Unit)? = null
@@ -49,10 +56,33 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 onEditMode = onEditMode,
                 onEditFavorites = onEditFavorites,
                 onLookFeel = onLookFeel,
-                onGuide = onGuide,
-                onAbout = onAbout,
+                onHelp = onHelp,
                 onDismiss = sheetHost::dismiss
             )
+        }
+    }
+
+    fun showHelpMenu(onTooltips: () -> Unit, onWhatsNew: () -> Unit, onGuide: () -> Unit, onAbout: () -> Unit) {
+        sheetHost.show {
+            androidx.compose.foundation.layout.Column {
+                SheetTitle(androidx.compose.ui.res.stringResource(R.string.help))
+                val items = listOf(
+                    Triple(androidx.compose.ui.res.stringResource(R.string.tooltips), androidx.compose.material.icons.Icons.Rounded.Lightbulb, onTooltips),
+                    Triple(androidx.compose.ui.res.stringResource(R.string.whats_new_in, com.github.gezimos.inkos.BuildConfig.VERSION_NAME), androidx.compose.material.icons.Icons.Rounded.NewReleases, onWhatsNew),
+                    Triple(androidx.compose.ui.res.stringResource(R.string.guide), androidx.compose.material.icons.Icons.AutoMirrored.Rounded.MenuBook, onGuide),
+                    Triple(androidx.compose.ui.res.stringResource(R.string.about), androidx.compose.material.icons.Icons.Rounded.Info, onAbout)
+                )
+                items.forEach { (title, icon, action) ->
+                    com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                        title = title,
+                        imageVector = icon,
+                        onClick = { sheetHost.dismiss(); action() },
+                        horizontalPadding = 0.dp,
+                        verticalPadding = 8.dp,
+                        focusVerticalPadding = 16.dp
+                    )
+                }
+            }
         }
     }
 
@@ -465,6 +495,45 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
             if (name.isNotBlank()) {
                 val id = AppFolders.create(context, name)
                 AppFolders.addApp(context, id, key)
+            }
+        }
+    }
+
+    fun showFolderMenu(id: String, onEdit: () -> Unit, onRename: (String) -> Unit) {
+        val folder = AppFolders.get(context, id) ?: return
+        val name = Prefs(context).getAppAlias("app_alias_${folder.packageName}").ifEmpty { folder.name }
+        sheetHost.show {
+            androidx.compose.foundation.layout.Column {
+                SheetTitle(name)
+                com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                    title = androidx.compose.ui.res.stringResource(R.string.app_folder_edit_apps),
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.Checklist,
+                    onClick = { sheetHost.dismiss(); onEdit() },
+                    horizontalPadding = 0.dp,
+                    verticalPadding = 8.dp,
+                    focusVerticalPadding = 16.dp
+                )
+                com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                    title = androidx.compose.ui.res.stringResource(R.string.app_folder_rename),
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.DriveFileRenameOutline,
+                    onClick = {
+                        sheetHost.dismiss()
+                        showInputDialog(context, context.getString(R.string.app_folder_rename), name, androidx.compose.ui.text.input.KeyboardCapitalization.Sentences) { value ->
+                            if (value.isNotBlank()) onRename(value.trim())
+                        }
+                    },
+                    horizontalPadding = 0.dp,
+                    verticalPadding = 8.dp,
+                    focusVerticalPadding = 16.dp
+                )
+                com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                    title = androidx.compose.ui.res.stringResource(R.string.app_folder_delete),
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.Delete,
+                    onClick = { sheetHost.dismiss(); confirmDeleteFolder(id) },
+                    horizontalPadding = 0.dp,
+                    verticalPadding = 8.dp,
+                    focusVerticalPadding = 16.dp
+                )
             }
         }
     }

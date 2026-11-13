@@ -93,11 +93,11 @@
             </div>
             <div class="faq-item open">
                 <div class="faq-q"><span class="material-symbols-outlined faq-icon">widgets</span>BIND_APPWIDGET</div>
-                <div class="faq-a">Required to embed standard Android widgets (clock, weather, etc.) on your home screen. Android normally shows a confirmation dialog when you add a widget, and no widget is ever placed on your home screen without you choosing it. The one exception is Swap Battery with Weather: if you turn that setting on, inkOS binds your existing weather widget in the background so it can read the temperature from it. That widget is never shown, and turning the setting off stops it being read.</div>
+                <div class="faq-a">Required to embed standard Android widgets (clock, weather, etc.) on your home screen. Android normally shows a confirmation dialog when you add a widget, and no widget is ever placed on your home screen without you choosing it. The one exception is Show Weather with Google's At a Glance as the source: inkOS binds that widget in the background so it can read the temperature from it. That widget is never shown, and turning Show Weather off stops it being read.</div>
             </div>
             <div class="faq-item open">
                 <div class="faq-q"><span class="material-symbols-outlined faq-icon">partly_cloudy_day</span>READ_WEATHER_DATA</div>
-                <div class="faq-a">Only used if you turn on Swap Battery with Weather. inkOS does not provide weather and has no weather service of its own. It reads the current temperature from a weather app already installed on your device, and shows it where the battery percentage would be. Nothing is fetched from the internet, no location is requested, and if no weather source is present the setting is not offered at all.</div>
+                <div class="faq-a">Only used if you turn on Show Weather. inkOS does not provide weather and has no weather service of its own. It reads the current temperature from Mudita Weather, an app already installed on your device, and shows it on the date row. Nothing is fetched from the internet, no location is requested, and if no weather source is present the setting is not offered at all.</div>
             </div>
             <div class="faq-item open">
                 <div class="faq-q"><span class="material-symbols-outlined faq-icon">shield</span>ACCESS_HIDDEN_PROFILES</div>
@@ -146,6 +146,10 @@
             <div class="faq-item open">
                 <div class="faq-q"><span class="material-symbols-outlined faq-icon">link</span>INSTALL_SHORTCUT</div>
                 <div class="faq-a">Allows third-party apps to pin shortcuts into inkOS, the same way they would pin to any other launcher.</div>
+            </div>
+            <div class="faq-item open">
+                <div class="faq-q"><span class="material-symbols-outlined faq-icon">extension</span>ACCESS_NETWORK_STATE / WAKE_LOCK / RECEIVE_BOOT_COMPLETED / FOREGROUND_SERVICE / USE_FINGERPRINT</div>
+                <div class="faq-a">Added automatically by the Android libraries inkOS is built with, for background tasks and the fingerprint lock on older Android versions. ACCESS_NETWORK_STATE only lets an app check whether a connection exists; it cannot send or receive anything. inkOS still has no internet permission.</div>
             </div>
             <div class="faq-item open">
                 <div class="faq-q"><span class="material-symbols-outlined faq-icon">accessibility</span>ACCESSIBILITY_SERVICE</div>

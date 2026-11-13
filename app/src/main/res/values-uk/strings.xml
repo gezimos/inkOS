@@ -67,7 +67,7 @@
     <string name="tab_style">Стиль</string>
     <string name="tab_function">Функція</string>
     <string name="tab_gestures">Жести</string>
-    <string name="tab_theme">Тема</string>
+    <string name="tab_theme">UI &amp; Тема</string>
     <string name="tab_alignment">Вирівнювання</string>
     <string name="tab_islands_corners">Острівці/кути</string>
     <string name="tab_icons">Значки</string>
@@ -114,6 +114,8 @@
     <string name="bottom_swipe_deadzone">Мертва зона знизу</string>
     <string name="lock_home_apps">Заблокувати застосунки</string>
     <string name="lock_settings">Заблокувати налаштування</string>
+    <string name="locks_title">Блокування</string>
+    <string name="desc_locks">Застосунки й налаштування</string>
     <string name="longpress_app_info">Довгий натиск: про застосунок</string>
     <string name="extend_home_apps_area">Розширити область натиску</string>
     <string name="home_quote_alignment">Вирівнювання віджета</string>
@@ -245,7 +247,7 @@
     <string name="small_caps_apps">малі літери</string>
 
     <!-- Look &amp; Feel -->
-    <string name="themes">Пресети</string>
+    <string name="themes">Теми</string>
     <string name="custom_theme">Власна</string>
     <string name="theme_mode">Режим теми</string>
     <string name="background_color">Тло</string>
@@ -342,6 +344,30 @@
     <string name="ui_scale">Масштаб інтерфейсу</string>
     <string name="onboarding">Перший запуск</string>
     <string name="guide">Посібник</string>
+    <string name="tooltips">Показати підказки знову</string>
+    <string name="help">Довідка</string>
+    <string name="whats_new_in">Що нового у v%1$s</string>
+    <string name="update_title">Що нового</string>
+    <string name="desc_update">Нове в цій версії</string>
+    <string name="update_subtitle">НОВЕ У V0.7</string>
+    <string name="update_widget_clock_title">Віджет замість годинника</string>
+    <string name="update_date_styles_title">Нові стилі дати</string>
+    <string name="update_swipes_title">Короткі й довгі свайпи</string>
+    <string name="update_font_weight_title">Товщина шрифту</string>
+    <string name="update_languages_title">14 нових мов</string>
+    <string name="update_desc_layout">Виберіть, де на головному екрані будуть годинник і застосунки: Класика, Угорі, Нижче, Центр, Усе вгорі або Внизу. Варіант «Внизу» тримає все під великим пальцем.</string>
+    <string name="update_desc_columns">Показуйте застосунки головного екрана у дві колонки, щоб на сторінці вміщалося вдвічі більше.</string>
+    <string name="update_desc_edit">Режим редагування тепер обводить те, що ви редагуєте. Натисніть тло, годинник, дату, застосунки або нижній віджет, щоб відкрити налаштування з живим переглядом.</string>
+    <string name="update_desc_media">У медіавіджета нові стилі: Мінімальний, Картка й Обкладинка. Він також може з\'являтися сам, коли щось грає.</string>
+    <string name="update_desc_widget_clock">Поставте будь-який віджет Android замість годинника, наприклад календар чи погоду. Його можна перефарбувати під вашу тему.</string>
+    <string name="update_desc_date">Рядок дати тепер може показувати найближчу подію або екранний час замість дати, батареї та сповіщень.</string>
+    <string name="update_desc_folders">Групуйте застосунки в папки у списку застосунків. Натисніть і утримуйте застосунок та виберіть «Додати до папки». Відкрийте папку й натисніть 3 крапки, щоб змінити, перейменувати або видалити її.</string>
+    <string name="update_desc_widgets">Нова сторінка, на якій розміщується кілька віджетів Android. Відкрийте її жестом, клавішею або через пункт «Віджети» у списку застосунків.</string>
+    <string name="update_desc_usage">Віджет «Загальне використання» може ділити екранний час на онлайн- і офлайн-застосунки та рахувати розблокування телефона.</string>
+    <string name="update_desc_swipes">Короткі й довгі свайпи тепер окремі жести, тож кожен напрямок може робити дві речі. Короткі можна обмежити областю застосунків.</string>
+    <string name="update_desc_keymapper">На телефонах із клавіатурою можна призначити дію кожній клавіші, а набір номера на головному екрані починає дзвінок.</string>
+    <string name="update_desc_weight">Товщина налаштовується для кількох вбудованих шрифтів. Для власних шрифтів установіть варіативний шрифт, щоб керувати товщиною.</string>
+    <string name="update_desc_languages">inkOS тепер доступний ще 14 мовами, з підтримкою письма справа наліво. Назви застосунків відповідають вибраній мові.</string>
     <string name="buy_me_a_coffee">Buy Me a Coffee</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="report_issues">Повідомити про помилку</string>
@@ -846,6 +872,10 @@
     <string name="tooltip_home_pages_title">Сторінки головного</string>
     <string name="tooltip_swipe_pages">Свайп вгору/вниз для зміни сторінок</string>
     <string name="tooltip_long_swipe_drawer">Довгий свайп вгору відкриває список застосунків</string>
+    <string name="tooltip_long_swipe_up">Довгий свайп угору</string>
+    <string name="tooltip_long_swipe_down">Довгий свайп униз</string>
+    <string name="tooltip_long_swipe_left">Довгий свайп уліво</string>
+    <string name="tooltip_long_swipe_right">Довгий свайп управо</string>
     <string name="next">Далі</string>
     <string name="tap_to_choose_widget">Натисніть, щоб вибрати віджет</string>
     <string name="label_mono">Моно</string>
@@ -1057,7 +1087,7 @@
     <string name="guide_edit_wallpapers_desc">Півтони, геометрія, градієнти Mesh або ваші фото</string>
     <string name="guide_edit_wallpapers_title">Шпалери</string>
     <string name="guide_edit_themes_desc">Кольори, шрифти й шпалери одним дотиком, у Вигляді</string>
-    <string name="guide_edit_themes_title">Пресети</string>
+    <string name="guide_edit_themes_title">Теми</string>
     <string name="guide_edit_eye_desc">Показує або ховає годинник, дату, застосунки й віджети</string>
     <string name="guide_edit_eye_title">Кнопка з оком</string>
     <string name="guide_edit_mode_desc">Увімкніть у швидкому меню й торкніться годинника, застосунків або віджета</string>
@@ -1165,13 +1195,26 @@
     <string name="app_folder_add">Додати до папки</string>
     <string name="app_folder_remove">Прибрати з папки</string>
     <string name="app_folder_new">Нова папка</string>
-    <string name="app_folder_edit_apps">Змінити застосунки</string>
+    <string name="app_folder_edit_apps">Змінити папку</string>
+    <string name="app_folder_rename">Перейменувати папку</string>
     <string name="app_folder_delete">Видалити папку</string>
     <string name="app_folder_delete_confirm">Видалити цю папку? Її застосунки повернуться в меню.</string>
     <string name="app_folder_count_fmt">Застосунків: %1$d</string>
     <string name="tooltip_app_folders_title">Папки</string>
     <string name="tooltip_app_folders_add">Утримуйте застосунок і виберіть «Додати до папки», щоб згрупувати застосунки.</string>
-    <string name="tooltip_app_folders_edit">Щоб вибрати застосунки папки, утримуйте її й торкніться «Змінити застосунки» або відкрийте її й торкніться олівця вгорі.</string>
+    <string name="tooltip_app_folders_edit">Відкрийте папку й натисніть 3 крапки, щоб змінити, перейменувати або видалити її.</string>
+    <string name="tooltip_drawer_hide_title">Сховати й видалити</string>
+    <string name="tooltip_drawer_hide_line">Натисніть і утримуйте застосунок, щоб сховати або видалити його.</string>
+    <string name="tooltip_drawer_rename_title">Назва й значок</string>
+    <string name="tooltip_drawer_rename_line">Натисніть і утримуйте застосунок, щоб перейменувати його або змінити значок.</string>
+    <string name="tooltip_drawer_az_title">Фільтр А-Я</string>
+    <string name="tooltip_drawer_az_line">Натисніть літеру для фільтра або проведіть по літерах, щоб гортати сторінки.</string>
+    <string name="tooltip_drawer_pages_title">Сторінки</string>
+    <string name="tooltip_drawer_pages_line">Проводьте вгору й вниз, щоб гортати сторінки.</string>
+    <string name="tooltip_drawer_search_line">Натисніть верх екрана, щоб шукати.</string>
+    <string name="tooltip_letters_config_line">Натисніть 3 крапки, щоб налаштувати й змінити сторінку Letters.</string>
+    <string name="tooltip_recents_config_line">Натисніть 3 крапки, щоб налаштувати цю сторінку.</string>
+    <string name="tooltip_recents_longpress_line">Натисніть і утримуйте застосунок, щоб відкрити меню відомостей.</string>
     <string name="date_row_one_line">Один рядок</string>
     <string name="date_row_two_lines">Два рядки</string>
     <string name="date_row_next_event">Наступна подія</string>
@@ -1187,8 +1230,7 @@
     <string name="date_row_icons">Значки</string>
     <string name="note_only_for_styles">Лише для: %1$s</string>
     <string name="date_row_set_by_clock">Задається годинником «%1$s»</string>
-    <string name="clock_date_section">Годинник і дата</string>
-    <string name="desc_clock_date_style">Вигляд годинника й дати</string>
+    <string name="desc_clock_style">Вигляд годинника</string>
     <string name="show_date_row_date">Показувати дату</string>
     <string name="show_date_row_notifications">Показувати сповіщення</string>
     <string name="home_layout">Макет головного екрана</string>
@@ -1199,7 +1241,6 @@
     <string name="home_layout_centered">По центру</string>
     <string name="home_layout_all_top">Усе зверху</string>
     <string name="home_layout_all_bottom">Знизу</string>
-    <string name="clock_date_alignment">Годинник і дата</string>
     <string name="clock_module_no_clock">Без годинника</string>
     <string name="show_on_home">Показувати на головному екрані</string>
     <string name="home_item_clock">Годинник</string>
@@ -1227,7 +1268,6 @@
     <string name="home_apps_column_gap">Відступ між колонками</string>
     <string name="desc_notification_count_origin">Джерело лічильника</string>
     <string name="edit_mode_info">Натисніть на фон, годинник і дату, застосунки або нижній віджет, щоб змінити їхні налаштування з живим переглядом кожної зміни.</string>
-    <string name="clock_date_style">Стиль годинника/дати</string>
     <string name="direction_up">Вгору</string>
     <string name="direction_down">Вниз</string>
     <string name="search_sources">Параметри пошуку</string>
@@ -1249,7 +1289,7 @@
     <string name="desc_show_home_apps">Показувати список застосунків на головному екрані</string>
     <string name="desc_home_apps_columns">Дві колонки застосунків</string>
     <string name="option_choose">Вибрати</string>
-    <string name="desc_clock_align">Вирівнювання годинника й дати</string>
+    <string name="desc_clock_align">Вирівнювання годинника</string>
     <string name="desc_vis_clock">Показувати годинник на головному екрані</string>
     <string name="desc_vis_bottom_widget">Показувати нижній віджет на головному екрані</string>
     <string name="desc_audio_widget_position">Над віджетом або під датою</string>
@@ -1309,9 +1349,9 @@
     <string name="row_app_style">Стиль застосунків</string>
     <string name="row_app_icons">Значки застосунків</string>
     <string name="row_pages_other">Сторінки та інше</string>
-    <string name="row_clock_style">Стиль годинника/дати</string>
+    <string name="row_clock_style">Стиль годинника</string>
     <string name="row_clock_function">Функції годинника</string>
-    <string name="row_clock_gestures">Жести годинника/дати</string>
+    <string name="row_clock_gestures">Жести годинника</string>
     <string name="row_widget_style">Стиль віджета</string>
     <string name="row_widget_gestures">Жести віджета</string>
     <string name="font_note">Шрифт: %1$s</string>
@@ -1329,4 +1369,11 @@
     <string name="clock_module_widget">Віджет Android</string>
     <string name="desc_top_widget_height">Висота віджета</string>
     <string name="date_row_screen_time">Екранний час</string>
+    <string name="date_section">Дата</string>
+    <string name="row_date_style">Стиль дати</string>
+    <string name="row_date_function">Функції дати</string>
+    <string name="row_date_gestures">Жести дати</string>
+    <string name="date_gap">Відступ від годинника</string>
+    <string name="desc_date_gap">Відступ під годинником</string>
+    <string name="desc_date_align">Вирівнювання дати</string>
 </resources>

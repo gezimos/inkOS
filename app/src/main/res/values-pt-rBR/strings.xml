@@ -67,7 +67,7 @@
     <string name="tab_style">Estilo</string>
     <string name="tab_function">Função</string>
     <string name="tab_gestures">Gestos</string>
-    <string name="tab_theme">Tema</string>
+    <string name="tab_theme">UI &amp; Tema</string>
     <string name="tab_alignment">Alinhamento</string>
     <string name="tab_islands_corners">Ilhas/cantos</string>
     <string name="tab_icons">Ícones</string>
@@ -114,6 +114,8 @@
     <string name="bottom_swipe_deadzone">Zona morta embaixo</string>
     <string name="lock_home_apps">Travar apps da tela</string>
     <string name="lock_settings">Travar configurações</string>
+    <string name="locks_title">Bloqueios</string>
+    <string name="desc_locks">Apps da tela e ajustes</string>
     <string name="longpress_app_info">Segurar: info do app</string>
     <string name="extend_home_apps_area">Ampliar área de toque</string>
     <string name="home_quote_alignment">Alinhar widget</string>
@@ -245,7 +247,7 @@
     <string name="small_caps_apps">minúsculas</string>
 
     <!-- Look &amp; Feel -->
-    <string name="themes">Predefinições</string>
+    <string name="themes">Temas</string>
     <string name="custom_theme">Próprio</string>
     <string name="theme_mode">Modo do tema</string>
     <string name="background_color">Fundo</string>
@@ -342,6 +344,30 @@
     <string name="ui_scale">Escala da interface</string>
     <string name="onboarding">Configuração inicial</string>
     <string name="guide">Guia</string>
+    <string name="tooltips">Mostrar dicas novamente</string>
+    <string name="help">Ajuda</string>
+    <string name="whats_new_in">Novidades da v%1$s</string>
+    <string name="update_title">Novidades</string>
+    <string name="desc_update">Novo nesta versão</string>
+    <string name="update_subtitle">NOVO NA V0.7</string>
+    <string name="update_widget_clock_title">Widget como relógio</string>
+    <string name="update_date_styles_title">Novos estilos de data</string>
+    <string name="update_swipes_title">Deslizes curtos e longos</string>
+    <string name="update_font_weight_title">Peso da fonte</string>
+    <string name="update_languages_title">14 novos idiomas</string>
+    <string name="update_desc_layout">Escolha onde ficam o relógio e os apps na tela inicial: Clássico, Topo, Baixo, Centro, Tudo no topo ou Embaixo. Embaixo deixa tudo ao alcance do polegar.</string>
+    <string name="update_desc_columns">Mostre os apps da tela inicial em duas colunas para caber o dobro em uma página.</string>
+    <string name="update_desc_edit">O modo de edição agora contorna o que você está editando. Toque no fundo, relógio, data, apps ou widget inferior para abrir os ajustes com prévia ao vivo.</string>
+    <string name="update_desc_media">O widget de mídia tem novos estilos como Mínimo, Cartão e Capa. Ele também pode aparecer sozinho quando algo está tocando.</string>
+    <string name="update_desc_widget_clock">Coloque qualquer widget do Android no lugar do relógio, como agenda ou clima. Ele pode ser recolorido para combinar com o tema.</string>
+    <string name="update_desc_date">A linha de data agora pode mostrar seu próximo evento ou seu tempo de tela no lugar da data, bateria e notificações.</string>
+    <string name="update_desc_folders">Agrupe apps em pastas na gaveta de apps. Toque e segure um app e escolha Adicionar à pasta. Abra uma pasta e toque nos 3 pontos para editar, renomear ou excluir.</string>
+    <string name="update_desc_widgets">Uma nova página que empilha vários widgets do Android. Abra com um gesto, uma tecla ou pela entrada Widgets na gaveta de apps.</string>
+    <string name="update_desc_usage">O widget Uso total pode dividir o tempo de tela entre apps online e offline e contar quantas vezes você desbloqueia o telefone.</string>
+    <string name="update_desc_swipes">Deslizes curtos e longos agora são gestos separados, então cada direção pode fazer duas coisas. Os curtos podem ser limitados à área dos apps.</string>
+    <string name="update_desc_keymapper">Telefones com teclado podem atribuir ações a cada tecla, e digitar um número na tela inicial inicia uma chamada.</string>
+    <string name="update_desc_weight">O peso é ajustável em várias das fontes incluídas. Para suas próprias fontes, instale uma fonte variável para controlar o peso.</string>
+    <string name="update_desc_languages">O inkOS agora está disponível em mais 14 idiomas, com suporte da direita para a esquerda. Os nomes dos apps seguem o idioma escolhido.</string>
     <string name="buy_me_a_coffee">Buy Me a Coffee</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="report_issues">Relatar problema</string>
@@ -846,6 +872,10 @@
     <string name="tooltip_home_pages_title">Páginas da tela inicial</string>
     <string name="tooltip_swipe_pages">Deslize para cima/baixo para trocar de página</string>
     <string name="tooltip_long_swipe_drawer">Deslize longo para cima abre a lista de apps</string>
+    <string name="tooltip_long_swipe_up">Deslize longo para cima</string>
+    <string name="tooltip_long_swipe_down">Deslize longo para baixo</string>
+    <string name="tooltip_long_swipe_left">Deslize longo para a esquerda</string>
+    <string name="tooltip_long_swipe_right">Deslize longo para a direita</string>
     <string name="next">Avançar</string>
     <string name="tap_to_choose_widget">Toque para escolher um widget</string>
     <string name="label_mono">Mono</string>
@@ -1057,7 +1087,7 @@
     <string name="guide_edit_wallpapers_desc">Meio-tom, geométricos, gradientes Mesh ou suas fotos</string>
     <string name="guide_edit_wallpapers_title">Papéis de parede</string>
     <string name="guide_edit_themes_desc">Cores, fontes e papel de parede com um toque, em Aparência</string>
-    <string name="guide_edit_themes_title">Predefinições</string>
+    <string name="guide_edit_themes_title">Temas</string>
     <string name="guide_edit_eye_desc">Mostra ou oculta o relógio, a data, os apps e os widgets</string>
     <string name="guide_edit_eye_title">Botão do olho</string>
     <string name="guide_edit_mode_desc">Ative no menu rápido e toque no relógio, nos apps ou no widget</string>
@@ -1165,13 +1195,26 @@
     <string name="app_folder_add">Adicionar à pasta</string>
     <string name="app_folder_remove">Remover da pasta</string>
     <string name="app_folder_new">Nova pasta</string>
-    <string name="app_folder_edit_apps">Editar apps</string>
+    <string name="app_folder_edit_apps">Editar pasta</string>
+    <string name="app_folder_rename">Renomear pasta</string>
     <string name="app_folder_delete">Excluir pasta</string>
     <string name="app_folder_delete_confirm">Excluir esta pasta? Os apps voltam para a gaveta.</string>
     <string name="app_folder_count_fmt">%1$d apps</string>
     <string name="tooltip_app_folders_title">Pastas</string>
     <string name="tooltip_app_folders_add">Toque e segure um app e escolha Adicionar à pasta para agrupar apps.</string>
-    <string name="tooltip_app_folders_edit">Para escolher os apps de uma pasta, toque e segure nela e toque em Editar apps, ou abra-a e toque no lápis no topo.</string>
+    <string name="tooltip_app_folders_edit">Abra uma pasta e toque nos 3 pontos para editar, renomear ou excluir.</string>
+    <string name="tooltip_drawer_hide_title">Ocultar e desinstalar</string>
+    <string name="tooltip_drawer_hide_line">Toque e segure um app para ocultar ou desinstalar.</string>
+    <string name="tooltip_drawer_rename_title">Renomear e ícone</string>
+    <string name="tooltip_drawer_rename_line">Toque e segure um app para renomear ou trocar o ícone.</string>
+    <string name="tooltip_drawer_az_title">Filtro A-Z</string>
+    <string name="tooltip_drawer_az_line">Toque em uma letra para filtrar ou arraste pelas letras para passar as páginas.</string>
+    <string name="tooltip_drawer_pages_title">Páginas</string>
+    <string name="tooltip_drawer_pages_line">Deslize para cima e para baixo para mudar de página.</string>
+    <string name="tooltip_drawer_search_line">Toque no topo da tela para buscar.</string>
+    <string name="tooltip_letters_config_line">Toque nos 3 pontos para configurar e editar a página Letters.</string>
+    <string name="tooltip_recents_config_line">Toque nos 3 pontos para configurar esta página.</string>
+    <string name="tooltip_recents_longpress_line">Toque e segure um app para abrir o menu de informações.</string>
     <string name="date_row_one_line">Uma linha</string>
     <string name="date_row_two_lines">Duas linhas</string>
     <string name="date_row_next_event">Próximo evento</string>
@@ -1187,8 +1230,7 @@
     <string name="date_row_icons">Ícones</string>
     <string name="note_only_for_styles">Somente para %1$s</string>
     <string name="date_row_set_by_clock">Definido pelo relógio %1$s</string>
-    <string name="clock_date_section">Relógio e data</string>
-    <string name="desc_clock_date_style">Estilo do relógio e da data</string>
+    <string name="desc_clock_style">Estilo do relógio</string>
     <string name="show_date_row_date">Mostrar data</string>
     <string name="show_date_row_notifications">Mostrar notificações</string>
     <string name="home_layout">Layout da tela inicial</string>
@@ -1199,7 +1241,6 @@
     <string name="home_layout_centered">Centro</string>
     <string name="home_layout_all_top">Tudo no topo</string>
     <string name="home_layout_all_bottom">Base</string>
-    <string name="clock_date_alignment">Relógio e data</string>
     <string name="clock_module_no_clock">Sem relógio</string>
     <string name="show_on_home">Mostrar na tela inicial</string>
     <string name="home_item_clock">Relógio</string>
@@ -1227,7 +1268,6 @@
     <string name="home_apps_column_gap">Espaço entre colunas</string>
     <string name="desc_notification_count_origin">De onde vem o contador</string>
     <string name="edit_mode_info">Toque no fundo, no relógio e data, nos apps ou no widget inferior para editar as configurações, com prévia ao vivo de cada mudança.</string>
-    <string name="clock_date_style">Estilo de relógio/data</string>
     <string name="direction_up">Cima</string>
     <string name="direction_down">Baixo</string>
     <string name="search_sources">Opções de pesquisa</string>
@@ -1249,7 +1289,7 @@
     <string name="desc_show_home_apps">Mostrar a lista de apps na tela inicial</string>
     <string name="desc_home_apps_columns">Duas colunas de apps</string>
     <string name="option_choose">Escolher</string>
-    <string name="desc_clock_align">Alinhar relógio e data</string>
+    <string name="desc_clock_align">Alinhar o relógio</string>
     <string name="desc_vis_clock">Mostrar o relógio na tela inicial</string>
     <string name="desc_vis_bottom_widget">Mostrar o widget inferior na tela inicial</string>
     <string name="desc_audio_widget_position">Acima do widget ou abaixo da data</string>
@@ -1309,9 +1349,9 @@
     <string name="row_app_style">Estilo dos apps</string>
     <string name="row_app_icons">Ícones dos apps</string>
     <string name="row_pages_other">Páginas e mais</string>
-    <string name="row_clock_style">Estilo relógio/data</string>
+    <string name="row_clock_style">Estilo do relógio</string>
     <string name="row_clock_function">Função do relógio</string>
-    <string name="row_clock_gestures">Gestos relógio/data</string>
+    <string name="row_clock_gestures">Gestos do relógio</string>
     <string name="row_widget_style">Estilo do widget</string>
     <string name="row_widget_gestures">Gestos do widget</string>
     <string name="font_note">Fonte: %1$s</string>
@@ -1329,4 +1369,11 @@
     <string name="clock_module_widget">Widget do Android</string>
     <string name="desc_top_widget_height">Altura do widget</string>
     <string name="date_row_screen_time">Tempo de tela</string>
+    <string name="date_section">Data</string>
+    <string name="row_date_style">Estilo da data</string>
+    <string name="row_date_function">Função da data</string>
+    <string name="row_date_gestures">Gestos da data</string>
+    <string name="date_gap">Espaço do relógio</string>
+    <string name="desc_date_gap">Espaço sob o relógio</string>
+    <string name="desc_date_align">Alinhar a data</string>
 </resources>

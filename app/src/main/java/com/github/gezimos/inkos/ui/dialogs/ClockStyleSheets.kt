@@ -16,14 +16,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -49,17 +45,9 @@ fun ClockDateStyleSheet(
 ) {
     val state by renderState.collectAsState()
     val ui by uiState.collectAsState()
-    var tab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
+    val date = initialTab == 1
     Column(modifier = Modifier.fillMaxWidth()) {
-        SheetTitle(stringResource(R.string.clock_date_section))
-        SheetTabRow(
-            selectedIndex = tab,
-            tabs = listOf(
-                { Text(stringResource(R.string.home_item_clock), style = SettingsTheme.typography.item, color = LocalContentColor.current) },
-                { Text(stringResource(R.string.home_item_date), style = SettingsTheme.typography.item, color = LocalContentColor.current) }
-            ),
-            onTabSelected = { tab = it }
-        )
+        SheetTitle(stringResource(if (date) R.string.row_date_style else R.string.row_clock_style))
         Spacer(modifier = Modifier.height(8.dp))
         Column(
             modifier = Modifier
@@ -67,8 +55,8 @@ fun ClockDateStyleSheet(
                 .heightIn(max = 520.dp)
                 .fadingScroll()
         ) {
-            if (tab == 0) ClockTab(state, ui.clockModule, onSelectClock)
-            else DateTab(state, ui, onSelectDate)
+            if (date) DateTab(state, ui, onSelectDate)
+            else ClockTab(state, ui.clockModule, onSelectClock)
         }
     }
 }

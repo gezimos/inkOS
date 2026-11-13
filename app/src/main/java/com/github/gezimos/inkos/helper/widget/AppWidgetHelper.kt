@@ -508,7 +508,7 @@ class AppWidgetHelper private constructor(private val context: Context) {
         if (colorMode(page) == COLORS_THEME) contrast(1.6f) else null
     private fun setLayerFilter(view: View, matrix: ColorMatrix?) {
         if (matrix == null) view.setLayerType(View.LAYER_TYPE_NONE, null)
-        else view.setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) })
+        else view.setLayerType(View.LAYER_TYPE_SOFTWARE, Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) })
     }
     private fun contrast(c: Float): ColorMatrix = ColorMatrix().apply {
         setSaturation(0f)

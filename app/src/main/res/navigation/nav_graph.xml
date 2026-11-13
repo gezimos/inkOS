@@ -132,6 +132,11 @@
         android:label="GuideFragment" />
 
     <fragment
+        android:id="@+id/updateFragment"
+        android:name="com.github.gezimos.inkos.ui.onboarding.UpdateFragment"
+        android:label="UpdateFragment" />
+
+    <fragment
         android:id="@+id/onboardingFragment"
         android:name="com.github.gezimos.inkos.ui.onboarding.OnboardingFragment"
         android:label="OnboardingFragment" />

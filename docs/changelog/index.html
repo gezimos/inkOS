@@ -53,7 +53,7 @@
     <div class="faq-split">
         <div class="faq-left">
             <h2 class="faq-head">v0.7</h2>
-            <p class="faq-sub">June 2026 - D-pad navigation for the bottom widgets, a Show Seconds clock option, full translation support, and a batch of crash fixes.</p>
+            <p class="faq-sub">June 2026 - Home layouts, app folders, a Widgets page, Key Mapper, separate clock and date settings, font weight, Help and What's New, and 14 languages.</p>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <a href="https://github.com/gezimos/inkOS/blob/main/CHANGELOG.md" target="_blank" class="faq-contact">
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
@@ -63,23 +63,94 @@
         </div>
         <div class="faq-right">
             <div class="faq-item open">
-                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">D-pad / Keypad Navigation<span class="faq-plus">+</span></button>
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Home Screen<span class="faq-plus">+</span></button>
                 <div class="faq-a">
                     <ul class="changelog-list">
-                        <li><strong>Bottom widgets are now keyboard navigable.</strong> On devices with a D-pad or keypad you can move through the bottom widgets: Shortcuts (left/right selects between the two icons), Media (left/right moves across the playback buttons), and Events (left/right steps through upcoming events). Press center to activate the focused item.</li>
-                        <li><strong>No more swipe gesture conflict.</strong> While a widget is focused, left/right move within the widget instead of triggering your home swipe gestures.</li>
-                        <li><strong>Focus rendering fixes.</strong> The Events calendar icon stays visible when focused, the focus highlight padding is balanced, and the Media widget's selection highlight now matches your chosen icon shape (pill, rounded, or square) instead of always being a circle.</li>
-                        <li><strong>First Down press selects the first item.</strong> In the app drawer and the home app list, the first D-pad down press no longer skips to the second item; it now highlights the first.</li>
-                        <li><strong>Center opens the selected app.</strong> When navigating the app drawer by D-pad with the keyboard showing, pressing center now opens the highlighted app instead of the first one on screen.</li>
-                        <li><strong>Exit app drawer search in one back press.</strong> Leaving search used to take several back presses (dismiss keyboard, clear query, unfocus, then close). Now a single back press fully exits search, and a second back press closes the drawer.</li>
+                        <li><strong>Home Layout.</strong> Classic, Top, Low, Center, All Top or Bottom.</li>
+                        <li><strong>Dual Columns</strong> for home apps, with a column gap setting.</li>
+                        <li><strong>Apps never overlap widgets.</strong> Apps that don't fit move to the next page. Pages can be set to Auto.</li>
+                        <li><strong>Show Weather</strong> on the date row, from Mudita Weather or Google's At a Glance.</li>
+                        <li><strong>Media widget styles:</strong> Default, Minimal, Card and Cover. The Auto Media Widget is on by default and can sit at the top or bottom.</li>
+                        <li><strong>Media Controls</strong> bottom widget that stays on screen when nothing plays.</li>
+                        <li><strong>Events from several calendars</strong>, up to 3 months ahead.</li>
+                        <li><strong>Starting favorites</strong> on a fresh install instead of an empty home.</li>
+                        <li><strong>Long-press a home app</strong> to open the Quick Menu, with Replace App first.</li>
                     </ul>
                 </div>
             </div>
             <div class="faq-item open">
-                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Gestures<span class="faq-plus">+</span></button>
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Clock &amp; Date<span class="faq-plus">+</span></button>
                 <div class="faq-a">
                     <ul class="changelog-list">
-                        <li><strong>Bottom Swipe Deadzone.</strong> New toggle under Settings &gt; Gestures (off by default). On devices with gesture navigation, the system's swipe-up-from-bottom "home" gesture was also being read as a home page turn, which defeated Home Page Reset. When enabled, page-turn swipes that start within a small band at the bottom of the screen are ignored.</li>
+                        <li><strong>Android widget in place of the clock.</strong> Thanks to Hanspeter Jochmann (#120).</li>
+                        <li><strong>Date has its own settings:</strong> style, alignment, gap to the clock, functions and gestures. Clock and Date have separate sheets in Edit Mode and separate sections in Settings.</li>
+                        <li><strong>Date styles:</strong> None, One line, Two lines, Next Event and Screen Time. Battery, weather and notification options only show for the styles that use them.</li>
+                        <li><strong>Second clock uses real time zones.</strong></li>
+                        <li><strong>Show seconds</strong> on the Default, Box and Horizontal clocks.</li>
+                        <li><strong>Clock sizes that fit</strong> next to your home apps when picking a style or theme.</li>
+                        <li>Options that a clock style doesn't support stay visible and say why.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Edit Mode &amp; Settings<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Edit Mode outlines</strong> the clock, date, apps and widgets, and highlights what you're editing.</li>
+                        <li><strong>Functions button</strong> with Gestures, Notifications, Advanced and Extras.</li>
+                        <li><strong>Show on Home button</strong> turns the clock, date, apps and widgets on or off.</li>
+                        <li><strong>Settings sections open as pages</strong> with the same options as the Edit Mode sheets.</li>
+                        <li><strong>Icons and short descriptions</strong> on every setting. Sheets scroll and fade when there is more below.</li>
+                        <li><strong>Reset</strong> is in each sheet's title instead of on every slider.</li>
+                        <li><strong>Locks.</strong> Lock Home Apps, Long-press for App Info and Lock Settings are in one sheet under Advanced.</li>
+                        <li><strong>UI &amp; Theme.</strong> Themes is the first row, UI Scale sits under Wallpaper.</li>
+                        <li>Hold Back to leave Edit Mode.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">App Drawer<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>App folders.</strong> Long-press an app and choose Add to folder. In a folder, the 3 dots menu edits, renames or deletes it.</li>
+                        <li><strong>T9 search.</strong> Typing digits also matches keypad letters.</li>
+                        <li><strong>Device settings as shortcuts</strong>, such as Wi-Fi or Bluetooth.</li>
+                        <li><strong>Notification indicator</strong> on apps and folders.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Widgets<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Widgets page.</strong> Stack several Android widgets on their own page.</li>
+                        <li><strong>Widget Colors:</strong> theme, grayscale, high contrast or inverted, plus optional borders.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Screen Time<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Online / Offline split</strong> on the Total Usage widget and under Most Used. Thanks to Andrei Gladkov.</li>
+                        <li><strong>Breakdown:</strong> Total, Total + Online, or Online + Offline.</li>
+                        <li><strong>Unlock count</strong> and <strong>usage period</strong> (Today, Week, Month, All Time).</li>
+                        <li><strong>Recents settings in tabs</strong>, with no jump when switching between Recents and Most Used.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Gestures &amp; Keys<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Short and long swipes are separate gestures</strong>, each with its own action.</li>
+                        <li><strong>Short Swipe Zone.</strong> Limit short swipes to the apps area. Whole Screen by default.</li>
+                        <li><strong>Gesture cards</strong> on the Gestures page.</li>
+                        <li><strong>New actions:</strong> Next Page, Previous Page and Screensaver. Double tap can open an app.</li>
+                        <li><strong>Bottom Swipe Deadzone</strong> so the system home gesture doesn't turn pages.</li>
+                        <li><strong>Key Mapper.</strong> Hold a number key, <code>*</code>, <code>#</code>, D-pad or volume key to run any action.</li>
+                        <li><strong>Dial from home.</strong> Type a number on the home screen to call, with contact matching.</li>
+                        <li><strong>D-pad navigation</strong> reaches bottom widgets and each date row item.</li>
                     </ul>
                 </div>
             </div>
@@ -87,17 +158,58 @@
                 <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Notifications<span class="faq-plus">+</span></button>
                 <div class="faq-a">
                     <ul class="changelog-list">
-                        <li><strong>Notifications recover after the listener is disconnected.</strong> On some e-ink devices (e.g. HiBreak) the system would drop inkOS's notification access, silently stopping notifications. inkOS now automatically requests to re-bind the notification service, so notifications keep working.</li>
-                        <li><strong>Phone notifications on Mudita Kompakt.</strong> Added a dialer helper that surfaces missed-call and phone notifications on the Mudita Kompakt, which does not post them normally.</li>
-                        <li><strong>Hide the SimpleTray brightness slider.</strong> New toggle in Notification settings and SimpleTray Edit Mode to remove the brightness slider for devices where it does not work. On by default. When hidden, D-pad navigation skips the slider. The SimpleTray edit sheet now also holds the Bottom Buttons toggle, so every edit-mode tap opens the same settings sheet.</li>
+                        <li><strong>Android</strong> as a notification count source.</li>
+                        <li>Notification access recovers when the system drops it.</li>
+                        <li>Missed call notifications on Mudita Kompakt.</li>
+                        <li>Option to hide the SimpleTray brightness slider.</li>
                     </ul>
                 </div>
             </div>
             <div class="faq-item open">
-                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Clock<span class="faq-plus">+</span></button>
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Look &amp; Feel<span class="faq-plus">+</span></button>
                 <div class="faq-a">
                     <ul class="changelog-list">
-                        <li><strong>Show seconds.</strong> New toggle in Clock settings and Edit Mode to display seconds on the clock, available on the Default, Box, and Horizontal styles. Off by default and intended for OLED/LCD screens, since showing seconds refreshes the clock every second.</li>
+                        <li><strong>Font weight</strong> for variable fonts. Archivo, Public Sans, Zalando Sans Expanded, Vollkorn, Manrope and Space Grotesk support it. Import a variable font to get weight on your own fonts.</li>
+                        <li><strong>Text hierarchy:</strong> headings heavier, descriptions lighter, with variable fonts.</li>
+                        <li><strong>Wallpaper categories:</strong> Your photos, Halftone, Geometric, Mesh, Patterns and Others.</li>
+                        <li><strong>Mesh</strong> wallpaper generator and <strong>Patterns</strong> (Arcs, Stripes, Polka, Rays, Ripples, Chevron) with Generate.</li>
+                        <li><strong>Your photos</strong> keeps your last 8 picks.</li>
+                        <li><strong>Wallpaper on every page</strong>, each with its own visibility.</li>
+                        <li><strong>Text Shadow</strong> and an <strong>Underline</strong> highlight style.</li>
+                        <li><strong>Themes:</strong> new Mesh theme. Pill shape on more themes. Archivo on Indigo, Coast and Mesh. Classic uses Low, Graphite uses Bottom, Indigo shows 10 apps in two columns.</li>
+                        <li>The color editor opens on the tab for the current mode.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Help<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>Help</strong> in the Quick Menu: show tooltips again, What's New, Guide and About.</li>
+                        <li><strong>What's New</strong> screen after updating, one feature per page with where to find it.</li>
+                        <li><strong>Step-by-step tooltips</strong> on home, the app drawer, Letters and Recents. Home tooltips list your long swipe actions.</li>
+                        <li><strong>Guide</strong> is one sequence of pages.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Startup<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li>No blank home screen on launch.</li>
+                        <li>The drawer opens populated.</li>
+                        <li>The wallpaper stays in memory.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Languages<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li><strong>14 languages</strong> with a language picker in Settings, and right-to-left support.</li>
+                        <li><strong>Dutch</strong>, started by Rudi Timmermans.</li>
+                        <li>App names follow your phone's language.</li>
+                        <li>A-Z filter works in every script.</li>
                     </ul>
                 </div>
             </div>
@@ -105,26 +217,27 @@
                 <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Fixes<span class="faq-plus">+</span></button>
                 <div class="faq-a">
                     <ul class="changelog-list">
-                        <li><strong>Work profile toggle no longer crashes.</strong> Toggling the work profile or private space while inkOS was not the default launcher could crash the app. It now shows a prompt to set inkOS as the default home screen instead.</li>
-                        <li><strong>Fixed Hide Nav Bar on older Android versions.</strong> On Android versions below 11, the status bar setting could override the nav bar setting, so the navigation bar could stay visible on the home screen even with Hide Nav Bar enabled. The two bars are now applied independently.</li>
-                        <li><strong>Widget picker no longer crashes on older Android.</strong> Browsing the list of widgets to add could crash on Android 11 and below. It now works on all supported versions.</li>
-                        <li><strong>Permission requests from the notification tray no longer crash.</strong> Granting Bluetooth, camera, phone, or modify-system-settings access from the SimpleTray quick settings could crash the app in some cases. Those requests are now handled reliably.</li>
-                        <li><strong>Home-screen widget crash fixed.</strong> The embedded Android widget could crash the launcher while redrawing, most often on foldables (folding/unfolding) or when returning to the app. The widget now stays stable across those events.</li>
-                        <li><strong>Clock no longer lags behind the system time.</strong> The home-screen clock could trail real time by up to a minute because it refreshed on a fixed timer from launch instead of on the actual minute. It now updates exactly on the minute, in step with the system clock.</li>
-                        <li><strong>"Search settings" toggle now respected in the app drawer.</strong> With the Search settings option turned off, system settings entries (e.g. "wifi") no longer appear in app drawer search results.</li>
-                        <li><strong>HiBreak brightness slider (experimental).</strong> On HiBreak e-ink phones the brightness slider did nothing, because those panels light the screen with a separate two-channel frontlight that Android's brightness setting does not control. inkOS now sends brightness to the HiBreak frontlight directly. Experimental: it requires the HiBreak patching service and is untested on hardware. All other devices are unaffected.</li>
-                        <li><strong>SimpleTray brightness slider no longer sticks at zero on D-pad.</strong> Lowering brightness to zero with the D-pad left the slider unable to raise it again, because each step rounded back down to zero. The slider now always moves at least one step in the pressed direction.</li>
-                        <li><strong>Underline highlight no longer cut off on the bottom row.</strong> D-pad focus on the last visible row in settings pages and bottom sheets left no room for the line beneath it.</li>
-                        <li><strong>Even highlight padding in bottom sheets.</strong> The app allowlist had none at all, and the font list clipped the highlight on its first row.</li>
-                        <li><strong>Android widgets are told their size.</strong> The home-screen widget host never reported its dimensions, so widgets that lay themselves out responsively rendered at a fixed default and ignored resizing. The host now reports the widget's size when it is placed and whenever you resize it, matching standard launcher behaviour.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="faq-item open">
-                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Localization<span class="faq-plus">+</span></button>
-                <div class="faq-a">
-                    <ul class="changelog-list">
-                        <li><strong>Translation ready.</strong> Moved hardcoded text throughout the app into string resources, so inkOS can now be translated into other languages.</li>
+                        <li>Widgets such as Google Calendar showed a piece of an inkOS wallpaper on MediaTek phones (Titan 2).</li>
+                        <li>Auto media widget no longer appears for old paused players.</li>
+                        <li>Clocks no longer shift sideways as digits change.</li>
+                        <li>Media widget cover updates when the track changes.</li>
+                        <li>Theme presets reset columns, layout, weather, date and media style.</li>
+                        <li>The last app in the drawer could be cut in half.</li>
+                        <li>The drawer could show an outdated list after quick changes.</li>
+                        <li>Restoring a backup could crash the home screen.</li>
+                        <li>Split, Horizontal and Round clocks showed battery and date when turned off.</li>
+                        <li>Theme and font changes apply without a restart.</li>
+                        <li>System theme follows every light/dark switch.</li>
+                        <li>Unhiding an app shows it again without a restart.</li>
+                        <li>Music controls work with players like Transistor.</li>
+                        <li>Page gestures no longer vibrate when there is no page to turn to.</li>
+                        <li>No doubled Phone and Messages badges on Mudita Kompakt.</li>
+                        <li>Hide Nav Bar works on Android 10 and below.</li>
+                        <li>The clock updates exactly on the minute.</li>
+                        <li>Turning off Search settings hides settings in drawer search.</li>
+                        <li>HiBreak frontlight brightness (experimental).</li>
+                        <li>Android widgets resize properly.</li>
+                        <li>Crash fixes: work profile, Samsung notifications on Android 16, Edit Mode sheets, widget picker, home widget, tray permissions, Wallpaper Browse without a gallery app.</li>
                     </ul>
                 </div>
             </div>

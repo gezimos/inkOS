@@ -1048,7 +1048,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                                             androidx.core.os.bundleOf("flag" to Constants.AppDrawerFlag.EditHiddenApps.toString())
                                                         )
                                                     }
-                                                    Constants.AppDrawerFlag.AppFolder -> openFolderEditor()
+                                                    Constants.AppDrawerFlag.AppFolder -> openFolderMenu()
                                                     else -> {}
                                                 }
                                             },
@@ -1407,7 +1407,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                             )
                                         }
                                     }
-                                    Constants.AppDrawerFlag.AppFolder -> { { openFolderEditor() } }
+                                    Constants.AppDrawerFlag.AppFolder -> { { openFolderMenu() } }
                                     else -> null
                                 },
                                 homePagesNum = prefs.homePagesNum
@@ -1653,6 +1653,16 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
         val id = folderId ?: return
         AppFolders.setApps(requireContext(), id, state.selectedFolderApps.map { AppFolders.keyOf(it) })
         findNavController().popBackStack()
+    }
+
+    private fun openFolderMenu() {
+        val id = folderId ?: return
+        val folder = AppFolders.get(requireContext(), id) ?: return
+        dialogManager.showFolderMenu(
+            id = id,
+            onEdit = { openFolderEditor(id) },
+            onRename = { name -> viewModel.renameApp(folder.packageName, name, flag) }
+        )
     }
 
     private fun openFolderEditor(id: String? = folderId) {

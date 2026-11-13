@@ -67,7 +67,7 @@
     <string name="tab_style">样式</string>
     <string name="tab_function">功能</string>
     <string name="tab_gestures">手势</string>
-    <string name="tab_theme">主题</string>
+    <string name="tab_theme">UI &amp; 主题</string>
     <string name="tab_alignment">对齐</string>
     <string name="tab_islands_corners">色块/圆角</string>
     <string name="tab_icons">图标</string>
@@ -114,6 +114,8 @@
     <string name="bottom_swipe_deadzone">底部滑动盲区</string>
     <string name="lock_home_apps">锁定主屏应用</string>
     <string name="lock_settings">锁定设置</string>
+    <string name="locks_title">锁定</string>
+    <string name="desc_locks">主屏应用和设置</string>
     <string name="longpress_app_info">长按查看应用信息</string>
     <string name="extend_home_apps_area">扩大点击区域</string>
     <string name="home_quote_alignment">小部件对齐</string>
@@ -245,7 +247,7 @@
     <string name="small_caps_apps">全部小写</string>
 
     <!-- Look &amp; Feel -->
-    <string name="themes">预设</string>
+    <string name="themes">主题</string>
     <string name="custom_theme">自定义</string>
     <string name="theme_mode">主题模式</string>
     <string name="background_color">背景</string>
@@ -342,6 +344,30 @@
     <string name="ui_scale">界面缩放</string>
     <string name="onboarding">初次设置</string>
     <string name="guide">使用指南</string>
+    <string name="tooltips">重新显示提示</string>
+    <string name="help">帮助</string>
+    <string name="whats_new_in">v%1$s 新功能</string>
+    <string name="update_title">新功能</string>
+    <string name="desc_update">此版本的新功能</string>
+    <string name="update_subtitle">V0.7 新功能</string>
+    <string name="update_widget_clock_title">小部件代替时钟</string>
+    <string name="update_date_styles_title">新的日期样式</string>
+    <string name="update_swipes_title">短滑和长滑</string>
+    <string name="update_font_weight_title">字重</string>
+    <string name="update_languages_title">14 种新语言</string>
+    <string name="update_desc_layout">选择主屏幕上时钟和应用的位置：经典、顶部、偏低、居中、全部靠上或底部。底部布局让一切都在拇指可及范围内。</string>
+    <string name="update_desc_columns">将主屏应用显示为两列，一页可容纳两倍的应用。</string>
+    <string name="update_desc_edit">编辑模式现在会框出正在编辑的元素。点按背景、时钟、日期、应用或底部小部件即可打开其设置，并实时预览每项更改。</string>
+    <string name="update_desc_media">媒体小部件新增极简、卡片、封面等样式，也可以在播放时自动出现。</string>
+    <string name="update_desc_widget_clock">可将任意 Android 小部件放在时钟位置，例如日历或天气，并可重新着色以匹配主题。</string>
+    <string name="update_desc_date">日期行现在可以显示下一个日程或屏幕使用时间，以代替日期、电量和通知。</string>
+    <string name="update_desc_folders">在应用抽屉中将应用归入文件夹。长按应用并选择“添加到文件夹”。打开文件夹并点按三个点，可编辑、重命名或删除。</string>
+    <string name="update_desc_widgets">一个可堆叠多个 Android 小部件的新页面。可通过手势、按键或应用抽屉中的“小部件”入口打开。</string>
+    <string name="update_desc_usage">“总使用时间”小部件可将屏幕时间拆分为在线和离线应用，并统计解锁手机的次数。</string>
+    <string name="update_desc_swipes">短滑和长滑现在是两种独立手势，每个方向可执行两个操作。短滑可限定在应用区域内。</string>
+    <string name="update_desc_keymapper">带键盘的手机可以为每个按键分配操作，在主屏幕输入号码即可拨打电话。</string>
+    <string name="update_desc_weight">多款内置字体支持调节字重。若使用自己的字体，请安装可变字体以调节字重。</string>
+    <string name="update_desc_languages">inkOS 现已新增 14 种语言，并支持从右到左的文字。应用名称会跟随你选择的语言。</string>
     <string name="buy_me_a_coffee">Buy Me a Coffee</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="report_issues">反馈问题</string>
@@ -846,6 +872,10 @@
     <string name="tooltip_home_pages_title">主屏页面</string>
     <string name="tooltip_swipe_pages">上下滑动可切换页面</string>
     <string name="tooltip_long_swipe_drawer">向上长滑可打开应用列表</string>
+    <string name="tooltip_long_swipe_up">向上长滑</string>
+    <string name="tooltip_long_swipe_down">向下长滑</string>
+    <string name="tooltip_long_swipe_left">向左长滑</string>
+    <string name="tooltip_long_swipe_right">向右长滑</string>
     <string name="next">下一步</string>
     <string name="tap_to_choose_widget">点击以选择小部件</string>
     <string name="label_mono">等宽</string>
@@ -1057,7 +1087,7 @@
     <string name="guide_edit_wallpapers_desc">半色调、几何、Mesh 渐变或你的照片</string>
     <string name="guide_edit_wallpapers_title">壁纸</string>
     <string name="guide_edit_themes_desc">在外观中一键设置颜色、字体和壁纸</string>
-    <string name="guide_edit_themes_title">预设</string>
+    <string name="guide_edit_themes_title">主题</string>
     <string name="guide_edit_eye_desc">显示或隐藏时钟、日期、应用和小部件</string>
     <string name="guide_edit_eye_title">眼睛按钮</string>
     <string name="guide_edit_mode_desc">在快捷菜单中开启，然后点按时钟、应用或小部件</string>
@@ -1165,13 +1195,26 @@
     <string name="app_folder_add">添加到文件夹</string>
     <string name="app_folder_remove">从文件夹移除</string>
     <string name="app_folder_new">新建文件夹</string>
-    <string name="app_folder_edit_apps">编辑应用</string>
+    <string name="app_folder_edit_apps">编辑文件夹</string>
+    <string name="app_folder_rename">重命名文件夹</string>
     <string name="app_folder_delete">删除文件夹</string>
     <string name="app_folder_delete_confirm">删除此文件夹？其中的应用将回到抽屉。</string>
     <string name="app_folder_count_fmt">%1$d 个应用</string>
     <string name="tooltip_app_folders_title">文件夹</string>
     <string name="tooltip_app_folders_add">长按任意应用并选择“添加到文件夹”即可将应用分组。</string>
-    <string name="tooltip_app_folders_edit">要选择文件夹中的应用，请长按文件夹并点按“编辑应用”，或打开文件夹并点按顶部的铅笔。</string>
+    <string name="tooltip_app_folders_edit">打开文件夹并点按三个点，可编辑、重命名或删除。</string>
+    <string name="tooltip_drawer_hide_title">隐藏和卸载</string>
+    <string name="tooltip_drawer_hide_line">长按应用可将其隐藏或卸载。</string>
+    <string name="tooltip_drawer_rename_title">重命名和图标</string>
+    <string name="tooltip_drawer_rename_line">长按应用可重命名或更换图标。</string>
+    <string name="tooltip_drawer_az_title">A-Z 筛选</string>
+    <string name="tooltip_drawer_az_line">点按字母进行筛选，或在字母上拖动以翻页。</string>
+    <string name="tooltip_drawer_pages_title">页面</string>
+    <string name="tooltip_drawer_pages_line">上下滑动可切换页面。</string>
+    <string name="tooltip_drawer_search_line">点按屏幕顶部进行搜索。</string>
+    <string name="tooltip_letters_config_line">点按三个点可配置和编辑 Letters 页面。</string>
+    <string name="tooltip_recents_config_line">点按三个点可配置此页面。</string>
+    <string name="tooltip_recents_longpress_line">长按应用可打开应用信息菜单。</string>
     <string name="date_row_one_line">一行</string>
     <string name="date_row_two_lines">两行</string>
     <string name="date_row_next_event">下一个日程</string>
@@ -1187,8 +1230,7 @@
     <string name="date_row_icons">图标</string>
     <string name="note_only_for_styles">仅适用于 %1$s</string>
     <string name="date_row_set_by_clock">由 %1$s 时钟决定</string>
-    <string name="clock_date_section">时钟和日期</string>
-    <string name="desc_clock_date_style">时钟和日期样式</string>
+    <string name="desc_clock_style">时钟样式</string>
     <string name="show_date_row_date">显示日期</string>
     <string name="show_date_row_notifications">显示通知</string>
     <string name="home_layout">主屏幕布局</string>
@@ -1199,7 +1241,6 @@
     <string name="home_layout_centered">居中</string>
     <string name="home_layout_all_top">全部顶部</string>
     <string name="home_layout_all_bottom">底部</string>
-    <string name="clock_date_alignment">时钟和日期</string>
     <string name="clock_module_no_clock">无时钟</string>
     <string name="show_on_home">在主屏幕上显示</string>
     <string name="home_item_clock">时钟</string>
@@ -1227,7 +1268,6 @@
     <string name="home_apps_column_gap">列间距</string>
     <string name="desc_notification_count_origin">计数来源</string>
     <string name="edit_mode_info">点击背景、时钟和日期、应用或底部小组件即可编辑其设置，每次更改都会实时预览。</string>
-    <string name="clock_date_style">时钟/日期样式</string>
     <string name="direction_up">上</string>
     <string name="direction_down">下</string>
     <string name="search_sources">搜索选项</string>
@@ -1249,7 +1289,7 @@
     <string name="desc_show_home_apps">在主屏幕上显示应用列表</string>
     <string name="desc_home_apps_columns">两列应用</string>
     <string name="option_choose">选择</string>
-    <string name="desc_clock_align">时钟和日期的对齐方式</string>
+    <string name="desc_clock_align">对齐时钟</string>
     <string name="desc_vis_clock">在主屏幕显示时钟</string>
     <string name="desc_vis_bottom_widget">在主屏幕显示底部小组件</string>
     <string name="desc_audio_widget_position">小部件上方或日期下方</string>
@@ -1309,9 +1349,9 @@
     <string name="row_app_style">应用样式</string>
     <string name="row_app_icons">应用图标</string>
     <string name="row_pages_other">页面及其他</string>
-    <string name="row_clock_style">时钟/日期样式</string>
+    <string name="row_clock_style">时钟样式</string>
     <string name="row_clock_function">时钟功能</string>
-    <string name="row_clock_gestures">时钟/日期手势</string>
+    <string name="row_clock_gestures">时钟手势</string>
     <string name="row_widget_style">小部件样式</string>
     <string name="row_widget_gestures">小部件手势</string>
     <string name="font_note">字体：%1$s</string>
@@ -1329,4 +1369,11 @@
     <string name="clock_module_widget">安卓小部件</string>
     <string name="desc_top_widget_height">小部件高度</string>
     <string name="date_row_screen_time">屏幕使用时间</string>
+    <string name="date_section">日期</string>
+    <string name="row_date_style">日期样式</string>
+    <string name="row_date_function">日期功能</string>
+    <string name="row_date_gestures">日期手势</string>
+    <string name="date_gap">与时钟的间距</string>
+    <string name="desc_date_gap">时钟下方的间距</string>
+    <string name="desc_date_align">对齐日期</string>
 </resources>

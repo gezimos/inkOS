@@ -67,7 +67,7 @@
     <string name="tab_style">Stil</string>
     <string name="tab_function">Funktion</string>
     <string name="tab_gestures">Gesten</string>
-    <string name="tab_theme">Design</string>
+    <string name="tab_theme">UI &amp; Design</string>
     <string name="tab_alignment">Ausrichtung</string>
     <string name="tab_islands_corners">Inseln/Ecken</string>
     <string name="tab_icons">Symbole</string>
@@ -117,6 +117,8 @@
     <string name="bottom_swipe_deadzone">Wischzone unten</string>
     <string name="lock_home_apps">Start-Apps sperren</string>
     <string name="lock_settings">Einstellungen sperren</string>
+    <string name="locks_title">Sperren</string>
+    <string name="desc_locks">Start-Apps und Einstellungen</string>
     <string name="longpress_app_info">Langes Drücken: App-Info</string>
     <string name="extend_home_apps_area">Klickfläche erweitern</string>
     <string name="home_quote_alignment">Widget ausrichten</string>
@@ -248,7 +250,7 @@
     <string name="small_caps_apps">kleinbuchstaben</string>
 
     <!-- Look &amp; Feel -->
-    <string name="themes">Vorlagen</string>
+    <string name="themes">Designs</string>
     <string name="custom_theme">Eigenes</string>
     <string name="theme_mode">Designmodus</string>
     <string name="background_color">Hintergrund</string>
@@ -345,6 +347,30 @@
     <string name="ui_scale">UI-Skalierung</string>
     <string name="onboarding">Einrichtung</string>
     <string name="guide">Anleitung</string>
+    <string name="tooltips">Tooltips erneut zeigen</string>
+    <string name="help">Hilfe</string>
+    <string name="whats_new_in">Neu in v%1$s</string>
+    <string name="update_title">Neuigkeiten</string>
+    <string name="desc_update">Neu in dieser Version</string>
+    <string name="update_subtitle">NEU IN V0.7</string>
+    <string name="update_widget_clock_title">Widget als Uhr</string>
+    <string name="update_date_styles_title">Neue Datumsstile</string>
+    <string name="update_swipes_title">Kurze &amp; lange Wischgesten</string>
+    <string name="update_font_weight_title">Schriftstärke</string>
+    <string name="update_languages_title">14 neue Sprachen</string>
+    <string name="update_desc_layout">Wähle, wo Uhr und Apps auf dem Startbildschirm sitzen: Klassisch, Oben, Tief, Mitte, Alles oben oder Unten. Unten hält alles in Daumenreichweite.</string>
+    <string name="update_desc_columns">Zeige Start-Apps in zwei Spalten, damit doppelt so viele auf eine Seite passen.</string>
+    <string name="update_desc_edit">Der Bearbeitungsmodus umrandet jetzt, was du bearbeitest. Tippe auf Hintergrund, Uhr, Datum, Apps oder das untere Widget, um die Einstellungen mit Live-Vorschau zu öffnen.</string>
+    <string name="update_desc_media">Das Medien-Widget hat neue Stile wie Minimal, Karte und Cover. Es kann auch von selbst erscheinen, sobald etwas läuft.</string>
+    <string name="update_desc_widget_clock">Setze ein beliebiges Android-Widget an die Stelle der Uhr, etwa Kalender oder Wetter. Es lässt sich passend zu deinem Design einfärben.</string>
+    <string name="update_desc_date">Die Datumszeile kann jetzt deinen nächsten Termin oder deine Bildschirmzeit statt Datum, Akku und Benachrichtigungen zeigen.</string>
+    <string name="update_desc_folders">Gruppiere Apps in der App-Liste in Ordnern. Halte eine App gedrückt und wähle Zum Ordner hinzufügen. Öffne einen Ordner und tippe auf die 3 Punkte, um ihn zu bearbeiten, umzubenennen oder zu löschen.</string>
+    <string name="update_desc_widgets">Eine neue Seite, die mehrere Android-Widgets stapelt. Öffne sie per Geste, Taste oder über den Eintrag Widgets in der App-Liste.</string>
+    <string name="update_desc_usage">Das Widget Gesamtnutzung kann die Bildschirmzeit in Online- und Offline-Apps aufteilen und zählen, wie oft du dein Telefon entsperrst.</string>
+    <string name="update_desc_swipes">Kurze und lange Wischgesten sind jetzt getrennt, sodass jede Richtung zwei Dinge tun kann. Kurze Wischgesten lassen sich auf den App-Bereich begrenzen.</string>
+    <string name="update_desc_keymapper">Telefone mit Tastatur können jeder Taste eine Aktion zuweisen, und das Tippen einer Nummer auf dem Startbildschirm startet einen Anruf.</string>
+    <string name="update_desc_weight">Die Schriftstärke ist bei mehreren integrierten Schriften einstellbar. Für eigene Schriften installiere eine variable Schrift, um die Stärke zu steuern.</string>
+    <string name="update_desc_languages">inkOS gibt es jetzt in 14 weiteren Sprachen, mit Unterstützung für Rechts-nach-links. App-Namen folgen der gewählten Sprache.</string>
     <string name="buy_me_a_coffee">Buy Me a Coffee</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="report_issues">Fehler melden</string>
@@ -846,6 +872,10 @@
     <string name="tooltip_home_pages_title">Startseiten</string>
     <string name="tooltip_swipe_pages">Nach oben/unten wischen, um Seiten zu wechseln</string>
     <string name="tooltip_long_swipe_drawer">Lang nach oben wischen öffnet die App-Liste</string>
+    <string name="tooltip_long_swipe_up">Lang nach oben wischen</string>
+    <string name="tooltip_long_swipe_down">Lang nach unten wischen</string>
+    <string name="tooltip_long_swipe_left">Lang nach links wischen</string>
+    <string name="tooltip_long_swipe_right">Lang nach rechts wischen</string>
     <string name="next">Weiter</string>
     <string name="tap_to_choose_widget">Tippen, um Widget zu wählen</string>
     <string name="label_mono">Mono</string>
@@ -1057,7 +1087,7 @@
     <string name="guide_edit_wallpapers_desc">Halbton, geometrisch, Mesh-Verläufe oder deine Fotos</string>
     <string name="guide_edit_wallpapers_title">Hintergründe</string>
     <string name="guide_edit_themes_desc">Farben, Schriften und Hintergrund mit einem Tipp, unter Erscheinungsbild</string>
-    <string name="guide_edit_themes_title">Vorlagen</string>
+    <string name="guide_edit_themes_title">Designs</string>
     <string name="guide_edit_eye_desc">Blendet Uhr, Datum, Apps und Widgets ein oder aus</string>
     <string name="guide_edit_eye_title">Augen-Taste</string>
     <string name="guide_edit_mode_desc">Im Schnellmenü einschalten, dann Uhr, Apps oder Widget antippen</string>
@@ -1165,13 +1195,26 @@
     <string name="app_folder_add">Zu Ordner hinzufügen</string>
     <string name="app_folder_remove">Aus Ordner entfernen</string>
     <string name="app_folder_new">Neuer Ordner</string>
-    <string name="app_folder_edit_apps">Apps bearbeiten</string>
+    <string name="app_folder_edit_apps">Ordner bearbeiten</string>
+    <string name="app_folder_rename">Ordner umbenennen</string>
     <string name="app_folder_delete">Ordner löschen</string>
     <string name="app_folder_delete_confirm">Diesen Ordner löschen? Seine Apps kehren in die App-Liste zurück.</string>
     <string name="app_folder_count_fmt">%1$d Apps</string>
     <string name="tooltip_app_folders_title">Ordner</string>
     <string name="tooltip_app_folders_add">Halte eine App gedrückt und wähle Zu Ordner hinzufügen, um Apps zu gruppieren.</string>
-    <string name="tooltip_app_folders_edit">Um die Apps eines Ordners auszuwählen, halte ihn gedrückt und tippe auf Apps bearbeiten, oder öffne ihn und tippe oben auf den Stift.</string>
+    <string name="tooltip_app_folders_edit">Öffne einen Ordner und tippe auf die 3 Punkte, um ihn zu bearbeiten, umzubenennen oder zu löschen.</string>
+    <string name="tooltip_drawer_hide_title">Ausblenden &amp; Deinstallieren</string>
+    <string name="tooltip_drawer_hide_line">Halte eine App gedrückt, um sie auszublenden oder zu deinstallieren.</string>
+    <string name="tooltip_drawer_rename_title">Umbenennen &amp; Symbol</string>
+    <string name="tooltip_drawer_rename_line">Halte eine App gedrückt, um sie umzubenennen oder ihr Symbol zu ändern.</string>
+    <string name="tooltip_drawer_az_title">A-Z-Filter</string>
+    <string name="tooltip_drawer_az_line">Tippe auf einen Buchstaben zum Filtern oder ziehe über die Buchstaben, um durch die Seiten zu blättern.</string>
+    <string name="tooltip_drawer_pages_title">Seiten</string>
+    <string name="tooltip_drawer_pages_line">Wische nach oben und unten, um zwischen Seiten zu wechseln.</string>
+    <string name="tooltip_drawer_search_line">Tippe oben auf den Bildschirm, um zu suchen.</string>
+    <string name="tooltip_letters_config_line">Tippe auf die 3 Punkte, um die Letters-Seite einzurichten und zu bearbeiten.</string>
+    <string name="tooltip_recents_config_line">Tippe auf die 3 Punkte, um diese Seite einzurichten.</string>
+    <string name="tooltip_recents_longpress_line">Halte eine App gedrückt, um ihr App-Info-Menü zu öffnen.</string>
     <string name="date_row_one_line">Eine Zeile</string>
     <string name="date_row_two_lines">Zwei Zeilen</string>
     <string name="date_row_next_event">Nächster Termin</string>
@@ -1187,8 +1230,7 @@
     <string name="date_row_icons">Symbole</string>
     <string name="note_only_for_styles">Nur für %1$s</string>
     <string name="date_row_set_by_clock">Von der Uhr %1$s festgelegt</string>
-    <string name="clock_date_section">Uhr &amp; Datum</string>
-    <string name="desc_clock_date_style">Aussehen von Uhr und Datum</string>
+    <string name="desc_clock_style">Aussehen der Uhr</string>
     <string name="show_date_row_date">Datum anzeigen</string>
     <string name="show_date_row_notifications">Benachrichtigungen anzeigen</string>
     <string name="home_layout">Startbildschirm-Layout</string>
@@ -1199,7 +1241,6 @@
     <string name="home_layout_centered">Mitte</string>
     <string name="home_layout_all_top">Alles oben</string>
     <string name="home_layout_all_bottom">Unten</string>
-    <string name="clock_date_alignment">Uhr &amp; Datum</string>
     <string name="clock_module_no_clock">Keine Uhr</string>
     <string name="show_on_home">Auf dem Startbildschirm</string>
     <string name="home_item_clock">Uhr</string>
@@ -1227,7 +1268,6 @@
     <string name="home_apps_column_gap">Spaltenabstand</string>
     <string name="desc_notification_count_origin">Woher die Zahl kommt</string>
     <string name="edit_mode_info">Tippe auf den Hintergrund, Uhr und Datum, die Apps oder das untere Widget, um ihre Einstellungen mit Live-Vorschau zu bearbeiten.</string>
-    <string name="clock_date_style">Uhr-/Datumsstil</string>
     <string name="direction_up">Oben</string>
     <string name="direction_down">Unten</string>
     <string name="search_sources">Suchoptionen</string>
@@ -1249,7 +1289,7 @@
     <string name="desc_show_home_apps">App-Liste auf dem Startbildschirm anzeigen</string>
     <string name="desc_home_apps_columns">Zwei App-Spalten</string>
     <string name="option_choose">Wählen</string>
-    <string name="desc_clock_align">Uhr und Datum ausrichten</string>
+    <string name="desc_clock_align">Uhr ausrichten</string>
     <string name="desc_vis_clock">Uhr auf dem Startbildschirm zeigen</string>
     <string name="desc_vis_bottom_widget">Unteres Widget auf dem Startbildschirm zeigen</string>
     <string name="desc_audio_widget_position">Über dem Widget oder unter dem Datum</string>
@@ -1309,9 +1349,9 @@
     <string name="row_app_style">App-Stil</string>
     <string name="row_app_icons">App-Symbole</string>
     <string name="row_pages_other">Seiten &amp; mehr</string>
-    <string name="row_clock_style">Uhr/Datum-Stil</string>
+    <string name="row_clock_style">Uhrstil</string>
     <string name="row_clock_function">Uhr-Funktion</string>
-    <string name="row_clock_gestures">Uhr/Datum-Gesten</string>
+    <string name="row_clock_gestures">Uhrgesten</string>
     <string name="row_widget_style">Widget-Stil</string>
     <string name="row_widget_gestures">Widget-Gesten</string>
     <string name="font_note">Schrift: %1$s</string>
@@ -1329,4 +1369,11 @@
     <string name="clock_module_widget">Android-Widget</string>
     <string name="desc_top_widget_height">Widget-Höhe</string>
     <string name="date_row_screen_time">Bildschirmzeit</string>
+    <string name="date_section">Datum</string>
+    <string name="row_date_style">Datumsstil</string>
+    <string name="row_date_function">Datumsfunktion</string>
+    <string name="row_date_gestures">Datumsgesten</string>
+    <string name="date_gap">Abstand zur Uhr</string>
+    <string name="desc_date_gap">Abstand unter der Uhr</string>
+    <string name="desc_date_align">Datum ausrichten</string>
 </resources>

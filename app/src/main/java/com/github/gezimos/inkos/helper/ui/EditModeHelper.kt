@@ -148,6 +148,8 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Add
 import com.github.gezimos.inkos.ui.dialogs.focusHalo
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Event
@@ -479,7 +481,6 @@ object EditModeHelper {
             val clockTitle = when (selectedTab.value) {
                 0 -> stringResource(R.string.tab_style)
                 1 -> stringResource(R.string.tab_function)
-                2 -> stringResource(R.string.date_row_section)
                 else -> stringResource(R.string.tab_gestures)
             }
             SheetTitle(clockTitle)
@@ -489,7 +490,6 @@ object EditModeHelper {
                     tabs = listOf(
                         { Icon(imageVector = Icons.Rounded.TextFields, contentDescription = stringResource(R.string.tab_style)) },
                         { Icon(imageVector = Icons.Rounded.Checklist, contentDescription = stringResource(R.string.tab_function)) },
-                        { Icon(imageVector = Icons.Rounded.Event, contentDescription = stringResource(R.string.date_row_section)) },
                         { Icon(imageVector = Icons.Rounded.TouchApp, contentDescription = stringResource(R.string.tab_gestures)) }
                     ),
                     onTabSelected = { selectedTab.value = it }
@@ -501,6 +501,89 @@ object EditModeHelper {
             }
         }
     }
+    fun showDateSettings(context: Context, fragment: Fragment, prefs: Prefs, initialTab: Int = 0, onUpdate: () -> Unit) {
+        currentSheet?.dismiss()
+        pendingOutline = EditOutline.Header
+
+        var lastTab = initialTab
+        val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
+        dialogManager.onAfterDismiss = { if (fragment.isAdded) showDateSettings(context, fragment, prefs, lastTab, onUpdate) }
+
+        showDialog(context, prefs) {
+            val selectedTab = remember { mutableStateOf(initialTab) }
+            lastTab = selectedTab.value
+            val screenScale = rememberScreenScale()
+            val title = when (selectedTab.value) {
+                0 -> stringResource(R.string.tab_style)
+                1 -> stringResource(R.string.tab_function)
+                else -> stringResource(R.string.tab_gestures)
+            }
+            SheetTitle(title)
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                SheetTabRow(
+                    selectedIndex = selectedTab.value,
+                    tabs = listOf(
+                        { Icon(imageVector = Icons.Rounded.TextFields, contentDescription = stringResource(R.string.tab_style)) },
+                        { Icon(imageVector = Icons.Rounded.Checklist, contentDescription = stringResource(R.string.tab_function)) },
+                        { Icon(imageVector = Icons.Rounded.TouchApp, contentDescription = stringResource(R.string.tab_gestures)) }
+                    ),
+                    onTabSelected = { selectedTab.value = it }
+                )
+                Spacer(modifier = Modifier.height(8.dp.scaled(screenScale)))
+                Column(modifier = Modifier.fadingScroll()) {
+                    DateTab(context, fragment, prefs, selectedTab.value, dialogManager, onUpdate)
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun DateTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit) {
+        val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
+        val uiState by vm.homeUiState.collectAsState()
+        when (tab) {
+            0 -> {
+                SettingRow(label = stringResource(R.string.row_date_style), value = stringResource(uiState.dateStyle.labelRes), note = stringResource(R.string.desc_date_row_sheet), icon = Icons.Rounded.Style) {
+                    currentSheet?.dismiss()
+                    dialogManager.showClockDateStylePicker(vm, 1) { onUpdate() }
+                }
+                CycleRow(label = stringResource(R.string.tab_alignment), options = arrayOf(stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right)), currentIndex = uiState.dateAlignment.coerceIn(0, 2), showAlignment = true, note = stringResource(R.string.desc_date_align), icon = Icons.AutoMirrored.Rounded.FormatAlignLeft) { nextIndex ->
+                    vm.setHomeDateAlignment(nextIndex)
+                    onUpdate()
+                }
+                if (uiState.hasClock) {
+                    SettingRow(label = stringResource(R.string.date_gap), value = "${uiState.dateGap}dp", note = stringResource(R.string.desc_date_gap), icon = Icons.Rounded.Height) {
+                        currentSheet?.dismiss()
+                        dialogManager.showSliderDialog(
+                            context = context,
+                            title = context.getString(R.string.date_gap),
+                            minValue = 0,
+                            maxValue = 60,
+                            currentValue = uiState.dateGap,
+                            defaultValue = 10,
+                            liveUpdate = true,
+                            onValueSelected = { vm.setDateGap(it) }
+                        )
+                    }
+                }
+                DateStyleRows(context, prefs, vm, uiState, dialogManager, onUpdate)
+            }
+            1 -> {
+                DateFormatRow(context, vm, uiState, dialogManager, onUpdate)
+                DateFunctionRows(context, prefs, vm, uiState, dialogManager, onUpdate)
+            }
+            else -> {
+                ClickDateRow(context, prefs, vm, uiState, dialogManager, onUpdate)
+                SettingRow(label = stringResource(R.string.edit_all_gestures), value = "", note = stringResource(R.string.desc_gestures_settings), icon = Icons.Rounded.TouchApp) {
+                    currentSheet?.dismiss()
+                    try {
+                        showGesturesSettings(context, fragment, prefs, onUpdate)
+                    } catch (_: Exception) {}
+                }
+            }
+        }
+    }
+
     fun showHomeVisibilitySettings(context: Context, fragment: Fragment, prefs: Prefs, onUpdate: () -> Unit) {
         currentSheet?.dismiss()
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
@@ -657,38 +740,40 @@ object EditModeHelper {
             vm.refreshDateBattery(context)
             onUpdate()
         }
-        ToggleRow(stringResource(R.string.show_battery), uiState.showDateBatteryCombo, note = stringResource(R.string.desc_show_battery), icon = Icons.Rounded.BatteryFull) { checked ->
-            vm.setShowDateBatteryCombo(checked)
-            vm.refreshDateBattery(context)
-            onUpdate()
-        }
-        if (hasWeatherSource) {
-            ToggleRow(stringResource(R.string.show_weather), uiState.showWeather, note = stringResource(R.string.desc_show_weather), icon = Icons.Rounded.WbSunny) { checked ->
-                vm.setShowWeather(checked)
+        if (uiState.dateRowMode == com.github.gezimos.inkos.data.DateRowMode.ITEMS) {
+            ToggleRow(stringResource(R.string.show_battery), uiState.showDateBatteryCombo, note = stringResource(R.string.desc_show_battery), icon = Icons.Rounded.BatteryFull) { checked ->
+                vm.setShowDateBatteryCombo(checked)
+                vm.refreshDateBattery(context)
                 onUpdate()
             }
-        }
-        ToggleRow(stringResource(R.string.show_date_row_notifications), uiState.showNotificationCount, note = stringResource(R.string.desc_notification_count), icon = Icons.Rounded.Notifications) { checked ->
-            vm.setShowNotificationCount(checked)
-            onUpdate()
-        }
+            if (hasWeatherSource) {
+                ToggleRow(stringResource(R.string.show_weather), uiState.showWeather, note = stringResource(R.string.desc_show_weather), icon = Icons.Rounded.WbSunny) { checked ->
+                    vm.setShowWeather(checked)
+                    onUpdate()
+                }
+            }
+            ToggleRow(stringResource(R.string.show_date_row_notifications), uiState.showNotificationCount, note = stringResource(R.string.desc_notification_count), icon = Icons.Rounded.Notifications) { checked ->
+                vm.setShowNotificationCount(checked)
+                onUpdate()
+            }
 
-        if (uiState.showNotificationCount) {
-            val countSourceOptions = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub), stringResource(R.string.option_android))
-            val countIndex = uiState.notificationCountSource.coerceIn(0, countSourceOptions.size - 1)
-            SettingRow(label = stringResource(R.string.notification_count_origin), value = countSourceOptions[countIndex], note = stringResource(R.string.desc_notification_style), icon = Icons.Rounded.Tag) {
-                currentSheet?.dismiss()
-                dialogManager.showSingleChoiceDialog(
-                    context = context,
-                    options = countSourceOptions,
-                    titleResId = R.string.notification_count_origin,
-                    description = context.getString(R.string.desc_notification_count_origin),
-                    selectedIndex = countIndex,
-                    onItemSelected = { label ->
-                        vm.setNotificationCountSource(countSourceOptions.indexOf(label).coerceAtLeast(0))
-                        onUpdate()
-                    }
-                )
+            if (uiState.showNotificationCount) {
+                val countSourceOptions = arrayOf(stringResource(R.string.option_simple_tray), stringResource(R.string.option_letters), stringResource(R.string.option_hub), stringResource(R.string.option_android))
+                val countIndex = uiState.notificationCountSource.coerceIn(0, countSourceOptions.size - 1)
+                SettingRow(label = stringResource(R.string.notification_count_origin), value = countSourceOptions[countIndex], note = stringResource(R.string.desc_notification_style), icon = Icons.Rounded.Tag) {
+                    currentSheet?.dismiss()
+                    dialogManager.showSingleChoiceDialog(
+                        context = context,
+                        options = countSourceOptions,
+                        titleResId = R.string.notification_count_origin,
+                        description = context.getString(R.string.desc_notification_count_origin),
+                        selectedIndex = countIndex,
+                        onItemSelected = { label ->
+                            vm.setNotificationCountSource(countSourceOptions.indexOf(label).coerceAtLeast(0))
+                            onUpdate()
+                        }
+                    )
+                }
             }
         }
 
@@ -860,9 +945,9 @@ object EditModeHelper {
         when (tab) {
             0 -> {
                 SettingRow(
-                    label = stringResource(R.string.clock_date_style),
-                    value = stringResource(R.string.option_choose)
-                , note = stringResource(R.string.desc_clock_date_style), icon = Icons.Rounded.Style) {
+                    label = stringResource(R.string.row_clock_style),
+                    value = stringResource(com.github.gezimos.inkos.data.ClockModule.nameRes(uiState.clockModule))
+                , note = stringResource(R.string.desc_clock_style), icon = Icons.Rounded.Style) {
                     currentSheet?.dismiss()
                     dialogManager.showClockDateStylePicker(vm, 0, onWidgetChosen = {
                         val settings = fragment as? com.github.gezimos.inkos.ui.settings.SettingsFragment
@@ -878,8 +963,6 @@ object EditModeHelper {
                         openTypography(context, dialogManager, vm, prefs, TypeElement.Clock, onUpdate)
                     }
                 }
-
-                DateStyleRows(context, prefs, vm, uiState, dialogManager, onUpdate)
 
                 SettingRow(label = stringResource(R.string.fonts_settings_title), value = "", note = stringResource(R.string.desc_fonts_settings), icon = Icons.Rounded.FontDownload) {
                     currentSheet?.dismiss()
@@ -916,6 +999,15 @@ object EditModeHelper {
                             onValueSelected = { vm.setTopWidgetHeight(it) }
                         )
                     }
+                    if (uiState.topWidgetId != -1) {
+                        SettingRow(label = stringResource(R.string.remove_android_widget), value = "", note = stringResource(R.string.desc_remove_widget), icon = Icons.Rounded.Delete) {
+                            currentSheet?.dismiss()
+                            widgetHelper.removeWidget(top = true)
+                            vm.setTopWidgetId(-1)
+                            onUpdate()
+                        }
+                    }
+                    WidgetColorsRow(context, page = false)
                 }
 
                 if (hasClock) {
@@ -934,7 +1026,6 @@ object EditModeHelper {
                             }
                         )
                     }
-                    DateFormatRow(context, vm, uiState, dialogManager, onUpdate)
 
                     ToggleRow(stringResource(R.string.show_am_pm), uiState.showAmPm, note = stringResource(R.string.desc_show_am_pm), icon = Icons.Rounded.AccessTime) { checked ->
                         vm.setShowAmPm(checked)
@@ -975,12 +1066,8 @@ object EditModeHelper {
                         }
                     }
                 }
-                if (!hasClock) DateFormatRow(context, vm, uiState, dialogManager, onUpdate)
             }
             2 -> {
-                DateFunctionRows(context, prefs, vm, uiState, dialogManager, onUpdate)
-            }
-            3 -> {
                 val clickClockActions = buildGestureActions(context, includeOpenApp = true)
                 val appLabelClickClock = prefs.appClickClock.activityLabel
                 val clickClockDisplay = when (uiState.clickClockAction) {
@@ -1008,8 +1095,6 @@ object EditModeHelper {
                         }
                     )
                 }
-
-                ClickDateRow(context, prefs, vm, uiState, dialogManager, onUpdate)
 
                 SettingRow(label = stringResource(R.string.edit_all_gestures), value = "", note = stringResource(R.string.desc_gestures_settings), icon = Icons.Rounded.TouchApp) {
                     currentSheet?.dismiss()
@@ -1364,22 +1449,6 @@ object EditModeHelper {
                 val autoSuffix = stringResource(R.string.label_auto_suffix)
                 val scaleLabels = scaleModes.map { mode -> context.getString(mode.labelRes) + if (mode == detectedScale) autoSuffix else "" }
                 val scaleIndex = scaleModes.indexOf(if (activeScale == com.github.gezimos.inkos.style.UiScaleMode.AUTO) detectedScale else activeScale)
-                SettingRow(label = stringResource(R.string.ui_scale), value = scaleLabels.getOrElse(scaleIndex) { "" }, note = stringResource(R.string.desc_ui_scale), icon = Icons.Rounded.ZoomIn) {
-                    currentSheet?.dismiss()
-                    dialogManager.showSingleChoiceDialog(
-                        context = context,
-                        options = scaleLabels.toTypedArray(),
-                        titleResId = R.string.ui_scale,
-                        selectedIndex = scaleIndex,
-                        onItemSelected = { label ->
-                            val mode = scaleModes[scaleLabels.indexOf(label)]
-                            vm.applyUiScale(if (mode == detectedScale) 0 else mode.id, mode.scale)
-                            try { fragment.requireActivity().recreate() } catch (_: Exception) {}
-                            onUpdate()
-                        }
-                    )
-                }
-
                 SettingRow(label = stringResource(R.string.themes), value = com.github.gezimos.inkos.ui.settings.getChosenThemeDisplayName(context), note = stringResource(R.string.desc_theme_preset), icon = Icons.Rounded.Palette) {
                     currentSheet?.dismiss()
                     fragment.findNavController().navigate(R.id.themePresetsFragment)
@@ -1435,6 +1504,22 @@ object EditModeHelper {
                     fragment.findNavController().navigate(R.id.wallpaperFragment)
                 }
 
+                SettingRow(label = stringResource(R.string.ui_scale), value = scaleLabels.getOrElse(scaleIndex) { "" }, note = stringResource(R.string.desc_ui_scale), icon = Icons.Rounded.ZoomIn) {
+                    currentSheet?.dismiss()
+                    dialogManager.showSingleChoiceDialog(
+                        context = context,
+                        options = scaleLabels.toTypedArray(),
+                        titleResId = R.string.ui_scale,
+                        selectedIndex = scaleIndex,
+                        onItemSelected = { label ->
+                            val mode = scaleModes[scaleLabels.indexOf(label)]
+                            vm.applyUiScale(if (mode == detectedScale) 0 else mode.id, mode.scale)
+                            try { fragment.requireActivity().recreate() } catch (_: Exception) {}
+                            onUpdate()
+                        }
+                    )
+                }
+
                 ToggleRow(stringResource(R.string.show_status_bar), uiState.showStatusBar, note = stringResource(R.string.desc_status_bar), icon = Icons.Rounded.SignalCellularAlt) { checked ->
                     vm.setShowStatusBar(checked)
                     val activity = fragment.requireActivity()
@@ -1458,8 +1543,13 @@ object EditModeHelper {
 
                 val alignmentOptions = arrayOf(stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right))
 
-                CycleRow(label = context.getString(R.string.clock_date_alignment), options = alignmentOptions, currentIndex = uiState.clockAlignment.coerceIn(0, 2), showAlignment = true, note = stringResource(R.string.desc_clock_align), icon = Icons.AutoMirrored.Rounded.FormatAlignLeft) { nextIndex ->
+                CycleRow(label = context.getString(R.string.home_item_clock), options = alignmentOptions, currentIndex = uiState.clockAlignment.coerceIn(0, 2), showAlignment = true, note = stringResource(R.string.desc_clock_align), icon = Icons.AutoMirrored.Rounded.FormatAlignLeft) { nextIndex ->
                     vm.setHomeClockAlignment(nextIndex)
+                    onUpdate()
+                }
+
+                CycleRow(label = context.getString(R.string.home_item_date), options = alignmentOptions, currentIndex = uiState.dateAlignment.coerceIn(0, 2), showAlignment = true, note = stringResource(R.string.desc_date_align), icon = Icons.AutoMirrored.Rounded.FormatAlignLeft) { nextIndex ->
+                    vm.setHomeDateAlignment(nextIndex)
                     onUpdate()
                 }
 
@@ -1953,8 +2043,7 @@ object EditModeHelper {
                     appLabel = swipeAppLabel,
                     onClick = onSwipeClick
                 )
-                val pagingActions = setOf(Constants.Action.NextPage, Constants.Action.PreviousPage)
-                if (!long && (uiState.shortSwipeUpAction in pagingActions || uiState.shortSwipeDownAction in pagingActions)) {
+                if (!long) {
                     var zone by remember { mutableIntStateOf(prefs.shortSwipeZone) }
                     val zoneOptions = arrayOf(stringResource(R.string.option_zone_whole), stringResource(R.string.option_zone_apps))
                     SettingRow(stringResource(R.string.short_swipe_zone), "", note = zoneOptions[zone.coerceIn(0, 1)], icon = Icons.Rounded.CropFree) {
@@ -2648,6 +2737,34 @@ object EditModeHelper {
                 ToggleRow(stringResource(R.string.text_shadow), textShadow, note = stringResource(R.string.desc_text_shadow), icon = Icons.Rounded.BlurOn) { checked ->
                     prefs.textShadowEnabled = checked
                     textShadow = checked
+                }
+            }
+        }
+    }
+
+    fun showLockSettings(context: Context, fragment: Fragment, prefs: Prefs, showSettingsLock: Boolean) {
+        currentSheet?.dismiss()
+        val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
+        showDialog(context, prefs) {
+            val uiState by vm.homeUiState.collectAsState()
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 520.dp)
+                    .fadingScroll(),
+                verticalArrangement = Arrangement.spacedBy(0.dp)
+            ) {
+                SheetTitle(stringResource(R.string.locks_title))
+                ToggleRow(stringResource(R.string.lock_home_apps), uiState.homeLocked, note = stringResource(R.string.desc_lock_home_apps), icon = Icons.Rounded.Lock) { checked ->
+                    vm.setHomeLocked(checked)
+                    if (!checked) vm.setLongPressAppInfoEnabled(false)
+                }
+                ToggleRow(stringResource(R.string.longpress_app_info), uiState.longPressAppInfoEnabled, enabled = uiState.homeLocked, note = stringResource(R.string.desc_longpress_app_info), icon = Icons.Rounded.Info) { checked ->
+                    vm.setLongPressAppInfoEnabled(checked)
+                }
+                if (showSettingsLock) {
+                    ToggleRow(stringResource(R.string.lock_settings), uiState.settingsLocked, note = stringResource(R.string.desc_lock_settings), icon = Icons.Rounded.AdminPanelSettings) { checked ->
+                        vm.setSettingsLocked(checked)
+                    }
                 }
             }
         }

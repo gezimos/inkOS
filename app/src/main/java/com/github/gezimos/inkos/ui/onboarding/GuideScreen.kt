@@ -101,8 +101,7 @@ class GuideFragment : Fragment() {
         return ComposeView(requireContext()).apply {
             setContent {
                 GuideScreen.Show(
-                    onBack = { findNavController().popBackStack() },
-                    onHome = { findNavController().popBackStack(R.id.mainFragment, false) }
+                    onBack = { findNavController().popBackStack() }
                 )
             }
         }
@@ -111,14 +110,57 @@ class GuideFragment : Fragment() {
 
 object GuideScreen {
 
-    enum class GuideCategory(val totalPages: Int) {
-        Touch(7), DPadT9(3), Qwerty(1), Search(2)
-    }
+    private const val TOTAL_PAGES = 13
 
     @Composable
     fun Show(
-        onBack: () -> Unit = {},
-        onHome: () -> Unit = {}
+        onBack: () -> Unit = {}
+    ) {
+        Pager(
+            bigTitle = stringResource(R.string.guide_title),
+            totalPages = TOTAL_PAGES,
+            subtitle = { page ->
+                stringResource(when (page) {
+            0 -> R.string.guide_subtitle_home_interactions
+            1 -> R.string.guide_subtitle_home_gestures
+            2 -> R.string.guide_subtitle_home_notifications
+            3, 4 -> R.string.guide_subtitle_home_widgets
+            5 -> R.string.guide_subtitle_edit_mode
+            6 -> R.string.guide_subtitle_pages
+            7 -> R.string.guide_subtitle_home_screen
+            8 -> R.string.guide_subtitle_navigation
+            9 -> R.string.guide_subtitle_letters
+            10 -> R.string.guide_subtitle_qwerty
+            else -> R.string.guide_subtitle_search
+})
+            },
+            onBack = onBack
+        ) { page, titleFontSize, bodyFontSize, screenScale, textColor ->
+            when (page) {
+                0 -> HomePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                1 -> GesturesPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                2 -> HomeNotificationsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                3 -> WidgetsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                4 -> MoreWidgetsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                5 -> EditModePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                6 -> PagesPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                7 -> DPadHomePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                8 -> DPadNavigationPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                9 -> DPadLettersPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                10 -> QwertyPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
+                11 -> SearchPage1Content(titleFontSize, bodyFontSize, screenScale, textColor)
+                else -> SearchPage2Content(titleFontSize, bodyFontSize, screenScale, textColor)
+            }
+        }
+    }
+
+    @Composable
+    fun Pager(
+        bigTitle: String,
+        totalPages: Int,
+        subtitle: @Composable (Int) -> String,
+        onBack: () -> Unit,
+        content: @Composable (page: Int, titleFontSize: androidx.compose.ui.unit.TextUnit, bodyFontSize: androidx.compose.ui.unit.TextUnit, screenScale: Float, textColor: androidx.compose.ui.graphics.Color) -> Unit
     ) {
         val context = LocalContext.current
         val prefs = remember { Prefs(context) }
@@ -138,13 +180,10 @@ object GuideScreen {
             Constants.Theme.Light -> false
             Constants.Theme.System -> systemDark
         }
-        var category by remember { mutableStateOf<GuideCategory?>(null) }
         var page by remember { mutableStateOf(0) }
-        val totalPages = category?.totalPages ?: 1
 
-        BackHandler(enabled = category != null) {
-            category = null
-            page = 0
+        BackHandler(enabled = page > 0) {
+            page--
         }
 
         SettingsTheme(isDark = isDark) {
@@ -167,7 +206,7 @@ object GuideScreen {
                 ) {
                     // Big title — same for all pages
                     Text(
-                        text = stringResource(R.string.guide_title),
+                        text = bigTitle,
                         style = SettingsTheme.typography.title,
                         fontSize = bigTitleSize,
                         fontWeight = FontWeight.Black,
@@ -186,56 +225,12 @@ object GuideScreen {
 
                     Spacer(modifier = Modifier.height(32.dp.scaled(screenScale)))
 
-                    // Page-specific content
-                    when (category) {
-                        null -> MenuContent(titleFontSize, bodyFontSize, screenScale, textColor) { picked ->
-                            category = picked
-                            page = 0
-                        }
-                        GuideCategory.Touch -> when (page) {
-                            0 -> HomePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            1 -> GesturesPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            2 -> HomeNotificationsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            3 -> WidgetsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            4 -> MoreWidgetsPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            5 -> EditModePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            6 -> PagesPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                        }
-                        GuideCategory.DPadT9 -> when (page) {
-                            0 -> DPadHomePageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            1 -> DPadNavigationPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                            2 -> DPadLettersPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                        }
-                        GuideCategory.Qwerty -> QwertyPageContent(titleFontSize, bodyFontSize, screenScale, textColor)
-                        GuideCategory.Search -> when (page) {
-                            0 -> SearchPage1Content(titleFontSize, bodyFontSize, screenScale, textColor)
-                            1 -> SearchPage2Content(titleFontSize, bodyFontSize, screenScale, textColor)
-                        }
-                    }
+                    content(page, titleFontSize, bodyFontSize, screenScale, textColor)
 
                     // Page subtitle at the bottom (APP VERSION style)
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = when (category) {
-                            null -> stringResource(R.string.guide_pick_input_method)
-                            GuideCategory.Touch -> when (page) {
-                                0 -> stringResource(R.string.guide_subtitle_home_interactions)
-                                1 -> stringResource(R.string.guide_subtitle_home_gestures)
-                                2 -> stringResource(R.string.guide_subtitle_home_notifications)
-                                3, 4 -> stringResource(R.string.guide_subtitle_home_widgets)
-                                5 -> stringResource(R.string.guide_subtitle_edit_mode)
-                                6 -> stringResource(R.string.guide_subtitle_pages)
-                                else -> ""
-                            }
-                            GuideCategory.DPadT9 -> when (page) {
-                                0 -> stringResource(R.string.guide_subtitle_home_screen)
-                                1 -> stringResource(R.string.guide_subtitle_navigation)
-                                2 -> stringResource(R.string.guide_subtitle_letters)
-                                else -> ""
-                            }
-                            GuideCategory.Qwerty -> stringResource(R.string.guide_subtitle_qwerty)
-                            GuideCategory.Search -> stringResource(R.string.guide_subtitle_search)
-                        },
+                        text = subtitle(page),
                         style = SettingsTheme.typography.title,
                         fontSize = (titleFontSize.value * 0.7f).sp,
                         color = textColor,
@@ -257,160 +252,85 @@ object GuideScreen {
                         .height(48.dp.scaled(screenScale)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (category == null) {
-                        // Menu footer: BACK | HOME
-                        val backMenuInteraction = remember { MutableInteractionSource() }
-                        val backMenuFocused = backMenuInteraction.collectIsFocusedAsState().value
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(if (backMenuFocused) textColor else bgColor)
-                                .clickable(
-                                    interactionSource = backMenuInteraction,
-                                    indication = null
-                                ) { onBack() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.btn_back_upper),
-                                style = SettingsTheme.typography.title,
-                                fontSize = titleFontSize,
-                                color = if (backMenuFocused) bgColor else textColor
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .width(1.5.dp.scaled(screenScale))
-                                .fillMaxHeight()
-                                .background(textColor)
+                    // BACK
+                    val backInteraction = remember { MutableInteractionSource() }
+                    val backFocused = backInteraction.collectIsFocusedAsState().value
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(if (backFocused) textColor else bgColor)
+                            .clickable(
+                                interactionSource = backInteraction,
+                                indication = null
+                            ) {
+                                if (page > 0) page-- else onBack()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.btn_back_upper),
+                            style = SettingsTheme.typography.title,
+                            fontSize = titleFontSize,
+                            color = if (backFocused) bgColor else textColor
                         )
+                    }
 
-                        Box(
-                            modifier = Modifier.width(54.dp.scaled(screenScale)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.page_indicator_format),
-                                style = SettingsTheme.typography.body,
-                                fontSize = (titleFontSize.value * 0.7f).sp,
-                                color = textColor
-                            )
-                        }
+                    // Vertical separator
+                    Box(
+                        modifier = Modifier
+                            .width(1.5.dp.scaled(screenScale))
+                            .fillMaxHeight()
+                            .background(textColor)
+                    )
 
-                        Box(
-                            modifier = Modifier
-                                .width(1.5.dp.scaled(screenScale))
-                                .fillMaxHeight()
-                                .background(textColor)
+                    // Page indicator
+                    Box(
+                        modifier = Modifier.width(54.dp.scaled(screenScale)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.page_indicator_current, page + 1, totalPages),
+                            style = SettingsTheme.typography.body,
+                            fontSize = (titleFontSize.value * 0.7f).sp,
+                            color = textColor
                         )
+                    }
 
-                        val homeInteraction = remember { MutableInteractionSource() }
-                        val homeFocused = homeInteraction.collectIsFocusedAsState().value
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(if (homeFocused) textColor else bgColor)
-                                .clickable(
-                                    interactionSource = homeInteraction,
-                                    indication = null
-                                ) { onHome() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.btn_home_upper),
-                                style = SettingsTheme.typography.title,
-                                fontSize = titleFontSize,
-                                color = if (homeFocused) bgColor else textColor
-                            )
-                        }
-                    } else {
-                        // BACK
-                        val backInteraction = remember { MutableInteractionSource() }
-                        val backFocused = backInteraction.collectIsFocusedAsState().value
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(if (backFocused) textColor else bgColor)
-                                .clickable(
-                                    interactionSource = backInteraction,
-                                    indication = null
-                                ) {
-                                    if (page > 0) page-- else {
-                                        category = null
-                                        page = 0
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.btn_back_upper),
-                                style = SettingsTheme.typography.title,
-                                fontSize = titleFontSize,
-                                color = if (backFocused) bgColor else textColor
-                            )
-                        }
+                    // Vertical separator
+                    Box(
+                        modifier = Modifier
+                            .width(1.5.dp.scaled(screenScale))
+                            .fillMaxHeight()
+                            .background(textColor)
+                    )
 
-                        // Vertical separator
-                        Box(
-                            modifier = Modifier
-                                .width(1.5.dp.scaled(screenScale))
-                                .fillMaxHeight()
-                                .background(textColor)
+                    // NEXT / DONE
+                    val nextInteraction = remember { MutableInteractionSource() }
+                    val nextFocused = nextInteraction.collectIsFocusedAsState().value
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(if (nextFocused) textColor else bgColor)
+                            .clickable(
+                                interactionSource = nextInteraction,
+                                indication = null
+                            ) {
+                                if (page < totalPages - 1) {
+                                    page++
+                                } else {
+                                    onBack()
+                                }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (page < totalPages - 1) stringResource(R.string.btn_next) else stringResource(R.string.btn_done),
+                            style = SettingsTheme.typography.title,
+                            fontSize = titleFontSize,
+                            color = if (nextFocused) bgColor else textColor
                         )
-
-                        // Page indicator
-                        Box(
-                            modifier = Modifier.width(54.dp.scaled(screenScale)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.page_indicator_current, page + 1, totalPages),
-                                style = SettingsTheme.typography.body,
-                                fontSize = (titleFontSize.value * 0.7f).sp,
-                                color = textColor
-                            )
-                        }
-
-                        // Vertical separator
-                        Box(
-                            modifier = Modifier
-                                .width(1.5.dp.scaled(screenScale))
-                                .fillMaxHeight()
-                                .background(textColor)
-                        )
-
-                        // NEXT / DONE
-                        val nextInteraction = remember { MutableInteractionSource() }
-                        val nextFocused = nextInteraction.collectIsFocusedAsState().value
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(if (nextFocused) textColor else bgColor)
-                                .clickable(
-                                    interactionSource = nextInteraction,
-                                    indication = null
-                                ) {
-                                    if (page < totalPages - 1) {
-                                        page++
-                                    } else {
-                                        category = null
-                                        page = 0
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = if (page < totalPages - 1) stringResource(R.string.btn_next) else stringResource(R.string.btn_done),
-                                style = SettingsTheme.typography.title,
-                                fontSize = titleFontSize,
-                                color = if (nextFocused) bgColor else textColor
-                            )
-                        }
                     }
                 }
 
@@ -567,65 +487,6 @@ object GuideScreen {
             GuideItem(Icons.Rounded.Folder, stringResource(R.string.guide_pages_folders_title), stringResource(R.string.guide_pages_folders_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.Widgets, stringResource(R.string.guide_pages_widgets_title), stringResource(R.string.guide_pages_widgets_desc), titleFontSize, bodyFontSize, screenScale, textColor)
             GuideItem(Icons.Rounded.Timer, stringResource(R.string.guide_pages_screen_time_title), stringResource(R.string.guide_pages_screen_time_desc), titleFontSize, bodyFontSize, screenScale, textColor)
-        }
-    }
-
-    @Composable
-    private fun MenuContent(
-        titleFontSize: androidx.compose.ui.unit.TextUnit,
-        bodyFontSize: androidx.compose.ui.unit.TextUnit,
-        screenScale: Float,
-        textColor: androidx.compose.ui.graphics.Color,
-        onPick: (GuideCategory) -> Unit
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))) {
-            MenuRow(Icons.Rounded.TouchApp, stringResource(R.string.guide_menu_touch_title), stringResource(R.string.guide_menu_touch_desc), titleFontSize, bodyFontSize, screenScale, textColor) { onPick(GuideCategory.Touch) }
-            MenuRow(Icons.Rounded.Dialpad, stringResource(R.string.guide_menu_dpad_t9_title), stringResource(R.string.guide_menu_dpad_t9_desc), titleFontSize, bodyFontSize, screenScale, textColor) { onPick(GuideCategory.DPadT9) }
-            MenuRow(Icons.Rounded.Keyboard, stringResource(R.string.guide_menu_qwerty_title), stringResource(R.string.guide_menu_qwerty_desc), titleFontSize, bodyFontSize, screenScale, textColor) { onPick(GuideCategory.Qwerty) }
-            MenuRow(Icons.Rounded.Search, stringResource(R.string.guide_menu_search_title), stringResource(R.string.guide_menu_search_desc), titleFontSize, bodyFontSize, screenScale, textColor) { onPick(GuideCategory.Search) }
-        }
-    }
-
-    @Composable
-    private fun MenuRow(
-        icon: androidx.compose.ui.graphics.vector.ImageVector,
-        title: String,
-        description: String,
-        titleFontSize: androidx.compose.ui.unit.TextUnit,
-        bodyFontSize: androidx.compose.ui.unit.TextUnit,
-        screenScale: Float,
-        textColor: androidx.compose.ui.graphics.Color,
-        onClick: () -> Unit
-    ) {
-        val interaction = remember { MutableInteractionSource() }
-        val focused = interaction.collectIsFocusedAsState().value
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(interactionSource = interaction, indication = null) { onClick() },
-            horizontalArrangement = Arrangement.spacedBy(16.dp.scaled(screenScale)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = textColor,
-                modifier = Modifier.size(28.dp.scaled(screenScale))
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = title,
-                    style = SettingsTheme.typography.title,
-                    fontSize = titleFontSize,
-                    color = textColor
-                )
-                Text(
-                    text = description,
-                    style = SettingsTheme.typography.body,
-                    fontSize = bodyFontSize,
-                    color = textColor.copy(alpha = 0.7f)
-                )
-            }
         }
     }
 

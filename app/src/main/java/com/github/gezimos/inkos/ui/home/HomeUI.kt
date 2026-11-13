@@ -42,7 +42,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Palette
@@ -55,6 +58,7 @@ import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -196,48 +200,55 @@ fun HomeUI(
             val tooltipKeySwipePages = "tooltip_home_swipe_pages"
             val tooltipKeyLongSwipeDrawer = "tooltip_home_long_swipe_drawer"
             var tooltipStep by remember { mutableIntStateOf(-1) }
-            LaunchedEffect(prefs.firstOpen) {
-                tooltipStep = if (prefs.firstOpen) 0
-                else when {
+            val tooltipReset by Prefs.tooltipReset.collectAsState()
+            val longSwipeSteps = remember(tooltipReset) {
+                listOf(
+                    Triple(prefs.longSwipeUpAction, R.string.tooltip_long_swipe_up, Icons.Rounded.ArrowUpward),
+                    Triple(prefs.longSwipeDownAction, R.string.tooltip_long_swipe_down, Icons.Rounded.ArrowDownward),
+                    Triple(prefs.longSwipeLeftAction, R.string.tooltip_long_swipe_left, Icons.AutoMirrored.Rounded.ArrowBack),
+                    Triple(prefs.longSwipeRightAction, R.string.tooltip_long_swipe_right, Icons.AutoMirrored.Rounded.ArrowForward)
+                ).filter { it.first != Constants.Action.Disabled }
+            }
+            val firstPendingTooltip = {
+                when {
                     !prefs.isTooltipShown(tooltipKeyPinch) -> 1
                     !prefs.isTooltipShown(tooltipKeySwipePages) -> 2
-                    !prefs.isTooltipShown(tooltipKeyLongSwipeDrawer) -> 3
+                    !prefs.isTooltipShown(tooltipKeyLongSwipeDrawer) && longSwipeSteps.isNotEmpty() -> 3
                     else -> 0
                 }
             }
-            if (tooltipStep in 1..3) {
-                val currentKey = when (tooltipStep) {
-                    1 -> tooltipKeyPinch
-                    2 -> tooltipKeySwipePages
-                    else -> tooltipKeyLongSwipeDrawer
-                }
-                val isLastStep = tooltipStep == 3
+            LaunchedEffect(prefs.firstOpen, tooltipReset) {
+                tooltipStep = if (prefs.firstOpen) 0 else firstPendingTooltip()
+            }
+            val lastTooltipStep = 2 + longSwipeSteps.size
+            if (tooltipStep in 1..lastTooltipStep) {
+                val longStep = longSwipeSteps.getOrNull(tooltipStep - 3)
+                val isLastStep = tooltipStep == lastTooltipStep
                 TooltipBubble(
-                    title = when (tooltipStep) {
-                        1 -> stringResource(R.string.settings_name)
-                        2 -> stringResource(R.string.tooltip_home_pages_title)
-                        else -> stringResource(R.string.shortcut_app_drawer_short)
+                    title = when {
+                        tooltipStep == 1 -> stringResource(R.string.settings_name)
+                        tooltipStep == 2 -> stringResource(R.string.tooltip_home_pages_title)
+                        else -> longStep?.first?.getString(context) ?: ""
                     },
-                    lines = when (tooltipStep) {
-                        1 -> listOf(stringResource(R.string.tooltip_pinch_settings))
-                        2 -> listOf(stringResource(R.string.tooltip_swipe_pages))
-                        else -> listOf(stringResource(R.string.tooltip_long_swipe_drawer))
+                    lines = when {
+                        tooltipStep == 1 -> listOf(stringResource(R.string.tooltip_pinch_settings))
+                        tooltipStep == 2 -> listOf(stringResource(R.string.tooltip_swipe_pages))
+                        else -> listOf(longStep?.let { stringResource(it.second) } ?: "")
                     },
-                    icon = when (tooltipStep) {
-                        2 -> Icons.Rounded.SwipeVertical
-                        3 -> Icons.Rounded.ArrowUpward
-                        else -> null
+                    icon = when {
+                        tooltipStep == 1 -> null
+                        tooltipStep == 2 -> Icons.Rounded.SwipeVertical
+                        else -> longStep?.third
                     },
                     animFrames = if (tooltipStep == 1) listOf(R.drawable.pinch1, R.drawable.pinch2) else emptyList(),
                     alignment = Alignment.Center,
                     nextLabel = if (isLastStep) stringResource(R.string.done) else stringResource(R.string.next),
                     onNext = {
-                        prefs.markTooltipShown(currentKey)
-                        tooltipStep = when {
-                            !prefs.isTooltipShown(tooltipKeyPinch) -> 1
-                            !prefs.isTooltipShown(tooltipKeySwipePages) -> 2
-                            !prefs.isTooltipShown(tooltipKeyLongSwipeDrawer) -> 3
-                            else -> 0
+                        when {
+                            tooltipStep == 1 -> { prefs.markTooltipShown(tooltipKeyPinch); tooltipStep = firstPendingTooltip() }
+                            tooltipStep == 2 -> { prefs.markTooltipShown(tooltipKeySwipePages); tooltipStep = firstPendingTooltip() }
+                            isLastStep -> { prefs.markTooltipShown(tooltipKeyLongSwipeDrawer); tooltipStep = 0 }
+                            else -> tooltipStep++
                         }
                     },
                     onDismiss = {
@@ -824,6 +835,8 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             clockAlignment = preset.clockAlignment,
             dateAlignment = preset.dateAlignment ?: preset.clockAlignment,
             quoteAlignment = preset.homeAlignment,
+            homeLayout = preset.homeLayout,
+            homeAppsColumns = preset.homeAppsColumns,
             homeAppsYOffset = preset.homeAppsYOffset,
             bottomWidgetMargin = preset.bottomWidgetMargin ?: 32,
             topWidgetMargin = preset.topWidgetMargin ?: 32,
@@ -953,8 +966,7 @@ fun QuickMenuSheet(
     onEditMode: () -> Unit,
     onEditFavorites: () -> Unit,
     onLookFeel: () -> Unit,
-    onGuide: () -> Unit,
-    onAbout: () -> Unit,
+    onHelp: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -1038,27 +1050,14 @@ fun QuickMenuSheet(
         )
 
         SettingsComposable.SettingsHomeItem(
-            title = stringResource(R.string.guide),
-            imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+            title = stringResource(R.string.help),
+            imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
             horizontalPadding = 0.dp,
             verticalPadding = 8.dp,
             focusVerticalPadding = 16.dp,
             onClick = {
-                onGuide()
                 onDismiss()
-            }
-        )
-
-        // About
-        SettingsComposable.SettingsHomeItem(
-            title = stringResource(R.string.about),
-            imageVector = Icons.Rounded.Info,
-            horizontalPadding = 0.dp,
-            verticalPadding = 8.dp,
-            focusVerticalPadding = 16.dp,
-            onClick = {
-                onAbout()
-                onDismiss()
+                onHelp()
             }
         )
     }

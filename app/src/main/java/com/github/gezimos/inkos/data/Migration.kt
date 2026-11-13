@@ -25,6 +25,7 @@ class Migration(val context: Context) {
             }
         }
         val freshInstall = savedVersionCode == -1 && prefs.firstOpen
+        if (savedVersionCode in 1..101013) prefs.updateNoticePending = true
         prefs.clockModule
         prefs.migrateAudioWidgetDefaultIfNeeded(freshInstall)
         prefs.migrateGestureSplitIfNeeded()

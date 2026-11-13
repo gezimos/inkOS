@@ -634,6 +634,9 @@ class MainActivity : AppCompatActivity() {
             }
             prefs.populateInitialFavorites()
             navController.navigate(R.id.onboardingFragment)
+        } else if (prefs.updateNoticePending) {
+            prefs.updateNoticePending = false
+            navController.navigate(R.id.updateFragment)
         }
 
 

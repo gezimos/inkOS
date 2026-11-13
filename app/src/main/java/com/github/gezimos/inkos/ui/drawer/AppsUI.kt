@@ -1,5 +1,9 @@
 package com.github.gezimos.inkos.ui.drawer
 
+import androidx.compose.material.icons.rounded.SwipeVertical
+import androidx.compose.material.icons.rounded.SortByAlpha
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Folder
 import com.github.gezimos.inkos.ui.common.AppIconBox
 import com.github.gezimos.inkos.ui.common.OneTimeTooltip
 import com.github.gezimos.inkos.ui.common.cachedTintFilter
@@ -51,6 +55,7 @@ import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material.icons.rounded.Image
@@ -207,12 +212,15 @@ fun AppsDrawerLayout(
     }
 
     if (state.flag == com.github.gezimos.inkos.data.Constants.AppDrawerFlag.LaunchApp) {
-        OneTimeTooltip(
+        com.github.gezimos.inkos.ui.common.SteppedTooltip(
             key = "tooltip_app_folders_shown",
-            title = stringResource(R.string.tooltip_app_folders_title),
-            lines = listOf(
-                stringResource(R.string.tooltip_app_folders_add),
-                stringResource(R.string.tooltip_app_folders_edit)
+            steps = listOf(
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.tooltip_app_folders_title), stringResource(R.string.tooltip_app_folders_add) + " " + stringResource(R.string.tooltip_app_folders_edit), androidx.compose.material.icons.Icons.Rounded.Folder),
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.tooltip_drawer_hide_title), stringResource(R.string.tooltip_drawer_hide_line), androidx.compose.material.icons.Icons.Rounded.VisibilityOff),
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.tooltip_drawer_rename_title), stringResource(R.string.tooltip_drawer_rename_line), androidx.compose.material.icons.Icons.Rounded.DriveFileRenameOutline),
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.tooltip_drawer_az_title), stringResource(R.string.tooltip_drawer_az_line), androidx.compose.material.icons.Icons.Rounded.SortByAlpha),
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.tooltip_drawer_pages_title), stringResource(R.string.tooltip_drawer_pages_line), androidx.compose.material.icons.Icons.Rounded.SwipeVertical),
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.search), stringResource(R.string.tooltip_drawer_search_line), androidx.compose.material.icons.Icons.Rounded.Search)
             )
         )
     }
@@ -354,7 +362,7 @@ fun AppsDrawerLayout(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Edit,
+                                                imageVector = if (state.isAppFolderMode) Icons.Rounded.MoreVert else Icons.Rounded.Edit,
                                                 contentDescription = stringResource(R.string.cd_edit_hidden_apps),
                                                 tint = editIconTint,
                                                 modifier = Modifier.size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })

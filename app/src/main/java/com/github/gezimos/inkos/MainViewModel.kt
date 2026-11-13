@@ -217,6 +217,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         homeAlignment = prefs.homeAlignment,
         homeLayout = prefs.homeLayout,
         clockAlignment = prefs.homeClockAlignment,
+        dateAlignment = prefs.homeDateAlignment,
+        dateGap = prefs.dateGap,
         quoteAlignment = prefs.homeQuoteAlignment,
         homeAppsYOffset = prefs.homeAppsYOffset,
         screenHeightDp = (appContext.resources.displayMetrics.heightPixels / appContext.resources.displayMetrics.density).toInt(),
@@ -490,7 +492,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             homeAlignment = homeUi.homeAlignment,
             homeLayout = homeUi.homeLayout,
             clockAlignment = homeUi.clockAlignment,
-            dateAlignment = homeUi.clockAlignment,
+            dateAlignment = homeUi.dateAlignment,
+            dateGap = homeUi.dateGap,
             quoteAlignment = homeUi.quoteAlignment,
             homeAppsYOffset = homeUi.homeAppsYOffset,
             maxHomeAppsYOffset = homeUi.maxHomeAppsYOffset,
@@ -813,7 +816,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Update new fields
             PrefKeys.HOME_ALIGNMENT -> currentState.copy(homeAlignment = prefs.homeAlignment)
             PrefKeys.HOME_APPS_POSITION -> currentState.copy(homeLayout = prefs.homeLayout)
-            PrefKeys.HOME_CLOCK_ALIGNMENT -> currentState.copy(clockAlignment = prefs.homeClockAlignment)
+            PrefKeys.HOME_CLOCK_ALIGNMENT -> currentState.copy(clockAlignment = prefs.homeClockAlignment, dateAlignment = prefs.homeDateAlignment)
+            PrefKeys.HOME_DATE_ALIGNMENT -> currentState.copy(dateAlignment = prefs.homeDateAlignment)
+            PrefKeys.DATE_GAP -> currentState.copy(dateGap = prefs.dateGap)
             PrefKeys.HOME_QUOTE_ALIGNMENT -> currentState.copy(quoteAlignment = prefs.homeQuoteAlignment)
             PrefKeys.HOME_APPS_Y_OFFSET -> currentState.copy(homeAppsYOffset = prefs.homeAppsYOffset)
             PrefKeys.TOP_WIDGET_MARGIN -> currentState.copy(topWidgetMargin = prefs.topWidgetMargin)
@@ -1344,6 +1349,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setDateStyle(style: com.github.gezimos.inkos.data.DateStyle) {
         val none = style == com.github.gezimos.inkos.data.DateStyle.NONE
+        val itemsStyle = style == com.github.gezimos.inkos.data.DateStyle.ONE_LINE || style == com.github.gezimos.inkos.data.DateStyle.TWO_LINES
+        if (itemsStyle && !prefs.showDate && !prefs.showDateBatteryCombo && !prefs.showWeather && !prefs.showNotificationCount) {
+            prefs.showDate = true
+            _homeUiState.value = _homeUiState.value.copy(showDate = true)
+        }
         prefs.showDateRow = !none
         if (!none) {
             prefs.dateRowTwoLines = style == com.github.gezimos.inkos.data.DateStyle.TWO_LINES
@@ -2192,7 +2202,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setHomeClockAlignment(alignment: Int) {
         prefs.homeClockAlignment = alignment
-        _homeUiState.value = _homeUiState.value.copy(clockAlignment = alignment)
+        _homeUiState.value = _homeUiState.value.copy(clockAlignment = alignment, dateAlignment = prefs.homeDateAlignment)
+    }
+
+    fun setHomeDateAlignment(alignment: Int) {
+        prefs.homeDateAlignment = alignment
+        _homeUiState.value = _homeUiState.value.copy(dateAlignment = alignment)
+    }
+
+    fun setDateGap(gap: Int) {
+        prefs.dateGap = gap
+        _homeUiState.value = _homeUiState.value.copy(dateGap = prefs.dateGap)
     }
 
     fun setHomeQuoteAlignment(alignment: Int) {
@@ -2609,7 +2629,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val hasDateRow = !ClockStyles.hasBuiltInDate(state.effectiveClockStyle) && state.showDateRow &&
             (state.showDate || state.showDateBatteryCombo || state.showWeather || state.showNotificationCount)
         val dateLine = state.dateSize * scale * fontScale * 1.25f + 4f
-        val dateRowDp = (com.github.gezimos.inkos.ui.home.CLOCK_DATE_GAP * scale - 10f) + when {
+        val dateRowDp = (state.dateGap * scale - 10f) + when {
             !hasDateRow -> 0f
             state.dateRowTwoLines || state.dateRowMode != 0 -> dateLine * 1.65f + 2f
             else -> dateLine

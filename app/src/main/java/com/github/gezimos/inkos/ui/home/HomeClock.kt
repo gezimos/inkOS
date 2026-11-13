@@ -557,17 +557,18 @@ internal fun HomeHeader(
     Column(
         modifier = if (unifiedHeader) {
             Modifier
-                .align(when (state.clockAlignment) { 0 -> Alignment.TopStart; 2 -> Alignment.TopEnd; else -> Alignment.TopCenter })
-                .wrapContentWidth()
+                .fillMaxWidth()
                 .wrapContentHeight()
-                .editOutline(editOutline == EditOutline.Header, editOutlineColor)
-                .then(if (showEditMode) Modifier.clickableNoRipple(onClockClick) else Modifier)
                 .longPressOverWidget(enabled = !showEditMode, onLongPress = onLongPress)
         } else Modifier.fillMaxWidth().wrapContentHeight(),
         horizontalAlignment = headerAlign
     ) {
             if (state.showClock) {
-                Box {
+                Box(
+                    modifier = Modifier
+                        .editOutline(editOutline == EditOutline.Header, editOutlineColor)
+                        .then(if (showEditMode) Modifier.clickableNoRipple(onClockClick) else Modifier)
+                ) {
                 val amPmLabels = remember { DateFormatSymbols(Locale.getDefault()).amPmStrings }
                 val amLabel = amPmLabels.getOrNull(0) ?: "AM"
                 val pmLabel = amPmLabels.getOrNull(1) ?: "PM"
@@ -1565,7 +1566,7 @@ internal fun HomeHeader(
                 }
             }
         val showsDateRow = state.showDateRow && (state.showDate || state.showBattery || showWeatherItem || state.showNotificationCount || state.dateRowMode != DateRowMode.ITEMS) && !ClockStyles.hasBuiltInDate(state.clockStyle)
-        if (showsDateRow && state.showClock) Spacer(modifier = Modifier.height(CLOCK_DATE_GAP.dp.scaled(screenScale)))
+        if (showsDateRow && state.showClock) Spacer(modifier = Modifier.height(state.dateGap.dp.scaled(screenScale)))
         if (showsDateRow) {
             val rowMode = state.dateRowMode
             val infoOnOwnRow = state.dateRowTwoLines || rowMode != DateRowMode.ITEMS
@@ -1733,6 +1734,7 @@ internal fun HomeHeader(
             Column(
                 modifier = Modifier
                     .align(dateRowAlign)
+                    .editOutline(editOutline == EditOutline.Header, editOutlineColor)
                     .trimVertical(dateTrim.first, dateTrim.second)
                     .then(if (showEditMode) Modifier.clickableNoRipple(onDateClick) else Modifier),
                 horizontalAlignment = dateRowAlign
@@ -1865,7 +1867,7 @@ fun ClockStylePreview(
             clockStyle = style,
             dateRowTwoLines = twoLines,
             showClock = showClock,
-            clockSize = when (style) { 8 -> 16; 3 -> 22; 5 -> 18; else -> 26 },
+            clockSize = when (style) { 8 -> 12; 3 -> 22; 5 -> 18; else -> 26 },
             dateSize = 13,
             showDate = state.showDate && showDateRow,
             showBattery = state.showBattery && showDateRow,
@@ -1990,4 +1992,3 @@ internal fun Modifier.trimBelowBaseline(inkBottom: Float): Modifier = layout { m
     }
 }
 
-const val CLOCK_DATE_GAP = 10f

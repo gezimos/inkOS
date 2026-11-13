@@ -1,5 +1,8 @@
 package com.github.gezimos.inkos.ui.recents
 
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Info
 import com.github.gezimos.inkos.ui.common.MenuDots
 import com.github.gezimos.inkos.ui.common.AppIconBox
 import com.github.gezimos.inkos.ui.common.OneTimeTooltip
@@ -86,10 +89,13 @@ fun RecentsLayout(
 ) {
     val screenScale = rememberScreenScale()
 
-    OneTimeTooltip(
+    com.github.gezimos.inkos.ui.common.SteppedTooltip(
         key = "tooltip_recents_shown",
-        title = stringResource(R.string.shortcut_recents_short),
-        lines = listOf(stringResource(R.string.tooltip_recents_body)),
+        steps = listOf(
+            com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.shortcut_recents_short), stringResource(R.string.tooltip_recents_body), androidx.compose.material.icons.Icons.Rounded.SwapHoriz),
+            com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.shortcut_recents_short), stringResource(R.string.tooltip_recents_config_line), androidx.compose.material.icons.Icons.Rounded.MoreVert),
+            com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.shortcut_recents_short), stringResource(R.string.tooltip_recents_longpress_line), androidx.compose.material.icons.Icons.Rounded.Info)
+        ),
         trigger = hasPermission
     )
 

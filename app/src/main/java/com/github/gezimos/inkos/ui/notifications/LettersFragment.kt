@@ -1,5 +1,7 @@
 package com.github.gezimos.inkos.ui.notifications
 
+import androidx.compose.material.icons.rounded.SwipeVertical
+import androidx.compose.material.icons.rounded.MoreVert
 import com.github.gezimos.inkos.ui.common.MenuDots
 import android.os.Build
 import android.os.Bundle
@@ -323,12 +325,11 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
         }
 
         // One-time tooltip for Letters (only after notification permission granted)
-        com.github.gezimos.inkos.ui.common.OneTimeTooltip(
+        com.github.gezimos.inkos.ui.common.SteppedTooltip(
             key = "tooltip_letters_shown",
-            title = stringResource(R.string.shortcut_letters_short),
-            lines = listOf(
-                stringResource(R.string.tooltip_letters_swipe),
-                stringResource(R.string.tooltip_letters_dismiss_all)
+            steps = listOf(
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.shortcut_letters_short), stringResource(R.string.tooltip_letters_swipe) + " " + stringResource(R.string.tooltip_letters_dismiss_all), androidx.compose.material.icons.Icons.Rounded.SwipeVertical),
+                com.github.gezimos.inkos.ui.common.TooltipStep(stringResource(R.string.shortcut_letters_short), stringResource(R.string.tooltip_letters_config_line), androidx.compose.material.icons.Icons.Rounded.MoreVert)
             ),
             trigger = hasNotifPermission
         )

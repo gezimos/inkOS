@@ -67,6 +67,8 @@ data class HomeUiState(
     val homeAlignment: Int = 0,
     val homeLayout: Int = com.github.gezimos.inkos.data.HomeLayout.CLASSIC,
     val clockAlignment: Int = 0,
+    val dateAlignment: Int = 0,
+    val dateGap: Int = 10,
     val quoteAlignment: Int = 0,
     val homeAppsYOffset: Int = 0,
 

@@ -519,11 +519,10 @@ class HomeFragmentCompose : Fragment() {
                         .gestureHelper(
                             shortSwipeRatio = prefs.shortSwipeThresholdRatio,
                             longSwipeRatio = prefs.longSwipeThresholdRatio,
-                            shortSwipeAllowed = { up, x, y ->
-                                val action = if (up) prefs.shortSwipeUpAction else prefs.shortSwipeDownAction
-                                val paging = action == Action.NextPage || action == Action.PreviousPage
+                            shortSwipeAllowed = { x, y ->
                                 val bounds = homeAppsBoundsState.value
-                                !paging || prefs.shortSwipeZone == 0 || bounds == null ||
+                                val hasApps = prefs.showHomeApps && prefs.homeAppsNum > 0
+                                prefs.shortSwipeZone == 0 || !hasApps || bounds == null ||
                                     bounds.contains(androidx.compose.ui.geometry.Offset(x, y) + gestureOrigin.value)
                             },
                             onDoubleTap = {
@@ -933,6 +932,12 @@ class HomeFragmentCompose : Fragment() {
         }
     }
 
+    private fun openDateSettings() {
+        EditModeHelper.showDateSettings(requireContext(), this, prefs) {
+            viewModel.refreshHomeAppsUiState(requireContext())
+        }
+    }
+
     private fun handleClockClick() {
         if (EditModeHelper.isEditMode()) {
             EditModeHelper.showClockSettings(requireContext(), this, prefs) {
@@ -945,7 +950,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleDateClick() {
         if (EditModeHelper.isEditMode()) {
-            handleClockClick()
+            openDateSettings()
             return
         }
         GestureHelper.handleDateClick(requireContext(), this, viewModel, prefs)
@@ -953,7 +958,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleWeatherClick() {
         if (EditModeHelper.isEditMode()) {
-            handleClockClick()
+            openDateSettings()
             return
         }
         if (com.github.gezimos.inkos.helper.weather.WeatherHelper.openApp(requireContext())) return
@@ -962,7 +967,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleBatteryClick() {
         if (EditModeHelper.isEditMode()) {
-            handleClockClick()
+            openDateSettings()
             return
         }
 
@@ -1063,7 +1068,7 @@ class HomeFragmentCompose : Fragment() {
 
     private fun handleNotificationCountClick() {
         if (EditModeHelper.isEditMode()) {
-            handleClockClick()
+            openDateSettings()
             return
         }
 
@@ -1229,8 +1234,14 @@ class HomeFragmentCompose : Fragment() {
             },
             onEditFavorites = { navigateToEditFavorites() },
             onLookFeel = { navigateToLookFeel() },
-            onGuide = { findNavController().navigate(R.id.guideFragment) },
-            onAbout = { navigateToAbout() }
+            onHelp = {
+                dialogManager.showHelpMenu(
+                    onTooltips = { prefs.resetTooltips() },
+                    onWhatsNew = { findNavController().navigate(R.id.updateFragment) },
+                    onGuide = { findNavController().navigate(R.id.guideFragment) },
+                    onAbout = { navigateToAbout() }
+                )
+            }
         )
     }
 

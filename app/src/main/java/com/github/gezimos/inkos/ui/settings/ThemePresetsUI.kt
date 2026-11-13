@@ -168,6 +168,7 @@ fun ThemePresetPicker(
             viewModel.setTextIslandsShape(preset.textIslandsShape)
             viewModel.setHomeAlignment(preset.homeAlignment)
             viewModel.setHomeClockAlignment(preset.clockAlignment)
+            viewModel.setHomeDateAlignment(preset.dateAlignment ?: preset.clockAlignment)
             viewModel.setDateStyle(if (preset.dateRowTwoLines) com.github.gezimos.inkos.data.DateStyle.TWO_LINES else com.github.gezimos.inkos.data.DateStyle.ONE_LINE)
             viewModel.setShowSecondClock(preset.showSecondClock)
             preset.secondClockZone?.let { viewModel.setSecondClockZone(it) }
@@ -259,6 +260,7 @@ fun ThemePresetPicker(
                 viewModel.setTextIslandsShape(preset.textIslandsShape)
                 viewModel.setHomeAlignment(preset.homeAlignment)
                 viewModel.setHomeClockAlignment(preset.clockAlignment)
+                viewModel.setHomeDateAlignment(preset.dateAlignment ?: preset.clockAlignment)
                 viewModel.setDateStyle(if (preset.dateRowTwoLines) com.github.gezimos.inkos.data.DateStyle.TWO_LINES else com.github.gezimos.inkos.data.DateStyle.ONE_LINE)
                 viewModel.setBottomWidgetType(preset.bottomWidgetType)
                 viewModel.setAudioWidgetStyle(preset.audioWidgetStyle ?: com.github.gezimos.inkos.data.Prefs.defaults(context).audioWidgetStyle)
