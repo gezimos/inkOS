@@ -1,11 +1,12 @@
 package com.github.gezimos.inkos.ui.recents
 
+import com.github.gezimos.inkos.ui.common.MenuDots
 import com.github.gezimos.inkos.ui.common.AppIconBox
 import com.github.gezimos.inkos.ui.common.OneTimeTooltip
 import com.github.gezimos.inkos.ui.common.rememberRoleFontFamily
 import com.github.gezimos.inkos.ui.drawer.DrawerAppIconContent
-import com.github.gezimos.inkos.ui.home.rememberUsageLineText
 import com.github.gezimos.inkos.R
+import com.github.gezimos.inkos.ui.home.rememberUsageLineText
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -26,12 +27,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.unit.Dp
-import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material.icons.rounded.DateRange
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -58,7 +54,6 @@ import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.helper.icon.IconShape
 import com.github.gezimos.inkos.helper.icon.IconShapeUtility
 import com.github.gezimos.inkos.helper.ui.HighlightHelper
-import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.helper.ui.drawHighlight
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
@@ -81,8 +76,6 @@ fun RecentsLayout(
     isCalculated: Boolean,
     showStats: Boolean = false,
     usageLine: com.github.gezimos.inkos.helper.apps.ScreenTimeHelper.UsageLine? = null,
-    usagePeriod: Int = 0,
-    onPeriodClick: () -> Unit = {},
     onStatsToggle: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     headerFocused: Boolean = false,
@@ -137,17 +130,7 @@ fun RecentsLayout(
                             headerSelectedIndex = headerSelectedIndex,
                             settingsDescription = stringResource(R.string.cd_recents_settings),
                             onTitleClick = onStatsToggle,
-                            onSettingsClick = onSettingsClick,
-                            extra = if (showStats) {
-                                {
-                                    UsagePeriodButton(
-                                        period = usagePeriod,
-                                        uiState = uiState,
-                                        selected = headerFocused && headerSelectedIndex == 2,
-                                        onClick = onPeriodClick
-                                    )
-                                }
-                            } else null
+                            onSettingsClick = onSettingsClick
                         )
                     }
 
@@ -591,57 +574,6 @@ fun RecentAppPlaceholderItem(uiState: AppsDrawerUiState, isLastItem: Boolean = f
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun UsagePeriodButton(
-    period: Int,
-    uiState: AppsDrawerUiState,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val screenScale = rememberScreenScale()
-    val density = LocalDensity.current
-    val textColor = Theme.colors.text
-    val bgColor = Theme.colors.background
-    val icon = when (period) {
-        0 -> Icons.Rounded.Today
-        1 -> Icons.Rounded.DateRange
-        2 -> Icons.Rounded.CalendarMonth
-        else -> Icons.Rounded.AllInclusive
-    }
-    val label = stringResource(
-        when (period) {
-            0 -> R.string.option_today
-            1 -> R.string.option_this_week
-            2 -> R.string.option_this_month
-            else -> R.string.option_all_time
-        }
-    )
-    Box(
-        modifier = Modifier
-            .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() + 8.dp })
-            .graphicsLayer(clip = false)
-            .drawBehind {
-                if (selected) {
-                    drawRoundRect(color = textColor, cornerRadius = CornerRadius(4.dp.toPx()))
-                }
-            }
-            .combinedClickable(
-                onClick = onClick,
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = if (selected) bgColor else textColor,
-            modifier = Modifier.size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
-        )
-    }
-}
-
 @Composable
 fun PageHeader(
     title: String,
@@ -708,9 +640,10 @@ fun PageHeader(
     }
 
     val headerCog: @Composable () -> Unit = {
+        val dotsHeight = with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() }
         Box(
             modifier = Modifier
-                .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() + 8.dp })
+                .height(dotsHeight + 8.dp)
                 .graphicsLayer(clip = false)
                 .drawBehind {
                     if (headerFocused && headerSelectedIndex == 1) {
@@ -724,15 +657,14 @@ fun PageHeader(
                     onClick = onSettingsClick,
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }
-                ),
-            contentAlignment = Alignment.Center
+                )
+                .padding(start = 16.dp),
+            contentAlignment = Alignment.CenterEnd
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Settings,
-                contentDescription = settingsDescription,
-                tint = if (headerFocused && headerSelectedIndex == 1) bgColor else textColor,
-                modifier = Modifier
-                    .size(with(density) { uiState.appDrawerSize.sp.scaled(screenScale).toDp() })
+            MenuDots(
+                height = dotsHeight,
+                color = if (headerFocused && headerSelectedIndex == 1) bgColor else textColor,
+                description = settingsDescription
             )
         }
     }

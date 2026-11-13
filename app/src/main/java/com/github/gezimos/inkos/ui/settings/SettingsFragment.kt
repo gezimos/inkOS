@@ -880,7 +880,7 @@ class SettingsFragment : Fragment() {
             )
             SettingsSelect(icon = Icons.Rounded.HourglassBottom, 
                 title = stringResource(R.string.screen_time),
-                option = if (uiState.showScreenTimeSplit || uiState.showUnlockCount) stringResource(R.string.enabled) else stringResource(R.string.disabled),
+                option = if (uiState.screenTimeSplit > 0 || uiState.showUnlockCount) stringResource(R.string.enabled) else stringResource(R.string.disabled),
                 fontSize = titleFontSize,
                 description = stringResource(R.string.desc_screen_time),
                 onClick = { com.github.gezimos.inkos.helper.ui.EditModeHelper.showScreenTimeSettings(requireContext(), this@SettingsFragment, prefs) }
@@ -1443,8 +1443,7 @@ class SettingsFragment : Fragment() {
         val psm = remember { ProfileManager(requireContext()) }
         val keyActions = Action.entries.filter {
             (psm.isPrivateSpaceSetUp() || it != Action.TogglePrivateSpace) &&
-            (psm.hasWorkProfile() || it != Action.ToggleWorkProfile) &&
-            when (it) { Action.OpenLettersScreen -> uiState.notificationsEnabled; else -> true }
+            (psm.hasWorkProfile() || it != Action.ToggleWorkProfile)
         }
 
         @Composable
@@ -2038,7 +2037,7 @@ class SettingsFragment : Fragment() {
             val tabs = listOf(
                 Triple(R.string.notification_home, R.string.desc_notif_home, ""),
                 Triple(R.string.chat_notifications_section, R.string.desc_notif_chat, ""),
-                Triple(R.string.letters_window, R.string.desc_enable_letters, stringResource(if (uiState.notificationsEnabled) R.string.enabled else R.string.disabled)),
+                Triple(R.string.letters_window, R.string.desc_notif_letters, ""),
                 Triple(R.string.simple_tray_hub, R.string.desc_notif_tray, "")
             )
             tabs.forEachIndexed { index, (title, desc, option) ->

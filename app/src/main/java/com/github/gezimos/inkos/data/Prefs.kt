@@ -1,5 +1,6 @@
 package com.github.gezimos.inkos.data
 
+import com.github.gezimos.inkos.BuildConfig
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.UserHandle
@@ -46,6 +47,7 @@ private const val SWIPE_DOWN_ACTION = "SWIPE_DOWN_ACTION"
 private const val CLICK_CLOCK_ACTION = "CLICK_CLOCK_ACTION"
 private const val SHORT_SWIPE_UP_ACTION = "SHORT_SWIPE_UP_ACTION"
 private const val SHORT_SWIPE_DOWN_ACTION = "SHORT_SWIPE_DOWN_ACTION"
+private const val SHORT_SWIPE_ZONE = "SHORT_SWIPE_ZONE"
 private const val SHORT_SWIPE_LEFT_ACTION = "SHORT_SWIPE_LEFT_ACTION"
 private const val SHORT_SWIPE_RIGHT_ACTION = "SHORT_SWIPE_RIGHT_ACTION"
 private const val SHORT_SWIPE_UP = "SHORT_SWIPE_UP"
@@ -158,6 +160,7 @@ private const val INKOS_WALLPAPER_PATH = "INKOS_WALLPAPER_PATH"
 private const val INKOS_WALLPAPER_RESOURCE_ID = "INKOS_WALLPAPER_RESOURCE_ID"
 const val INKOS_WALLPAPER_VERSION = "INKOS_WALLPAPER_VERSION"
 private const val MESH_SEED = "MESH_SEED"
+private const val PATTERN_SEED = "PATTERN_SEED"
 private const val PINNED_SHORTCUTS = "PINNED_SHORTCUTS"
 private const val WIDGET_PAGE_WIDGETS = "WIDGET_PAGE_WIDGETS"
 const val WIDGET_COLOR_MODE = "WIDGET_COLOR_MODE"
@@ -249,9 +252,15 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         get() = prefs.getBoolean("SHOW_NOTIFICATION_COUNT", true)
         set(value) = prefs.edit { putBoolean("SHOW_NOTIFICATION_COUNT", value) }
 
-    var showScreenTimeSplit: Boolean
-        get() = prefs.getBoolean(Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, false)
-        set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, value) }
+    var screenTimeSplit: Int
+        get() = prefs.getInt(
+            Constants.PrefKeys.SCREEN_TIME_SPLIT_MODE,
+            if (prefs.getBoolean(Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, false)) 2 else 0
+        ).coerceIn(0, 2)
+        set(value) = prefs.edit {
+            putInt(Constants.PrefKeys.SCREEN_TIME_SPLIT_MODE, value.coerceIn(0, 2))
+            remove(Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT)
+        }
 
     var showUnlockCount: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.SHOW_UNLOCK_COUNT, false)
@@ -347,8 +356,8 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         set(value) = prefs.edit { putInt(Constants.PrefKeys.AUDIO_WIDGET_STYLE, value.coerceIn(0, 3)) }
 
     var dateRowMode: Int
-        get() = prefs.getInt(Constants.PrefKeys.DATE_ROW_MODE, DateRowMode.ITEMS).let { if (it == DateRowMode.EVENT) it else DateRowMode.ITEMS }
-        set(value) = prefs.edit { putInt(Constants.PrefKeys.DATE_ROW_MODE, value.coerceIn(DateRowMode.ITEMS, DateRowMode.EVENT)) }
+        get() = prefs.getInt(Constants.PrefKeys.DATE_ROW_MODE, DateRowMode.ITEMS).let { if (it == DateRowMode.EVENT || it == DateRowMode.USAGE) it else DateRowMode.ITEMS }
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.DATE_ROW_MODE, value.coerceIn(DateRowMode.ITEMS, DateRowMode.USAGE)) }
 
     var dateRowTwoLines: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.DATE_ROW_TWO_LINES, false)
@@ -469,12 +478,12 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
         SECOND_CLOCK_OFFSET_HOURS, SECOND_CLOCK_ZONE, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER, Constants.PrefKeys.HIDE_DATE_ROW_ICONS, Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.HOME_APPS_POSITION, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE, Constants.PrefKeys.AUDIO_WIDGET_POSITION, Constants.PrefKeys.AUDIO_WIDGET_STYLE, Constants.PrefKeys.CLOCK_MODULE, Constants.PrefKeys.SHOW_HOME_APPS,
         "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
-        Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, Constants.PrefKeys.SHOW_UNLOCK_COUNT, Constants.PrefKeys.SCREEN_TIME_FORMAT, Constants.PrefKeys.TOTAL_USAGE_PERIOD,
+        Constants.PrefKeys.SCREEN_TIME_SPLIT_MODE, Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, Constants.PrefKeys.SHOW_UNLOCK_COUNT, Constants.PrefKeys.SCREEN_TIME_FORMAT, Constants.PrefKeys.TOTAL_USAGE_PERIOD,
         Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
         TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
         "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
         SHOW_AUDIO_WIDGET_ENABLE,
-        INKOS_WALLPAPER_RESOURCE_ID, MESH_SEED
+        INKOS_WALLPAPER_RESOURCE_ID, MESH_SEED, PATTERN_SEED
     ) + FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }
 
     fun loadCustomThemeFromMap(map: Map<String, Any?>) {
@@ -775,9 +784,20 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
 
     // ------------------
     // ------------------
-    var notificationsEnabled: Boolean
-        get() = prefs.getBoolean(NOTIFICATIONS_ENABLED, true)
-        set(value) = prefs.edit { putBoolean(NOTIFICATIONS_ENABLED, value) }
+    fun retireLettersToggleIfNeeded() {
+        if (!prefs.contains(NOTIFICATIONS_ENABLED)) return
+        val wasEnabled = try { prefs.getBoolean(NOTIFICATIONS_ENABLED, true) } catch (_: Exception) { true }
+        prefs.edit {
+            if (!wasEnabled) {
+                for ((key, value) in prefs.all) {
+                    if (value == Constants.Action.OpenLettersScreen.name) putString(key, Constants.Action.Disabled.name)
+                }
+                val lettersKey = "${BuildConfig.APPLICATION_ID}|${Constants.INKOS_SHORTCUT_NOTIFICATIONS}|${android.os.Process.myUserHandle()}"
+                putStringSet(HIDDEN_APPS, HashSet(prefs.getStringSet(HIDDEN_APPS, emptySet()).orEmpty()) + lettersKey)
+            }
+            remove(NOTIFICATIONS_ENABLED)
+        }
+    }
 
     var notificationsFont: Constants.FontFamily
         get() = try {
@@ -1533,6 +1553,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         }
         set(value) = prefs.edit { putString(SHORT_SWIPE_DOWN_ACTION, value.name) }
 
+    var shortSwipeZone: Int
+        get() = prefs.getInt(SHORT_SWIPE_ZONE, 0).coerceIn(0, 1)
+        set(value) = prefs.edit { putInt(SHORT_SWIPE_ZONE, value.coerceIn(0, 1)) }
+
     var shortSwipeLeftAction: Constants.Action
         get() {
             return try {
@@ -1776,8 +1800,8 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         copy("6", clickClockAction, appClickClock, resolveDefaultApp(ALARM_INTENT))
         copy("7", clickDateAction, appClickDate, resolveDefaultApp(CALENDAR_INTENT))
         copy("8", quoteAction, appQuoteWidget, null)
-        copy(Constants.KeySlot.DPAD_LEFT, longSwipeRightAction, appLongSwipeRight, null)
-        copy(Constants.KeySlot.DPAD_RIGHT, longSwipeLeftAction, appLongSwipeLeft, null)
+        copy(Constants.KeySlot.DPAD_LEFT, longSwipeRightAction, appLongSwipeRight, defaultDialerApp())
+        copy(Constants.KeySlot.DPAD_RIGHT, longSwipeLeftAction, appLongSwipeLeft, defaultCameraApp())
 
         if (hadSettings) keypadNoticePending = true
         keypadMigrated = true
@@ -1969,6 +1993,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var lettersTitle: String
         get() = prefs.getString(LETTERS_TITLE, context.getString(R.string.shortcut_letters_short)) ?: context.getString(R.string.shortcut_letters_short)
         set(value) = prefs.edit { putString(LETTERS_TITLE, value) }
+
+    var lettersAlignment: Int
+        get() = if (prefs.getInt("LETTERS_ALIGNMENT", 0) == 2) 2 else 0
+        set(value) = prefs.edit { putInt("LETTERS_ALIGNMENT", if (value == 2) 2 else 0) }
 
     var lettersTitleFont: Constants.FontFamily
         get() = try {
@@ -2360,9 +2388,8 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         set(value) = prefs.edit { putInt("bottom_widget_margin", value) }
 
     // Recents screen preferences
-    // 0 = Recents (last used), 1 = Most Used
     var recentsDefaultView: Int
-        get() = prefs.getInt(RECENTS_DEFAULT_VIEW, 0)
+        get() = prefs.getInt(RECENTS_DEFAULT_VIEW, 0).coerceIn(0, 1)
         set(value) = prefs.edit { putInt(RECENTS_DEFAULT_VIEW, value.coerceIn(0, 1)) }
 
     var recentsUsageFilter: Int
@@ -2497,6 +2524,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var meshSeed: Int
         get() = prefs.getInt(MESH_SEED, 7)
         set(value) = prefs.edit { putInt(MESH_SEED, value) }
+
+    var patternSeed: Int
+        get() = prefs.getInt(PATTERN_SEED, 0)
+        set(value) = prefs.edit { putInt(PATTERN_SEED, value) }
 
     companion object {
         private const val DEFAULTS_FILENAME = "com.github.gezimos.inkos.defaults"

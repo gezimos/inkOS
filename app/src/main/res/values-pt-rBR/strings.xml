@@ -154,15 +154,15 @@
     <string name="android_widget_height">Altura do widget</string>
     <string name="android_widget_margin_start">Margem esquerda</string>
     <string name="android_widget_margin_end">Margem direita</string>
-    <string name="choose_android_widget">Escolher widget</string>
+    <string name="choose_android_widget">Widget</string>
     <string name="remove_android_widget">Remover widget</string>
     <string name="loading_widget">Carregando widget…</string>
 
     <!-- Calendar events -->
     <string name="events_grant_permission">Conceder permissão</string>
     <string name="events_grant_permission_subtitle">Para acessar os eventos da agenda</string>
-    <string name="events_choose_calendar">Escolher agenda</string>
-    <string name="events_all_calendars">Todas as agendas</string>
+    <string name="events_choose_calendar">Agenda</string>
+    <string name="events_all_calendars">Todas</string>
     <string name="events_no_calendar">Nenhuma agenda escolhida</string>
     <string name="events_no_events">Nenhum evento próximo</string>
     <string name="events_filter">Filtro</string>
@@ -452,9 +452,6 @@
     <string name="wallpaper_category_geometric">Geométrico</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Padrões</string>
-    <string name="wallpaper_preset_confetti">Confete</string>
-    <string name="wallpaper_preset_tiles">Azulejos</string>
-    <string name="wallpaper_preset_hills">Colinas</string>
     <string name="wallpaper_preset_arcs">Arcos</string>
     <string name="wallpaper_preset_stripes">Listras</string>
     <string name="wallpaper_preset_polka">Bolinhas</string>
@@ -707,7 +704,7 @@
     <string name="desc_wallpaper_opacity">Definir a opacidade</string>
     <string name="desc_button_corners">Estilo dos cantos dos botões</string>
     <string name="highlight_style">Estilo do destaque</string>
-    <string name="desc_highlight_style">Indicador de foco em menus e listas</string>
+    <string name="desc_highlight_style">Indicador de foco</string>
     <string name="desc_text_islands">Formas atrás do texto</string>
     <string name="desc_invert_islands">Trocar cor do texto e do fundo</string>
     <string name="desc_vibration">Vibrar ao tocar</string>
@@ -732,7 +729,6 @@
     <string name="desc_group_name">Mostrar o nome do grupo</string>
     <string name="desc_message_preview">Prévia da mensagem</string>
     <string name="desc_noti_char_limit">Limite de caracteres</string>
-    <string name="desc_enable_letters">Ativar a janela do Letters</string>
     <string name="desc_clear_on_open">Limpar ao abrir o app</string>
     <string name="desc_letters_filter">Filtro de apps do Letters</string>
     <string name="desc_noti_per_page">Notificações por página</string>
@@ -749,10 +745,10 @@
     <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
     <string name="battery_manager_unavailable">O gerenciamento de bateria não está disponível neste aparelho.</string>
     <string name="default_quote_text">Siga inspirado</string>
-    <string name="events_hide_controls">Ocultar setas e ícone</string>
+    <string name="events_hide_controls">Ocultar ícones</string>
     <string name="click_quote_action">Ação ao tocar na citação</string>
     <string name="set">Definir</string>
-    <string name="home_apps_alignment_2">Alinhamento dos apps</string>
+    <string name="home_apps_alignment_2">Apps</string>
     <string name="corners">Cantos</string>
     <string name="page_indicators">Indicadores de página</string>
     <string name="notification_badge">Selo de notificação</string>
@@ -1099,7 +1095,6 @@
     <string name="wallpaper_preset_forrest">Floresta</string>
     <string name="wallpaper_preset_leaf">Folha</string>
     <string name="wallpaper_preset_halfdots">Meios pontos</string>
-    <string name="wallpaper_preset_halfdots_two">Meios pontos 2</string>
     <string name="wallpaper_preset_dots">Pontos</string>
     <string name="wallpaper_preset_lines">Linhas</string>
     <string name="wallpaper_preset_grid">Grade</string>
@@ -1122,17 +1117,17 @@
     <string name="ui_scale_big">Grande</string>
     <string name="ui_scale_large">Muito grande</string>
     <string name="ui_scale_extra_large">Enorme</string>
-    <string name="usage_hours_minutes">%1$d h %2$d min</string>
-    <string name="usage_hours">%1$d h</string>
-    <string name="usage_minutes">%1$d min</string>
-    <string name="screen_time_split">Dividir online / offline</string>
+    <string name="usage_hours_minutes">%1$dh %2$dm</string>
+    <string name="usage_hours">%1$dh</string>
+    <string name="usage_minutes">%1$dm</string>
+    <string name="screen_time_split">Detalhamento</string>
     <string name="screen_time_show_unlocks">Mostrar desbloqueios</string>
     <string name="screen_time">Tempo de tela</string>
     <string name="desc_screen_time">Tempo online vs offline e desbloqueios</string>
     <string name="screen_time_format">Formato do tempo</string>
-    <string name="option_time_hours_minutes">H e min</string>
-    <string name="option_time_hours">H arredondadas</string>
-    <string name="option_time_minutes">Só min</string>
+    <string name="option_time_hours_minutes">h e m</string>
+    <string name="option_time_hours">h arredondadas</string>
+    <string name="option_time_minutes">Só m</string>
     <string name="online_apps">Apps online</string>
     <string name="online_count_fmt">%1$d online</string>
     <string name="battery_level_percent">%1$d%%</string>
@@ -1204,7 +1199,7 @@
     <string name="home_layout_centered">Centro</string>
     <string name="home_layout_all_top">Tudo no topo</string>
     <string name="home_layout_all_bottom">Base</string>
-    <string name="clock_date_alignment">Alinhamento do relógio e da data</string>
+    <string name="clock_date_alignment">Relógio e data</string>
     <string name="clock_module_no_clock">Sem relógio</string>
     <string name="show_on_home">Mostrar na tela inicial</string>
     <string name="home_item_clock">Relógio</string>
@@ -1260,7 +1255,7 @@
     <string name="desc_audio_widget_position">Acima do widget ou abaixo da data</string>
     <string name="desc_audio_widget_style">Aparência dos controles de mídia</string>
     <string name="desc_date_row_icons">Ícones ao lado dos itens da linha de data</string>
-    <string name="desc_events_hide_controls">Ocultar as setas e o ícone do calendário</string>
+    <string name="desc_events_hide_controls">Setas e ícone</string>
     <string name="desc_shortcut_icon">Ícone mostrado deste lado</string>
     <string name="desc_shortcut_action">O que tocar neste ícone faz</string>
     <string name="desc_shortcut_page_dots">Pontos de página entre os ícones</string>
@@ -1268,7 +1263,7 @@
     <string name="desc_usage_period">Período coberto pelo uso</string>
     <string name="desc_shortcut_icon_size">Tamanho dos ícones de atalho</string>
     <string name="desc_widget_size_margins">Altura e margens laterais</string>
-    <string name="desc_margin_offset">Margens superior e inferior, deslocamento dos apps</string>
+    <string name="desc_margin_offset">Margens e deslocamento</string>
     <string name="desc_nr_apps_pages">Quantos apps e páginas na tela inicial</string>
     <string name="desc_badge_indicator">Estilo da marca de notificação</string>
     <string name="desc_universal_visibility">Igual em todas as telas</string>
@@ -1276,7 +1271,6 @@
     <string name="desc_screen_time_short">Tempo online e offline e desbloqueios</string>
     <string name="desc_screen_time_format">Como os tempos são escritos</string>
     <string name="desc_online_apps">Apps que contam como tempo online</string>
-    <string name="desc_screen_time_split">Mostrar separados o tempo online e offline</string>
     <string name="desc_screen_time_unlocks">Mostrar quantas vezes você desbloqueia</string>
     <string name="desc_default_view">Qual lista os Recentes abrem</string>
     <string name="desc_most_used_unit">Mostrar o uso como tempo, dinheiro ou café</string>
@@ -1321,4 +1315,16 @@
     <string name="row_widget_style">Estilo do widget</string>
     <string name="row_widget_gestures">Gestos do widget</string>
     <string name="font_note">Fonte: %1$s</string>
+    <string name="desc_notif_letters">Mensagens em tela cheia</string>
+    <string name="desc_letters_alignment">Alinhar o texto</string>
+    <string name="wallpaper_preset_rays">Raios</string>
+    <string name="wallpaper_preset_ripples">Ondulações</string>
+    <string name="wallpaper_preset_chevron">Zigue-zague</string>
+    <string name="option_split_total">Total</string>
+    <string name="option_split_online">Total + Online</string>
+    <string name="option_split_all">Online + Offline</string>
+    <string name="short_swipe_zone">Zona do deslize curto</string>
+    <string name="option_zone_whole">Tela inteira</string>
+    <string name="option_zone_apps">Área dos apps</string>
+    <string name="date_row_screen_time">Tempo de tela</string>
 </resources>

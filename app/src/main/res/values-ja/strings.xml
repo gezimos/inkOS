@@ -154,15 +154,15 @@
     <string name="android_widget_height">ウィジェットの高さ</string>
     <string name="android_widget_margin_start">左の余白</string>
     <string name="android_widget_margin_end">右の余白</string>
-    <string name="choose_android_widget">ウィジェットを選択</string>
+    <string name="choose_android_widget">ウィジェット</string>
     <string name="remove_android_widget">ウィジェットを削除</string>
     <string name="loading_widget">ウィジェットを読み込み中…</string>
 
     <!-- Calendar events -->
     <string name="events_grant_permission">権限を許可</string>
     <string name="events_grant_permission_subtitle">カレンダーの予定を読むために必要です</string>
-    <string name="events_choose_calendar">カレンダーを選択</string>
-    <string name="events_all_calendars">すべてのカレンダー</string>
+    <string name="events_choose_calendar">カレンダー</string>
+    <string name="events_all_calendars">すべて</string>
     <string name="events_no_calendar">カレンダー未選択</string>
     <string name="events_no_events">今後の予定はありません</string>
     <string name="events_filter">絞り込み</string>
@@ -452,9 +452,6 @@
     <string name="wallpaper_category_geometric">幾何学</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">パターン</string>
-    <string name="wallpaper_preset_confetti">紙吹雪</string>
-    <string name="wallpaper_preset_tiles">タイル</string>
-    <string name="wallpaper_preset_hills">丘</string>
     <string name="wallpaper_preset_arcs">アーチ</string>
     <string name="wallpaper_preset_stripes">ストライプ</string>
     <string name="wallpaper_preset_polka">水玉</string>
@@ -707,7 +704,7 @@
     <string name="desc_wallpaper_opacity">壁紙の不透明度を設定</string>
     <string name="desc_button_corners">ボタンの角のスタイル</string>
     <string name="highlight_style">選択の表示スタイル</string>
-    <string name="desc_highlight_style">メニューや一覧のフォーカス表示</string>
+    <string name="desc_highlight_style">フォーカス表示</string>
     <string name="desc_text_islands">文字の背後に敷く形</string>
     <string name="desc_invert_islands">文字と背景の色を入れ替え</string>
     <string name="desc_vibration">タッチ時に振動</string>
@@ -732,7 +729,6 @@
     <string name="desc_group_name">グループチャット名を表示</string>
     <string name="desc_message_preview">メッセージのプレビュー</string>
     <string name="desc_noti_char_limit">通知の文字数上限</string>
-    <string name="desc_enable_letters">Letters ウィンドウを使う</string>
     <string name="desc_clear_on_open">アプリを開いたら消去</string>
     <string name="desc_letters_filter">Letters のアプリ絞り込み</string>
     <string name="desc_noti_per_page">1ページの通知件数</string>
@@ -749,10 +745,10 @@
     <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
     <string name="battery_manager_unavailable">この端末では電池管理の設定を利用できません。</string>
     <string name="default_quote_text">ひらめきを大切に</string>
-    <string name="events_hide_controls">矢印とアイコンを隠す</string>
+    <string name="events_hide_controls">アイコンを隠す</string>
     <string name="click_quote_action">引用をタップしたときの動作</string>
     <string name="set">設定</string>
-    <string name="home_apps_alignment_2">アプリの配置</string>
+    <string name="home_apps_alignment_2">アプリ</string>
     <string name="corners">角</string>
     <string name="page_indicators">ページ表示</string>
     <string name="notification_badge">通知バッジ</string>
@@ -1099,7 +1095,6 @@
     <string name="wallpaper_preset_forrest">森</string>
     <string name="wallpaper_preset_leaf">葉</string>
     <string name="wallpaper_preset_halfdots">ハーフドット</string>
-    <string name="wallpaper_preset_halfdots_two">ハーフドット 2</string>
     <string name="wallpaper_preset_dots">ドット</string>
     <string name="wallpaper_preset_lines">ライン</string>
     <string name="wallpaper_preset_grid">グリッド</string>
@@ -1125,7 +1120,7 @@
     <string name="usage_hours_minutes">%1$d時間%2$d分</string>
     <string name="usage_hours">%1$d時間</string>
     <string name="usage_minutes">%1$d分</string>
-    <string name="screen_time_split">オンライン / オフラインを分ける</string>
+    <string name="screen_time_split">内訳</string>
     <string name="screen_time_show_unlocks">ロック解除回数を表示</string>
     <string name="screen_time">スクリーンタイム</string>
     <string name="desc_screen_time">オンラインとオフラインの時間とロック解除</string>
@@ -1204,7 +1199,7 @@
     <string name="home_layout_centered">中央</string>
     <string name="home_layout_all_top">すべて上</string>
     <string name="home_layout_all_bottom">下</string>
-    <string name="clock_date_alignment">時計と日付の配置</string>
+    <string name="clock_date_alignment">時計と日付</string>
     <string name="clock_module_no_clock">時計なし</string>
     <string name="show_on_home">ホームに表示</string>
     <string name="home_item_clock">時計</string>
@@ -1260,7 +1255,7 @@
     <string name="desc_audio_widget_position">ウィジェットの上か日付の下</string>
     <string name="desc_audio_widget_style">メディア操作の見た目</string>
     <string name="desc_date_row_icons">日付行の項目の横にアイコン</string>
-    <string name="desc_events_hide_controls">矢印とカレンダーアイコンを隠す</string>
+    <string name="desc_events_hide_controls">矢印とアイコン</string>
     <string name="desc_shortcut_icon">この側に表示するアイコン</string>
     <string name="desc_shortcut_action">このアイコンをタップしたときの動作</string>
     <string name="desc_shortcut_page_dots">アイコンの間にページドット</string>
@@ -1268,7 +1263,7 @@
     <string name="desc_usage_period">使用時間の対象期間</string>
     <string name="desc_shortcut_icon_size">ショートカットアイコンのサイズ</string>
     <string name="desc_widget_size_margins">高さと左右の余白</string>
-    <string name="desc_margin_offset">上下の余白とアプリの位置</string>
+    <string name="desc_margin_offset">余白と位置</string>
     <string name="desc_nr_apps_pages">ホームのアプリ数とページ数</string>
     <string name="desc_badge_indicator">通知マークのスタイル</string>
     <string name="desc_universal_visibility">全画面で同じ</string>
@@ -1276,7 +1271,6 @@
     <string name="desc_screen_time_short">オンラインとオフラインの時間、ロック解除</string>
     <string name="desc_screen_time_format">時間の表記方法</string>
     <string name="desc_online_apps">オンライン時間として数えるアプリ</string>
-    <string name="desc_screen_time_split">オンラインとオフラインを分けて表示</string>
     <string name="desc_screen_time_unlocks">ロック解除の回数を表示</string>
     <string name="desc_default_view">最近使用で最初に開くリスト</string>
     <string name="desc_most_used_unit">使用量を時間、お金、コーヒーで表示</string>
@@ -1321,4 +1315,16 @@
     <string name="row_widget_style">ウィジェットのスタイル</string>
     <string name="row_widget_gestures">ウィジェットのジェスチャー</string>
     <string name="font_note">フォント: %1$s</string>
+    <string name="desc_notif_letters">メッセージを全画面表示</string>
+    <string name="desc_letters_alignment">文字の配置</string>
+    <string name="wallpaper_preset_rays">放射</string>
+    <string name="wallpaper_preset_ripples">さざ波</string>
+    <string name="wallpaper_preset_chevron">山形</string>
+    <string name="option_split_total">合計</string>
+    <string name="option_split_online">合計 + オンライン</string>
+    <string name="option_split_all">オンライン + オフライン</string>
+    <string name="short_swipe_zone">短いスワイプの範囲</string>
+    <string name="option_zone_whole">画面全体</string>
+    <string name="option_zone_apps">アプリ領域</string>
+    <string name="date_row_screen_time">スクリーンタイム</string>
 </resources>

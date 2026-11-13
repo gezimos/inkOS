@@ -535,7 +535,7 @@ private fun CoverMediaWidget(
             )
         }
     }
-    val swipeEnabled = !editMode && state.mediaInfo != null
+    val swipeEnabled = !editMode && state.mediaInfo?.isPlaying == true
     DisposableEffect(swipeEnabled) {
         onDispose {
             GestureHelper.mediaExclusionY = 0f

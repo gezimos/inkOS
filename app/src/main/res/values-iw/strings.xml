@@ -154,15 +154,15 @@
     <string name="android_widget_height">גובה הווידג\'ט</string>
     <string name="android_widget_margin_start">שוליים שמאליים</string>
     <string name="android_widget_margin_end">שוליים ימניים</string>
-    <string name="choose_android_widget">בחירת ווידג\'ט</string>
+    <string name="choose_android_widget">ווידג\'ט</string>
     <string name="remove_android_widget">הסרת הווידג\'ט</string>
     <string name="loading_widget">טוען ווידג\'ט…</string>
 
     <!-- Calendar events -->
     <string name="events_grant_permission">מתן הרשאה</string>
     <string name="events_grant_permission_subtitle">כדי לגשת לאירועי היומן</string>
-    <string name="events_choose_calendar">בחירת יומן</string>
-    <string name="events_all_calendars">כל היומנים</string>
+    <string name="events_choose_calendar">יומן</string>
+    <string name="events_all_calendars">הכול</string>
     <string name="events_no_calendar">לא נבחר יומן</string>
     <string name="events_no_events">אין אירועים קרובים</string>
     <string name="events_filter">סינון</string>
@@ -452,9 +452,6 @@
     <string name="wallpaper_category_geometric">גאומטרי</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">דוגמאות</string>
-    <string name="wallpaper_preset_confetti">קונפטי</string>
-    <string name="wallpaper_preset_tiles">אריחים</string>
-    <string name="wallpaper_preset_hills">גבעות</string>
     <string name="wallpaper_preset_arcs">קשתות</string>
     <string name="wallpaper_preset_stripes">פסים</string>
     <string name="wallpaper_preset_polka">נקודות</string>
@@ -707,7 +704,7 @@
     <string name="desc_wallpaper_opacity">הגדרת אטימות הטפט</string>
     <string name="desc_button_corners">סגנון פינות הכפתורים</string>
     <string name="highlight_style">סגנון ההדגשה</string>
-    <string name="desc_highlight_style">סימון המיקוד בתפריטים וברשימות</string>
+    <string name="desc_highlight_style">סימון מיקוד</string>
     <string name="desc_text_islands">צורות מאחורי הטקסט</string>
     <string name="desc_invert_islands">החלפת צבע הטקסט והרקע</string>
     <string name="desc_vibration">רטט במגע</string>
@@ -732,7 +729,6 @@
     <string name="desc_group_name">הצגת שם צ\'אט קבוצתי</string>
     <string name="desc_message_preview">טקסט תצוגה מקדימה</string>
     <string name="desc_noti_char_limit">מגבלת תווים בהתראה</string>
-    <string name="desc_enable_letters">הפעלת חלון Letters</string>
     <string name="desc_clear_on_open">ניקוי בפתיחת האפליקציה</string>
     <string name="desc_letters_filter">סינון אפליקציות Letters</string>
     <string name="desc_noti_per_page">התראות לכל עמוד</string>
@@ -749,10 +745,10 @@
     <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
     <string name="battery_manager_unavailable">הגדרות ניהול הסוללה אינן זמינות במכשיר הזה.</string>
     <string name="default_quote_text">תישאר בהשראה</string>
-    <string name="events_hide_controls">הסתרת חצים וסמל</string>
+    <string name="events_hide_controls">הסתרת סמלים</string>
     <string name="click_quote_action">פעולת לחיצה על הציטוט</string>
     <string name="set">הגדרה</string>
-    <string name="home_apps_alignment_2">יישור האפליקציות</string>
+    <string name="home_apps_alignment_2">אפליקציות</string>
     <string name="corners">פינות</string>
     <string name="page_indicators">מחווני עמודים</string>
     <string name="notification_badge">תג התראה</string>
@@ -1099,7 +1095,6 @@
     <string name="wallpaper_preset_forrest">יער</string>
     <string name="wallpaper_preset_leaf">עלה</string>
     <string name="wallpaper_preset_halfdots">חצאי נקודות</string>
-    <string name="wallpaper_preset_halfdots_two">חצאי נקודות 2</string>
     <string name="wallpaper_preset_dots">נקודות</string>
     <string name="wallpaper_preset_lines">קווים</string>
     <string name="wallpaper_preset_grid">רשת</string>
@@ -1125,7 +1120,7 @@
     <string name="usage_hours_minutes">%1$d ש\' %2$d ד\'</string>
     <string name="usage_hours">%1$d ש\'</string>
     <string name="usage_minutes">%1$d ד\'</string>
-    <string name="screen_time_split">פיצול מקוון / לא מקוון</string>
+    <string name="screen_time_split">פירוט</string>
     <string name="screen_time_show_unlocks">הצג פתיחות נעילה</string>
     <string name="screen_time">זמן מסך</string>
     <string name="desc_screen_time">זמן מקוון מול לא מקוון ופתיחות</string>
@@ -1204,7 +1199,7 @@
     <string name="home_layout_centered">מרכז</string>
     <string name="home_layout_all_top">הכול למעלה</string>
     <string name="home_layout_all_bottom">למטה</string>
-    <string name="clock_date_alignment">יישור שעון ותאריך</string>
+    <string name="clock_date_alignment">שעון ותאריך</string>
     <string name="clock_module_no_clock">ללא שעון</string>
     <string name="show_on_home">הצג במסך הבית</string>
     <string name="home_item_clock">שעון</string>
@@ -1260,7 +1255,7 @@
     <string name="desc_audio_widget_position">מעל הווידג׳ט או מתחת לתאריך</string>
     <string name="desc_audio_widget_style">מראה פקדי המדיה</string>
     <string name="desc_date_row_icons">סמלים ליד פריטי שורת התאריך</string>
-    <string name="desc_events_hide_controls">הסתרת החצים וסמל לוח השנה</string>
+    <string name="desc_events_hide_controls">חצים וסמל</string>
     <string name="desc_shortcut_icon">הסמל שמוצג בצד הזה</string>
     <string name="desc_shortcut_action">מה קורה בהקשה על הסמל</string>
     <string name="desc_shortcut_page_dots">נקודות עמודים בין הסמלים</string>
@@ -1268,7 +1263,7 @@
     <string name="desc_usage_period">טווח הזמן של השימוש</string>
     <string name="desc_shortcut_icon_size">גודל סמלי הקיצורים</string>
     <string name="desc_widget_size_margins">גובה ושוליים בצדדים</string>
-    <string name="desc_margin_offset">שוליים עליונים ותחתונים, היסט אפליקציות</string>
+    <string name="desc_margin_offset">שוליים והיסט</string>
     <string name="desc_nr_apps_pages">כמה אפליקציות ועמודים במסך הבית</string>
     <string name="desc_badge_indicator">סגנון סימון ההתראה</string>
     <string name="desc_universal_visibility">זהה בכל מסך</string>
@@ -1276,7 +1271,6 @@
     <string name="desc_screen_time_short">זמן מקוון מול לא מקוון ופתיחות</string>
     <string name="desc_screen_time_format">איך הזמנים נכתבים</string>
     <string name="desc_online_apps">אפליקציות שנחשבות זמן מקוון</string>
-    <string name="desc_screen_time_split">הצגת זמן מקוון ולא מקוון בנפרד</string>
     <string name="desc_screen_time_unlocks">הצגת מספר פתיחות המכשיר</string>
     <string name="desc_default_view">באיזו רשימה נפתחים האחרונים</string>
     <string name="desc_most_used_unit">הצגת שימוש כזמן, כסף או קפה</string>
@@ -1321,4 +1315,16 @@
     <string name="row_widget_style">סגנון ווידג׳ט</string>
     <string name="row_widget_gestures">מחוות ווידג׳ט</string>
     <string name="font_note">גופן: %1$s</string>
+    <string name="desc_notif_letters">הודעות במסך מלא</string>
+    <string name="desc_letters_alignment">יישור טקסט המכתבים</string>
+    <string name="wallpaper_preset_rays">קרניים</string>
+    <string name="wallpaper_preset_ripples">אדוות</string>
+    <string name="wallpaper_preset_chevron">זיגזג</string>
+    <string name="option_split_total">סה״כ</string>
+    <string name="option_split_online">סה״כ + מקוון</string>
+    <string name="option_split_all">מקוון + לא מקוון</string>
+    <string name="short_swipe_zone">אזור החלקה קצרה</string>
+    <string name="option_zone_whole">כל המסך</string>
+    <string name="option_zone_apps">אזור האפליקציות</string>
+    <string name="date_row_screen_time">זמן מסך</string>
 </resources>

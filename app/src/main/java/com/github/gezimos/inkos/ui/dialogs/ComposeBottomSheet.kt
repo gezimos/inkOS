@@ -5,8 +5,6 @@ import com.github.gezimos.inkos.ui.home.toImageVector
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyRow
-import com.github.gezimos.inkos.ui.settings.SettingsComposable.PageIndicator
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.rounded.FileOpen
 import com.github.gezimos.inkos.helper.icon.IconPackUtility
@@ -60,6 +58,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -2401,221 +2400,7 @@ fun IconStylePickerSheet(
     }
 
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 5).coerceAtMost(options.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        val pageCount = ((options.size + visibleCount - 1) / visibleCount).coerceAtLeast(1)
-        val initialPage = (selectedIdx / visibleCount).coerceIn(0, pageCount - 1)
-        var currentPage by remember(pageCount) { mutableIntStateOf(initialPage) }
-        Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp.scaled(screenScale)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.icon_style_header),
-                style = SettingsTheme.typography.header,
-                color = textColor,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f)
-            )
-            if (pageCount > 1) {
-                PageIndicator(currentPage = currentPage, pageCount = pageCount)
-            }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp.scaled(screenScale))
-                .pointerInput(pageCount) {
-                    var totalDrag = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { totalDrag = 0f },
-                        onDragEnd = {
-                            val threshold = 50f
-                            if (totalDrag < -threshold && currentPage < pageCount - 1) currentPage++
-                            else if (totalDrag > threshold && currentPage > 0) currentPage--
-                        }
-                    ) { _, dragAmount -> totalDrag += dragAmount }
-                }
-        ) {
-            val start = currentPage * visibleCount
-            val end = minOf(start + visibleCount, options.size)
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-                for (index in start until end) {
-                    val option = options[index]
-                    val isSelected = index == selectedIdx
-                    val cardInteraction = remember { MutableInteractionSource() }
-                Column(
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .focusHalo(cardInteraction, cardShape)
-                        .clip(cardShape)
-                    .border(1.5.dp.scaled(screenScale), textColor, cardShape)
-                    .background(if (isSelected) textColor else Color.Transparent)
-                    .clickable(
-                        interactionSource = cardInteraction,
-                        indication = null
-                    ) {
-                        if (option.lawnicons && option.packPkg == null) {
-                            onGetLawnicons()
-                        } else {
-                            selectedIdx = index
-                            onSelect(option.mode, option.packPkg)
-                        }
-                    }
-                    .padding(12.dp.scaled(screenScale)),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val itemFg = if (isSelected) bgColor else textColor
-                val itemBg = if (isSelected) textColor else bgColor
-                val previewSize = 40.dp.scaled(screenScale)
-                Box(
-                    modifier = Modifier.size(previewSize),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (option.lawnicons) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_inkos_outline),
-                            contentDescription = option.label,
-                            tint = itemFg,
-                            modifier = Modifier.size(previewSize * 0.8f)
-                        )
-                    } else when (option.mode) {
-                        -1 -> {
-                            // None: crossed-out icon
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.VisibilityOff,
-                                    contentDescription = stringResource(R.string.icon_none),
-                                    tint = itemFg,
-                                    modifier = Modifier.size(previewSize * 0.5f)
-                                )
-                            }
-                        }
-                        0 -> {
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.icon_preview_text),
-                                    style = SettingsTheme.typography.title,
-                                    fontSize = with(LocalDensity.current) { (previewSize * 0.4f).toSp() },
-                                    color = itemFg
-                                )
-                            }
-                        }
-                        2 -> {
-                            // System: Android settings icon (full color)
-                            androidBitmap?.let {
-                                Image(
-                                    bitmap = it.asImageBitmap(),
-                                    contentDescription = stringResource(R.string.icon_system),
-                                    modifier = Modifier.size(previewSize).clip(iconPreviewShape)
-                                )
-                            }
-                        }
-                        4 -> {
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .clip(iconPreviewShape)
-                                    .background(itemBg)
-                                    .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_foreground),
-                                    contentDescription = stringResource(R.string.icon_inkos),
-                                    tint = itemFg,
-                                    modifier = Modifier.size(previewSize * 0.55f)
-                                )
-                            }
-                        }
-                        6 -> {
-                            // Filled: tinted tile clipped to iconShape with glyph carved out as bgColor.
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .clip(iconPreviewShape)
-                                    .background(itemFg),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_foreground),
-                                    contentDescription = stringResource(R.string.icon_filled),
-                                    tint = itemBg,
-                                    modifier = Modifier.size(previewSize * 0.6f)
-                                )
-                            }
-                        }
-                        5 -> {
-                            Box(
-                                modifier = Modifier.size(previewSize),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_foreground),
-                                    contentDescription = stringResource(R.string.icon_minimal),
-                                    tint = itemFg,
-                                    modifier = Modifier.size(previewSize * 0.8f)
-                                )
-                            }
-                        }
-                        3 -> {
-                            // Icon pack: show the icon pack app's own icon
-                            val packAppBitmap = remember(option.packPkg) {
-                                option.packPkg?.let { pkg ->
-                                    try {
-                                        val drawable = context.packageManager.getApplicationIcon(pkg)
-                                        IconUtility.drawableToBitmap(drawable, iconSizePx)
-                                    } catch (_: Exception) { null }
-                                }
-                            }
-                            packAppBitmap?.let {
-                                Image(
-                                    bitmap = it.asImageBitmap(),
-                                    contentDescription = option.label,
-                                    modifier = Modifier.size(previewSize).clip(iconPreviewShape)
-                                )
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp.scaled(screenScale)))
-                Text(
-                    text = option.label,
-                    style = SettingsTheme.typography.item,
-                    fontSize = (15 * screenScale).sp,
-                    color = itemFg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)
-                )
-            }
-                }
-            }
-        }
-        }
-    }
-
-    // Icon Shape picker — Minimal (mode 5) clips Type 3 output (composite + bg-context)
-    // to this shape, so it's relevant for that mode too.
     if (onShapeSelect != null) {
-        Spacer(Modifier.height(12.dp.scaled(screenScale)))
         SheetTitle(stringResource(R.string.icon_shape))
         var shapeIdx by remember(currentIconShape) { mutableIntStateOf(currentIconShape) }
         val shapeOptions = listOf(context.getString(R.string.option_pill) to RoundedCornerShape(50), context.getString(R.string.option_rounded) to RoundedCornerShape(4.dp.scaled(screenScale)), context.getString(R.string.option_square) to RoundedCornerShape(0.dp))
@@ -2662,7 +2447,182 @@ fun IconStylePickerSheet(
                 }
             }
         }
+        Spacer(Modifier.height(16.dp.scaled(screenScale)))
     }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing)) {
+            Text(
+                text = stringResource(R.string.icon_style_header),
+                style = SettingsTheme.typography.header,
+                color = textColor,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+            options.withIndex().chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { (index, option) ->
+                        val isSelected = index == selectedIdx
+                        val cardInteraction = remember { MutableInteractionSource() }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusHalo(cardInteraction, cardShape)
+                                .clip(cardShape)
+                            .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                            .background(if (isSelected) textColor else Color.Transparent)
+                            .clickable(
+                                interactionSource = cardInteraction,
+                                indication = null
+                            ) {
+                                if (option.lawnicons && option.packPkg == null) {
+                                    onGetLawnicons()
+                                } else {
+                                    selectedIdx = index
+                                    onSelect(option.mode, option.packPkg)
+                                }
+                            }
+                            .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        val itemFg = if (isSelected) bgColor else textColor
+                        val itemBg = if (isSelected) textColor else bgColor
+                        val previewSize = 48.dp.scaled(screenScale)
+                        Box(
+                            modifier = Modifier.size(previewSize),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (option.lawnicons) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_inkos_outline),
+                                    contentDescription = option.label,
+                                    tint = itemFg,
+                                    modifier = Modifier.size(previewSize * 0.8f)
+                                )
+                            } else when (option.mode) {
+                                -1 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.VisibilityOff,
+                                            contentDescription = stringResource(R.string.icon_none),
+                                            tint = itemFg,
+                                            modifier = Modifier.size(previewSize * 0.5f)
+                                        )
+                                    }
+                                }
+                                0 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.icon_preview_text),
+                                            style = SettingsTheme.typography.title,
+                                            fontSize = with(LocalDensity.current) { (previewSize * 0.4f).toSp() },
+                                            color = itemFg
+                                        )
+                                    }
+                                }
+                                2 -> {
+                                    androidBitmap?.let {
+                                        Image(
+                                            bitmap = it.asImageBitmap(),
+                                            contentDescription = stringResource(R.string.icon_system),
+                                            modifier = Modifier.size(previewSize).clip(iconPreviewShape)
+                                        )
+                                    }
+                                }
+                                4 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .clip(iconPreviewShape)
+                                            .background(itemBg)
+                                            .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_foreground),
+                                            contentDescription = stringResource(R.string.icon_inkos),
+                                            tint = itemFg,
+                                            modifier = Modifier.size(previewSize * 0.55f)
+                                        )
+                                    }
+                                }
+                                6 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .clip(iconPreviewShape)
+                                            .background(itemFg),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_foreground),
+                                            contentDescription = stringResource(R.string.icon_filled),
+                                            tint = itemBg,
+                                            modifier = Modifier.size(previewSize * 0.6f)
+                                        )
+                                    }
+                                }
+                                5 -> {
+                                    Box(
+                                        modifier = Modifier.size(previewSize),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_foreground),
+                                            contentDescription = stringResource(R.string.icon_minimal),
+                                            tint = itemFg,
+                                            modifier = Modifier.size(previewSize * 0.8f)
+                                        )
+                                    }
+                                }
+                                3 -> {
+                                    val packAppBitmap = remember(option.packPkg) {
+                                        option.packPkg?.let { pkg ->
+                                            try {
+                                                val drawable = context.packageManager.getApplicationIcon(pkg)
+                                                IconUtility.drawableToBitmap(drawable, iconSizePx)
+                                            } catch (_: Exception) { null }
+                                        }
+                                    }
+                                    packAppBitmap?.let {
+                                        Image(
+                                            bitmap = it.asImageBitmap(),
+                                            contentDescription = option.label,
+                                            modifier = Modifier.size(previewSize).clip(iconPreviewShape)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp.scaled(screenScale)))
+                        Text(
+                            text = option.label,
+                            style = SettingsTheme.typography.item,
+                            fontSize = (15 * screenScale).sp,
+                            color = itemFg,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)
+                        )
+                    }
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+
 
 }
 
@@ -2683,62 +2643,67 @@ fun ShortcutIconPickerSheet(
 
     SheetTitle(stringResource(R.string.shortcut_icon))
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 6).coerceAtMost(icons.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing),
-            contentPadding = PaddingValues(vertical = 4.dp.scaled(screenScale))
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(
+            modifier = Modifier
+                .heightIn(max = 520.dp)
+                .fadingScroll()
+                .padding(vertical = 4.dp.scaled(screenScale)),
+            verticalArrangement = Arrangement.spacedBy(spacing)
         ) {
-            itemsIndexed(icons.toList()) { index, icon ->
-                val isSelected = index == selectedIdx
-                val fg = if (isSelected) bgColor else textColor
-                val cardInteraction = remember { MutableInteractionSource() }
-                Column(
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .focusHalo(cardInteraction, cardShape)
-                        .clip(cardShape)
-                        .border(1.5.dp.scaled(screenScale), textColor, cardShape)
-                        .background(if (isSelected) textColor else Color.Transparent)
-                        .clickable(
-                            interactionSource = cardInteraction,
-                            indication = null
+            icons.toList().withIndex().chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { (index, icon) ->
+                        val isSelected = index == selectedIdx
+                        val fg = if (isSelected) bgColor else textColor
+                        val cardInteraction = remember { MutableInteractionSource() }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusHalo(cardInteraction, cardShape)
+                                .clip(cardShape)
+                                .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                                .background(if (isSelected) textColor else Color.Transparent)
+                                .clickable(
+                                    interactionSource = cardInteraction,
+                                    indication = null
+                                ) {
+                                    selectedIdx = index
+                                    onSelect(icon)
+                                }
+                                .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            selectedIdx = index
-                            onSelect(icon)
+                            if (icon == Constants.ShortcutIcon.Disabled) {
+                                Icon(
+                                    imageVector = Icons.Rounded.VisibilityOff,
+                                    contentDescription = stringResource(R.string.disabled),
+                                    tint = fg,
+                                    modifier = Modifier.size(36.dp.scaled(screenScale))
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = icon.toImageVector(),
+                                    contentDescription = stringResource(icon.labelRes()),
+                                    tint = fg,
+                                    modifier = Modifier.size(36.dp.scaled(screenScale))
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp.scaled(screenScale)))
+                            Text(
+                                text = stringResource(icon.labelRes()),
+                                style = SettingsTheme.typography.item,
+                                color = fg,
+                                fontSize = (13 * screenScale).sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                        .padding(12.dp.scaled(screenScale)),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (icon == Constants.ShortcutIcon.Disabled) {
-                        Icon(
-                            imageVector = Icons.Rounded.VisibilityOff,
-                            contentDescription = stringResource(R.string.disabled),
-                            tint = fg,
-                            modifier = Modifier.size(28.dp.scaled(screenScale))
-                        )
-                    } else {
-                        Icon(
-                            imageVector = icon.toImageVector(),
-                            contentDescription = stringResource(icon.labelRes()),
-                            tint = fg,
-                            modifier = Modifier.size(28.dp.scaled(screenScale))
-                        )
                     }
-                    Spacer(Modifier.height(6.dp.scaled(screenScale)))
-                    Text(
-                        text = stringResource(icon.labelRes()),
-                        style = SettingsTheme.typography.item,
-                        color = fg,
-                        fontSize = (11 * screenScale).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -2828,6 +2793,25 @@ fun Modifier.focusHalo(
     val highlightColor = Theme.colors.text.copy(alpha = 0.3f)
     val isFocused = interactionSource.collectIsFocusedAsState().value
     return if (isFocused) this.background(highlightColor, shape) else this
+}
+
+@Composable
+fun SheetTabLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp)) {
+        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = SettingsTheme.typography.item,
+            color = LocalContentColor.current,
+            maxLines = 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                minFontSize = 9.sp,
+                maxFontSize = SettingsTheme.typography.item.fontSize,
+                stepSize = 0.5.sp
+            )
+        )
+    }
 }
 
 @Composable
@@ -2975,73 +2959,40 @@ fun ThemeConfigSheet(
     )
 
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 6).coerceAtMost(items.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        val pageCount = ((items.size + visibleCount - 1) / visibleCount).coerceAtLeast(1)
-        var currentPage by remember(pageCount) { mutableIntStateOf(0) }
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp.scaled(screenScale)),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.theme_config_header),
-                    style = SettingsTheme.typography.header,
-                    color = textColor,
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.weight(1f)
-                )
-                if (pageCount > 1) {
-                    PageIndicator(currentPage = currentPage, pageCount = pageCount)
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp.scaled(screenScale))
-                    .pointerInput(pageCount) {
-                        var totalDrag = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { totalDrag = 0f },
-                            onDragEnd = {
-                                val threshold = 50f
-                                if (totalDrag < -threshold && currentPage < pageCount - 1) currentPage++
-                                else if (totalDrag > threshold && currentPage > 0) currentPage--
-                            }
-                        ) { _, dragAmount -> totalDrag += dragAmount }
-                    }
-            ) {
-                val start = currentPage * visibleCount
-                val end = minOf(start + visibleCount, items.size)
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-                    for (index in start until end) {
-                        val item = items[index]
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing)) {
+            Text(
+                text = stringResource(R.string.theme_config_header),
+                style = SettingsTheme.typography.header,
+                color = textColor,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+            items.chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { item ->
                         val isActive = item.state.value
                         val fg = if (isActive) bgColor else textColor
                         Column(
                             modifier = Modifier
-                                .width(cardWidth)
+                                .weight(1f)
                                 .clip(cardShape)
                                 .border(1.5.dp.scaled(screenScale), textColor, cardShape)
                                 .background(if (isActive) textColor else Color.Transparent)
                                 .clickable { item.state.value = !item.state.value }
-                                .padding(12.dp.scaled(screenScale)),
+                                .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Box(
-                                modifier = Modifier.height(28.dp.scaled(screenScale)),
+                                modifier = Modifier.height(36.dp.scaled(screenScale)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = if (isActive) Icons.Rounded.Check else Icons.Rounded.VisibilityOff,
+                                    imageVector = if (isActive) Icons.Rounded.CheckCircle else Icons.Rounded.VisibilityOff,
                                     contentDescription = null,
                                     tint = fg,
-                                    modifier = Modifier.size(22.dp.scaled(screenScale))
+                                    modifier = Modifier.size(30.dp.scaled(screenScale))
                                 )
                             }
                             Spacer(Modifier.height(6.dp.scaled(screenScale)))
@@ -3049,7 +3000,7 @@ fun ThemeConfigSheet(
                                 text = item.label,
                                 style = SettingsTheme.typography.item,
                                 color = fg,
-                                fontSize = (11 * screenScale).sp,
+                                fontSize = (13 * screenScale).sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
@@ -3057,6 +3008,7 @@ fun ThemeConfigSheet(
                             )
                         }
                     }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -3087,58 +3039,63 @@ fun BadgeIndicatorPickerSheet(
 
     SheetTitle(stringResource(R.string.badge_indicator))
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 6).coerceAtMost(indicators.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing),
-            contentPadding = PaddingValues(vertical = 4.dp.scaled(screenScale))
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(
+            modifier = Modifier
+                .heightIn(max = 520.dp)
+                .fadingScroll()
+                .padding(vertical = 4.dp.scaled(screenScale)),
+            verticalArrangement = Arrangement.spacedBy(spacing)
         ) {
-            itemsIndexed(indicators.toList()) { index, indicator ->
-                val isSelected = index == selectedIdx
-                val fg = if (isSelected) bgColor else textColor
-                val cardInteraction = remember { MutableInteractionSource() }
-                Column(
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .focusHalo(cardInteraction, cardShape)
-                        .clip(cardShape)
-                        .border(1.5.dp.scaled(screenScale), textColor, cardShape)
-                        .background(if (isSelected) textColor else Color.Transparent)
-                        .clickable(
-                            interactionSource = cardInteraction,
-                            indication = null
+            indicators.toList().withIndex().chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { (index, indicator) ->
+                        val isSelected = index == selectedIdx
+                        val fg = if (isSelected) bgColor else textColor
+                        val cardInteraction = remember { MutableInteractionSource() }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusHalo(cardInteraction, cardShape)
+                                .clip(cardShape)
+                                .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                                .background(if (isSelected) textColor else Color.Transparent)
+                                .clickable(
+                                    interactionSource = cardInteraction,
+                                    indication = null
+                                ) {
+                                    selectedIdx = index
+                                    onSelect(indicator)
+                                }
+                                .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            selectedIdx = index
-                            onSelect(indicator)
+                            Box(
+                                modifier = Modifier.height(36.dp.scaled(screenScale)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = indicator.symbol,
+                                    color = fg,
+                                    fontSize = (28 * screenScale).sp,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp.scaled(screenScale)))
+                            Text(
+                                text = stringResource(indicator.labelRes),
+                                style = SettingsTheme.typography.item,
+                                color = fg,
+                                fontSize = (13 * screenScale).sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                        .padding(12.dp.scaled(screenScale)),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        modifier = Modifier.height(28.dp.scaled(screenScale)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = indicator.symbol,
-                            color = fg,
-                            fontSize = (22 * screenScale).sp,
-                            textAlign = TextAlign.Center,
-                        )
                     }
-                    Spacer(Modifier.height(6.dp.scaled(screenScale)))
-                    Text(
-                        text = stringResource(indicator.labelRes),
-                        style = SettingsTheme.typography.item,
-                        color = fg,
-                        fontSize = (11 * screenScale).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

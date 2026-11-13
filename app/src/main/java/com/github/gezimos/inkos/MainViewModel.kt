@@ -173,7 +173,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         audioWidgetStyle = prefs.audioWidgetStyle,
         showNotificationCount = prefs.showNotificationCount,
         notificationCountSource = prefs.notificationCountSource,
-        showScreenTimeSplit = prefs.showScreenTimeSplit,
+        screenTimeSplit = prefs.screenTimeSplit,
         showUnlockCount = prefs.showUnlockCount,
         screenTimeFormat = prefs.screenTimeFormat,
         totalUsagePeriod = prefs.totalUsagePeriod,
@@ -202,6 +202,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         lettersFont = prefs.lettersFont,
         lettersTitleFont = prefs.lettersTitleFont,
         lettersTitle = prefs.lettersTitle,
+        lettersAlignment = prefs.lettersAlignment,
         lettersTitleSize = prefs.lettersTitleSize,
         notificationsTextSize = prefs.notificationsTextSize,
         textPaddingSize = prefs.textPaddingSize,
@@ -263,7 +264,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showNotificationSenderName = prefs.showNotificationSenderName,
         showNotificationGroupName = prefs.showNotificationGroupName,
         showNotificationMessage = prefs.showNotificationMessage,
-        notificationsEnabled = prefs.notificationsEnabled,
         homeAppCharLimit = prefs.homeAppCharLimit,
         clearConversationOnAppOpen = prefs.clearConversationOnAppOpen,
         allowedBadgeNotificationApps = prefs.allowedBadgeNotificationApps,
@@ -552,7 +552,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             shortcutHideOutline = homeUi.shortcutHideOutline,
             usageLine = ScreenTimeHelper.usageLine(
                 appContext, dailyUsage.totalMs, dailyUsage.offlineMs, dailyUsage.unlocks,
-                homeUi.showScreenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat
+                homeUi.screenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat
             )
         )
     }
@@ -665,7 +665,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             loadAppUsageStats()
         }
         // Pre-load daily usage for Total Usage widget
-        if (prefs.bottomWidgetType == Constants.BottomWidgetType.TotalUsage.value) {
+        if (showsUsage()) {
             loadDailyTotalUsage()
         }
     }
@@ -798,7 +798,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.AUDIO_WIDGET_STYLE -> currentState.copy(audioWidgetStyle = prefs.audioWidgetStyle)
             PrefKeys.SHOW_NOTIFICATION_COUNT -> currentState.copy(showNotificationCount = prefs.showNotificationCount)
             PrefKeys.NOTIFICATION_COUNT_SOURCE -> currentState.copy(notificationCountSource = prefs.notificationCountSource)
-            PrefKeys.SHOW_SCREEN_TIME_SPLIT -> currentState.copy(showScreenTimeSplit = prefs.showScreenTimeSplit)
+            PrefKeys.SCREEN_TIME_SPLIT_MODE -> currentState.copy(screenTimeSplit = prefs.screenTimeSplit)
             PrefKeys.SHOW_UNLOCK_COUNT -> currentState.copy(showUnlockCount = prefs.showUnlockCount)
             PrefKeys.SCREEN_TIME_FORMAT -> currentState.copy(screenTimeFormat = prefs.screenTimeFormat)
             PrefKeys.TOTAL_USAGE_PERIOD -> currentState.copy(totalUsagePeriod = prefs.totalUsagePeriod)
@@ -1336,7 +1336,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.showDateRow = !none
         if (!none) {
             prefs.dateRowTwoLines = style == com.github.gezimos.inkos.data.DateStyle.TWO_LINES
-            prefs.dateRowMode = if (style == com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT) com.github.gezimos.inkos.data.DateRowMode.EVENT else com.github.gezimos.inkos.data.DateRowMode.ITEMS
+            prefs.dateRowMode = when (style) {
+                com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT -> com.github.gezimos.inkos.data.DateRowMode.EVENT
+                com.github.gezimos.inkos.data.DateStyle.SCREEN_TIME -> com.github.gezimos.inkos.data.DateRowMode.USAGE
+                else -> com.github.gezimos.inkos.data.DateRowMode.ITEMS
+            }
         }
         _homeUiState.value = _homeUiState.value.copy(
             showDateRow = prefs.showDateRow,
@@ -1344,7 +1348,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             dateRowMode = prefs.dateRowMode
         )
         if (showsNextEvent()) loadEvents(appContext)
+        if (showsUsage()) loadDailyTotalUsage()
     }
+
+    fun showsUsage(): Boolean =
+        prefs.bottomWidgetType == Constants.BottomWidgetType.TotalUsage.value ||
+            (prefs.showDateRow && prefs.dateRowMode == com.github.gezimos.inkos.data.DateRowMode.USAGE && !ClockStyles.hasBuiltInDate(ClockModule.effectiveStyle(prefs.clockModule)))
 
     fun setAudioWidgetPosition(position: Int) {
         prefs.audioWidgetPosition = position
@@ -1377,9 +1386,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.showNotificationCount = visibility
     }
 
-    fun setShowScreenTimeSplit(visibility: Boolean) {
-        _homeUiState.value = _homeUiState.value.copy(showScreenTimeSplit = visibility)
-        prefs.showScreenTimeSplit = visibility
+    fun setScreenTimeSplit(mode: Int) {
+        _homeUiState.value = _homeUiState.value.copy(screenTimeSplit = mode)
+        prefs.screenTimeSplit = mode
     }
 
     fun setShowUnlockCount(visibility: Boolean) {
@@ -1940,12 +1949,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setShowNotificationMessage(enabled: Boolean) {
         prefs.showNotificationMessage = enabled
         _homeUiState.value = _homeUiState.value.copy(showNotificationMessage = enabled)
-    }
-
-    fun setNotificationsEnabled(enabled: Boolean) {
-        prefs.notificationsEnabled = enabled
-        _homeUiState.value = _homeUiState.value.copy(notificationsEnabled = enabled)
-        appsRepository.refreshAppList(includeHiddenApps = false, flag = null)
     }
 
 
@@ -2607,6 +2610,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setLabelNotificationsTextSize(size: Int) {
         prefs.labelnotificationsTextSize = size
         _homeUiState.value = _homeUiState.value.copy(labelnotificationsTextSize = prefs.labelnotificationsTextSize)
+    }
+
+    fun setLettersAlignment(value: Int) {
+        prefs.lettersAlignment = value
+        _homeUiState.value = _homeUiState.value.copy(lettersAlignment = prefs.lettersAlignment)
     }
 
     fun setLettersTitle(value: String) {

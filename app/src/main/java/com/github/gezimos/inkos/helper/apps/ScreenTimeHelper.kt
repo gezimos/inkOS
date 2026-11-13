@@ -9,7 +9,7 @@ import com.github.gezimos.inkos.R
 object ScreenTimeHelper {
 
     data class UsageLine(
-        val total: String = "0min",
+        val total: String? = "0m",
         val online: String? = null,
         val offline: String? = null,
         val unlocks: String? = null
@@ -71,10 +71,10 @@ object ScreenTimeHelper {
         return count
     }
 
-    fun usageLine(context: Context, totalMs: Long, offlineMs: Long, unlocks: Int, showSplit: Boolean, showUnlocks: Boolean, format: Int = 0) = UsageLine(
-        total = formatDuration(context, totalMs, format),
-        online = if (showSplit) formatDuration(context, totalMs - offlineMs, format) else null,
-        offline = if (showSplit) formatDuration(context, offlineMs, format) else null,
+    fun usageLine(context: Context, totalMs: Long, offlineMs: Long, unlocks: Int, split: Int, showUnlocks: Boolean, format: Int = 0) = UsageLine(
+        total = if (split == 2) null else formatDuration(context, totalMs, format),
+        online = if (split >= 1) formatDuration(context, totalMs - offlineMs, format) else null,
+        offline = if (split >= 2) formatDuration(context, offlineMs, format) else null,
         unlocks = if (showUnlocks && unlocksSupported) unlocks.toString() else null
     )
 }

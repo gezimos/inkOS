@@ -486,6 +486,7 @@ fun Modifier.gestureHelper(
     onShortSwipeDown: (() -> Unit)? = null,
     onVerticalPageMove: ((deltaPages: Int) -> Unit)? = null,
     onAnyTouch: (() -> Unit)? = null,
+    shortSwipeAllowed: ((up: Boolean, x: Float, y: Float) -> Boolean)? = null,
     scrollPageMoveMultiplier: Float = 3.0f,
     bottomDeadzonePx: Int = 0
 ): Modifier {
@@ -508,6 +509,7 @@ fun Modifier.gestureHelper(
     val currentOnShortSwipeUp = androidx.compose.runtime.rememberUpdatedState(onShortSwipeUp)
     val currentOnShortSwipeDown = androidx.compose.runtime.rememberUpdatedState(onShortSwipeDown)
     val currentOnVerticalPageMove = androidx.compose.runtime.rememberUpdatedState(onVerticalPageMove)
+    val currentShortSwipeAllowed = androidx.compose.runtime.rememberUpdatedState(shortSwipeAllowed)
     val currentBottomDeadzonePx = androidx.compose.runtime.rememberUpdatedState(bottomDeadzonePx)
     val containerHeightPx = remember { androidx.compose.runtime.mutableStateOf(0) }
 
@@ -656,6 +658,7 @@ fun Modifier.gestureHelper(
                                 val shortCallback =
                                     if (diffY < 0) currentOnShortSwipeUp.value else currentOnShortSwipeDown.value
                                 if (shortCallback != null) {
+                                    if (currentShortSwipeAllowed.value?.invoke(diffY < 0, event1.x, event1.y) == false) return true
                                     try { shortCallback.invoke(); return true } catch (_: Exception) {}
                                 }
 

@@ -266,6 +266,38 @@ fun WallpaperUI(
                         }
                     )
                 }
+                WallpaperCategory.Patterns -> {
+                    val bgInt = bgColor.toArgb()
+                    val fgInt = textColor.toArgb()
+                    var baseSeed by remember { mutableIntStateOf(0) }
+                    var patternIndex by remember {
+                        mutableIntStateOf(PatternWallpaper.ALL.indexOf(prefs.inkosWallpaperResourceId).coerceAtLeast(0))
+                    }
+                    val ids = PatternWallpaper.ALL
+                    val safe = patternIndex.coerceIn(0, ids.lastIndex)
+                    val names = remember(cat) { WallpaperUtility.PRESET_WALLPAPERS.filter { it.category == cat }.associate { it.resourceId to it.labelRes } }
+                    WallpaperGallery(
+                        title = stringResource(names[ids[safe]] ?: cat.labelRes).uppercase(),
+                        count = ids.size,
+                        selectedIndex = safe,
+                        onSelect = { patternIndex = it },
+                        onBack = { category = null },
+                        onApply = {
+                            prefs.patternSeed = PatternWallpaper.seedFor(baseSeed, safe)
+                            openSetSheet(ids[safe], null)
+                        },
+                        showStatusBar = showStatusBar,
+                        titleFontSize = titleFontSize,
+                        headerAction = {
+                            HeaderPill(stringResource(R.string.mesh_generate), fontSize) {
+                                baseSeed = kotlin.random.Random.nextInt().let { if (it == 0) 1 else it }
+                            }
+                        },
+                        item = { index, large, modifier ->
+                            PatternPreview(ids[index], bgInt, fgInt, modifier, PatternWallpaper.seedFor(baseSeed, index), if (large) 2 else 8)
+                        }
+                    )
+                }
                 WallpaperCategory.Photos -> {
                     val safe = photoIndex.coerceIn(0, (photos.size - 1).coerceAtLeast(0))
                     WallpaperGallery(
@@ -426,7 +458,7 @@ private fun WallpaperCategoryList(
                                     WallpaperCategory.Halftone -> WallpaperPreviewContent(R.drawable.japan2, bgColor, textColor, fill)
                                     WallpaperCategory.Geometric -> WallpaperPreviewContent(WallpaperUtility.WAVE_CENTER, bgColor, textColor, fill)
                                     WallpaperCategory.Mesh -> MeshPreview(prefs.meshSeed, bgInt, fgInt, metrics.widthPixels / 6, metrics.heightPixels / 6, MeshWallpaper.NOISE_OFF, fill)
-                                    WallpaperCategory.Patterns -> PatternPreview(PatternWallpaper.TILES, bgInt, fgInt, fill)
+                                    WallpaperCategory.Patterns -> PatternPreview(PatternWallpaper.ARCS, bgInt, fgInt, fill)
                                     WallpaperCategory.Photos -> if (latestPhoto != null) PhotoPreview(latestPhoto, 8, fill) else Icon(
                                         Icons.Rounded.PhotoLibrary,
                                         contentDescription = null,
@@ -673,11 +705,11 @@ private fun MeshPreview(seed: Int, bg: Int, fg: Int, width: Int, height: Int, no
 }
 
 @Composable
-private fun PatternPreview(id: Int, bg: Int, fg: Int, modifier: Modifier) {
+private fun PatternPreview(id: Int, bg: Int, fg: Int, modifier: Modifier, seed: Int = 0, scale: Int = 3) {
     val metrics = LocalContext.current.resources.displayMetrics
-    val bitmap by produceState<ImageBitmap?>(null, id, bg, fg) {
+    val bitmap by produceState<ImageBitmap?>(null, id, bg, fg, seed, scale) {
         value = withContext(Dispatchers.Default) {
-            PatternWallpaper.render(metrics.widthPixels / 3, metrics.heightPixels / 3, bg, fg, id).asImageBitmap()
+            PatternWallpaper.render(metrics.widthPixels / scale, metrics.heightPixels / scale, bg, fg, id, seed).asImageBitmap()
         }
     }
     bitmap?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) } ?: Box(modifier)

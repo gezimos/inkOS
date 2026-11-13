@@ -206,6 +206,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                 LaunchedEffect(appsDrawer.recentsDefaultView) {
                     showStats = appsDrawer.recentsDefaultView == 1
                 }
+                val view = if (showStats) 1 else 0
 
                 // Header DPAD state
                 var headerFocused by remember { mutableStateOf(false) }
@@ -213,10 +214,10 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                 
                 var localRefreshTrigger by remember { mutableStateOf(0) }
                 val homeUi by viewModel.homeUiState.collectAsState()
-                val showUsageRow = showStats && (homeUi.showScreenTimeSplit || (homeUi.showUnlockCount && ScreenTimeHelper.unlocksSupported))
-                val recentsData by remember(localRefreshTrigger, showStats, appsDrawer.recentsUsageFilter, appsDrawer.recentsUsageUnit, appsDrawer.recentsUnitCost, appsDrawer.recentsUnitCoffeePrice, appsDrawer.recentsUnitEmojiChar, showUsageRow, homeUi.showScreenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat) {
+                val showUsageRow = showStats && (homeUi.screenTimeSplit > 0 || (homeUi.showUnlockCount && ScreenTimeHelper.unlocksSupported))
+                val recentsData by remember(localRefreshTrigger, showStats, appsDrawer.recentsUsageFilter, appsDrawer.recentsUsageUnit, appsDrawer.recentsUnitCost, appsDrawer.recentsUnitCoffeePrice, appsDrawer.recentsUnitEmojiChar, showUsageRow, homeUi.screenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat) {
                     derivedStateOf {
-                        getRecentApps(context, appsDrawer.appList, showStats, appsDrawer.recentsUsageFilter, showUsageRow, homeUi.showScreenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat)
+                        getRecentApps(context, appsDrawer.appList, showStats, appsDrawer.recentsUsageFilter, showUsageRow, homeUi.screenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat)
                     }
                 }
                 val recentApps = recentsData.first
@@ -279,20 +280,21 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                 val rowHeightPx = remember(rowTextHeightPx, gapPx) {
                     ((rowTextHeightPx * 0.95f) + (gapPx * 2)).toInt().coerceAtLeast(1)
                 }
-                val headerRows = if (showUsageRow) 2 else 1
-                val appsPerPageCalculated = remember(containerSize.height, rowHeightPx, headerRows) {
+                val appsPerPageCalculated = remember(containerSize.height, rowHeightPx) {
                     val h = containerSize.height
                     if (h <= 0) 1
                     else {
-                        // Subtract title row height from available space
-                        val headerHeight = headerRows * rowHeightPx
+                        val headerHeight = rowHeightPx
                         val available = (h - headerHeight - rowHeightPx).coerceAtLeast(rowHeightPx)
                         (available / rowHeightPx).coerceAtLeast(1)
                     }
                 }
+                val pageSlots = (appsPerPageCalculated - if (showUsageRow) 1 else 0).coerceAtLeast(1)
+                if (containerSize.height > 0 && state.appsPerPage != pageSlots) {
+                    state.appsPerPage = pageSlots
+                }
                 LaunchedEffect(appsPerPageCalculated, containerSize.height) {
                     if (containerSize.height > 0) {
-                        state.appsPerPage = appsPerPageCalculated
                         isCalculated = true
                     } else {
                         isCalculated = false
@@ -426,12 +428,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                                     return@onPreviewKeyEvent true
                                                 }
                                                 Key.DirectionLeft, Key.DirectionRight -> {
-                                                    val order = when {
-                                                        showStats && titleAtStart -> listOf(0, 2, 1)
-                                                        showStats -> listOf(1, 2, 0)
-                                                        titleAtStart -> listOf(0, 1)
-                                                        else -> listOf(1, 0)
-                                                    }
+                                                    val order = if (titleAtStart) listOf(0, 1) else listOf(1, 0)
                                                     val pos = order.indexOf(headerSelectedIndex).coerceAtLeast(0)
                                                     val step = if (keyEvent.key.horizontal(isRtl) == Key.DirectionLeft) -1 else 1
                                                     headerSelectedIndex = order[(pos + step).coerceIn(0, order.lastIndex)]
@@ -439,14 +436,10 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                                 }
                                                 Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> {
                                                     when (headerSelectedIndex) {
-                                                        0 -> {
-                                                            showStats = !showStats
-                                                            if (!showStats && headerSelectedIndex == 2) headerSelectedIndex = 0
-                                                        }
-                                                        2 -> viewModel.setRecentsUsageFilter((appsDrawer.recentsUsageFilter + 1) % 4)
+                                                        0 -> showStats = !showStats
                                                         1 -> {
                                                             EditModeHelper.showRecentsSettings(
-                                                                requireContext(), this@RecentsFragment, prefs
+                                                                requireContext(), this@RecentsFragment, prefs, view
                                                             ) {}
                                                         }
                                                     }
@@ -496,7 +489,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                                 val selectedApp = displayRecentApps.getOrNull(index)
                                                 if (selectedApp != null) {
                                                     if (isEditMode) {
-                                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
+                                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs, view) {}
                                                     } else {
                                                         handleAppClick(selectedApp)
                                                     }
@@ -506,7 +499,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                                 val selectedApp = displayRecentApps.getOrNull(index)
                                                 if (selectedApp != null) {
                                                     if (isEditMode) {
-                                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
+                                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs, view) {}
                                                     } else {
                                                         vibrateFeedback()
                                                         handleInfoApp(selectedApp.app)
@@ -570,30 +563,22 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                 isCalculated = isCalculated,
                                 showStats = showStats,
                                 usageLine = if (showUsageRow) recentsData.second else null,
-                                usagePeriod = appsDrawer.recentsUsageFilter,
-                                onPeriodClick = {
-                                    if (isEditMode) {
-                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
-                                    } else {
-                                        viewModel.setRecentsUsageFilter((appsDrawer.recentsUsageFilter + 1) % 4)
-                                    }
-                                },
                                 hasPermission = hasPermission,
                                 onStatsToggle = {
                                     if (isEditMode) {
-                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
+                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs, view) {}
                                     } else {
                                         showStats = !showStats
                                     }
                                 },
                                 onSettingsClick = {
-                                    EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
+                                    EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs, view) {}
                                 },
                                 headerFocused = headerFocused,
                                 headerSelectedIndex = headerSelectedIndex,
                                 onAppClick = { recentApp ->
                                     if (isEditMode) {
-                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
+                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs, view) {}
                                     } else {
                                         state.selectedItemIndex = displayRecentApps.indexOf(recentApp)
                                         state.isDpadMode = false
@@ -602,7 +587,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                 },
                                 onAppLongClick = { recentApp ->
                                     if (isEditMode) {
-                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs) {}
+                                        EditModeHelper.showRecentsSettings(requireContext(), this@RecentsFragment, prefs, view) {}
                                     } else {
                                         state.selectedItemIndex = displayRecentApps.indexOf(recentApp)
                                         state.isDpadMode = false
@@ -664,7 +649,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
         showStats: Boolean,
         usageFilter: Int,
         withUsageLine: Boolean,
-        showSplit: Boolean,
+        split: Int,
         showUnlocks: Boolean,
         timeFormat: Int
     ): Pair<List<RecentAppItem>, ScreenTimeHelper.UsageLine?> {
@@ -717,7 +702,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                     totalMs = perApp.sumOf { it.totalUsageTime },
                     offlineMs = perApp.filterNot { it.app.activityPackage in onlineApps }.sumOf { it.totalUsageTime },
                     unlocks = if (showUnlocks) ScreenTimeHelper.countUnlocks(usageStatsManager, startTime, endTime) else 0,
-                    showSplit = showSplit,
+                    split = split,
                     showUnlocks = showUnlocks,
                     format = timeFormat
                 )

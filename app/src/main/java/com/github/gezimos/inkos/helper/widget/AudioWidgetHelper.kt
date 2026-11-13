@@ -46,6 +46,7 @@ class AudioWidgetHelper private constructor(private val context: Context) {
     private var currentCallback: MediaController.Callback? = null
     private var userDismissed = false
     private var dismissedPackageName: String? = null
+    private val playedPackages = mutableSetOf<String>()
 
     companion object {
         @Volatile
@@ -183,6 +184,12 @@ class AudioWidgetHelper private constructor(private val context: Context) {
 
     private fun updateState(controller: MediaController) {
         if (userDismissed && controller.playbackState?.state != PlaybackState.STATE_PLAYING) {
+            return
+        }
+        if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
+            playedPackages += controller.packageName
+        } else if (controller.packageName !in playedPackages) {
+            clearState()
             return
         }
 

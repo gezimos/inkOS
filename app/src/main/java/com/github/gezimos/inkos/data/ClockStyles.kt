@@ -6,18 +6,21 @@ import com.github.gezimos.inkos.R
 object DateRowMode {
     const val ITEMS = 0
     const val EVENT = 1
+    const val USAGE = 2
 }
 
 enum class DateStyle(@StringRes val labelRes: Int) {
     NONE(R.string.date_row_items_none),
     ONE_LINE(R.string.date_row_one_line),
     TWO_LINES(R.string.date_row_two_lines),
-    NEXT_EVENT(R.string.date_row_next_event);
+    NEXT_EVENT(R.string.date_row_next_event),
+    SCREEN_TIME(R.string.date_row_screen_time);
 
     companion object {
         fun of(showDateRow: Boolean, twoLines: Boolean, mode: Int): DateStyle = when {
             !showDateRow -> NONE
             mode == DateRowMode.EVENT -> NEXT_EVENT
+            mode == DateRowMode.USAGE -> SCREEN_TIME
             twoLines -> TWO_LINES
             else -> ONE_LINE
         }

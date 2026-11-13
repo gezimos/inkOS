@@ -194,10 +194,10 @@ internal fun rememberUsageLineText(
 ): Pair<androidx.compose.ui.text.AnnotatedString, Map<String, androidx.compose.foundation.text.InlineTextContent>> {
     val text = remember(line) {
         androidx.compose.ui.text.buildAnnotatedString {
-            append(line.total)
+            line.total?.let { append(it) }
             listOf("online" to line.online, "offline" to line.offline, "unlocks" to line.unlocks).forEach { (key, value) ->
                 if (value != null) {
-                    append(" · ")
+                    if (length > 0) append(" · ")
                     appendInlineContent(key, key)
                     append("\u00A0$value")
                 }

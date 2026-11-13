@@ -112,7 +112,7 @@ private fun DateTab(state: HomeUiRenderState, ui: HomeUiState, onSelect: (DateSt
         ) {
             if (option != DateStyle.NONE) {
                 ClockStylePreview(
-                    state.copy(showDateRow = true, dateRowMode = if (option == DateStyle.NEXT_EVENT) DateRowMode.EVENT else DateRowMode.ITEMS),
+                    state.copy(showDateRow = true, dateRowMode = when (option) { DateStyle.NEXT_EVENT -> DateRowMode.EVENT; DateStyle.SCREEN_TIME -> DateRowMode.USAGE; else -> DateRowMode.ITEMS }),
                     state.clockStyle,
                     twoLines = option == DateStyle.TWO_LINES,
                     showDateRow = true,

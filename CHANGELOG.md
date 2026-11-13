@@ -16,8 +16,12 @@
 
 ### Screen Time
 - **Online / Offline split.** A new Screen Time section in Extras splits your time into online apps (the phone pulling you in) and offline apps (the phone as a tool: calls, maps, notes, reader). Pick your online apps from a checklist; every other app counts as offline. Shown with icons on the Total Usage widget and in a row under Most Used in Recents. Thanks to Andrei Gladkov.
+- **Breakdown option.** Choose Total, Total + Online, or Online + Offline. Existing split users get Online + Offline.
+- **Recents settings in tabs.** The settings sheet is split into Recents, Most Used and Screen Time tabs and opens on the tab you are viewing. The usage period is set from there.
+- **No jump between Recents and Most Used.** The usage row under Most Used takes the place of one app, so rows stay in the same positions when switching.
+- Times are written as 2h 15m instead of 2h 15min.
 - **Unlock count.** Show Unlocks adds how many times the phone was unlocked. Android 9 and later.
-- **Usage period.** The Total Usage widget can show Today, Week, Month or All Time, set from its settings. In Recents, a button next to the Most Used title cycles the same periods.
+- **Usage period.** The Total Usage widget can show Today, Week, Month or All Time, set from its settings.
 - The usage line shrinks to stay on one line when it gets too long.
 
 ### Dialer
@@ -52,7 +56,13 @@
 - **Apps never overlap widgets.** Home apps now fit between the top and bottom widgets. Apps that don't fit move to the next page. Pages can be set to Auto to fit as many apps per page as the screen allows.
 - **Settings sections open as pages.** Home, App Drawer, Look & Feel, Gestures and Notifications entries now open full Settings pages with the same options as the Edit Mode sheets. Edit Mode keeps its sheets.
 - **Icons on every setting.** Rows on Settings pages and in Edit Mode sheets now have an icon, and rows without a value show a chevron.
+- **Bigger choice cards.** Icon Style, Shortcut Icon, Badge Indicator and theme apply options show as a grid, four per row on large screens and two on small ones, instead of a swipe carousel.
+- **Shorter setting names.** Widget, Calendar, All, Hide Icons, Clock & Date and Apps, with shorter descriptions. The Edit Mode Functions button has a new icon, and its rows use the same icons as Settings.
 - **Edit Mode shows every frame.** The dashed outline around the clock, apps, media widget and bottom widget is always visible in Edit Mode, so it's clear where to tap.
+- **Letters is always available.** The Letters window switch is gone. If you had it turned off, gestures, keys and shortcuts that opened Letters are set to Disabled and Letters is hidden in the app drawer, so nothing changes for you.
+- **New pattern wallpapers with Generate.** Patterns now has Arcs, Stripes, Polka, Rays, Ripples and Chevron, and a Generate button for new variations. Some variations use just two colors, stripes fade out at a random angle, and Polka dots are softer. Confetti, Tiles and Hills were replaced.
+- **Letters alignment.** Letters can be aligned left or right from its settings sheet.
+- **Menu buttons on Recents and Letters.** Recents shows a three dots menu instead of the cog, and Letters gets the same button at the top right to open its settings.
 - **Reset moved to the sheet title.** Sliders no longer have their own reset icon, so values can't be reset by a stray tap. The reset button in a sheet's title restores all of its sliders, and is greyed out when they are already at their defaults.
 - **Tap the Android widget to edit it.** In Edit Mode, tapping the home Android widget opens its settings instead of interacting with it; the floating edit button is gone.
 - **Hold Back to leave Edit Mode.** Long-pressing the Back key exits Edit Mode.
@@ -77,6 +87,7 @@
 - **Easier editing for clocks with the date built in.** With Round, Split and Horizontal, tapping anywhere on the clock in Edit Mode opens one sheet with a Date tab.
 
 ### Clock
+- **Screen Time date row.** A new date style next to Next Event shows your screen time under the date, using the same breakdown, period and unlocks as the Total Usage widget. Tap it to open Recents.
 - **Clock and date styles in one sheet.** A single Clock/Date Style row opens Clock and Date tabs side by side; picking a style keeps the sheet open so you can set the other right away.
 - **Date Row tab.** In Edit Mode, the date row options (date, battery, weather, notifications, notification origin, icons) moved to their own tab, and Date Format sits next to Clock Format.
 - Clock Format, Date Format and Notification Origin now open a list to choose from, with an explanation for the notification origin. Row icons is now a switch.
@@ -96,6 +107,7 @@
 ### Gestures
 - **Gesture actions split.** inkOS screens and inkOS functions (Search, E-ink Refresh, Brightness, Previous/Next Page) now have separate tabs in the action picker.
 - **Gesture cards.** The Gestures page shows cards instead of text rows: one chevron for a short swipe and two for a long swipe, and icons for double tap, clock, date and quote taps, with the assigned action under each. Tap a card to change it.
+- **Short Swipe Zone.** When short swipe up or down turns pages, page turns can be limited to swipes that start in the apps area, so swipes on the clock, widgets or near the screen edges don't flip pages. Whole Screen stays the default.
 - **Short and long swipes are separate gestures.** Each direction has its own short and long swipe action. Existing setups are migrated.
 - **New actions:** Next Page, Previous Page and Screensaver. Double tap can now open an app.
 - **Bottom Swipe Deadzone.** Ignores page swipes that start at the bottom edge, so the system home gesture no longer turns pages.
@@ -113,7 +125,8 @@
 - **Text Shadow.** A soft shadow in your background colour behind text, for readability over a wallpaper. Works with any text colour, in light and dark mode.
 - **Underline highlight style.** Draws a line under the selected item instead of a filled shape.
 - **Mesh theme** with a generated colour wallpaper in both light and dark mode, and the **Lato Medium** font.
-- **Wallpaper categories.** The wallpaper page opens on square previews of Halftone, Geometric, Mesh, Patterns, Your photos and Others.
+- **Wallpaper categories.** The wallpaper page opens on square previews of Your photos, Halftone, Geometric, Mesh, Patterns and Others. Halftone has a single Halfdots wallpaper that follows the theme in light and dark mode.
+- **The color editor opens on the tab for the current mode**, Dark in dark mode and Light in light mode.
 - The Building, Liberty, SF and Urban wallpapers were removed. The Journal theme now uses Japan.
 - **Patterns.** Six colourful wallpapers (Confetti, Tiles, Hills, Arcs, Stripes and Polka) in colours matched to your theme, dark enough for white text in dark mode and pastel in light mode.
 - **UI Scale in Edit Mode**, above Presets and Theme mode, in the same order as Settings. The Edit Mode row is now called Presets, as in Settings, and Home Layout sits under the widget alignment.
@@ -141,6 +154,8 @@
 - **Recents header follows the drawer alignment**, and the language list no longer fills the screen.
 
 ### Fixes
+- **Auto media widget no longer appears for old paused players** after install or restart. It shows once something plays, and stays while paused after that. Swiping on it to skip only works while music is playing, so a swipe can't stop a paused player and hide the widget.
+- D-pad left and right now keep opening the dialer and camera after upgrading, when the long swipes were set to Open App with no app picked.
 - Clocks no longer shift sideways as digits change, including the dual clock with seconds. Digits keep a fixed width in every font.
 - Media widget cover now updates when the track changes, without leaving the home screen.
 - Theme presets now reset dual columns, the home layout, weather, date size and format, and the media widget style, instead of keeping your previous choice.

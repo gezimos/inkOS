@@ -26,11 +26,6 @@ import com.github.gezimos.inkos.data.Prefs
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Height
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,15 +34,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.github.gezimos.inkos.data.HomeLayout
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
-
-@Composable
-private fun LayoutTab(icon: ImageVector, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(text = label, style = SettingsTheme.typography.item, color = LocalContentColor.current, maxLines = 1)
-    }
-}
 
 @Composable
 fun HomeLayoutSheet(
@@ -76,8 +62,8 @@ fun HomeLayoutSheet(
         SheetTabRow(
             selectedIndex = tab.intValue,
             tabs = listOf(
-                { LayoutTab(Icons.Rounded.Dashboard, stringResource(R.string.config_layout)) },
-                { LayoutTab(Icons.Rounded.Height, stringResource(R.string.tab_margins)) }
+                { SheetTabLabel(Icons.Rounded.Dashboard, stringResource(R.string.config_layout)) },
+                { SheetTabLabel(Icons.Rounded.Height, stringResource(R.string.tab_margins)) }
             ),
             onTabSelected = { tab.intValue = it }
         )

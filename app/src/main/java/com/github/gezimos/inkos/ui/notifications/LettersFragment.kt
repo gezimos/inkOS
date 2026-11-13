@@ -1,9 +1,9 @@
 package com.github.gezimos.inkos.ui.notifications
 
+import com.github.gezimos.inkos.ui.common.MenuDots
 import android.os.Build
 import android.os.Bundle
 import android.os.Vibrator
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
@@ -339,6 +338,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
         val defaultLettersTitle = stringResource(R.string.shortcut_letters_short)
         val defaultState = remember(defaultLettersTitle) { com.github.gezimos.inkos.HomeUiState(lettersTitle = defaultLettersTitle) }
         val uiState by (viewModel?.homeUiState?.collectAsState() ?: remember { mutableStateOf<com.github.gezimos.inkos.HomeUiState>(defaultState) })
+        val alignRight = uiState.lettersAlignment == 2
 
         val notifTitle = uiState.lettersTitle
         val screenScale = rememberScreenScale()
@@ -361,12 +361,6 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
         }
 
         remember { prefs.appTheme == com.github.gezimos.inkos.data.Constants.Theme.Dark }
-
-        // Check if notifications are enabled
-        if (!prefs.notificationsEnabled) {
-            findNavController().popBackStack()
-            return
-        }
 
         val validNotifications = remember(notificationsMap) {
             notificationsMap.flatMap { (packageName, conversations) ->
@@ -472,6 +466,11 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                         textAlign = TextAlign.Center
                     )
                 }
+                Box(
+                    modifier = Modifier
+                        .align(if (alignRight) Alignment.TopStart else Alignment.TopEnd)
+                        .padding(horizontal = 24.dp.scaled(screenScale), vertical = 24.dp.scaled(screenScale))
+                ) { LettersMenuButton(alignRight = alignRight) }
             } else {
                 VerticalPager(
                     state = pagerState,
@@ -511,22 +510,24 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                 ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            if (alignRight) LettersMenuButton(alignRight = true)
                             Text(
                                 text = notifTitle,
                                 style = SettingsTheme.typography.title,
                                 fontSize = notifTitleSize,
                                 fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("lettersTitle", com.github.gezimos.inkos.helper.font.FontRole.Title),
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                textAlign = TextAlign.Start
+                                modifier = Modifier.weight(1f),
+                                textAlign = if (alignRight) TextAlign.End else TextAlign.Start
                             )
+                            if (!alignRight) LettersMenuButton()
                         }
                         ConversationNotificationItem(
                             packageName = packageName,
                             notif = notif,
                             notifFontFamily = notifFontFamily,
                             titleFontSize = notifTextSize, // Use body font size for sender/group name
-                            descriptionFontSize = notifTextSize
+                            descriptionFontSize = notifTextSize,
+                            alignRight = alignRight
                         )
                     }
                 }
@@ -641,6 +642,37 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
         }
     }
 
+    @Composable
+    private fun NotificationSettingsCog(context: Context, packageName: String) {
+        Icon(
+            imageVector = Icons.Rounded.Settings,
+            contentDescription = stringResource(R.string.cd_notification_settings),
+            tint = Theme.colors.text,
+            modifier = Modifier
+                .size(16.dp)
+                .clickable {
+                    try {
+                        openNotificationSettingsForPackage(context, packageName)
+                    } catch (_: Exception) {}
+                }
+        )
+    }
+
+    @Composable
+    private fun LettersMenuButton(alignRight: Boolean = false) {
+        val screenScale = rememberScreenScale()
+        MenuDots(
+            height = 28.dp.scaled(screenScale),
+            color = Theme.colors.text,
+            description = stringResource(R.string.settings_name),
+            modifier = Modifier
+                .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
+                    EditModeHelper.showNotificationScreenSettings(requireContext(), this@LettersFragment, prefs) { }
+                }
+                .padding(start = if (alignRight) 0.dp else 16.dp, end = if (alignRight) 16.dp else 0.dp)
+        )
+    }
+
     private fun vibratePaging() {
         com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.PAGE)
     }
@@ -676,7 +708,8 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
         notif: NotificationManager.ConversationNotification,
         notifFontFamily: FontFamily,
         titleFontSize: TextUnit,
-        descriptionFontSize: TextUnit
+        descriptionFontSize: TextUnit,
+        alignRight: Boolean = false
     ) {
         val screenScale = rememberScreenScale()
         val context = requireContext()
@@ -754,6 +787,7 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
+                if (alignRight) NotificationSettingsCog(context, packageName)
                 Text(
                     text = title,
                     style = SettingsTheme.typography.title,
@@ -761,21 +795,10 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                     fontFamily = com.github.gezimos.inkos.ui.notifications.notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = if (alignRight) TextAlign.End else TextAlign.Start
                 )
-                
-                Icon(
-                    imageVector = Icons.Rounded.Settings,
-                    contentDescription = stringResource(R.string.cd_notification_settings),
-                    tint = Theme.colors.text,
-                    modifier = Modifier
-                        .size(16.dp)
-                        .clickable {
-                            try {
-                                openNotificationSettingsForPackage(context, packageName)
-                            } catch (_: Exception) {}
-                        }
-                )
+                if (!alignRight) NotificationSettingsCog(context, packageName)
             }
 
             DashedSeparator()
@@ -788,22 +811,17 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = appLabelInfo,
-                    style = SettingsTheme.typography.title,
-                    fontSize = descriptionFontSize * 0.8f, // Reduced app alias size
-                    fontWeight = FontWeight.Normal,
-                    fontFamily = notifFontFamily,
-                    color = SettingsTheme.typography.title.color
-                )
-                Text(
-                    text = timeString,
-                    style = SettingsTheme.typography.title,
-                    fontSize = descriptionFontSize * 0.8f, // Reduced time size
-                    fontWeight = FontWeight.Normal,
-                    fontFamily = notifFontFamily,
-                    color = SettingsTheme.typography.title.color
-                )
+                val infoTexts = listOf(appLabelInfo, timeString).let { if (alignRight) it.reversed() else it }
+                infoTexts.forEach { text ->
+                    Text(
+                        text = text,
+                        style = SettingsTheme.typography.title,
+                        fontSize = descriptionFontSize * 0.8f,
+                        fontWeight = FontWeight.Normal,
+                        fontFamily = notifFontFamily,
+                        color = SettingsTheme.typography.title.color
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -818,7 +836,9 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                     fontWeight = FontWeight.Normal,
                     fontFamily = notifFontFamily,
                     lineHeight = descriptionFontSize * 1.3, // Increased line height
+                    textAlign = if (alignRight) TextAlign.End else TextAlign.Start,
                     modifier = Modifier
+                        .fillMaxWidth()
                         .padding(start = 24.dp.scaled(screenScale), end = 24.dp.scaled(screenScale), bottom = 8.dp)
                 )
             }

@@ -154,15 +154,15 @@
     <string name="android_widget_height">위젯 높이</string>
     <string name="android_widget_margin_start">왼쪽 여백</string>
     <string name="android_widget_margin_end">오른쪽 여백</string>
-    <string name="choose_android_widget">위젯 선택</string>
+    <string name="choose_android_widget">위젯</string>
     <string name="remove_android_widget">위젯 제거</string>
     <string name="loading_widget">위젯 불러오는 중…</string>
 
     <!-- Calendar events -->
     <string name="events_grant_permission">권한 허용</string>
     <string name="events_grant_permission_subtitle">캘린더 일정에 접근하려면 필요합니다</string>
-    <string name="events_choose_calendar">캘린더 선택</string>
-    <string name="events_all_calendars">모든 캘린더</string>
+    <string name="events_choose_calendar">캘린더</string>
+    <string name="events_all_calendars">전체</string>
     <string name="events_no_calendar">선택된 캘린더 없음</string>
     <string name="events_no_events">예정된 일정 없음</string>
     <string name="events_filter">필터</string>
@@ -452,9 +452,6 @@
     <string name="wallpaper_category_geometric">기하학</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">패턴</string>
-    <string name="wallpaper_preset_confetti">색종이</string>
-    <string name="wallpaper_preset_tiles">타일</string>
-    <string name="wallpaper_preset_hills">언덕</string>
     <string name="wallpaper_preset_arcs">호</string>
     <string name="wallpaper_preset_stripes">줄무늬</string>
     <string name="wallpaper_preset_polka">물방울</string>
@@ -707,7 +704,7 @@
     <string name="desc_wallpaper_opacity">배경화면 투명도 설정</string>
     <string name="desc_button_corners">버튼 모서리 스타일</string>
     <string name="highlight_style">선택 표시 스타일</string>
-    <string name="desc_highlight_style">메뉴와 목록의 포커스 표시</string>
+    <string name="desc_highlight_style">포커스 표시</string>
     <string name="desc_text_islands">글자 뒤 배경 모양</string>
     <string name="desc_invert_islands">글자와 배경 색 바꾸기</string>
     <string name="desc_vibration">터치할 때 진동</string>
@@ -732,7 +729,6 @@
     <string name="desc_group_name">그룹 대화 이름 표시</string>
     <string name="desc_message_preview">메시지 미리보기 문구</string>
     <string name="desc_noti_char_limit">알림 글자 수 제한</string>
-    <string name="desc_enable_letters">Letters 창 사용</string>
     <string name="desc_clear_on_open">앱을 열면 지우기</string>
     <string name="desc_letters_filter">Letters 앱 필터</string>
     <string name="desc_noti_per_page">페이지당 알림 수</string>
@@ -749,10 +745,10 @@
     <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
     <string name="battery_manager_unavailable">이 기기에서는 배터리 관리 설정을 사용할 수 없습니다.</string>
     <string name="default_quote_text">영감을 잃지 마세요</string>
-    <string name="events_hide_controls">화살표와 아이콘 숨기기</string>
+    <string name="events_hide_controls">아이콘 숨기기</string>
     <string name="click_quote_action">인용구 탭 동작</string>
     <string name="set">설정</string>
-    <string name="home_apps_alignment_2">앱 정렬</string>
+    <string name="home_apps_alignment_2">앱</string>
     <string name="corners">모서리</string>
     <string name="page_indicators">페이지 표시</string>
     <string name="notification_badge">알림 배지</string>
@@ -1099,7 +1095,6 @@
     <string name="wallpaper_preset_forrest">숲</string>
     <string name="wallpaper_preset_leaf">잎</string>
     <string name="wallpaper_preset_halfdots">반점 무늬</string>
-    <string name="wallpaper_preset_halfdots_two">반점 무늬 2</string>
     <string name="wallpaper_preset_dots">점</string>
     <string name="wallpaper_preset_lines">선</string>
     <string name="wallpaper_preset_grid">격자</string>
@@ -1125,7 +1120,7 @@
     <string name="usage_hours_minutes">%1$d시간 %2$d분</string>
     <string name="usage_hours">%1$d시간</string>
     <string name="usage_minutes">%1$d분</string>
-    <string name="screen_time_split">온라인 / 오프라인 구분</string>
+    <string name="screen_time_split">세부 항목</string>
     <string name="screen_time_show_unlocks">잠금 해제 횟수 표시</string>
     <string name="screen_time">스크린 타임</string>
     <string name="desc_screen_time">온라인/오프라인 시간과 잠금 해제</string>
@@ -1204,7 +1199,7 @@
     <string name="home_layout_centered">가운데</string>
     <string name="home_layout_all_top">모두 위</string>
     <string name="home_layout_all_bottom">아래</string>
-    <string name="clock_date_alignment">시계 및 날짜 정렬</string>
+    <string name="clock_date_alignment">시계 및 날짜</string>
     <string name="clock_module_no_clock">시계 없음</string>
     <string name="show_on_home">홈에 표시</string>
     <string name="home_item_clock">시계</string>
@@ -1260,7 +1255,7 @@
     <string name="desc_audio_widget_position">위젯 위 또는 날짜 아래</string>
     <string name="desc_audio_widget_style">미디어 컨트롤 모양</string>
     <string name="desc_date_row_icons">날짜 행 항목 옆 아이콘</string>
-    <string name="desc_events_hide_controls">화살표와 캘린더 아이콘 숨기기</string>
+    <string name="desc_events_hide_controls">화살표와 아이콘</string>
     <string name="desc_shortcut_icon">이쪽에 표시할 아이콘</string>
     <string name="desc_shortcut_action">이 아이콘을 탭하면 하는 동작</string>
     <string name="desc_shortcut_page_dots">아이콘 사이 페이지 점</string>
@@ -1268,7 +1263,7 @@
     <string name="desc_usage_period">사용 시간 집계 기간</string>
     <string name="desc_shortcut_icon_size">바로가기 아이콘 크기</string>
     <string name="desc_widget_size_margins">높이와 좌우 여백</string>
-    <string name="desc_margin_offset">위아래 여백, 앱 위치</string>
+    <string name="desc_margin_offset">여백과 위치</string>
     <string name="desc_nr_apps_pages">홈의 앱 수와 페이지 수</string>
     <string name="desc_badge_indicator">알림 표시 스타일</string>
     <string name="desc_universal_visibility">모든 화면에서 동일</string>
@@ -1276,7 +1271,6 @@
     <string name="desc_screen_time_short">온라인과 오프라인 시간, 잠금 해제</string>
     <string name="desc_screen_time_format">시간 표시 방식</string>
     <string name="desc_online_apps">온라인 시간으로 계산할 앱</string>
-    <string name="desc_screen_time_split">온라인과 오프라인 시간을 나눠 표시</string>
     <string name="desc_screen_time_unlocks">잠금 해제 횟수 표시</string>
     <string name="desc_default_view">최근 항목이 처음 여는 목록</string>
     <string name="desc_most_used_unit">사용량을 시간, 돈, 커피로 표시</string>
@@ -1321,4 +1315,16 @@
     <string name="row_widget_style">위젯 스타일</string>
     <string name="row_widget_gestures">위젯 제스처</string>
     <string name="font_note">글꼴: %1$s</string>
+    <string name="desc_notif_letters">메시지 전체 화면</string>
+    <string name="desc_letters_alignment">글자 정렬</string>
+    <string name="wallpaper_preset_rays">광선</string>
+    <string name="wallpaper_preset_ripples">잔물결</string>
+    <string name="wallpaper_preset_chevron">지그재그</string>
+    <string name="option_split_total">합계</string>
+    <string name="option_split_online">합계 + 온라인</string>
+    <string name="option_split_all">온라인 + 오프라인</string>
+    <string name="short_swipe_zone">짧은 스와이프 영역</string>
+    <string name="option_zone_whole">전체 화면</string>
+    <string name="option_zone_apps">앱 영역</string>
+    <string name="date_row_screen_time">스크린 타임</string>
 </resources>

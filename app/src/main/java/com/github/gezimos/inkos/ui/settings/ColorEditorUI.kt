@@ -70,7 +70,7 @@ fun ColorEditorUI(
     // DPAD state for color editor
     val ceZone = remember { mutableStateOf(ColorEditorFocusZone.TABS) }
     val ceHeaderIndex = remember { mutableIntStateOf(0) }
-    val ceTabIndex = remember { mutableIntStateOf(0) }
+    val ceTabIndex = remember { mutableIntStateOf(if (isDark) 1 else 0) }
     val ceColorRowIndex = remember { mutableIntStateOf(0) }
     val ceColorRowClickAction = remember { mutableStateOf<((Int) -> Unit)?>(null) }
     val outerFocusRequester = remember { FocusRequester() }
@@ -226,7 +226,7 @@ fun CustomThemeCreator(
 ) {
     val context = LocalContext.current
     val screenScale = rememberScreenScale()
-    var editingLightTheme by remember { mutableStateOf(true) }
+    var editingLightTheme by remember { mutableStateOf(tabIndex == 0) }
 
     // Sync tab selection from DPAD
     LaunchedEffect(tabIndex, isDpadMode) {

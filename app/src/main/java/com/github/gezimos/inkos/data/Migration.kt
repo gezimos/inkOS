@@ -278,6 +278,8 @@ class Migration(val context: Context) {
             }
         } catch (_: Exception) {}
 
+        prefs.retireLettersToggleIfNeeded()
+
         if (savedVersionCode in 1..101004) {
             prefs.commitFirstOpen(true)
             prefs.commitThemePickerShown(true) // Skip auto theme picker, it's embedded in onboarding

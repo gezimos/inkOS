@@ -15,11 +15,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 enum class WallpaperCategory(@get:androidx.annotation.StringRes val labelRes: Int) {
+    Photos(R.string.wallpaper_category_photos),
     Halftone(R.string.wallpaper_category_halftone),
     Geometric(R.string.wallpaper_category_geometric),
     Mesh(R.string.wallpaper_category_mesh),
     Patterns(R.string.wallpaper_category_patterns),
-    Photos(R.string.wallpaper_category_photos),
     Others(R.string.wallpaper_category_others)
 }
 
@@ -31,8 +31,7 @@ class WallpaperUtility(private val context: Context) {
 
     companion object {
         val PRESET_WALLPAPERS = listOf(
-            PresetWallpaper(R.string.wallpaper_preset_halfdots, R.drawable.halfdots, category = WallpaperCategory.Halftone),
-            PresetWallpaper(R.string.wallpaper_preset_halfdots_two, R.drawable.halfdots_two, category = WallpaperCategory.Halftone),
+            PresetWallpaper(R.string.wallpaper_preset_halfdots, R.drawable.halfdots_two, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_dots, DOTS_LEFT, intArrayOf(DOTS_LEFT, DOTS_CENTER, DOTS_RIGHT)),
             PresetWallpaper(R.string.wallpaper_preset_lines, LINES_LEFT, intArrayOf(LINES_LEFT, LINES_CENTER, LINES_RIGHT)),
             PresetWallpaper(R.string.wallpaper_preset_grid, GRID_LEFT, intArrayOf(GRID_LEFT, GRID_CENTER, GRID_RIGHT)),
@@ -53,12 +52,12 @@ class WallpaperUtility(private val context: Context) {
             PresetWallpaper(R.string.wallpaper_preset_forrest, R.drawable.forrest, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_white, -1, category = WallpaperCategory.Others),
             PresetWallpaper(R.string.wallpaper_preset_black, -2, category = WallpaperCategory.Others),
-            PresetWallpaper(R.string.wallpaper_preset_confetti, PatternWallpaper.CONFETTI, category = WallpaperCategory.Patterns),
-            PresetWallpaper(R.string.wallpaper_preset_tiles, PatternWallpaper.TILES, category = WallpaperCategory.Patterns),
-            PresetWallpaper(R.string.wallpaper_preset_hills, PatternWallpaper.HILLS, category = WallpaperCategory.Patterns),
             PresetWallpaper(R.string.wallpaper_preset_arcs, PatternWallpaper.ARCS, category = WallpaperCategory.Patterns),
             PresetWallpaper(R.string.wallpaper_preset_stripes, PatternWallpaper.STRIPES, category = WallpaperCategory.Patterns),
             PresetWallpaper(R.string.wallpaper_preset_polka, PatternWallpaper.POLKA, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_rays, PatternWallpaper.RAYS, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_ripples, PatternWallpaper.WAVES, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_chevron, PatternWallpaper.CHEVRON, category = WallpaperCategory.Patterns),
         )
 
         val MESH_VARIANTS = intArrayOf(MESH_NOISE_OFF, MESH_NOISE_LOW)
@@ -345,7 +344,7 @@ class WallpaperUtility(private val context: Context) {
             val prefs = Prefs(context)
             return MeshWallpaper.render(width, height, bgColor, fgColor, seed ?: prefs.meshSeed, meshNoiseOf(variant))
         }
-        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(width, height, bgColor, fgColor, variant)
+        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(width, height, bgColor, fgColor, variant, Prefs(context).patternSeed)
         return generatePattern(variant, bgColor, fgColor, font)
     }
 
@@ -413,7 +412,7 @@ class WallpaperUtility(private val context: Context) {
         if (isMesh(variant)) {
             return MeshWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, prefs.meshSeed, meshNoiseOf(variant))
         }
-        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, variant)
+        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, variant, prefs.patternSeed)
         val density = displayMetrics.density
         val appFont: android.graphics.Typeface = overrideFont ?: try {
             val customPath = prefs.getCustomFontPathForContext("apps")

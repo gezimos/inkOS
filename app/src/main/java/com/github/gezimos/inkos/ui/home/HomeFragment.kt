@@ -45,6 +45,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -285,6 +287,7 @@ class HomeFragmentCompose : Fragment() {
 
                 SettingsTheme(isDark = isDark) {
                     val homeAppsBoundsState = remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+                    val gestureOrigin = remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
                     LocalDensity.current
 
                     val chunks = remember(fullRenderState.homeApps, fullRenderState.appsPerPage) {
@@ -512,9 +515,17 @@ class HomeFragmentCompose : Fragment() {
                             } catch (_: Exception) {}
                             false
                         }
+                        .onGloballyPositioned { gestureOrigin.value = it.positionInRoot() }
                         .gestureHelper(
                             shortSwipeRatio = prefs.shortSwipeThresholdRatio,
                             longSwipeRatio = prefs.longSwipeThresholdRatio,
+                            shortSwipeAllowed = { up, x, y ->
+                                val action = if (up) prefs.shortSwipeUpAction else prefs.shortSwipeDownAction
+                                val paging = action == Action.NextPage || action == Action.PreviousPage
+                                val bounds = homeAppsBoundsState.value
+                                !paging || prefs.shortSwipeZone == 0 || bounds == null ||
+                                    bounds.contains(androidx.compose.ui.geometry.Offset(x, y) + gestureOrigin.value)
+                            },
                             onDoubleTap = {
                                 try { dpadMode.value = false } catch (_: Exception) {}
                                 try { handleDoubleTapAction() } catch (_: Exception) {}
@@ -754,7 +765,7 @@ class HomeFragmentCompose : Fragment() {
         }
 
         // Refresh total usage when returning to home
-        if (prefs.bottomWidgetType == Constants.BottomWidgetType.TotalUsage.value) {
+        if (viewModel.showsUsage()) {
             viewModel.loadDailyTotalUsage()
         }
 
@@ -957,6 +968,10 @@ class HomeFragmentCompose : Fragment() {
     private fun handleNextEventClick() {
         if (EditModeHelper.isEditMode()) {
             handleDateClick()
+            return
+        }
+        if (prefs.dateRowMode == com.github.gezimos.inkos.data.DateRowMode.USAGE) {
+            try { findNavController().navigate(R.id.recentsFragment) } catch (_: Exception) {}
             return
         }
         if (!com.github.gezimos.inkos.helper.time.CalendarEventsHelper.hasCalendarPermission(requireContext())) {

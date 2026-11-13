@@ -1796,6 +1796,27 @@ internal fun HomeHeader(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            } else if (rowMode == DateRowMode.USAGE) {
+                val (usageText, usageIcons) = rememberUsageLineText(state.usageLine, dateItemColor(DateRowItem.Event))
+                Box(
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .dateItemFocus(DateRowItem.Event)
+                        .clickableNoRipple(onNextEventClick)
+                ) {
+                    Text(
+                        text = usageText,
+                        inlineContent = usageIcons,
+                        style = TextStyle(
+                            color = dateItemColor(DateRowItem.Event),
+                            fontSize = (scaledDateSize * 0.65f).sp,
+                            fontFamily = dateFontFamily,
+                            textAlign = dateRowTextAlign
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             } else if (infoOnOwnRow) {
                 Row(
                     modifier = Modifier.wrapContentWidth().padding(top = 2.dp),
@@ -1817,7 +1838,7 @@ fun dateRowItems(state: HomeUiRenderState): List<DateRowItem> = buildList {
     if (!state.showDateRow && !ClockStyles.hasBuiltInDate(state.clockStyle)) return@buildList
     if (!ClockStyles.hasBuiltInDate(state.clockStyle)) {
         when (state.dateRowMode) {
-            DateRowMode.EVENT -> {
+            DateRowMode.EVENT, DateRowMode.USAGE -> {
                 if (state.showDate) add(DateRowItem.Date)
                 add(DateRowItem.Event)
                 return@buildList

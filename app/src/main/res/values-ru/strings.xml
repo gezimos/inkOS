@@ -154,15 +154,15 @@
     <string name="android_widget_height">Высота виджета</string>
     <string name="android_widget_margin_start">Отступ слева</string>
     <string name="android_widget_margin_end">Отступ справа</string>
-    <string name="choose_android_widget">Выбрать виджет</string>
+    <string name="choose_android_widget">Виджет</string>
     <string name="remove_android_widget">Убрать виджет</string>
     <string name="loading_widget">Загрузка виджета…</string>
 
     <!-- Calendar events -->
     <string name="events_grant_permission">Разрешить доступ</string>
     <string name="events_grant_permission_subtitle">Для доступа к событиям календаря</string>
-    <string name="events_choose_calendar">Выбрать календарь</string>
-    <string name="events_all_calendars">Все календари</string>
+    <string name="events_choose_calendar">Календарь</string>
+    <string name="events_all_calendars">Все</string>
     <string name="events_no_calendar">Календарь не выбран</string>
     <string name="events_no_events">Нет событий</string>
     <string name="events_filter">Фильтр</string>
@@ -452,9 +452,6 @@
     <string name="wallpaper_category_geometric">Геометрия</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Узоры</string>
-    <string name="wallpaper_preset_confetti">Конфетти</string>
-    <string name="wallpaper_preset_tiles">Плитка</string>
-    <string name="wallpaper_preset_hills">Холмы</string>
     <string name="wallpaper_preset_arcs">Дуги</string>
     <string name="wallpaper_preset_stripes">Полосы</string>
     <string name="wallpaper_preset_polka">Горошек</string>
@@ -707,7 +704,7 @@
     <string name="desc_wallpaper_opacity">Прозрачность обоев</string>
     <string name="desc_button_corners">Стиль углов кнопок</string>
     <string name="highlight_style">Стиль выделения</string>
-    <string name="desc_highlight_style">Индикатор фокуса в меню и списках</string>
+    <string name="desc_highlight_style">Индикатор фокуса</string>
     <string name="desc_text_islands">Фигуры за текстом</string>
     <string name="desc_invert_islands">Поменять текст и фон</string>
     <string name="desc_vibration">Вибрация при нажатии</string>
@@ -732,7 +729,6 @@
     <string name="desc_group_name">Название группового чата</string>
     <string name="desc_message_preview">Текст сообщения</string>
     <string name="desc_noti_char_limit">Лимит символов</string>
-    <string name="desc_enable_letters">Включить окно Letters</string>
     <string name="desc_clear_on_open">Стирать при открытии</string>
     <string name="desc_letters_filter">Фильтр приложений Letters</string>
     <string name="desc_noti_per_page">Уведомлений на страницу</string>
@@ -749,10 +745,10 @@
     <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
     <string name="battery_manager_unavailable">Управление батареей недоступно на этом устройстве.</string>
     <string name="default_quote_text">Оставайтесь вдохновлёнными</string>
-    <string name="events_hide_controls">Скрыть стрелки и значок</string>
+    <string name="events_hide_controls">Скрыть значки</string>
     <string name="click_quote_action">Действие нажатия на цитату</string>
     <string name="set">Задать</string>
-    <string name="home_apps_alignment_2">Выравнивание приложений</string>
+    <string name="home_apps_alignment_2">Приложения</string>
     <string name="corners">Углы</string>
     <string name="page_indicators">Индикаторы страниц</string>
     <string name="notification_badge">Значок уведомления</string>
@@ -1099,7 +1095,6 @@
     <string name="wallpaper_preset_forrest">Лес</string>
     <string name="wallpaper_preset_leaf">Лист</string>
     <string name="wallpaper_preset_halfdots">Полуточки</string>
-    <string name="wallpaper_preset_halfdots_two">Полуточки 2</string>
     <string name="wallpaper_preset_dots">Точки</string>
     <string name="wallpaper_preset_lines">Линии</string>
     <string name="wallpaper_preset_grid">Сетка</string>
@@ -1125,7 +1120,7 @@
     <string name="usage_hours_minutes">%1$d ч %2$d мин</string>
     <string name="usage_hours">%1$d ч</string>
     <string name="usage_minutes">%1$d мин</string>
-    <string name="screen_time_split">Разделить онлайн / офлайн</string>
+    <string name="screen_time_split">Разбивка</string>
     <string name="screen_time_show_unlocks">Показывать разблокировки</string>
     <string name="screen_time">Экранное время</string>
     <string name="desc_screen_time">Время онлайн и офлайн, разблокировки</string>
@@ -1204,7 +1199,7 @@
     <string name="home_layout_centered">По центру</string>
     <string name="home_layout_all_top">Всё сверху</string>
     <string name="home_layout_all_bottom">Снизу</string>
-    <string name="clock_date_alignment">Выравнивание часов и даты</string>
+    <string name="clock_date_alignment">Часы и дата</string>
     <string name="clock_module_no_clock">Без часов</string>
     <string name="show_on_home">Показывать на главном экране</string>
     <string name="home_item_clock">Часы</string>
@@ -1260,7 +1255,7 @@
     <string name="desc_audio_widget_position">Над виджетом или под датой</string>
     <string name="desc_audio_widget_style">Вид элементов управления медиа</string>
     <string name="desc_date_row_icons">Значки рядом с элементами строки даты</string>
-    <string name="desc_events_hide_controls">Скрыть стрелки и значок календаря</string>
+    <string name="desc_events_hide_controls">Стрелки и значок</string>
     <string name="desc_shortcut_icon">Значок на этой стороне</string>
     <string name="desc_shortcut_action">Что делает нажатие на значок</string>
     <string name="desc_shortcut_page_dots">Точки страниц между значками</string>
@@ -1268,7 +1263,7 @@
     <string name="desc_usage_period">Период учёта использования</string>
     <string name="desc_shortcut_icon_size">Размер значков ярлыков</string>
     <string name="desc_widget_size_margins">Высота и боковые отступы</string>
-    <string name="desc_margin_offset">Верхний и нижний отступы, сдвиг приложений</string>
+    <string name="desc_margin_offset">Отступы и сдвиг</string>
     <string name="desc_nr_apps_pages">Сколько приложений и страниц на главном экране</string>
     <string name="desc_badge_indicator">Стиль отметки уведомления</string>
     <string name="desc_universal_visibility">Одинаково везде</string>
@@ -1276,7 +1271,6 @@
     <string name="desc_screen_time_short">Время онлайн и офлайн и разблокировки</string>
     <string name="desc_screen_time_format">Как записывается время</string>
     <string name="desc_online_apps">Приложения, считающиеся временем онлайн</string>
-    <string name="desc_screen_time_split">Показывать время онлайн и офлайн отдельно</string>
     <string name="desc_screen_time_unlocks">Показывать, как часто вы разблокируете</string>
     <string name="desc_default_view">Какой список открывается в недавних</string>
     <string name="desc_most_used_unit">Показывать использование как время, деньги или кофе</string>
@@ -1321,4 +1315,16 @@
     <string name="row_widget_style">Стиль виджета</string>
     <string name="row_widget_gestures">Жесты виджета</string>
     <string name="font_note">Шрифт: %1$s</string>
+    <string name="desc_notif_letters">Сообщения на весь экран</string>
+    <string name="desc_letters_alignment">Выравнивание текста</string>
+    <string name="wallpaper_preset_rays">Лучи</string>
+    <string name="wallpaper_preset_ripples">Рябь</string>
+    <string name="wallpaper_preset_chevron">Зигзаг</string>
+    <string name="option_split_total">Всего</string>
+    <string name="option_split_online">Всего + Онлайн</string>
+    <string name="option_split_all">Онлайн + Офлайн</string>
+    <string name="short_swipe_zone">Зона короткого свайпа</string>
+    <string name="option_zone_whole">Весь экран</string>
+    <string name="option_zone_apps">Область приложений</string>
+    <string name="date_row_screen_time">Экранное время</string>
 </resources>

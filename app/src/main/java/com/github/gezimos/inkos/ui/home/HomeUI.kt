@@ -47,7 +47,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Functions
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Dialpad
@@ -661,7 +661,7 @@ fun HomeUI(
                 HomeVisibilityButton(
                     shape = state.textIslandsShape,
                     onClick = callbacks.onEditFunctionsClick,
-                    icon = Icons.Rounded.Functions,
+                    icon = Icons.Rounded.Tune,
                     contentDescription = stringResource(R.string.edit_functions)
                 )
                 HomeVisibilityButton(

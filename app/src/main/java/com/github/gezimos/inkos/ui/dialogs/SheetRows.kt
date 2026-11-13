@@ -130,7 +130,7 @@ fun ToggleRow(text: String, checked: Boolean, enabled: Boolean = true, note: Str
 }
 
 @Composable
-fun CycleRow(label: String, options: Array<String>, currentIndex: Int, showAlignment: Boolean = false, enabled: Boolean = true, note: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onCycle: (Int) -> Unit) {
+fun CycleRow(label: String, options: Array<String>, currentIndex: Int, showAlignment: Boolean = false, enabled: Boolean = true, note: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, alignments: IntArray? = null, onCycle: (Int) -> Unit) {
     var idx by androidx.compose.runtime.remember(currentIndex) { mutableStateOf(currentIndex.coerceIn(0, options.size - 1)) }
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
@@ -164,7 +164,7 @@ fun CycleRow(label: String, options: Array<String>, currentIndex: Int, showAlign
             Box(modifier = Modifier.padding(end = 7.dp)) {
                 with(SettingsComposable) {
                     AlignmentIcon(
-                        alignment = idx,
+                        alignment = alignments?.getOrNull(idx) ?: idx,
                         tint = SettingsComposable.highlightContentColor(isHighlighted, prefTextColor, prefBackgroundColor)
                     )
                 }

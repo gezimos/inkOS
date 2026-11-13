@@ -154,15 +154,15 @@
     <string name="android_widget_height">ارتفاع الأداة</string>
     <string name="android_widget_margin_start">الهامش الأيسر</string>
     <string name="android_widget_margin_end">الهامش الأيمن</string>
-    <string name="choose_android_widget">اختيار أداة</string>
+    <string name="choose_android_widget">أداة</string>
     <string name="remove_android_widget">إزالة الأداة</string>
     <string name="loading_widget">جارٍ تحميل الأداة…</string>
 
     <!-- Calendar events -->
     <string name="events_grant_permission">منح الإذن</string>
     <string name="events_grant_permission_subtitle">للوصول إلى أحداث التقويم</string>
-    <string name="events_choose_calendar">اختيار تقويم</string>
-    <string name="events_all_calendars">كل التقاويم</string>
+    <string name="events_choose_calendar">التقويم</string>
+    <string name="events_all_calendars">الكل</string>
     <string name="events_no_calendar">لم يتم اختيار تقويم</string>
     <string name="events_no_events">لا توجد أحداث قادمة</string>
     <string name="events_filter">تصفية</string>
@@ -452,9 +452,6 @@
     <string name="wallpaper_category_geometric">هندسي</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">أنماط</string>
-    <string name="wallpaper_preset_confetti">قصاصات ملونة</string>
-    <string name="wallpaper_preset_tiles">بلاطات</string>
-    <string name="wallpaper_preset_hills">تلال</string>
     <string name="wallpaper_preset_arcs">أقواس</string>
     <string name="wallpaper_preset_stripes">خطوط</string>
     <string name="wallpaper_preset_polka">نقاط</string>
@@ -707,7 +704,7 @@
     <string name="desc_wallpaper_opacity">ضبط شفافية الخلفية</string>
     <string name="desc_button_corners">شكل زوايا الأزرار</string>
     <string name="highlight_style">شكل التحديد</string>
-    <string name="desc_highlight_style">مؤشّر التركيز في القوائم</string>
+    <string name="desc_highlight_style">مؤشّر التركيز</string>
     <string name="desc_text_islands">أشكال خلف النص</string>
     <string name="desc_invert_islands">عكس لون النص والخلفية</string>
     <string name="desc_vibration">اهتزاز عند اللمس</string>
@@ -732,7 +729,6 @@
     <string name="desc_group_name">عرض اسم المحادثة الجماعية</string>
     <string name="desc_message_preview">نص معاينة الرسالة</string>
     <string name="desc_noti_char_limit">حد أحرف الإشعار</string>
-    <string name="desc_enable_letters">تفعيل نافذة Letters</string>
     <string name="desc_clear_on_open">المسح عند فتح التطبيق</string>
     <string name="desc_letters_filter">تصفية تطبيقات Letters</string>
     <string name="desc_noti_per_page">عدد الإشعارات لكل صفحة</string>
@@ -749,10 +745,10 @@
     <!-- Extracted hardcoded strings (v0.7 i18n audit) -->
     <string name="battery_manager_unavailable">إعدادات إدارة البطارية غير متاحة على هذا الجهاز.</string>
     <string name="default_quote_text">ابقَ ملهَمًا</string>
-    <string name="events_hide_controls">إخفاء الأسهم والأيقونة</string>
+    <string name="events_hide_controls">إخفاء الأيقونات</string>
     <string name="click_quote_action">إجراء النقر على الاقتباس</string>
     <string name="set">تعيين</string>
-    <string name="home_apps_alignment_2">محاذاة التطبيقات</string>
+    <string name="home_apps_alignment_2">التطبيقات</string>
     <string name="corners">الزوايا</string>
     <string name="page_indicators">مؤشّرات الصفحات</string>
     <string name="notification_badge">شارة الإشعار</string>
@@ -1099,7 +1095,6 @@
     <string name="wallpaper_preset_forrest">غابة</string>
     <string name="wallpaper_preset_leaf">ورقة شجر</string>
     <string name="wallpaper_preset_halfdots">أنصاف نقاط</string>
-    <string name="wallpaper_preset_halfdots_two">أنصاف نقاط 2</string>
     <string name="wallpaper_preset_dots">نقاط</string>
     <string name="wallpaper_preset_lines">خطوط</string>
     <string name="wallpaper_preset_grid">شبكة</string>
@@ -1125,7 +1120,7 @@
     <string name="usage_hours_minutes">%1$d س %2$d د</string>
     <string name="usage_hours">%1$d س</string>
     <string name="usage_minutes">%1$d د</string>
-    <string name="screen_time_split">فصل متصل / غير متصل</string>
+    <string name="screen_time_split">التفصيل</string>
     <string name="screen_time_show_unlocks">إظهار مرات فتح القفل</string>
     <string name="screen_time">وقت الشاشة</string>
     <string name="desc_screen_time">وقت متصل وغير متصل وفتح القفل</string>
@@ -1204,7 +1199,7 @@
     <string name="home_layout_centered">وسط</string>
     <string name="home_layout_all_top">الكل أعلى</string>
     <string name="home_layout_all_bottom">أسفل</string>
-    <string name="clock_date_alignment">محاذاة الساعة والتاريخ</string>
+    <string name="clock_date_alignment">الساعة والتاريخ</string>
     <string name="clock_module_no_clock">بدون ساعة</string>
     <string name="show_on_home">إظهار في الشاشة الرئيسية</string>
     <string name="home_item_clock">الساعة</string>
@@ -1260,7 +1255,7 @@
     <string name="desc_audio_widget_position">فوق الأداة أو تحت التاريخ</string>
     <string name="desc_audio_widget_style">مظهر عناصر التحكم بالوسائط</string>
     <string name="desc_date_row_icons">أيقونات بجانب عناصر صف التاريخ</string>
-    <string name="desc_events_hide_controls">إخفاء الأسهم وأيقونة التقويم</string>
+    <string name="desc_events_hide_controls">الأسهم والأيقونة</string>
     <string name="desc_shortcut_icon">الأيقونة المعروضة في هذا الجانب</string>
     <string name="desc_shortcut_action">ما يحدث عند لمس هذه الأيقونة</string>
     <string name="desc_shortcut_page_dots">نقاط الصفحات بين الأيقونات</string>
@@ -1268,7 +1263,7 @@
     <string name="desc_usage_period">الفترة التي يغطيها الاستخدام</string>
     <string name="desc_shortcut_icon_size">حجم أيقونات الاختصارات</string>
     <string name="desc_widget_size_margins">الارتفاع والهوامش الجانبية</string>
-    <string name="desc_margin_offset">الهوامش العلوية والسفلية وإزاحة التطبيقات</string>
+    <string name="desc_margin_offset">الهوامش والإزاحة</string>
     <string name="desc_nr_apps_pages">عدد التطبيقات والصفحات على الشاشة الرئيسية</string>
     <string name="desc_badge_indicator">نمط علامة الإشعار</string>
     <string name="desc_universal_visibility">نفسه في كل شاشة</string>
@@ -1276,7 +1271,6 @@
     <string name="desc_screen_time_short">الوقت المتصل مقابل غير المتصل وعمليات الفتح</string>
     <string name="desc_screen_time_format">طريقة كتابة الأوقات</string>
     <string name="desc_online_apps">التطبيقات التي تُحسب وقتًا متصلًا</string>
-    <string name="desc_screen_time_split">عرض الوقت المتصل وغير المتصل منفصلين</string>
     <string name="desc_screen_time_unlocks">عرض عدد مرات فتح القفل</string>
     <string name="desc_default_view">القائمة التي تُفتح عليها الأخيرة</string>
     <string name="desc_most_used_unit">عرض الاستخدام كوقت أو مال أو قهوة</string>
@@ -1321,4 +1315,16 @@
     <string name="row_widget_style">نمط الأداة</string>
     <string name="row_widget_gestures">إيماءات الأداة</string>
     <string name="font_note">الخط: %1$s</string>
+    <string name="desc_notif_letters">الرسائل بملء الشاشة</string>
+    <string name="desc_letters_alignment">محاذاة نص الرسائل</string>
+    <string name="wallpaper_preset_rays">أشعة</string>
+    <string name="wallpaper_preset_ripples">تموجات</string>
+    <string name="wallpaper_preset_chevron">متعرج</string>
+    <string name="option_split_total">الكلي</string>
+    <string name="option_split_online">الكلي + متصل</string>
+    <string name="option_split_all">متصل + غير متصل</string>
+    <string name="short_swipe_zone">منطقة السحب القصير</string>
+    <string name="option_zone_whole">الشاشة كاملة</string>
+    <string name="option_zone_apps">منطقة التطبيقات</string>
+    <string name="date_row_screen_time">وقت الشاشة</string>
 </resources>
