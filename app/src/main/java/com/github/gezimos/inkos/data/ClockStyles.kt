@@ -29,15 +29,20 @@ enum class DateStyle(@StringRes val labelRes: Int) {
 
 object ClockModule {
     const val NONE = -2
+    const val WIDGET = -3
 
-    val ORDER: List<Int> = ClockStyles.CLOCK_ONLY.toList() + ClockStyles.DATE_BUILT_IN.toList() + NONE
+    val ORDER: List<Int> = ClockStyles.CLOCK_ONLY.toList() + ClockStyles.DATE_BUILT_IN.toList() + NONE + WIDGET
 
-    fun isValid(module: Int) = module == NONE || module in 0..10
-    fun hasClock(module: Int) = module != NONE
+    fun isValid(module: Int) = module == NONE || module == WIDGET || module in 0..10
+    fun hasClock(module: Int) = module != NONE && module != WIDGET
     fun effectiveStyle(module: Int) = if (module >= 0) module else 0
 
     @StringRes
-    fun nameRes(module: Int): Int = if (module == NONE) R.string.clock_module_no_clock else ClockStyles.nameRes(module)
+    fun nameRes(module: Int): Int = when (module) {
+        NONE -> R.string.clock_module_no_clock
+        WIDGET -> R.string.clock_module_widget
+        else -> ClockStyles.nameRes(module)
+    }
 
     fun fromLegacy(showClock: Boolean, clockStyle: Int): Int = if (showClock) clockStyle else NONE
 }

@@ -1212,5 +1212,7 @@
     <string name="short_swipe_zone">Zone korte veeg</string>
     <string name="option_zone_whole">Hele scherm</string>
     <string name="option_zone_apps">App-gebied</string>
+    <string name="clock_module_widget">Android-widget</string>
+    <string name="desc_top_widget_height">Widgethoogte</string>
     <string name="date_row_screen_time">Schermtijd</string>
 </resources>

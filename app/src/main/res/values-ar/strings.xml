@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">منطقة السحب القصير</string>
     <string name="option_zone_whole">الشاشة كاملة</string>
     <string name="option_zone_apps">منطقة التطبيقات</string>
+    <string name="clock_module_widget">أداة أندرويد</string>
+    <string name="desc_top_widget_height">ارتفاع الأداة</string>
     <string name="date_row_screen_time">وقت الشاشة</string>
 </resources>

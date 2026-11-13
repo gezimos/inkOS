@@ -134,6 +134,8 @@ data class HomeUiState(
     // Android AppWidget hosting
     val showAndroidWidget: Boolean = false,
     val androidWidgetId: Int = -1,
+    val topWidgetId: Int = -1,
+    val topWidgetHeight: Int = 120,
     val androidWidgetHeight: Int = 120,
     val androidWidgetMarginStart: Int = 0,
     val androidWidgetMarginEnd: Int = 0,

@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">Strefa krótkiego przesunięcia</string>
     <string name="option_zone_whole">Cały ekran</string>
     <string name="option_zone_apps">Obszar aplikacji</string>
+    <string name="clock_module_widget">Widżet Androida</string>
+    <string name="desc_top_widget_height">Wysokość widżetu</string>
     <string name="date_row_screen_time">Czas ekranowy</string>
 </resources>

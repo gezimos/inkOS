@@ -503,7 +503,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
-    fun showClockDateStylePicker(viewModel: MainViewModel, initialTab: Int = 0, onChanged: () -> Unit = {}) {
+    fun showClockDateStylePicker(viewModel: MainViewModel, initialTab: Int = 0, onWidgetChosen: () -> Unit = {}, onChanged: () -> Unit = {}) {
         sheetHost.show {
             ClockDateStyleSheet(
                 renderState = viewModel.homeRenderState,
@@ -513,6 +513,10 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                     viewModel.setClockModule(module)
                     if (com.github.gezimos.inkos.data.ClockModule.hasClock(module)) viewModel.suggestClockSize()
                     onChanged()
+                    if (module == com.github.gezimos.inkos.data.ClockModule.WIDGET) {
+                        onWidgetChosen()
+                        sheetHost.dismiss()
+                    }
                 },
                 onSelectDate = { option ->
                     viewModel.setDateStyle(option)

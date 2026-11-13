@@ -1,7 +1,14 @@
 package com.github.gezimos.inkos.ui.dialogs
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -78,7 +85,11 @@ private fun ClockTab(state: HomeUiRenderState, selected: Int, onSelect: (Int) ->
             onClick = { onSelect(module) },
             modifier = modifier
         ) {
-            if (module != ClockModule.NONE || previewState.showDateRow) {
+            if (module == ClockModule.WIDGET) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Widgets, contentDescription = null, tint = Theme.colors.text, modifier = Modifier.size(32.dp))
+                }
+            } else if (module != ClockModule.NONE || previewState.showDateRow) {
                 ClockStylePreview(
                     previewState,
                     ClockModule.effectiveStyle(module),

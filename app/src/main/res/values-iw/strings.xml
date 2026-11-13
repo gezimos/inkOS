@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">אזור החלקה קצרה</string>
     <string name="option_zone_whole">כל המסך</string>
     <string name="option_zone_apps">אזור האפליקציות</string>
+    <string name="clock_module_widget">ווידג\'ט אנדרואיד</string>
+    <string name="desc_top_widget_height">גובה הווידג\'ט</string>
     <string name="date_row_screen_time">זמן מסך</string>
 </resources>

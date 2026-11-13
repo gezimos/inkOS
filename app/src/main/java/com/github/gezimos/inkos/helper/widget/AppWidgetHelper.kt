@@ -58,6 +58,9 @@ class AppWidgetHelper private constructor(private val context: Context) {
 
     private val _widgetView = MutableStateFlow<AppWidgetHostView?>(null)
     val widgetViewState: StateFlow<AppWidgetHostView?> = _widgetView
+    private val _topWidgetView = MutableStateFlow<AppWidgetHostView?>(null)
+    val topWidgetViewState: StateFlow<AppWidgetHostView?> = _topWidgetView
+    fun viewState(top: Boolean): StateFlow<AppWidgetHostView?> = if (top) topWidgetViewState else widgetViewState
 
     private val _showBorders = MutableStateFlow(prefs.widgetBorders)
     val showBorders: StateFlow<Boolean> = _showBorders
@@ -118,6 +121,7 @@ class AppWidgetHelper private constructor(private val context: Context) {
     fun startListening() {
         acquireListening()
         restoreWidget()
+        restoreTopWidget()
     }
     fun stopListening() {
         releaseListening()
@@ -198,10 +202,10 @@ class AppWidgetHelper private constructor(private val context: Context) {
             null
         }
     }
-    fun updateWidgetSize(widthDp: Int, heightDp: Int) {
-        val view = _widgetView.value ?: return
+    fun updateWidgetSize(widthDp: Int, heightDp: Int, top: Boolean = false) {
+        val view = (if (top) _topWidgetView else _widgetView).value ?: return
         applyWidgetSize(view, widthDp, heightDp)
-        if (widthDp > 0) prefs.androidWidgetWidthDp = widthDp
+        if (widthDp > 0 && !top) prefs.androidWidgetWidthDp = widthDp
     }
     fun applyWidgetSize(view: AppWidgetHostView, widthDp: Int, heightDp: Int) {
         if (widthDp <= 0 || heightDp <= 0) return
@@ -222,19 +226,24 @@ class AppWidgetHelper private constructor(private val context: Context) {
             Log.e(TAG, "Failed to report widget size for ID ${view.appWidgetId}", e)
         }
     }
-    fun onWidgetPicked(widgetId: Int) {
+    fun onWidgetPicked(widgetId: Int, top: Boolean = false) {
+        if (top) {
+            prefs.topWidgetId = widgetId
+            _topWidgetView.value = createWidgetView(widgetId, 0, prefs.topWidgetHeight, false)
+            return
+        }
         prefs.androidWidgetId = widgetId
         val view = createWidgetView(widgetId)
         _widgetView.value = view
     }
-    fun removeWidget() {
-        val currentId = prefs.androidWidgetId
+    fun removeWidget(top: Boolean = false) {
+        val currentId = if (top) prefs.topWidgetId else prefs.androidWidgetId
         if (currentId != -1) {
             deallocateWidgetId(currentId)
             lastReportedSizes.remove(currentId)
-            prefs.androidWidgetId = -1
+            if (top) prefs.topWidgetId = -1 else prefs.androidWidgetId = -1
         }
-        _widgetView.value = null
+        (if (top) _topWidgetView else _widgetView).value = null
     }
     fun getConfigureIntent(widgetId: Int): Intent? {
         val info = getWidgetInfo(widgetId) ?: return null
@@ -265,7 +274,22 @@ class AppWidgetHelper private constructor(private val context: Context) {
             _widgetView.value = null
         }
     }
-    fun getCurrentWidgetLabel(): String? = widgetLabel(prefs.androidWidgetId)
+    private fun restoreTopWidget() {
+        val widgetId = prefs.topWidgetId
+        if (widgetId == -1 || prefs.clockModule != com.github.gezimos.inkos.data.ClockModule.WIDGET) {
+            _topWidgetView.value = null
+            return
+        }
+        val existing = _topWidgetView.value
+        if (existing != null && existing.appWidgetId == widgetId && isCurrent(existing)) {
+            applyColors(existing)
+            return
+        }
+        val view = createWidgetView(widgetId, 0, prefs.topWidgetHeight, false)
+        if (view == null) prefs.topWidgetId = -1
+        _topWidgetView.value = view
+    }
+    fun getCurrentWidgetLabel(top: Boolean = false): String? = widgetLabel(if (top) prefs.topWidgetId else prefs.androidWidgetId)
     fun widgetLabel(widgetId: Int): String? {
         if (widgetId == -1) return null
         val info = getWidgetInfo(widgetId) ?: return null
@@ -362,13 +386,14 @@ class AppWidgetHelper private constructor(private val context: Context) {
         providerInfo: AppWidgetProviderInfo,
         onSuccess: (widgetId: Int) -> Unit,
         onNeedsPermission: (widgetId: Int, intent: Intent) -> Unit,
-        onNeedsConfigure: (widgetId: Int, configIntent: Intent) -> Unit
+        onNeedsConfigure: (widgetId: Int, configIntent: Intent) -> Unit,
+        top: Boolean = false
     ) {
-        if (prefs.androidWidgetId != -1) removeWidget()
+        if ((if (top) prefs.topWidgetId else prefs.androidWidgetId) != -1) removeWidget(top)
         bindProvider(
             providerInfo = providerInfo,
             onSuccess = { widgetId ->
-                onWidgetPicked(widgetId)
+                onWidgetPicked(widgetId, top)
                 onSuccess(widgetId)
             },
             onNeedsPermission = onNeedsPermission,
@@ -426,6 +451,10 @@ class AppWidgetHelper private constructor(private val context: Context) {
         _widgetView.value?.let { view ->
             if (isCurrent(view)) applyColors(view)
             else createWidgetView(view.appWidgetId)?.let { _widgetView.value = it }
+        }
+        _topWidgetView.value?.let { view ->
+            if (isCurrent(view)) applyColors(view)
+            else createWidgetView(view.appWidgetId, 0, prefs.topWidgetHeight, false)?.let { _topWidgetView.value = it }
         }
         val pages = _pageWidgetViews.value
         if (pages.values.all { isCurrent(it) }) {

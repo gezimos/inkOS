@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">Zona de deslizamiento corto</string>
     <string name="option_zone_whole">Toda la pantalla</string>
     <string name="option_zone_apps">Zona de apps</string>
+    <string name="clock_module_widget">Widget de Android</string>
+    <string name="desc_top_widget_height">Altura del widget</string>
     <string name="date_row_screen_time">Tiempo de pantalla</string>
 </resources>

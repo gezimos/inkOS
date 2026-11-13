@@ -1304,6 +1304,14 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         get() = prefs.getInt("ANDROID_WIDGET_HEIGHT", Constants.DEFAULT_ANDROID_WIDGET_HEIGHT)
         set(value) = prefs.edit { putInt("ANDROID_WIDGET_HEIGHT", value.coerceIn(Constants.MIN_ANDROID_WIDGET_HEIGHT, Constants.MAX_ANDROID_WIDGET_HEIGHT)) }
 
+    var topWidgetId: Int
+        get() = prefs.getInt(Constants.PrefKeys.TOP_WIDGET_ID, -1)
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.TOP_WIDGET_ID, value) }
+
+    var topWidgetHeight: Int
+        get() = prefs.getInt(Constants.PrefKeys.TOP_WIDGET_HEIGHT, Constants.DEFAULT_ANDROID_WIDGET_HEIGHT)
+        set(value) = prefs.edit { putInt(Constants.PrefKeys.TOP_WIDGET_HEIGHT, value.coerceIn(Constants.MIN_ANDROID_WIDGET_HEIGHT, Constants.MAX_ANDROID_WIDGET_HEIGHT)) }
+
     var androidWidgetWidthDp: Int
         get() = prefs.getInt("ANDROID_WIDGET_WIDTH_DP", 0)
         set(value) = prefs.edit { putInt("ANDROID_WIDGET_WIDTH_DP", value) }

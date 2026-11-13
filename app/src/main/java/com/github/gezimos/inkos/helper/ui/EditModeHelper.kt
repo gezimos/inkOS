@@ -223,6 +223,7 @@ object EditModeHelper {
     private val _editOutline = MutableStateFlow<EditOutline?>(null)
     val editOutline: StateFlow<EditOutline?> = _editOutline
     private var pendingOutline: EditOutline? = null
+    private var pendingClockTab: Int? = null
 
     private var currentSheetRef: WeakReference<ComposeBottomSheetHost>? = null
     private inline var currentSheet: ComposeBottomSheetHost?
@@ -462,7 +463,11 @@ object EditModeHelper {
 
         var lastTab = initialTab
         val dialogManager = ComposeDialogManager(context, fragment.requireActivity())
-        dialogManager.onAfterDismiss = { if (fragment.isAdded) showClockSettings(context, fragment, prefs, lastTab, onUpdate) }
+        dialogManager.onAfterDismiss = {
+            val tab = pendingClockTab ?: lastTab
+            pendingClockTab = null
+            if (fragment.isAdded) showClockSettings(context, fragment, prefs, tab, onUpdate)
+        }
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
 
         showDialog(context, prefs) {
@@ -859,7 +864,10 @@ object EditModeHelper {
                     value = stringResource(R.string.option_choose)
                 , note = stringResource(R.string.desc_clock_date_style), icon = Icons.Rounded.Style) {
                     currentSheet?.dismiss()
-                    dialogManager.showClockDateStylePicker(vm, 0) { onUpdate() }
+                    dialogManager.showClockDateStylePicker(vm, 0, onWidgetChosen = {
+                        val settings = fragment as? com.github.gezimos.inkos.ui.settings.SettingsFragment
+                        if (settings != null) settings.openClockFunction() else pendingClockTab = 1
+                    }) { onUpdate() }
                 }
                 CycleRow(label = stringResource(R.string.tab_alignment), options = arrayOf(stringResource(R.string.left), stringResource(R.string.center), stringResource(R.string.right)), currentIndex = uiState.clockAlignment.coerceIn(0, 2), showAlignment = true, note = stringResource(R.string.desc_clock_align), icon = Icons.AutoMirrored.Rounded.FormatAlignLeft) { nextIndex ->
                     vm.setHomeClockAlignment(nextIndex)
@@ -882,6 +890,33 @@ object EditModeHelper {
             }
             1 -> {
                 val effectiveStyle = uiState.effectiveClockStyle
+
+                if (uiState.clockModule == com.github.gezimos.inkos.data.ClockModule.WIDGET) {
+                    val widgetHelper = remember { AppWidgetHelper.getInstance(context) }
+                    val widgetLabel = remember(uiState.topWidgetId) { widgetHelper.getCurrentWidgetLabel(top = true) } ?: stringResource(R.string.option_none_widget)
+                    SettingRow(label = stringResource(R.string.choose_android_widget), value = widgetLabel, note = stringResource(R.string.desc_choose_widget), icon = Icons.Rounded.Widgets) {
+                        currentSheet?.dismiss()
+                        if (fragment is com.github.gezimos.inkos.ui.home.HomeFragmentCompose) {
+                            showWidgetPickerSheet(context, fragment, prefs, widgetHelper, vm, top = true, onUpdate = onUpdate)
+                        } else {
+                            com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingTopWidgetPickerSignal = true
+                            try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
+                        }
+                    }
+                    SettingRow(label = stringResource(R.string.android_widget_height), value = "${uiState.topWidgetHeight}dp", note = stringResource(R.string.desc_top_widget_height), icon = Icons.Rounded.Height) {
+                        currentSheet?.dismiss()
+                        dialogManager.showSliderDialog(
+                            context = context,
+                            title = context.getString(R.string.android_widget_height),
+                            minValue = Constants.MIN_ANDROID_WIDGET_HEIGHT,
+                            maxValue = Constants.MAX_ANDROID_WIDGET_HEIGHT,
+                            currentValue = uiState.topWidgetHeight,
+                            defaultValue = Constants.DEFAULT_ANDROID_WIDGET_HEIGHT,
+                            liveUpdate = true,
+                            onValueSelected = { vm.setTopWidgetHeight(it) }
+                        )
+                    }
+                }
 
                 if (hasClock) {
                     val clockOptions = arrayOf(stringResource(R.string.option_system), stringResource(R.string.option_24_hour), stringResource(R.string.option_12_hour), stringResource(R.string.option_12_hour_alt))
@@ -1093,7 +1128,7 @@ object EditModeHelper {
                         val currentLabel = appWidgetHelper.getCurrentWidgetLabel() ?: stringResource(R.string.option_none_widget)
                         SettingRow(label = stringResource(R.string.choose_android_widget), value = currentLabel, note = stringResource(R.string.desc_choose_widget), icon = Icons.Rounded.Widgets) {
                             currentSheet?.dismiss()
-                            showWidgetPickerSheet(context, fragment, prefs, appWidgetHelper, vm, onUpdate)
+                            showWidgetPickerSheet(context, fragment, prefs, appWidgetHelper, vm, onUpdate = onUpdate)
                         }
                         if (uiState.androidWidgetId != -1) {
                             SettingRow(label = stringResource(R.string.remove_android_widget), value = "", note = stringResource(R.string.desc_remove_widget), icon = Icons.Rounded.Delete) {
@@ -2079,6 +2114,7 @@ object EditModeHelper {
         prefs: Prefs,
         appWidgetHelper: AppWidgetHelper,
         vm: com.github.gezimos.inkos.MainViewModel,
+        top: Boolean = false,
         onUpdate: () -> Unit
     ) {
         val widgetApps = appWidgetHelper.getInstalledWidgetsByApp()
@@ -2106,15 +2142,17 @@ object EditModeHelper {
                     onWidgetPicked = { providerInfo ->
                         currentSheet?.dismiss()
                         appWidgetHelper.pickWidgetFromProvider(
+                            top = top,
                             providerInfo = providerInfo,
                             onSuccess = { widgetId ->
-                                vm.setAndroidWidgetId(widgetId)
+                                if (top) vm.setTopWidgetId(widgetId) else vm.setAndroidWidgetId(widgetId)
                                 onUpdate()
                             },
                             onNeedsPermission = { widgetId, bindIntent ->
                                 val homeFragment = fragment as? com.github.gezimos.inkos.ui.home.HomeFragmentCompose
                                 if (homeFragment != null) {
                                     homeFragment.pendingWidgetId = widgetId
+                                    homeFragment.pendingWidgetTop = top
                                     homeFragment.widgetBindLauncher.launch(bindIntent)
                                 } else {
                                     com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingWidgetPickerSignal = true
@@ -2125,6 +2163,7 @@ object EditModeHelper {
                                 val homeFragment = fragment as? com.github.gezimos.inkos.ui.home.HomeFragmentCompose
                                 if (homeFragment != null) {
                                     homeFragment.pendingWidgetId = widgetId
+                                    homeFragment.pendingWidgetTop = top
                                     try {
                                         homeFragment.widgetConfigureLauncher.launch(configIntent)
                                     } catch (e: SecurityException) {

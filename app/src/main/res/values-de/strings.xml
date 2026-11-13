@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">Kurz-Wisch-Bereich</string>
     <string name="option_zone_whole">Ganzer Bildschirm</string>
     <string name="option_zone_apps">App-Bereich</string>
+    <string name="clock_module_widget">Android-Widget</string>
+    <string name="desc_top_widget_height">Widget-Höhe</string>
     <string name="date_row_screen_time">Bildschirmzeit</string>
 </resources>

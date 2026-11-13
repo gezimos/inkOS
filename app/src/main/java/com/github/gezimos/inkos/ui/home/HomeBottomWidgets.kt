@@ -832,7 +832,8 @@ internal fun HomeAndroidWidget(
     onClick: () -> Unit,
     onHeightChange: (Int) -> Unit,
     onMarginStartChange: (Int) -> Unit,
-    onMarginEndChange: (Int) -> Unit
+    onMarginEndChange: (Int) -> Unit,
+    top: Boolean = false
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -888,12 +889,12 @@ internal fun HomeAndroidWidget(
                     val appWidgetHelper = remember {
                         com.github.gezimos.inkos.helper.widget.AppWidgetHelper.getInstance(context)
                     }
-                    val widgetView by appWidgetHelper.widgetViewState.collectAsState()
+                    val widgetView by appWidgetHelper.viewState(top).collectAsState()
 
                     val widgetWidthDp = widgetW.value.roundToInt()
                     LaunchedEffect(widgetView, widgetWidthDp, widgetHeight) {
                         delay(150)
-                        appWidgetHelper.updateWidgetSize(widgetWidthDp, widgetHeight)
+                        appWidgetHelper.updateWidgetSize(widgetWidthDp, widgetHeight, top)
                     }
 
                     widgetView?.let { view ->
@@ -929,6 +930,8 @@ internal fun HomeAndroidWidget(
 
             if (isEditMode) {
                 WidgetHeightHandles(height = widgetHeight, onHeightChange = onHeightChange)
+            }
+            if (isEditMode && !top) {
                 WidgetEdgeHandle(
                     modifier = Modifier.align(Alignment.CenterEnd).width(24.dp).fillMaxHeight().offset(x = 12.dp),
                     barWidth = 6.dp, barHeight = 40.dp, barColor = handleBarColor,

@@ -112,6 +112,9 @@ data class HomeUiRenderState(
     // Android AppWidget hosting
     val showAndroidWidget: Boolean = false,
     val androidWidgetId: Int = -1,
+    val showTopWidget: Boolean = false,
+    val topWidgetId: Int = -1,
+    val topWidgetHeight: Int = 120,
     val androidWidgetHeight: Int = 120,
     val androidWidgetMarginStart: Int = 0,
     val androidWidgetMarginEnd: Int = 0,
@@ -157,6 +160,8 @@ data class HomeUiCallbacks(
     val onRootLongPress: () -> Unit,
     val onBackgroundClick: () -> Unit = {},
     val onAndroidWidgetHeightChange: (Int) -> Unit = {},
+    val onTopWidgetClick: () -> Unit = {},
+    val onTopWidgetHeightChange: (Int) -> Unit = {},
     val onAndroidWidgetMarginStartChange: (Int) -> Unit = {},
     val onAndroidWidgetMarginEndChange: (Int) -> Unit = {},
     val onTopMarginDrag: (Int) -> Unit = {},

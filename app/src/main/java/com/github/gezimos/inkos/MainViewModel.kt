@@ -297,6 +297,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         shortcutHideOutline = prefs.shortcutHideOutline,
         showAndroidWidget = prefs.showAndroidWidget,
         androidWidgetId = prefs.androidWidgetId,
+        topWidgetId = prefs.topWidgetId,
+        topWidgetHeight = prefs.topWidgetHeight,
         androidWidgetHeight = prefs.androidWidgetHeight,
         androidWidgetMarginStart = prefs.androidWidgetMarginStart,
         androidWidgetMarginEnd = prefs.androidWidgetMarginEnd,
@@ -536,6 +538,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             bottomWidgetType = homeUi.bottomWidgetType,
             showAndroidWidget = homeUi.showAndroidWidget,
             androidWidgetId = homeUi.androidWidgetId,
+            showTopWidget = homeUi.clockModule == ClockModule.WIDGET,
+            topWidgetId = homeUi.topWidgetId,
+            topWidgetHeight = homeUi.topWidgetHeight,
             androidWidgetHeight = homeUi.androidWidgetHeight,
             androidWidgetMarginStart = homeUi.androidWidgetMarginStart,
             androidWidgetMarginEnd = homeUi.androidWidgetMarginEnd,
@@ -777,6 +782,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.SHOW_ANDROID_WIDGET -> currentState.copy(showAndroidWidget = prefs.showAndroidWidget)
             PrefKeys.BOTTOM_WIDGET_TYPE -> currentState.copy(bottomWidgetType = prefs.bottomWidgetType, showQuote = prefs.showQuote, showAndroidWidget = prefs.showAndroidWidget)
             PrefKeys.ANDROID_WIDGET_ID -> currentState.copy(androidWidgetId = prefs.androidWidgetId)
+            PrefKeys.TOP_WIDGET_ID -> currentState.copy(topWidgetId = prefs.topWidgetId)
+            PrefKeys.TOP_WIDGET_HEIGHT -> currentState.copy(topWidgetHeight = prefs.topWidgetHeight)
             PrefKeys.ANDROID_WIDGET_HEIGHT -> currentState.copy(androidWidgetHeight = prefs.androidWidgetHeight)
             PrefKeys.ANDROID_WIDGET_MARGIN_START -> currentState.copy(androidWidgetMarginStart = prefs.androidWidgetMarginStart)
             PrefKeys.ANDROID_WIDGET_MARGIN_END -> currentState.copy(androidWidgetMarginEnd = prefs.androidWidgetMarginEnd)
@@ -1290,6 +1297,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setClockModule(module: Int) {
+        if (prefs.clockModule == ClockModule.WIDGET && module != ClockModule.WIDGET && prefs.topWidgetId != -1) {
+            com.github.gezimos.inkos.helper.widget.AppWidgetHelper.getInstance(appContext).removeWidget(top = true)
+            _homeUiState.value = _homeUiState.value.copy(topWidgetId = -1)
+        }
         prefs.clockModule = module
         if (ClockModule.hasClock(prefs.clockModule)) prefs.lastClockStyle = prefs.clockModule
         _homeUiState.value = _homeUiState.value.copy(clockModule = prefs.clockModule)
@@ -1475,6 +1486,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setAndroidWidgetId(widgetId: Int) {
         _homeUiState.value = _homeUiState.value.copy(androidWidgetId = widgetId)
         prefs.androidWidgetId = widgetId
+    }
+
+    fun setTopWidgetId(widgetId: Int) {
+        _homeUiState.value = _homeUiState.value.copy(topWidgetId = widgetId)
+        prefs.topWidgetId = widgetId
+    }
+
+    fun setTopWidgetHeight(height: Int) {
+        _homeUiState.value = _homeUiState.value.copy(topWidgetHeight = height)
+        prefs.topWidgetHeight = height
     }
 
     fun setAndroidWidgetHeight(height: Int) {

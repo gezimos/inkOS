@@ -103,6 +103,7 @@ class HomeFragmentCompose : Fragment() {
 
         @JvmStatic
         var pendingWidgetPickerSignal: Boolean = false
+        var pendingTopWidgetPickerSignal: Boolean = false
 
         @JvmStatic
         fun sendGoToFirstPageSignal() {
@@ -146,6 +147,7 @@ class HomeFragmentCompose : Fragment() {
 
     // Widget picker launcher
     var pendingWidgetId: Int = -1
+    var pendingWidgetTop: Boolean = false
     private lateinit var widgetPickerLauncher: ActivityResultLauncher<Intent>
     private lateinit var calendarPermissionLauncher: ActivityResultLauncher<String>
     lateinit var widgetConfigureLauncher: ActivityResultLauncher<Intent>
@@ -197,8 +199,7 @@ class HomeFragmentCompose : Fragment() {
         // Register widget configure result handler
         widgetConfigureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == android.app.Activity.RESULT_OK && pendingWidgetId != -1) {
-                appWidgetHelper.onWidgetPicked(pendingWidgetId)
-                viewModel.setAndroidWidgetId(pendingWidgetId)
+                commitPendingWidget(pendingWidgetId)
             } else if (pendingWidgetId != -1) {
                 appWidgetHelper.deallocateWidgetId(pendingWidgetId)
             }
@@ -253,8 +254,7 @@ class HomeFragmentCompose : Fragment() {
                         requireContext().showShortToast(requireContext().getString(R.string.toast_widget_config_unavailable))
                     }
                 } else {
-                    appWidgetHelper.onWidgetPicked(pendingWidgetId)
-                    viewModel.setAndroidWidgetId(pendingWidgetId)
+                    commitPendingWidget(pendingWidgetId)
                     pendingWidgetId = -1
                 }
             } else if (pendingWidgetId != -1) {
@@ -625,6 +625,8 @@ class HomeFragmentCompose : Fragment() {
                                 onRootLongPress = { /* handled by wrapper */ },
                                 onBackgroundClick = { handleBackgroundClick() },
                                 onAndroidWidgetHeightChange = { height -> viewModel.setAndroidWidgetHeight(height) },
+                                onTopWidgetClick = { handleTopWidgetClick() },
+                                onTopWidgetHeightChange = { height -> viewModel.setTopWidgetHeight(height) },
                                 onAndroidWidgetMarginStartChange = { margin -> viewModel.setAndroidWidgetMarginStart(margin) },
                                 onAndroidWidgetMarginEndChange = { margin -> viewModel.setAndroidWidgetMarginEnd(margin) },
                                 onTopMarginDrag = { viewModel.setTopWidgetMargin(it) },
@@ -773,6 +775,12 @@ class HomeFragmentCompose : Fragment() {
             pendingWidgetPickerSignal = false
             launchWidgetPicker()
         }
+        if (pendingTopWidgetPickerSignal) {
+            pendingTopWidgetPickerSignal = false
+            EditModeHelper.showWidgetPickerSheet(requireContext(), this, prefs, appWidgetHelper, viewModel, top = true) {
+                viewModel.refreshHomeAppsUiState(requireContext())
+            }
+        }
 
         val act = activity as? com.github.gezimos.inkos.MainActivity ?: return
         act.fragmentKeyHandler = object : com.github.gezimos.inkos.MainActivity.FragmentKeyHandler {
@@ -907,6 +915,22 @@ class HomeFragmentCompose : Fragment() {
             return
         }
         showQuickMenuWithAuth(app)
+    }
+
+    private fun commitPendingWidget(widgetId: Int) {
+        appWidgetHelper.onWidgetPicked(widgetId, pendingWidgetTop)
+        if (pendingWidgetTop) viewModel.setTopWidgetId(widgetId) else viewModel.setAndroidWidgetId(widgetId)
+        pendingWidgetTop = false
+    }
+
+    private fun handleTopWidgetClick() {
+        if (EditModeHelper.isEditMode() || prefs.topWidgetId != -1) {
+            handleClockClick()
+            return
+        }
+        EditModeHelper.showWidgetPickerSheet(requireContext(), this, prefs, appWidgetHelper, viewModel, top = true) {
+            viewModel.refreshHomeAppsUiState(requireContext())
+        }
     }
 
     private fun handleClockClick() {
@@ -1098,6 +1122,7 @@ class HomeFragmentCompose : Fragment() {
 
         val widgetId = appWidgetHelper.allocateWidgetId()
         pendingWidgetId = widgetId
+        pendingWidgetTop = false
         val intent = appWidgetHelper.buildPickerIntent(widgetId)
         try {
             widgetPickerLauncher.launch(intent)

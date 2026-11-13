@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">Зона короткого свайпа</string>
     <string name="option_zone_whole">Весь экран</string>
     <string name="option_zone_apps">Область приложений</string>
+    <string name="clock_module_widget">Виджет Android</string>
+    <string name="desc_top_widget_height">Высота виджета</string>
     <string name="date_row_screen_time">Экранное время</string>
 </resources>

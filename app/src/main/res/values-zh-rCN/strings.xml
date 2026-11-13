@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">短滑动区域</string>
     <string name="option_zone_whole">整个屏幕</string>
     <string name="option_zone_apps">应用区域</string>
+    <string name="clock_module_widget">安卓小部件</string>
+    <string name="desc_top_widget_height">小部件高度</string>
     <string name="date_row_screen_time">屏幕使用时间</string>
 </resources>

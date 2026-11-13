@@ -323,6 +323,8 @@ class SettingsFragment : Fragment() {
     // Navigation helpers
     // ------------------------------------------------------------------
 
+    fun openClockFunction() = navigateTo(SettingsRoute.Tab("clock", 1, R.string.row_clock_function))
+
     private fun navigateTo(route: SettingsRoute) {
         backStack.add(currentRoute)
         scrollStack.add(lastScroll)

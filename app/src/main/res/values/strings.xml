@@ -1366,5 +1366,7 @@
     <string name="short_swipe_zone">Short Swipe Zone</string>
     <string name="option_zone_whole">Whole Screen</string>
     <string name="option_zone_apps">Apps Area</string>
+    <string name="clock_module_widget">Android Widget</string>
+    <string name="desc_top_widget_height">Widget height</string>
     <string name="date_row_screen_time">Screen Time</string>
 </resources>

@@ -88,6 +88,7 @@
 
 ### Clock
 - **Screen Time date row.** A new date style next to Next Event shows your screen time under the date, using the same breakdown, period and unlocks as the Total Usage widget. Tap it to open Recents.
+- **Android widget in place of the clock.** Pick Android Widget in Clock & Date Style to show any Android widget at the top of the home screen. Choose it and set its height from the clock's Function tab, or drag it taller or shorter in Edit Mode. The date row stays below it. Thanks to Hanspeter Jochmann (#120).
 - **Clock and date styles in one sheet.** A single Clock/Date Style row opens Clock and Date tabs side by side; picking a style keeps the sheet open so you can set the other right away.
 - **Date Row tab.** In Edit Mode, the date row options (date, battery, weather, notifications, notification origin, icons) moved to their own tab, and Date Format sits next to Clock Format.
 - Clock Format, Date Format and Notification Origin now open a list to choose from, with an explanation for the notification origin. Row icons is now a switch.

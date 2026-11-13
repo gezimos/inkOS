@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">短いスワイプの範囲</string>
     <string name="option_zone_whole">画面全体</string>
     <string name="option_zone_apps">アプリ領域</string>
+    <string name="clock_module_widget">Androidウィジェット</string>
+    <string name="desc_top_widget_height">ウィジェットの高さ</string>
     <string name="date_row_screen_time">スクリーンタイム</string>
 </resources>

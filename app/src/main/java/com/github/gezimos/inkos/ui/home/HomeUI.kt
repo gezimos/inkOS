@@ -364,6 +364,21 @@ fun HomeUI(
                         }
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
+                    if (state.showTopWidget) {
+                        HomeAndroidWidget(
+                            widgetHeight = state.topWidgetHeight,
+                            marginStart = 0,
+                            marginEnd = 0,
+                            hasWidget = state.topWidgetId != -1,
+                            isEditMode = showEditMode,
+                            onClick = callbacks.onTopWidgetClick,
+                            onHeightChange = callbacks.onTopWidgetHeightChange,
+                            onMarginStartChange = {},
+                            onMarginEndChange = {},
+                            top = true
+                        )
+                        Spacer(modifier = Modifier.height(16.dp.scaled(screenScale)))
+                    }
                     HomeHeader(
                         state = state,
                         onClockClick = callbacks.onClockClick,

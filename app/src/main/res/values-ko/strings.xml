@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">짧은 스와이프 영역</string>
     <string name="option_zone_whole">전체 화면</string>
     <string name="option_zone_apps">앱 영역</string>
+    <string name="clock_module_widget">Android 위젯</string>
+    <string name="desc_top_widget_height">위젯 높이</string>
     <string name="date_row_screen_time">스크린 타임</string>
 </resources>

@@ -1326,5 +1326,7 @@
     <string name="short_swipe_zone">Zone de balayage court</string>
     <string name="option_zone_whole">Tout l\'écran</string>
     <string name="option_zone_apps">Zone des applis</string>
+    <string name="clock_module_widget">Widget Android</string>
+    <string name="desc_top_widget_height">Hauteur du widget</string>
     <string name="date_row_screen_time">Temps d\'écran</string>
 </resources>
