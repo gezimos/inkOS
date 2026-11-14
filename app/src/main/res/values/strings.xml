@@ -1168,11 +1168,13 @@
     <string name="theme_preset_plum" translatable="false">Plum</string>
     <string name="theme_preset_neon" translatable="false">Neon</string>
     <string name="theme_preset_contour" translatable="false">Contour</string>
+    <string name="theme_preset_typer" translatable="false">Typer</string>
     <string name="theme_preset_woods" translatable="false">Woods</string>
-    <string name="theme_preset_mesh" translatable="false">Mesh</string>
+    <string name="theme_preset_aurora" translatable="false">Aurora</string>
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Keep it simple.</string>
     <string name="theme_preset_quote_terminal" translatable="false">$ sudo reboot</string>
+    <string name="theme_preset_quote_typer" translatable="false">I ❤ NYC</string>
     <string name="theme_preset_quote_journal">write your story</string>
     <string name="theme_preset_quote_leaf">breathe deep</string>
     <string name="theme_preset_quote_coast">write that down.</string>

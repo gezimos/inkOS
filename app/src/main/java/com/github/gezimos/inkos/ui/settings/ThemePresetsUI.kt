@@ -346,14 +346,14 @@ fun ThemePresetPicker(
                     val prevBgColor = Color(if (effectiveIsDark) prevPeekPreset.darkBackgroundColor else prevPeekPreset.lightBackgroundColor)
                     val peekRadius = when (prefs.textIslandsShape) { 0 -> 16.dp; 1 -> 8.dp; else -> 0.dp }
                     val prevShape = RoundedCornerShape(topEnd = peekRadius, bottomEnd = peekRadius)
-                    val prevBorderColor = Theme.colors.text
+                    val prevBorderColor = neutralLineColor()
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(prevBgColor, prevShape)
                             .drawBehind {
                                 val borderColor = prevBorderColor
-                                val s = 1.5.dp.scaled(screenScale).toPx()
+                                val s = 0.75.dp.scaled(screenScale).toPx()
                                 val r = peekRadius.toPx()
                                 val path = androidx.compose.ui.graphics.Path().apply {
                                     moveTo(0f, 0f)
@@ -431,14 +431,14 @@ fun ThemePresetPicker(
                     val nextBgColor = Color(if (effectiveIsDark) nextPeekPreset.darkBackgroundColor else nextPeekPreset.lightBackgroundColor)
                     val nextPeekRadius = when (prefs.textIslandsShape) { 0 -> 16.dp; 1 -> 8.dp; else -> 0.dp }
                     val nextShape = RoundedCornerShape(topStart = nextPeekRadius, bottomStart = nextPeekRadius)
-                    val nextBorderColor = Theme.colors.text
+                    val nextBorderColor = neutralLineColor()
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(nextBgColor, nextShape)
                             .drawBehind {
                                 val borderColor = nextBorderColor
-                                val s = 1.5.dp.scaled(screenScale).toPx()
+                                val s = 0.75.dp.scaled(screenScale).toPx()
                                 val r = nextPeekRadius.toPx()
                                 val path = androidx.compose.ui.graphics.Path().apply {
                                     moveTo(size.width, 0f)
@@ -474,8 +474,8 @@ fun ThemePresetPicker(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(1.5.dp.scaled(screenScale))
-                    .background(prefTextColor)
+                    .height(0.75.dp.scaled(screenScale))
+                    .background(neutralLineColor())
             )
 
             Row(
@@ -505,9 +505,9 @@ fun ThemePresetPicker(
                 // Vertical separator
                 Box(
                     modifier = Modifier
-                        .width(1.5.dp.scaled(screenScale))
+                        .width(0.75.dp.scaled(screenScale))
                         .fillMaxHeight()
-                        .background(prefTextColor)
+                        .background(neutralLineColor())
                 )
 
                 // Page counter
@@ -528,9 +528,9 @@ fun ThemePresetPicker(
                     // Vertical separator
                     Box(
                         modifier = Modifier
-                            .width(1.5.dp.scaled(screenScale))
+                            .width(0.75.dp.scaled(screenScale))
                             .fillMaxHeight()
-                            .background(prefTextColor)
+                            .background(neutralLineColor())
                     )
 
                     // Right: Apply
@@ -563,8 +563,8 @@ fun ThemePresetPicker(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(1.5.dp.scaled(screenScale))
-                        .background(prefTextColor)
+                        .height(0.75.dp.scaled(screenScale))
+                        .background(neutralLineColor())
                 )
             }
         }
@@ -605,8 +605,8 @@ private fun ThemePresetCard(
                 .fillMaxWidth()
                 .weight(1f)
                 .border(
-                    width = 1.5.dp.scaled(screenScale),
-                    color = Theme.colors.text,
+                    width = 0.75.dp.scaled(screenScale),
+                    color = neutralLineColor(),
                     shape = cardShape
                 )
                 .clip(cardShape)
@@ -753,7 +753,7 @@ fun ThemePresetsPage(
                                 .padding(start = 8.dp)
                                 .clip(buttonShape)
                                 .background(if (monoActive || monoHighlighted) prefTextColor else prefBackgroundColor)
-                                .then(if (!monoActive && !monoHighlighted) Modifier.border(2.dp, prefTextColor, buttonShape) else Modifier)
+                                .then(if (!monoActive && !monoHighlighted) Modifier.border(1.dp, neutralLineColor(), buttonShape) else Modifier)
                                 .clickable { einkMode.value = !einkMode.value }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         )
@@ -768,7 +768,7 @@ fun ThemePresetsPage(
                                 .fillMaxHeight()
                                 .clip(buttonShape)
                                 .background(if (modeHighlighted) prefTextColor else prefBackgroundColor)
-                                .then(if (!modeHighlighted) Modifier.border(2.dp, prefTextColor, buttonShape) else Modifier)
+                                .then(if (!modeHighlighted) Modifier.border(1.dp, neutralLineColor(), buttonShape) else Modifier)
                                 .clickable {
                                     val newMode = when (currentThemeMode) {
                                         Constants.Theme.Light -> Constants.Theme.Dark

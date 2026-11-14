@@ -1232,7 +1232,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         }
 
     var appliedThemeName: String?
-        get() = prefs.getString("applied_theme_name", null)?.let { if (it == "Morph") "Mesh" else it }
+        get() = prefs.getString("applied_theme_name", null)?.let { if (it == "Morph" || it == "Mesh" || it == "Dusk") "Aurora" else it }
         set(value) = prefs.edit { if (value != null) putString("applied_theme_name", value) else remove("applied_theme_name") }
 
     var extendHomeAppsArea: Boolean

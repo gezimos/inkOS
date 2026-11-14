@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -352,6 +354,19 @@ private fun WeatherConditionIcon(icon: Int?, color: Color, fontSize: Float) {
 }
 
 @Composable
+private fun BoxScope.FlipGlyph(digit: Char, paint: android.graphics.Paint, bounds: android.graphics.Rect, color: Color) {
+    Canvas(modifier = Modifier.matchParentSize()) {
+        val argb = color.toArgb()
+        val x = size.width / 2f - bounds.exactCenterX()
+        val y = size.height / 2f - bounds.exactCenterY()
+        drawIntoCanvas { canvas ->
+            paint.color = argb
+            canvas.nativeCanvas.drawText(digit.toString(), x, y, paint)
+        }
+    }
+}
+
+@Composable
 private fun FlipClockDigit(
     digit: Char,
     clockSize: Int,
@@ -366,11 +381,20 @@ private fun FlipClockDigit(
     showBorder: Boolean = true
 ) {
     val density = LocalDensity.current
-    val digitStyle = TextStyle(
-        fontSize = clockSize.sp,
-        fontFamily = fontFamily,
-        lineHeight = clockSize.sp
-    )
+    val resolver = androidx.compose.ui.platform.LocalFontFamilyResolver.current
+    val typeface = remember(fontFamily, resolver) {
+        resolver.resolve(fontFamily).value as? android.graphics.Typeface
+    }
+    val textPx = with(density) { clockSize.sp.toPx() }
+    val paint = remember(typeface, textPx) {
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            this.typeface = typeface
+            textSize = textPx
+        }
+    }
+    val bounds = remember(paint, digit) {
+        android.graphics.Rect().also { paint.getTextBounds(digit.toString(), 0, 1, it) }
+    }
     Box(
         modifier = Modifier
             .size(boxWidthDp, boxHeightDp)
@@ -379,13 +403,7 @@ private fun FlipClockDigit(
             .clipToBounds(),
         contentAlignment = Alignment.Center
     ) {
-        // Normal digit
-        Text(
-            text = digit.toString(),
-            style = digitStyle.copy(color = textColor),
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-            maxLines = 1
-        )
+        FlipGlyph(digit, paint, bounds, textColor)
         if (showCenterLine) {
             Box(
                 modifier = Modifier
@@ -409,12 +427,7 @@ private fun FlipClockDigit(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = digit.toString(),
-                    style = digitStyle.copy(color = bgColor),
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                    maxLines = 1
-                )
+                FlipGlyph(digit, paint, bounds, bgColor)
             }
         }
     }

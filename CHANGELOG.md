@@ -73,7 +73,7 @@
 - **Collections:** Halftone, Geometric and Others. Browse sets your own photo.
 - **Wallpaper on every page**, each with its own visibility.
 - **Text Shadow** and an **Underline** highlight style.
-- **Themes:** new Mesh and Argyle themes. Typer is now Contour, with the Topography pattern. Pill shape on more themes. Archivo on Indigo, Coast and Mesh. Classic uses Low, Graphite uses Bottom, Indigo shows 10 apps in two columns.
+- **Themes:** new Aurora, Argyle and Contour themes, plus refreshed presets.
 - The color editor opens on the tab for the current mode.
 
 ### Help

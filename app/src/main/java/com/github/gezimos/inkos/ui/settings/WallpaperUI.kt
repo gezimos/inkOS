@@ -493,7 +493,7 @@ private fun androidx.compose.foundation.layout.RowScope.WallpaperCard(
                 .aspectRatio(1f)
                 .clip(cardShape)
                 .background(bgColor)
-                .border(if (focused) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), textColor, cardShape),
+                .border(neutralLineWidth(focused, screenScale), neutralLineColor(focused), cardShape),
             contentAlignment = Alignment.Center
         ) {
             content()
@@ -505,13 +505,13 @@ private fun androidx.compose.foundation.layout.RowScope.WallpaperCard(
                         .size(24.dp.scaled(screenScale))
                         .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(bgColor)
-                        .border(1.dp, textColor, androidx.compose.foundation.shape.CircleShape),
+                        .border(0.75.dp, neutralLineColor(), androidx.compose.foundation.shape.CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Rounded.AutoAwesome,
                         contentDescription = stringResource(R.string.wallpaper_remix),
-                        tint = textColor,
+                        tint = neutralLineColor(true),
                         modifier = Modifier.size(14.dp.scaled(screenScale))
                     )
                 }
@@ -547,7 +547,7 @@ private fun HeaderPill(text: String, fontSize: androidx.compose.ui.unit.TextUnit
             .padding(start = 8.dp)
             .clip(btnShape)
             .background(if (focused) textColor else androidx.compose.ui.graphics.Color.Transparent)
-            .border(2.dp, textColor, btnShape)
+            .border(1.dp, neutralLineColor(), btnShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     )
@@ -567,7 +567,7 @@ private fun HeaderIconToggle(icon: androidx.compose.ui.graphics.vector.ImageVect
             .fillMaxHeight()
             .clip(btnShape)
             .background(if (filled) textColor else androidx.compose.ui.graphics.Color.Transparent)
-            .border(2.dp, textColor, btnShape)
+            .border(1.dp, neutralLineColor(), btnShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center
@@ -634,7 +634,7 @@ private fun WallpaperGallery(
                 .padding(horizontal = 24.dp.scaled(screenScale))
                 .padding(top = 12.dp.scaled(screenScale), bottom = 12.dp.scaled(screenScale))
                 .clip(cardShape)
-                .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                .border(neutralLineWidth(false, screenScale), neutralLineColor(false), cardShape)
                 .pointerInput(count, selectedIndex) {
                     detectHorizontalDragGestures(
                         onHorizontalDrag = { _, dragAmount -> previewDragX += dragAmount },
@@ -685,7 +685,7 @@ private fun WallpaperGallery(
                         .aspectRatio(1f)
                         .clip(cardShape)
                         .background(if (highlighted) textColor else bgColor)
-                        .border(if (highlighted) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), textColor, cardShape)
+                        .border(neutralLineWidth(highlighted, screenScale), neutralLineColor(highlighted), cardShape)
                         .combinedClickable(
                             interactionSource = interactionSource,
                             indication = null,
@@ -699,7 +699,7 @@ private fun WallpaperGallery(
             repeat(thumbsPerPage - (pageEnd - pageStart)) { Spacer(Modifier.weight(1f)) }
         }
 
-        Box(Modifier.fillMaxWidth().height(1.5.dp.scaled(screenScale)).background(textColor))
+        Box(Modifier.fillMaxWidth().height(0.75.dp.scaled(screenScale)).background(neutralLineColor()))
         val setInteraction = remember { MutableInteractionSource() }
         val setFocused = setInteraction.collectIsFocusedAsState().value
         Box(
@@ -785,7 +785,7 @@ private fun NoisePickerRow(seed: Int, bg: Int, fg: Int, colorful: Boolean, onSel
                 MeshPreview(
                     seed, bg, fg, metrics.widthPixels / 4, metrics.heightPixels / 6, level,
                     Modifier.fillMaxWidth().aspectRatio(0.8f).clip(shape)
-                        .border(if (isFocused) 3.dp.scaled(screenScale) else 1.5.dp.scaled(screenScale), Theme.colors.text, shape),
+                        .border(neutralLineWidth(isFocused, screenScale), neutralLineColor(isFocused), shape),
                     colorful
                 )
                 Text(
@@ -843,7 +843,7 @@ private fun AlignmentPickerRow(variants: IntArray, onSelect: (Int) -> Unit) {
             Box(
                 modifier = Modifier.weight(1f).clip(shape)
                     .background(if (isFocused) Theme.colors.text else Theme.colors.background)
-                    .then(if (!isFocused) Modifier.border(1.5.dp.scaled(screenScale), Theme.colors.text, shape) else Modifier)
+                    .then(if (!isFocused) Modifier.border(0.75.dp.scaled(screenScale), neutralLineColor(), shape) else Modifier)
                     .clickable(interactionSource = interactionSource, indication = null) { onSelect(variants[idx]) }
                     .padding(vertical = 20.dp.scaled(screenScale)),
                 contentAlignment = Alignment.Center

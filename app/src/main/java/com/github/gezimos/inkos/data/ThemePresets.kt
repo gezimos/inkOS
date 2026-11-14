@@ -397,6 +397,28 @@ object ThemePresets {
             backgroundOpacity = 160,
             wallpaperResourceId = com.github.gezimos.inkos.helper.wallpaper.PatternWallpaper.TOPO,
         ),
+        ThemePreset(
+            name = "Typer",
+            nameRes = R.string.theme_preset_typer,
+            lightTextColor = AndroidColor.BLACK,
+            lightBackgroundColor = AndroidColor.WHITE,
+            darkTextColor = AndroidColor.WHITE,
+            darkBackgroundColor = AndroidColor.BLACK,
+            font = Constants.FontFamily.Iosevka,
+            textIslandsShape = 1,
+            iconMode = 4,
+            showIcons = true,
+            quoteTextRes = R.string.theme_preset_quote_typer,
+            homeAlignment = 0,
+            clockAlignment = 0,
+            dateAlignment = 0,
+            homeAppsNum = 5,
+            homePagesNum = 1,
+            appSize = 24,
+            appDrawerSize = 24,
+            backgroundOpacity = 10,
+            wallpaperResourceId = R.drawable.nyc_left,
+        ),
         // 14. Woods
         ThemePreset(
             name = "Woods",
@@ -420,10 +442,10 @@ object ThemePresets {
             backgroundOpacity = 160,
             wallpaperResourceId = R.drawable.forrest,
         ),
-        // 15. Mesh
+        // 15. Aurora
         ThemePreset(
-            name = "Mesh",
-            nameRes = R.string.theme_preset_mesh,
+            name = "Aurora",
+            nameRes = R.string.theme_preset_aurora,
             lightTextColor = AndroidColor.parseColor("#2E0A3E"),
             lightBackgroundColor = AndroidColor.parseColor("#F4EEF6"),
             darkTextColor = AndroidColor.parseColor("#BDC3C7"),
@@ -456,7 +478,7 @@ object ThemePresets {
             backgroundOpacity = 0,
             pageOpacity = 0,
             wallpaperResourceId = WallpaperUtility.MESH_NOISE_LOW,
-            meshSeed = 7,
+            meshSeed = 34,
         ),
         ThemePreset(
             name = "Argyle",
