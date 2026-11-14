@@ -2814,8 +2814,8 @@ object EditModeHelper {
                     selectedIndex = tab.value,
                     tabs = listOf(
                         { SheetTabLabel(Icons.Rounded.History, stringResource(R.string.shortcut_recents_short)) },
-                        { SheetTabLabel(Icons.Rounded.BarChart, stringResource(R.string.option_most_used)) },
-                        { SheetTabLabel(Icons.Rounded.HourglassBottom, stringResource(R.string.screen_time)) }
+                        { SheetTabLabel(Icons.Rounded.BarChart, stringResource(R.string.tab_usage)) },
+                        { SheetTabLabel(Icons.Rounded.HourglassBottom, stringResource(R.string.tab_sot)) }
                     ),
                     onTabSelected = { tab.value = it }
                 )
@@ -2842,6 +2842,11 @@ object EditModeHelper {
                             UsagePermissionRow(context)
                         }
                         1 -> {
+                            val defaultViewOptions = arrayOf(stringResource(R.string.shortcut_recents_short), stringResource(R.string.option_most_used))
+                            CycleRow(stringResource(R.string.default_view), defaultViewOptions, uiState.recentsDefaultView.coerceIn(0, 1), note = stringResource(R.string.desc_default_view), icon = Icons.Rounded.Visibility) { next ->
+                                vm.setRecentsDefaultView(next)
+                                onUpdate()
+                            }
                             val unitOptions = arrayOf(stringResource(R.string.option_time), stringResource(R.string.option_money), stringResource(R.string.option_coffee))
                             CycleRow(stringResource(R.string.most_used_unit), unitOptions, uiState.recentsUsageUnit, note = stringResource(R.string.desc_most_used_unit), icon = Icons.Rounded.Straighten) { next ->
                                 vm.setRecentsUsageUnit(next)

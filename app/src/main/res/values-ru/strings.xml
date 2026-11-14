@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">Геометрия</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Узоры</string>
+    <string name="wallpaper_remix">Ремикс</string>
+    <string name="wallpaper_collections">Коллекции</string>
     <string name="wallpaper_preset_arcs">Дуги</string>
     <string name="wallpaper_preset_stripes">Полосы</string>
     <string name="wallpaper_preset_polka">Горошек</string>
-    <string name="wallpaper_category_photos">Ваши фото</string>
     <string name="wallpaper_category_others">Другое</string>
     <string name="mesh_generate">Создать</string>
     <string name="mesh_noise">Шум</string>
     <string name="noise_off">Выкл</string>
     <string name="noise_low">Слабый</string>
-    <string name="delete_photo">Удалить</string>
-    <string name="delete_photo_confirm">Удалить это фото?</string>
     <string name="set_wallpaper_for">Установить обои для</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Главный экран</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">Волны</string>
     <string name="wallpaper_preset_plus">Плюс</string>
     <string name="wallpaper_preset_binary">Двоичный</string>
+    <string name="wallpaper_preset_topo">Рельеф</string>
+    <string name="pattern_colors">Случайные цвета</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Проще — лучше.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">Двойное нажатие, часы, дата и цитата</string>
     <string name="desc_gestures_other">Чувствительность, край и клавиши</string>
     <string name="tab_margins">Отступы</string>
+    <string name="tab_usage">Топ</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Авто</string>
     <string name="desc_tab_style">Шрифты, размер и вид</string>
     <string name="desc_tab_function">Что показывает</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">Лучи</string>
     <string name="wallpaper_preset_ripples">Рябь</string>
     <string name="wallpaper_preset_chevron">Зигзаг</string>
+    <string name="wallpaper_preset_argyle">Аргайл</string>
+    <string name="wallpaper_preset_harlequin">Арлекин</string>
     <string name="option_split_total">Всего</string>
     <string name="option_split_online">Всего + Онлайн</string>
     <string name="option_split_all">Онлайн + Офлайн</string>

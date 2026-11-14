@@ -1343,6 +1343,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         setHomeAppsYOffset(defaults.homeAppsYOffset)
         setTopWidgetMargin(defaults.topWidgetMargin)
         setBottomWidgetMargin(defaults.bottomWidgetMargin)
+        if (layout != prefs.homeLayout) homeAppsTopPx = -1f
         prefs.homeLayout = layout
         _homeUiState.value = _homeUiState.value.copy(homeLayout = prefs.homeLayout)
     }

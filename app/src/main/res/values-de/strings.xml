@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">Geometrisch</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Muster</string>
+    <string name="wallpaper_remix">Remix</string>
+    <string name="wallpaper_collections">Sammlungen</string>
     <string name="wallpaper_preset_arcs">Bögen</string>
     <string name="wallpaper_preset_stripes">Streifen</string>
     <string name="wallpaper_preset_polka">Punkte</string>
-    <string name="wallpaper_category_photos">Deine Fotos</string>
     <string name="wallpaper_category_others">Andere</string>
     <string name="mesh_generate">Erzeugen</string>
     <string name="mesh_noise">Rauschen</string>
     <string name="noise_off">Aus</string>
     <string name="noise_low">Niedrig</string>
-    <string name="delete_photo">Löschen</string>
-    <string name="delete_photo_confirm">Dieses Foto löschen?</string>
     <string name="set_wallpaper_for">Hintergrund festlegen für</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Startbildschirm</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">Wellen</string>
     <string name="wallpaper_preset_plus">Plus</string>
     <string name="wallpaper_preset_binary">Binär</string>
+    <string name="wallpaper_preset_topo">Höhenlinien</string>
+    <string name="pattern_colors">Zufällige Farben</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Halt es einfach.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">Doppeltippen, Uhr, Datum und Zitat</string>
     <string name="desc_gestures_other">Empfindlichkeit, Randgeste und Tasten</string>
     <string name="tab_margins">Ränder</string>
+    <string name="tab_usage">Nutzung</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Auto</string>
     <string name="desc_tab_style">Schriften, Größe und Aussehen</string>
     <string name="desc_tab_function">Was angezeigt wird</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">Strahlen</string>
     <string name="wallpaper_preset_ripples">Kräuselung</string>
     <string name="wallpaper_preset_chevron">Zickzack</string>
+    <string name="wallpaper_preset_argyle">Argyle</string>
+    <string name="wallpaper_preset_harlequin">Harlekin</string>
     <string name="option_split_total">Gesamt</string>
     <string name="option_split_online">Gesamt + Online</string>
     <string name="option_split_all">Online + Offline</string>

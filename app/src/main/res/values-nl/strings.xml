@@ -408,17 +408,16 @@
     <string name="wallpaper_category_geometric">Geometrisch</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Patronen</string>
+    <string name="wallpaper_remix">Remix</string>
+    <string name="wallpaper_collections">Collecties</string>
     <string name="wallpaper_preset_arcs">Bogen</string>
     <string name="wallpaper_preset_stripes">Strepen</string>
     <string name="wallpaper_preset_polka">Stippen</string>
-    <string name="wallpaper_category_photos">Je foto\'s</string>
     <string name="wallpaper_category_others">Overig</string>
     <string name="mesh_generate">Genereren</string>
     <string name="mesh_noise">Ruis</string>
     <string name="noise_off">Uit</string>
     <string name="noise_low">Laag</string>
-    <string name="delete_photo">Verwijderen</string>
-    <string name="delete_photo_confirm">Deze foto verwijderen?</string>
     <string name="set_wallpaper_for">Achtergrond instellen voor</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Startscherm</string>
@@ -1022,6 +1021,8 @@
     <string name="wallpaper_preset_waves">Golven</string>
     <string name="wallpaper_preset_plus">Plus</string>
     <string name="wallpaper_preset_binary">Binair</string>
+    <string name="wallpaper_preset_topo">Hoogtelijnen</string>
+    <string name="pattern_colors">Willekeurige kleuren</string>
     <string name="theme_preset_quote_classic">Houd het simpel.</string>
     <string name="theme_preset_quote_journal">schrijf je verhaal</string>
     <string name="theme_preset_quote_leaf">adem diep in</string>
@@ -1228,6 +1229,8 @@
     <string name="desc_gestures_taps">Dubbeltikken, klok, datum en citaat</string>
     <string name="desc_gestures_other">Gevoeligheid, rand en toetsen</string>
     <string name="tab_margins">Marges</string>
+    <string name="tab_usage">Gebruik</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Auto</string>
     <string name="desc_tab_style">Lettertypen, grootte en uiterlijk</string>
     <string name="desc_tab_function">Wat het toont</string>
@@ -1246,6 +1249,8 @@
     <string name="wallpaper_preset_rays">Stralen</string>
     <string name="wallpaper_preset_ripples">Rimpels</string>
     <string name="wallpaper_preset_chevron">Zigzag</string>
+    <string name="wallpaper_preset_argyle">Argyle</string>
+    <string name="wallpaper_preset_harlequin">Harlekijn</string>
     <string name="option_split_total">Totaal</string>
     <string name="option_split_online">Totaal + Online</string>
     <string name="option_split_all">Online + Offline</string>

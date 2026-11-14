@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">Geometryczne</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Wzory</string>
+    <string name="wallpaper_remix">Remiks</string>
+    <string name="wallpaper_collections">Kolekcje</string>
     <string name="wallpaper_preset_arcs">Łuki</string>
     <string name="wallpaper_preset_stripes">Paski</string>
     <string name="wallpaper_preset_polka">Groszki</string>
-    <string name="wallpaper_category_photos">Twoje zdjęcia</string>
     <string name="wallpaper_category_others">Inne</string>
     <string name="mesh_generate">Generuj</string>
     <string name="mesh_noise">Szum</string>
     <string name="noise_off">Wył.</string>
     <string name="noise_low">Niski</string>
-    <string name="delete_photo">Usuń</string>
-    <string name="delete_photo_confirm">Usunąć to zdjęcie?</string>
     <string name="set_wallpaper_for">Ustaw tapetę dla</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Ekran główny</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">Fale</string>
     <string name="wallpaper_preset_plus">Plusy</string>
     <string name="wallpaper_preset_binary">Binarny</string>
+    <string name="wallpaper_preset_topo">Poziomice</string>
+    <string name="pattern_colors">Losowe kolory</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Prosto i zwyczajnie.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">Dwukrotne dotknięcie, zegar, data i cytat</string>
     <string name="desc_gestures_other">Czułość, krawędź i klawisze</string>
     <string name="tab_margins">Marginesy</string>
+    <string name="tab_usage">Użycie</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Auto</string>
     <string name="desc_tab_style">Czcionki, rozmiar i wygląd</string>
     <string name="desc_tab_function">Co pokazuje</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">Promienie</string>
     <string name="wallpaper_preset_ripples">Zmarszczki</string>
     <string name="wallpaper_preset_chevron">Zygzak</string>
+    <string name="wallpaper_preset_argyle">Argyle</string>
+    <string name="wallpaper_preset_harlequin">Arlekin</string>
     <string name="option_split_total">Łącznie</string>
     <string name="option_split_online">Łącznie + Online</string>
     <string name="option_split_all">Online + Offline</string>

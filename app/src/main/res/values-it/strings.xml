@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">Geometrico</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Motivi</string>
+    <string name="wallpaper_remix">Remix</string>
+    <string name="wallpaper_collections">Collezioni</string>
     <string name="wallpaper_preset_arcs">Archi</string>
     <string name="wallpaper_preset_stripes">Strisce</string>
     <string name="wallpaper_preset_polka">Pois</string>
-    <string name="wallpaper_category_photos">Le tue foto</string>
     <string name="wallpaper_category_others">Altri</string>
     <string name="mesh_generate">Genera</string>
     <string name="mesh_noise">Rumore</string>
     <string name="noise_off">No</string>
     <string name="noise_low">Basso</string>
-    <string name="delete_photo">Elimina</string>
-    <string name="delete_photo_confirm">Eliminare questa foto?</string>
     <string name="set_wallpaper_for">Imposta lo sfondo per</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Schermata home</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">Onde</string>
     <string name="wallpaper_preset_plus">Croci</string>
     <string name="wallpaper_preset_binary">Binario</string>
+    <string name="wallpaper_preset_topo">Topografia</string>
+    <string name="pattern_colors">Colori casuali</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Mantieni la semplicità.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">Doppio tocco, orologio, data e citazione</string>
     <string name="desc_gestures_other">Sensibilità, bordo e tasti</string>
     <string name="tab_margins">Margini</string>
+    <string name="tab_usage">Uso</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Auto</string>
     <string name="desc_tab_style">Font, dimensione e aspetto</string>
     <string name="desc_tab_function">Cosa mostra</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">Raggi</string>
     <string name="wallpaper_preset_ripples">Increspature</string>
     <string name="wallpaper_preset_chevron">Zigzag</string>
+    <string name="wallpaper_preset_argyle">Argyle</string>
+    <string name="wallpaper_preset_harlequin">Arlecchino</string>
     <string name="option_split_total">Totale</string>
     <string name="option_split_online">Totale + Online</string>
     <string name="option_split_all">Online + Offline</string>

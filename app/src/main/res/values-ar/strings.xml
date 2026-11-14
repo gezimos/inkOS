@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">هندسي</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">أنماط</string>
+    <string name="wallpaper_remix">ريمكس</string>
+    <string name="wallpaper_collections">مجموعات</string>
     <string name="wallpaper_preset_arcs">أقواس</string>
     <string name="wallpaper_preset_stripes">خطوط</string>
     <string name="wallpaper_preset_polka">نقاط</string>
-    <string name="wallpaper_category_photos">صورك</string>
     <string name="wallpaper_category_others">أخرى</string>
     <string name="mesh_generate">توليد</string>
     <string name="mesh_noise">تشويش</string>
     <string name="noise_off">إيقاف</string>
     <string name="noise_low">منخفض</string>
-    <string name="delete_photo">حذف</string>
-    <string name="delete_photo_confirm">حذف هذه الصورة؟</string>
     <string name="set_wallpaper_for">تعيين الخلفية لـ</string>
     <string name="wallpaper_android">أندرويد</string>
     <string name="wallpaper_home_screen">الشاشة الرئيسية</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">أمواج</string>
     <string name="wallpaper_preset_plus">علامات زائد</string>
     <string name="wallpaper_preset_binary">ثنائي</string>
+    <string name="wallpaper_preset_topo">خريطة طبوغرافية</string>
+    <string name="pattern_colors">ألوان عشوائية</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">اجعله بسيطًا.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">النقر المزدوج والساعة والتاريخ والاقتباس</string>
     <string name="desc_gestures_other">الحساسية والرجوع من الحافة والمفاتيح</string>
     <string name="tab_margins">الهوامش</string>
+    <string name="tab_usage">الاستخدام</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">تلقائي</string>
     <string name="desc_tab_style">الخطوط والحجم والمظهر</string>
     <string name="desc_tab_function">ما يعرضه</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">أشعة</string>
     <string name="wallpaper_preset_ripples">تموجات</string>
     <string name="wallpaper_preset_chevron">متعرج</string>
+    <string name="wallpaper_preset_argyle">أرجيل</string>
+    <string name="wallpaper_preset_harlequin">هارلكوين</string>
     <string name="option_split_total">الكلي</string>
     <string name="option_split_online">الكلي + متصل</string>
     <string name="option_split_all">متصل + غير متصل</string>

@@ -161,6 +161,8 @@ private const val INKOS_WALLPAPER_RESOURCE_ID = "INKOS_WALLPAPER_RESOURCE_ID"
 const val INKOS_WALLPAPER_VERSION = "INKOS_WALLPAPER_VERSION"
 private const val MESH_SEED = "MESH_SEED"
 private const val PATTERN_SEED = "PATTERN_SEED"
+private const val PATTERN_COLORFUL = "PATTERN_COLORFUL"
+private const val MESH_COLORFUL = "MESH_COLORFUL"
 private const val PINNED_SHORTCUTS = "PINNED_SHORTCUTS"
 private const val WIDGET_PAGE_WIDGETS = "WIDGET_PAGE_WIDGETS"
 const val WIDGET_COLOR_MODE = "WIDGET_COLOR_MODE"
@@ -483,7 +485,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
         "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
         SHOW_AUDIO_WIDGET_ENABLE,
-        INKOS_WALLPAPER_RESOURCE_ID, MESH_SEED, PATTERN_SEED
+        INKOS_WALLPAPER_RESOURCE_ID, MESH_SEED, PATTERN_SEED, PATTERN_COLORFUL, MESH_COLORFUL
     ) + FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }
 
     fun loadCustomThemeFromMap(map: Map<String, Any?>) {
@@ -2548,6 +2550,14 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var patternSeed: Int
         get() = prefs.getInt(PATTERN_SEED, 0)
         set(value) = prefs.edit { putInt(PATTERN_SEED, value) }
+
+    var patternColorful: Boolean
+        get() = prefs.getBoolean(PATTERN_COLORFUL, false)
+        set(value) = prefs.edit { putBoolean(PATTERN_COLORFUL, value) }
+
+    var meshColorful: Boolean
+        get() = prefs.getBoolean(MESH_COLORFUL, false)
+        set(value) = prefs.edit { putBoolean(MESH_COLORFUL, value) }
 
     companion object {
         val tooltipReset = kotlinx.coroutines.flow.MutableStateFlow(0)

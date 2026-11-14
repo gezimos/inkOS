@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">기하학</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">패턴</string>
+    <string name="wallpaper_remix">리믹스</string>
+    <string name="wallpaper_collections">컬렉션</string>
     <string name="wallpaper_preset_arcs">호</string>
     <string name="wallpaper_preset_stripes">줄무늬</string>
     <string name="wallpaper_preset_polka">물방울</string>
-    <string name="wallpaper_category_photos">내 사진</string>
     <string name="wallpaper_category_others">기타</string>
     <string name="mesh_generate">생성</string>
     <string name="mesh_noise">노이즈</string>
     <string name="noise_off">끄기</string>
     <string name="noise_low">낮음</string>
-    <string name="delete_photo">삭제</string>
-    <string name="delete_photo_confirm">이 사진을 삭제할까요?</string>
     <string name="set_wallpaper_for">배경화면 적용 대상</string>
     <string name="wallpaper_android">안드로이드</string>
     <string name="wallpaper_home_screen">홈 화면</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">물결</string>
     <string name="wallpaper_preset_plus">플러스</string>
     <string name="wallpaper_preset_binary">이진수</string>
+    <string name="wallpaper_preset_topo">등고선</string>
+    <string name="pattern_colors">무작위 색상</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">단순하게.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">두 번 탭, 시계, 날짜, 인용</string>
     <string name="desc_gestures_other">감도, 가장자리 뒤로, 키</string>
     <string name="tab_margins">여백</string>
+    <string name="tab_usage">사용량</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">자동</string>
     <string name="desc_tab_style">글꼴, 크기, 모양</string>
     <string name="desc_tab_function">표시 내용</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">광선</string>
     <string name="wallpaper_preset_ripples">잔물결</string>
     <string name="wallpaper_preset_chevron">지그재그</string>
+    <string name="wallpaper_preset_argyle">아가일</string>
+    <string name="wallpaper_preset_harlequin">할리퀸</string>
     <string name="option_split_total">합계</string>
     <string name="option_split_online">합계 + 온라인</string>
     <string name="option_split_all">온라인 + 오프라인</string>

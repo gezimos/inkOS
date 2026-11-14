@@ -279,11 +279,11 @@ internal fun HomeAppsPager(
         }
     } else Modifier
 
-    val appButton: @Composable (HomeAppUiState, Int, Boolean) -> Unit = { app, gravity, measuring ->
+    val appButton: @Composable (HomeAppUiState, Int, Boolean, Float) -> Unit = { app, gravity, measuring, textSize ->
         Box(modifier = Modifier.reportOutline(!measuring, app.id, outlineTargets)) {
             HomeAppButton(
                 app = app,
-                state = state,
+                state = if (textSize == state.appTextSize) state else state.copy(appTextSize = textSize),
                 gravity = gravity,
                 isSelected = measuring || (selectedAppId != null && app.id == selectedAppId),
                 showDpadMode = measuring || showDpadMode,
@@ -294,8 +294,7 @@ internal fun HomeAppsPager(
                 onLongClick = { callbacks.onAppLongClick(app) },
                 showTextIslands = state.textIslands,
                 iconCodes = iconCodes,
-                // Pass pre-computed values
-                appNameHeight = appNameHeight,
+                appNameHeight = if (textSize == state.appTextSize || state.appTextSize <= 0f) appNameHeight else appNameHeight * (textSize / state.appTextSize),
                 badgeConfig = badgeConfig,
                 notificationFontFamily = notificationFontFamily,
                 highlightColor = highlightColor,
@@ -324,13 +323,27 @@ internal fun HomeAppsPager(
                 .graphicsLayer(clip = false)
         ) { constraints ->
             val gap = gapDp.roundToPx()
-            val l = subcompose("measureLeft") {
-                Column { allLeft.forEach { appButton(it, columnGravity, true) } }
-            }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
-            val r = subcompose("measureRight") {
-                Column { allRight.forEach { appButton(it, columnGravity, true) } }
-            }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+            fun widthsAt(size: Float): Pair<Int, Int> {
+                val lw = subcompose("measureLeft$size") {
+                    Column { allLeft.forEach { appButton(it, columnGravity, true, size) } }
+                }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+                val rw = subcompose("measureRight$size") {
+                    Column { allRight.forEach { appButton(it, columnGravity, true, size) } }
+                }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+                return lw to rw
+            }
+            var fitSize = state.appTextSize
+            var (l, r) = widthsAt(fitSize)
             val avail = if (constraints.hasBoundedWidth) (constraints.maxWidth - gap).coerceAtLeast(0) else l + r
+            var attempts = 0
+            while (l + r > avail && fitSize > MIN_DUAL_COLUMN_TEXT && attempts < 6) {
+                val scaled = kotlin.math.floor(fitSize * avail / (l + r)).toFloat()
+                fitSize = minOf(scaled, fitSize - 1f).coerceAtLeast(MIN_DUAL_COLUMN_TEXT)
+                val next = widthsAt(fitSize)
+                l = next.first
+                r = next.second
+                attempts++
+            }
             val (leftCol, rightCol) = dualColumnWidths(l, r, avail)
             val hit = if (editMode) subcompose("editHit") { Box(modifier = editTapModifier) } else emptyList()
             val columns = subcompose("columns") {
@@ -340,7 +353,7 @@ internal fun HomeAppsPager(
                         verticalArrangement = Arrangement.Top,
                         horizontalAlignment = columnAlignment
                     ) {
-                        columnApps.forEach { appButton(it, columnGravity, false) }
+                        columnApps.forEach { appButton(it, columnGravity, false, fitSize) }
                     }
                 }
             }
@@ -374,11 +387,13 @@ internal fun HomeAppsPager(
                 modifier = if (editMode) Modifier.width(IntrinsicSize.Max).then(editTapModifier) else Modifier,
                 horizontalAlignment = horizontalAlignment
             ) {
-                appsOnPage.forEach { appButton(it, textAlign, false) }
+                appsOnPage.forEach { appButton(it, textAlign, false, state.appTextSize) }
             }
         }
     }
 }
+
+private const val MIN_DUAL_COLUMN_TEXT = 16f
 
 internal fun dualColumnSplit(count: Int, rightAligned: Boolean): Int =
     if (rightAligned) count / 2 else (count + 1) / 2

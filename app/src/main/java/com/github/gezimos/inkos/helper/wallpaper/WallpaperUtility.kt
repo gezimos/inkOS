@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import com.github.gezimos.inkos.data.Prefs
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
@@ -15,7 +16,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 enum class WallpaperCategory(@get:androidx.annotation.StringRes val labelRes: Int) {
-    Photos(R.string.wallpaper_category_photos),
     Halftone(R.string.wallpaper_category_halftone),
     Geometric(R.string.wallpaper_category_geometric),
     Mesh(R.string.wallpaper_category_mesh),
@@ -58,6 +58,9 @@ class WallpaperUtility(private val context: Context) {
             PresetWallpaper(R.string.wallpaper_preset_rays, PatternWallpaper.RAYS, category = WallpaperCategory.Patterns),
             PresetWallpaper(R.string.wallpaper_preset_ripples, PatternWallpaper.WAVES, category = WallpaperCategory.Patterns),
             PresetWallpaper(R.string.wallpaper_preset_chevron, PatternWallpaper.CHEVRON, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_argyle, PatternWallpaper.ARGYLE, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_harlequin, PatternWallpaper.HARLEQUIN, category = WallpaperCategory.Patterns),
+            PresetWallpaper(R.string.wallpaper_preset_topo, PatternWallpaper.TOPO, category = WallpaperCategory.Patterns),
         )
 
         val MESH_VARIANTS = intArrayOf(MESH_NOISE_OFF, MESH_NOISE_LOW)
@@ -66,7 +69,7 @@ class WallpaperUtility(private val context: Context) {
 
         fun meshNoiseOf(id: Int): Int = (MESH_NOISE_OFF - id).coerceIn(MeshWallpaper.NOISE_OFF, MeshWallpaper.NOISE_LOW)
 
-        const val MAX_RECENT_PHOTOS = 8
+        const val MAX_RECENT_PHOTOS = 1
 
         fun meshIdFor(noise: Int): Int = MESH_VARIANTS[noise.coerceIn(0, MESH_VARIANTS.lastIndex)]
 
@@ -102,7 +105,7 @@ class WallpaperUtility(private val context: Context) {
         const val MESH_NOISE_OFF = -32
         const val MESH_NOISE_LOW = -33
         const val MESH_NOISE_HIGH = -34
-        private const val GENERATED_MIN = PatternWallpaper.POLKA
+        private const val GENERATED_MIN = PatternWallpaper.TOPO
     }
 
     data class PresetWallpaper(
@@ -342,7 +345,7 @@ class WallpaperUtility(private val context: Context) {
     ): Bitmap {
         if (isMesh(variant)) {
             val prefs = Prefs(context)
-            return MeshWallpaper.render(width, height, bgColor, fgColor, seed ?: prefs.meshSeed, meshNoiseOf(variant))
+            return MeshWallpaper.render(width, height, bgColor, fgColor, seed ?: prefs.meshSeed, meshNoiseOf(variant), seed == null && prefs.meshColorful)
         }
         if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(width, height, bgColor, fgColor, variant, Prefs(context).patternSeed)
         return generatePattern(variant, bgColor, fgColor, font)
@@ -352,10 +355,6 @@ class WallpaperUtility(private val context: Context) {
 
     fun recentPhotos(): List<java.io.File> =
         photosDir.listFiles { f -> f.isFile && f.name.startsWith("photo_") }?.sortedByDescending { it.lastModified() } ?: emptyList()
-
-    fun deletePhoto(file: java.io.File) {
-        if (file.parentFile == photosDir) file.delete()
-    }
 
     fun importPhoto(uri: Uri): String? = try {
         val bitmap = loadBitmapFromUri(uri)
@@ -394,6 +393,8 @@ class WallpaperUtility(private val context: Context) {
             return
         }
         preset.meshSeed?.let { prefs.meshSeed = it }
+        if (PatternWallpaper.isPattern(resId)) prefs.patternColorful = false
+        if (isMesh(resId)) prefs.meshColorful = false
         val bitmap = if (resId < 0) loadGeneratedWallpaper(resId) else loadBitmapFromResource(resId)
         if (bitmap != null) {
             val fitted = createFittedBitmap(bitmap, screenWidth, screenHeight)
@@ -410,9 +411,9 @@ class WallpaperUtility(private val context: Context) {
         val bgColor = overrideBg ?: prefs.backgroundColor
         val fgColor = overrideFg ?: prefs.textColor
         if (isMesh(variant)) {
-            return MeshWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, prefs.meshSeed, meshNoiseOf(variant))
+            return MeshWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, prefs.meshSeed, meshNoiseOf(variant), prefs.meshColorful)
         }
-        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, variant, prefs.patternSeed)
+        if (PatternWallpaper.isPattern(variant)) return PatternWallpaper.render(screenWidth, screenHeight, bgColor, fgColor, variant, prefs.patternSeed, prefs.patternColorful)
         val density = displayMetrics.density
         val appFont: android.graphics.Typeface = overrideFont ?: try {
             val customPath = prefs.getCustomFontPathForContext("apps")

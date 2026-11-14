@@ -2806,7 +2806,7 @@ fun SheetTabLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: 
             color = LocalContentColor.current,
             maxLines = 1,
             autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
-                minFontSize = 9.sp,
+                minFontSize = 12.sp,
                 maxFontSize = SettingsTheme.typography.item.fontSize,
                 stepSize = 0.5.sp
             )

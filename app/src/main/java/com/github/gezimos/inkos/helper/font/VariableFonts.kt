@@ -21,7 +21,8 @@ object VariableFonts {
         Constants.FontFamily.ZalandoExp to "fonts/zalandosansexpanded.ttf",
         Constants.FontFamily.Vollkorn to "fonts/vollkorn.ttf",
         Constants.FontFamily.Manrope to "fonts/manrope.ttf",
-        Constants.FontFamily.SpaceGrotesk to "fonts/spacegrotesk.ttf"
+        Constants.FontFamily.SpaceGrotesk to "fonts/spacegrotesk.ttf",
+        Constants.FontFamily.Oswald to "fonts/oswald.ttf"
     )
 
     fun defaultWeight(font: Constants.FontFamily): Int = when (font) {

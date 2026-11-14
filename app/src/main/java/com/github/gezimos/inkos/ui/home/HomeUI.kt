@@ -787,7 +787,7 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
         } else emptyList()
         HomeUiRenderState(
             homeApps = fakeApps,
-            clockText = "10:24",
+            clockText = if (preset.showSeconds && com.github.gezimos.inkos.data.ClockStyles.supportsSeconds(preset.clockStyle)) "10:24:36" else "10:24",
             dateText = "Mon, Mar 3",
             amPmText = "AM",
             is24Hour = true,

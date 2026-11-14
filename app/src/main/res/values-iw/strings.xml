@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">גאומטרי</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">דוגמאות</string>
+    <string name="wallpaper_remix">רמיקס</string>
+    <string name="wallpaper_collections">אוספים</string>
     <string name="wallpaper_preset_arcs">קשתות</string>
     <string name="wallpaper_preset_stripes">פסים</string>
     <string name="wallpaper_preset_polka">נקודות</string>
-    <string name="wallpaper_category_photos">התמונות שלך</string>
     <string name="wallpaper_category_others">אחרים</string>
     <string name="mesh_generate">צור</string>
     <string name="mesh_noise">רעש</string>
     <string name="noise_off">כבוי</string>
     <string name="noise_low">נמוך</string>
-    <string name="delete_photo">מחק</string>
-    <string name="delete_photo_confirm">למחוק את התמונה?</string>
     <string name="set_wallpaper_for">הגדרת טפט עבור</string>
     <string name="wallpaper_android">אנדרואיד</string>
     <string name="wallpaper_home_screen">מסך הבית</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">גלים</string>
     <string name="wallpaper_preset_plus">פלוסים</string>
     <string name="wallpaper_preset_binary">בינארי</string>
+    <string name="wallpaper_preset_topo">טופוגרפיה</string>
+    <string name="pattern_colors">צבעים אקראיים</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">שמור על פשטות.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">הקשה כפולה, שעון, תאריך וציטוט</string>
     <string name="desc_gestures_other">רגישות, חזרה מהקצה ומקשים</string>
     <string name="tab_margins">שוליים</string>
+    <string name="tab_usage">שימוש</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">אוטומטי</string>
     <string name="desc_tab_style">גופנים, גודל ומראה</string>
     <string name="desc_tab_function">מה מוצג</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">קרניים</string>
     <string name="wallpaper_preset_ripples">אדוות</string>
     <string name="wallpaper_preset_chevron">זיגזג</string>
+    <string name="wallpaper_preset_argyle">ארגייל</string>
+    <string name="wallpaper_preset_harlequin">הרלקין</string>
     <string name="option_split_total">סה״כ</string>
     <string name="option_split_online">סה״כ + מקוון</string>
     <string name="option_split_all">מקוון + לא מקוון</string>

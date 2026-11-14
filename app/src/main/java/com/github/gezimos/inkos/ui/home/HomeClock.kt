@@ -641,6 +641,12 @@ internal fun HomeHeader(
                                     right = centerX + arcRadiusPx,
                                     bottom = centerY + arcRadiusPx
                                 )
+                                drawCircle(
+                                    color = roundTextColor.copy(alpha = 0.2f),
+                                    radius = arcRadiusPx,
+                                    center = Offset(centerX, centerY),
+                                    style = Stroke(width = ringStrokePx)
+                                )
                                 drawArc(
                                     color = roundTextColor,
                                     startAngle = 270f,

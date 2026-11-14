@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">幾何学</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">パターン</string>
+    <string name="wallpaper_remix">リミックス</string>
+    <string name="wallpaper_collections">コレクション</string>
     <string name="wallpaper_preset_arcs">アーチ</string>
     <string name="wallpaper_preset_stripes">ストライプ</string>
     <string name="wallpaper_preset_polka">水玉</string>
-    <string name="wallpaper_category_photos">あなたの写真</string>
     <string name="wallpaper_category_others">その他</string>
     <string name="mesh_generate">生成</string>
     <string name="mesh_noise">ノイズ</string>
     <string name="noise_off">オフ</string>
     <string name="noise_low">弱</string>
-    <string name="delete_photo">削除</string>
-    <string name="delete_photo_confirm">この写真を削除しますか?</string>
     <string name="set_wallpaper_for">壁紙の適用先</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">ホーム画面</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">波</string>
     <string name="wallpaper_preset_plus">プラス</string>
     <string name="wallpaper_preset_binary">バイナリ</string>
+    <string name="wallpaper_preset_topo">等高線</string>
+    <string name="pattern_colors">ランダムな色</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">シンプルに。</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">ダブルタップ、時計、日付、引用</string>
     <string name="desc_gestures_other">感度、端からの戻る、キー</string>
     <string name="tab_margins">余白</string>
+    <string name="tab_usage">使用</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">自動</string>
     <string name="desc_tab_style">フォント、サイズ、外観</string>
     <string name="desc_tab_function">表示内容</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">放射</string>
     <string name="wallpaper_preset_ripples">さざ波</string>
     <string name="wallpaper_preset_chevron">山形</string>
+    <string name="wallpaper_preset_argyle">アーガイル</string>
+    <string name="wallpaper_preset_harlequin">ハーレクイン</string>
     <string name="option_split_total">合計</string>
     <string name="option_split_online">合計 + オンライン</string>
     <string name="option_split_all">オンライン + オフライン</string>

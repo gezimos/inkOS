@@ -66,14 +66,14 @@
 - Option to hide the SimpleTray brightness slider.
 
 ### Look & Feel
-- **Font weight** for variable fonts. Archivo, Public Sans, Zalando Sans Expanded, Vollkorn, Manrope and Space Grotesk support it. Import a variable font to get weight on your own fonts.
+- **Oswald** font added.
+- **Font weight** for variable fonts. Archivo, Oswald, Public Sans, Zalando Sans Expanded, Vollkorn, Manrope and Space Grotesk support it. Import a variable font to get weight on your own fonts.
 - **Text hierarchy:** headings heavier, descriptions lighter, with variable fonts.
-- **Wallpaper categories:** Your photos, Halftone, Geometric, Mesh, Patterns and Others.
-- **Mesh** wallpaper generator and **Patterns** (Arcs, Stripes, Polka, Rays, Ripples, Chevron) with Generate.
-- **Your photos** keeps your last 8 picks.
+- **Remix wallpapers** at the top of the Wallpaper page: Mesh and Patterns (Arcs, Stripes, Polka, Rays, Ripples, Chevron, Argyle, Harlequin, Topography). Generate new variations in theme colors or random colors.
+- **Collections:** Halftone, Geometric and Others. Browse sets your own photo.
 - **Wallpaper on every page**, each with its own visibility.
 - **Text Shadow** and an **Underline** highlight style.
-- **Themes:** new Mesh theme. Pill shape on more themes. Archivo on Indigo, Coast and Mesh. Classic uses Low, Graphite uses Bottom, Indigo shows 10 apps in two columns.
+- **Themes:** new Mesh and Argyle themes. Typer is now Contour, with the Topography pattern. Pill shape on more themes. Archivo on Indigo, Coast and Mesh. Classic uses Low, Graphite uses Bottom, Indigo shows 10 apps in two columns.
 - The color editor opens on the tab for the current mode.
 
 ### Help

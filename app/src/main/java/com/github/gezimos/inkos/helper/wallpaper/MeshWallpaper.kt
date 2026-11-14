@@ -18,6 +18,12 @@ object MeshWallpaper {
     const val NOISE_OFF = 0
     const val NOISE_LOW = 1
 
+    private const val STYLES = 5
+    private const val STYLE_CORNERS = 1
+    private const val STYLE_BEAMS = 2
+    private const val STYLE_SKY = 3
+    private const val STYLE_SPOTLIGHT = 4
+
     private val NOISE_AMPLITUDE = intArrayOf(0, 10)
 
     private val srgbLut = IntArray(4096) { i ->
@@ -35,6 +41,17 @@ object MeshWallpaper {
         floatArrayOf(200f, 225f, 255f),
         floatArrayOf(160f, 185f, 215f),
         floatArrayOf(285f, 262f, 230f)
+    )
+
+    private val HARMONIES = listOf(
+        floatArrayOf(230f, 250f, 205f),
+        floatArrayOf(265f, 330f, 355f),
+        floatArrayOf(270f, 295f, 315f),
+        floatArrayOf(55f, 5f, 300f),
+        floatArrayOf(45f, 15f, 345f),
+        floatArrayOf(170f, 200f, 260f),
+        floatArrayOf(330f, 350f, 290f),
+        floatArrayOf(185f, 215f, 160f)
     )
 
     fun seeds(baseSeed: Int, count: Int): List<Int> = List(count) { baseSeed + it * 7919 }
@@ -63,7 +80,7 @@ object MeshWallpaper {
         return colors
     }
 
-    fun render(width: Int, height: Int, bg: Int, fg: Int, seed: Int, noise: Int): Bitmap {
+    fun render(width: Int, height: Int, bg: Int, fg: Int, seed: Int, noise: Int, colorful: Boolean = false): Bitmap {
         val w = width.coerceAtLeast(1)
         val h = height.coerceAtLeast(1)
         val step = if (w > 480) 4 else 1
@@ -79,50 +96,90 @@ object MeshWallpaper {
             chroma(base) > 0.04f -> hueOf(base)
             else -> null
         }
-        val candidates = reference?.let { ref -> FAMILIES.filter { f -> f.any { hueDistance(it, ref) < 30f } } }?.takeIf { it.isNotEmpty() } ?: FAMILIES
+        val candidates = if (colorful) HARMONIES else reference?.let { ref -> FAMILIES.filter { f -> f.any { hueDistance(it, ref) < 30f } } }?.takeIf { it.isNotEmpty() } ?: FAMILIES
         val family = candidates[rnd.nextInt(candidates.size)]
+        val mono = !colorful && chroma(text) < 0.02f && chroma(base) < 0.02f
+        rnd.nextFloat()
         val blobCount = 3
         val colors = Array(blobCount) { i ->
             val hue = family[i % 3] + rnd.nextFloat() * 16f - 8f
             val warm = hueDistance(hue, 35f) < 40f
+            val boost = if (colorful) 0.04f else 0f
             if (dark) {
-                val l = 0.24f + rnd.nextFloat() * 0.10f + if (warm) 0.03f else 0f
-                lch(l, 0.12f + rnd.nextFloat() * 0.04f, hue)
+                val l = 0.24f + rnd.nextFloat() * 0.10f + (if (warm) 0.03f else 0f) + boost
+                lch(l, if (mono) 0f else 0.12f + boost + rnd.nextFloat() * 0.04f, hue)
             } else {
-                lch(0.80f + rnd.nextFloat() * 0.08f, 0.07f + rnd.nextFloat() * 0.03f, hue)
+                lch(0.78f + rnd.nextFloat() * 0.08f, if (mono) 0f else 0.07f + boost + rnd.nextFloat() * 0.03f, hue)
             }
         }
         val ground = base.copyOf().also { it[0] = if (dark) it[0].coerceAtMost(0.06f) else it[0].coerceAtLeast(0.96f) }
 
         val aspect = h.toFloat() / w
-        val count = blobCount + 1
-        val cx = FloatArray(count)
-        val cy = FloatArray(count)
-        val cosA = FloatArray(count)
-        val sinA = FloatArray(count)
-        val rx = FloatArray(count)
-        val ry = FloatArray(count)
-        val strength = FloatArray(count)
-        for (i in 0 until count) {
-            val shade = i == blobCount
-            cx[i] = if (shade) rnd.nextFloat() else 0.05f + rnd.nextFloat() * 0.9f
-            cy[i] = (if (shade) rnd.nextFloat() else 0.05f + rnd.nextFloat() * 0.9f) * aspect
-            val angle = rnd.nextFloat() * PI.toFloat()
-            cosA[i] = cos(angle)
-            sinA[i] = sin(angle)
-            if (shade) {
-                rx[i] = 0.7f + rnd.nextFloat() * 0.3f
-                ry[i] = rx[i] * (0.3f + rnd.nextFloat() * 0.2f)
-                strength[i] = 1f
-            } else {
-                rx[i] = 0.95f + rnd.nextFloat() * 0.35f
-                ry[i] = rx[i] * (0.40f + rnd.nextFloat() * 0.25f)
-                strength[i] = 0.9f + rnd.nextFloat() * 0.1f
+        val style = Math.floorMod(seed + 3, STYLES)
+        val lights = ArrayList<Light>()
+        var vignette = 0.95f
+        var warpScale = 1f
+        fun r(min: Float, max: Float) = min + rnd.nextFloat() * (max - min)
+        fun hot(color: FloatArray): FloatArray {
+            val c = hypot(color[1], color[2])
+            val scale = if (c > 0f) ((c + if (colorful) 0.03f else 0.02f) / c) else 0f
+            val l = if (dark) r(0.5f, 0.6f) else r(0.76f, 0.82f)
+            return floatArrayOf(l, color[1] * scale, color[2] * scale)
+        }
+        when (style) {
+            STYLE_CORNERS -> {
+                val flip = rnd.nextBoolean()
+                lights += Light(hot(colors[0]), if (flip) 1f else 0f, 0f, r(0.8f, 1.1f), r(0.7f, 0.9f), r(0f, PI.toFloat()), 1f)
+                lights += Light(colors[2], if (flip) 0f else 1f, aspect, r(0.8f, 1.1f), r(0.7f, 0.9f), r(0f, PI.toFloat()), 1f)
+                lights += Light(colors[1], r(0.3f, 0.7f), r(0.3f, 0.7f) * aspect, r(0.4f, 0.6f), r(0.2f, 0.3f), r(0f, PI.toFloat()), r(0.3f, 0.5f))
+                vignette = 0f
+                warpScale = 0.4f
+            }
+            STYLE_BEAMS -> {
+                val angle = r(0.45f, 0.9f) * if (rnd.nextBoolean()) 1f else -1f
+                for (i in 0 until 3) {
+                    lights += Light(colors[i], r(-0.1f, 1.1f), r(0.2f, 0.9f) * aspect, r(1.4f, 2f), r(0.12f, 0.24f), angle + r(-0.15f, 0.15f), r(0.7f, 1f))
+                }
+                lights += Light(hot(colors[1]), if (rnd.nextBoolean()) 1f else 0f, aspect * r(0.8f, 1f), r(0.45f, 0.6f), r(0.3f, 0.45f), angle, 1f)
+                vignette = 0f
+                warpScale = 0.35f
+            }
+            STYLE_SKY -> {
+                lights += Light(colors[2], 0.5f, -0.3f * aspect, 3f, r(0.9f, 1.2f) * aspect, 0f, 1f)
+                lights += Light(colors[0], if (rnd.nextBoolean()) 1f else 0f, r(0.45f, 0.65f) * aspect, r(0.6f, 0.8f), r(0.35f, 0.5f), r(0f, 1f), r(0.7f, 0.9f))
+                vignette = 0f
+                warpScale = 0.35f
+            }
+            STYLE_SPOTLIGHT -> {
+                val edge = rnd.nextInt(4)
+                val t = r(0.2f, 0.8f)
+                val x = when (edge) { 1 -> 1f; 3 -> 0f; else -> t }
+                val y = when (edge) { 0 -> 0f; 2 -> 1f; else -> t } * aspect
+                lights += Light(hot(colors[0]), x, y, r(0.9f, 1.2f), r(0.5f, 0.8f), r(0f, PI.toFloat()), 1f)
+                lights += Light(colors[1], x, y, r(0.4f, 0.5f), r(0.2f, 0.3f), r(0f, PI.toFloat()), 0.6f)
+                vignette = 0f
+                warpScale = 0.6f
+            }
+            else -> {
+                for (i in 0..blobCount) {
+                    val shade = i == blobCount
+                    val cx = if (shade) rnd.nextFloat() else 0.05f + rnd.nextFloat() * 0.9f
+                    val cy = (if (shade) rnd.nextFloat() else 0.05f + rnd.nextFloat() * 0.9f) * aspect
+                    val angle = rnd.nextFloat() * PI.toFloat()
+                    if (shade) {
+                        val rx = 0.7f + rnd.nextFloat() * 0.3f
+                        lights += Light(ground, cx, cy, rx, rx * (0.3f + rnd.nextFloat() * 0.2f), angle, 1f)
+                    } else {
+                        val rx = 0.95f + rnd.nextFloat() * 0.35f
+                        val ry = rx * (0.40f + rnd.nextFloat() * 0.25f)
+                        lights += Light(colors[i], cx, cy, rx, ry, angle, 0.9f + rnd.nextFloat() * 0.1f)
+                    }
+                }
             }
         }
 
-        val warpA = 0.15f + rnd.nextFloat() * 0.15f
-        val warpB = 0.15f + rnd.nextFloat() * 0.15f
+        val warpA = (0.15f + rnd.nextFloat() * 0.15f) * warpScale
+        val warpB = (0.15f + rnd.nextFloat() * 0.15f) * warpScale
         val wf = FloatArray(4) { 2f + rnd.nextFloat() * 3f }
         val wp = FloatArray(4) { rnd.nextFloat() * 2f * PI.toFloat() }
 
@@ -135,18 +192,20 @@ object MeshWallpaper {
                 lab[0] = ground[0]; lab[1] = ground[1]; lab[2] = ground[2]
                 val uw = u + warpA * sin(v * wf[0] + wp[0]) + warpA * 0.5f * sin((u + v) * wf[1] + wp[1])
                 val vw = v + warpB * sin(u * wf[2] + wp[2]) + warpB * 0.5f * sin((u - v) * wf[3] + wp[3])
-                for (i in 0 until count) {
-                    val du = uw - cx[i]
-                    val dv = vw - cy[i]
-                    val p = (du * cosA[i] + dv * sinA[i]) / rx[i]
-                    val q = (-du * sinA[i] + dv * cosA[i]) / ry[i]
-                    blend(lab, if (i < blobCount) colors[i] else ground, strength[i] * exp(-1.2f * (p * p + q * q)))
+                for (light in lights) {
+                    val du = uw - light.cx
+                    val dv = vw - light.cy
+                    val p = (du * light.cos + dv * light.sin) / light.rx
+                    val q = (-du * light.sin + dv * light.cos) / light.ry
+                    blend(lab, light.color, light.strength * exp(-1.2f * (p * p + q * q)))
                 }
-                val ex = kotlin.math.abs(u - 0.5f) * 2f
-                val ey = kotlin.math.abs(v / aspect - 0.5f) * 2f
-                val e = sqrt(sqrt(ex * ex * ex * ex + ey * ey * ey * ey))
-                val fade = ((e - 0.55f) / 0.5f).coerceIn(0f, 1f)
-                blend(lab, ground, fade * fade * (3f - 2f * fade) * 0.95f)
+                if (vignette > 0f) {
+                    val ex = kotlin.math.abs(u - 0.5f) * 2f
+                    val ey = kotlin.math.abs(v / aspect - 0.5f) * 2f
+                    val e = sqrt(sqrt(ex * ex * ex * ex + ey * ey * ey * ey))
+                    val fade = ((e - 0.55f) / 0.5f).coerceIn(0f, 1f)
+                    blend(lab, ground, fade * fade * (3f - 2f * fade) * vignette)
+                }
                 pixels[y * lw + x] = fromOklab(lab[0], lab[1], lab[2])
             }
         }
@@ -158,6 +217,11 @@ object MeshWallpaper {
         val amplitude = NOISE_AMPLITUDE[noise.coerceIn(0, NOISE_AMPLITUDE.lastIndex)]
         if (amplitude > 0) addNoise(bitmap, amplitude, seed)
         return bitmap
+    }
+
+    private class Light(val color: FloatArray, val cx: Float, val cy: Float, val rx: Float, val ry: Float, angle: Float, val strength: Float) {
+        val cos = cos(angle)
+        val sin = sin(angle)
     }
 
     private fun blend(lab: FloatArray, color: FloatArray, alpha: Float) {

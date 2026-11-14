@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">Геометрія</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Візерунки</string>
+    <string name="wallpaper_remix">Ремікс</string>
+    <string name="wallpaper_collections">Колекції</string>
     <string name="wallpaper_preset_arcs">Дуги</string>
     <string name="wallpaper_preset_stripes">Смуги</string>
     <string name="wallpaper_preset_polka">Горошок</string>
-    <string name="wallpaper_category_photos">Ваші фото</string>
     <string name="wallpaper_category_others">Інше</string>
     <string name="mesh_generate">Створити</string>
     <string name="mesh_noise">Шум</string>
     <string name="noise_off">Вимк</string>
     <string name="noise_low">Слабкий</string>
-    <string name="delete_photo">Видалити</string>
-    <string name="delete_photo_confirm">Видалити це фото?</string>
     <string name="set_wallpaper_for">Установити шпалери для</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Головний екран</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">Хвилі</string>
     <string name="wallpaper_preset_plus">Плюс</string>
     <string name="wallpaper_preset_binary">Двійковий</string>
+    <string name="wallpaper_preset_topo">Рельєф</string>
+    <string name="pattern_colors">Випадкові кольори</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Простіше — краще.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">Подвійне натискання, годинник, дата й цитата</string>
     <string name="desc_gestures_other">Чутливість, край і клавіші</string>
     <string name="tab_margins">Відступи</string>
+    <string name="tab_usage">Топ</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Авто</string>
     <string name="desc_tab_style">Шрифти, розмір і вигляд</string>
     <string name="desc_tab_function">Що показує</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">Промені</string>
     <string name="wallpaper_preset_ripples">Брижі</string>
     <string name="wallpaper_preset_chevron">Зигзаг</string>
+    <string name="wallpaper_preset_argyle">Аргайл</string>
+    <string name="wallpaper_preset_harlequin">Арлекін</string>
     <string name="option_split_total">Усього</string>
     <string name="option_split_online">Усього + Онлайн</string>
     <string name="option_split_all">Онлайн + Офлайн</string>

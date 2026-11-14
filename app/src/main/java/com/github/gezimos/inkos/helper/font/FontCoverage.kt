@@ -10,6 +10,7 @@ object FontCoverage {
         FontFamily.Lato,
         FontFamily.Manrope,
         FontFamily.Merriweather,
+        FontFamily.Oswald,
         FontFamily.Vollkorn
     )
 

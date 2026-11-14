@@ -471,6 +471,7 @@ object Constants {
         Hoog,
         Lato,
         Archivo,
+        Oswald,
         System,
         Custom;
 
@@ -494,7 +495,7 @@ object Constants {
             }
             return when (resolved) {
                 System -> getTrueSystemFont()
-                Archivo, PublicSans, ZalandoExp, Vollkorn, Manrope, SpaceGrotesk -> com.github.gezimos.inkos.helper.font.VariableFonts.typeface(
+                Archivo, PublicSans, ZalandoExp, Vollkorn, Manrope, SpaceGrotesk, Oswald -> com.github.gezimos.inkos.helper.font.VariableFonts.typeface(
                     context, resolved, null, weight ?: com.github.gezimos.inkos.helper.font.VariableFonts.defaultWeight(resolved)
                 ) ?: getTrueSystemFont()
                 Shortstack -> ResourcesCompat.getFont(context, R.font.shortstack)
@@ -535,6 +536,7 @@ object Constants {
                 Lato -> context.getString(R.string.settings_font_lato_medium)
                 Hoog -> context.getString(R.string.settings_font_hoog)
                 Archivo -> context.getString(R.string.settings_font_archivo)
+                Oswald -> context.getString(R.string.settings_font_oswald)
                 Iosevka -> context.getString(R.string.settings_font_iosevka)
                 ZalandoExp -> context.getString(R.string.settings_font_zalando_expanded)
                 Custom -> context.getString(R.string.settings_font_custom)
@@ -565,6 +567,7 @@ object Constants {
                 Lato -> stringResource(R.string.settings_font_lato_medium)
                 Hoog -> stringResource(R.string.settings_font_hoog)
                 Archivo -> stringResource(R.string.settings_font_archivo)
+                Oswald -> stringResource(R.string.settings_font_oswald)
                 Iosevka -> stringResource(R.string.settings_font_iosevka)
                 ZalandoExp -> stringResource(R.string.settings_font_zalando_expanded)
                 Custom -> stringResource(R.string.settings_font_custom)

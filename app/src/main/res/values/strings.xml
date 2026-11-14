@@ -495,17 +495,16 @@
     <string name="wallpaper_category_geometric">Geometric</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Patterns</string>
+    <string name="wallpaper_remix">Remix</string>
+    <string name="wallpaper_collections">Collections</string>
     <string name="wallpaper_preset_arcs">Arcs</string>
     <string name="wallpaper_preset_stripes">Stripes</string>
     <string name="wallpaper_preset_polka">Polka</string>
-    <string name="wallpaper_category_photos">Your photos</string>
     <string name="wallpaper_category_others">Others</string>
     <string name="mesh_generate">Generate</string>
     <string name="mesh_noise">Noise</string>
     <string name="noise_off">Off</string>
     <string name="noise_low">Low</string>
-    <string name="delete_photo">Delete</string>
-    <string name="delete_photo_confirm">Delete this photo?</string>
     <string name="set_wallpaper_for">Set wallpaper for</string>
     <string name="wallpaper_inkos" translatable="false">inkOS</string>
     <string name="wallpaper_android">Android</string>
@@ -1154,6 +1153,8 @@
     <string name="wallpaper_preset_waves">Waves</string>
     <string name="wallpaper_preset_plus">Plus</string>
     <string name="wallpaper_preset_binary">Binary</string>
+    <string name="wallpaper_preset_topo">Topography</string>
+    <string name="pattern_colors">Random colors</string>
     <!-- Theme preset names -->
     <string name="theme_preset_classic" translatable="false">Classic</string>
     <string name="theme_preset_haze" translatable="false">Haze</string>
@@ -1166,7 +1167,7 @@
     <string name="theme_preset_graphite" translatable="false">Graphite</string>
     <string name="theme_preset_plum" translatable="false">Plum</string>
     <string name="theme_preset_neon" translatable="false">Neon</string>
-    <string name="theme_preset_typer" translatable="false">Typer</string>
+    <string name="theme_preset_contour" translatable="false">Contour</string>
     <string name="theme_preset_woods" translatable="false">Woods</string>
     <string name="theme_preset_mesh" translatable="false">Mesh</string>
     <!-- Theme preset default quotes -->
@@ -1175,7 +1176,6 @@
     <string name="theme_preset_quote_journal">write your story</string>
     <string name="theme_preset_quote_leaf">breathe deep</string>
     <string name="theme_preset_quote_coast">write that down.</string>
-    <string name="theme_preset_quote_typer" translatable="false">I ❤ NYC</string>
     <string name="ui_scale_tiny">Tiny</string>
     <string name="ui_scale_small">Small</string>
     <string name="ui_scale_medium">Medium</string>
@@ -1382,6 +1382,8 @@
     <string name="desc_gestures_taps">Double tap, clock, date and quote</string>
     <string name="desc_gestures_other">Sensitivity, edge back and keys</string>
     <string name="tab_margins">Margins</string>
+    <string name="tab_usage">Usage</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Auto</string>
     <string name="desc_tab_style">Fonts, size and look</string>
     <string name="desc_tab_function">What it shows</string>
@@ -1400,6 +1402,8 @@
     <string name="wallpaper_preset_rays">Rays</string>
     <string name="wallpaper_preset_ripples">Ripples</string>
     <string name="wallpaper_preset_chevron">Chevron</string>
+    <string name="wallpaper_preset_argyle">Argyle</string>
+    <string name="wallpaper_preset_harlequin">Harlequin</string>
     <string name="option_split_total">Total</string>
     <string name="option_split_online">Total + Online</string>
     <string name="option_split_all">Online + Offline</string>

@@ -478,17 +478,16 @@
     <string name="wallpaper_category_geometric">Geométrico</string>
     <string name="wallpaper_category_mesh">Mesh</string>
     <string name="wallpaper_category_patterns">Padrões</string>
+    <string name="wallpaper_remix">Remix</string>
+    <string name="wallpaper_collections">Coleções</string>
     <string name="wallpaper_preset_arcs">Arcos</string>
     <string name="wallpaper_preset_stripes">Listras</string>
     <string name="wallpaper_preset_polka">Bolinhas</string>
-    <string name="wallpaper_category_photos">Suas fotos</string>
     <string name="wallpaper_category_others">Outros</string>
     <string name="mesh_generate">Gerar</string>
     <string name="mesh_noise">Ruído</string>
     <string name="noise_off">Desl.</string>
     <string name="noise_low">Baixo</string>
-    <string name="delete_photo">Excluir</string>
-    <string name="delete_photo_confirm">Excluir esta foto?</string>
     <string name="set_wallpaper_for">Definir papel de parede para</string>
     <string name="wallpaper_android">Android</string>
     <string name="wallpaper_home_screen">Tela inicial</string>
@@ -1134,6 +1133,8 @@
     <string name="wallpaper_preset_waves">Ondas</string>
     <string name="wallpaper_preset_plus">Cruzes</string>
     <string name="wallpaper_preset_binary">Binário</string>
+    <string name="wallpaper_preset_topo">Topografia</string>
+    <string name="pattern_colors">Cores aleatórias</string>
 
     <!-- Theme preset default quotes -->
     <string name="theme_preset_quote_classic">Simplifique.</string>
@@ -1342,6 +1343,8 @@
     <string name="desc_gestures_taps">Toque duplo, relógio, data e citação</string>
     <string name="desc_gestures_other">Sensibilidade, borda e teclas</string>
     <string name="tab_margins">Margens</string>
+    <string name="tab_usage">Uso</string>
+    <string name="tab_sot">SOT</string>
     <string name="pages_auto">Auto</string>
     <string name="desc_tab_style">Fontes, tamanho e aparência</string>
     <string name="desc_tab_function">O que mostra</string>
@@ -1360,6 +1363,8 @@
     <string name="wallpaper_preset_rays">Raios</string>
     <string name="wallpaper_preset_ripples">Ondulações</string>
     <string name="wallpaper_preset_chevron">Zigue-zague</string>
+    <string name="wallpaper_preset_argyle">Argyle</string>
+    <string name="wallpaper_preset_harlequin">Arlequim</string>
     <string name="option_split_total">Total</string>
     <string name="option_split_online">Total + Online</string>
     <string name="option_split_all">Online + Offline</string>
