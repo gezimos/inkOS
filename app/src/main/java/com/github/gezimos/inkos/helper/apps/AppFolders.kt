@@ -20,6 +20,7 @@ object AppFolders {
 
     private const val SEEDED_KEY = "app_folders_seeded"
     private const val WIDGETS_ADDED_KEY = "app_folders_widgets_added"
+    private const val INKOS_APP_ADDED_KEY = "app_folders_inkos_app_added"
 
     private val gson = Gson()
     private val listType = object : TypeToken<List<AppFolder>>() {}.type
@@ -77,7 +78,7 @@ object AppFolders {
             Constants.INKOS_SHORTCUT_WIDGETS,
             Constants.INKOS_SHORTCUT_SETTINGS,
             Constants.INKOS_SHORTCUT_APP_DRAWER
-        ).map { "${BuildConfig.APPLICATION_ID}|$it|$user" }
+        ).map { "${BuildConfig.APPLICATION_ID}|$it|$user" } + "${BuildConfig.APPLICATION_ID}|$user"
         val id = create(context, "inkOS")
         setApps(context, id, keys)
     }
@@ -92,6 +93,19 @@ object AppFolders {
         val recentsKey = "${BuildConfig.APPLICATION_ID}|${Constants.INKOS_SHORTCUT_RECENTS}|$user"
         val folder = folderOf(context, recentsKey) ?: return
         addApp(context, folder.id, widgetsKey)
+    }
+
+    fun addInkosAppToInkosFolderIfNeeded(context: Context) {
+        val prefs = Prefs(context)
+        if (prefs.isTooltipShown(INKOS_APP_ADDED_KEY)) return
+        prefs.markTooltipShown(INKOS_APP_ADDED_KEY)
+        val user = Process.myUserHandle()
+        val appKey = "${BuildConfig.APPLICATION_ID}|$user"
+        if (folderOf(context, appKey) != null) return
+        val settingsKey = "${BuildConfig.APPLICATION_ID}|${Constants.INKOS_SHORTCUT_SETTINGS}|$user"
+        val recentsKey = "${BuildConfig.APPLICATION_ID}|${Constants.INKOS_SHORTCUT_RECENTS}|$user"
+        val folder = folderOf(context, settingsKey) ?: folderOf(context, recentsKey) ?: return
+        addApp(context, folder.id, appKey)
     }
 
     fun folderOf(context: Context, key: String): AppFolder? = all(context).firstOrNull { key in it.apps }

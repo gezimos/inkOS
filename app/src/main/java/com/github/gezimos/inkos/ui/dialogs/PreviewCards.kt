@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -76,7 +77,13 @@ internal fun PreviewCard(
                     .fillMaxWidth()
                     .then(if (height != null) Modifier.height(height) else Modifier)
                     .focusHalo(interaction, shape)
-                    .then(if (bordered) Modifier.border(borderWidth, Theme.colors.text, shape) else Modifier)
+                    .then(
+                        when {
+                            !bordered -> Modifier
+                            selected -> Modifier.border(borderWidth, Theme.colors.text, shape)
+                            else -> Modifier.dashedBorder(borderWidth, Theme.colors.text, 10.dp)
+                        }
+                    )
                     .padding(contentPadding)
                     .clipToBounds()
                     .focusProperties { onEnter = { cancelFocusChange() } }
@@ -120,3 +127,20 @@ internal fun PreviewCard(
         )
     }
 }
+
+private fun Modifier.dashedBorder(width: Dp, color: androidx.compose.ui.graphics.Color, radius: Dp): Modifier =
+    drawBehind {
+        val stroke = width.toPx()
+        val dash = 6.dp.toPx()
+        val inset = stroke / 2f
+        drawRoundRect(
+            color = color,
+            topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+            size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx() - inset),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = stroke,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(dash, dash * 0.7f))
+            )
+        )
+    }

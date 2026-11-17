@@ -108,6 +108,7 @@ fun ThemePresetPicker(
     applyLayout: MutableState<Boolean> = remember { mutableStateOf(true) },
     applyWallpaper: MutableState<Boolean> = remember { mutableStateOf(true) }
 ) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalMonoLines provides einkMode) {
     val context = LocalContext.current
     val screenScale = rememberScreenScale()
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
@@ -568,6 +569,7 @@ fun ThemePresetPicker(
                 )
             }
         }
+    }
     }
 }
 

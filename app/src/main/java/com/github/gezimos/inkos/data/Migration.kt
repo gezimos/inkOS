@@ -34,6 +34,7 @@ class Migration(val context: Context) {
         prefs.migrateVolumeKeysIfNeeded()
         com.github.gezimos.inkos.helper.apps.AppFolders.seedInkosFolderIfNeeded(context)
         com.github.gezimos.inkos.helper.apps.AppFolders.addWidgetsToInkosFolderIfNeeded(context)
+        com.github.gezimos.inkos.helper.apps.AppFolders.addInkosAppToInkosFolderIfNeeded(context)
         try {
             val stored = prefs.brightnessLevel
             if (stored == 20) {

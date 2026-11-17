@@ -11,11 +11,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -32,7 +31,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.github.gezimos.inkos.data.HomeLayout
-import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 
 @Composable
@@ -112,7 +110,7 @@ fun HomeLayoutGrid(viewModel: MainViewModel, onSelect: (Int) -> Unit) {
             val gap = previewGap()
             val columns = if (maxWidth < 480.dp) 2 else 3
             val cardSize = (maxWidth - gap * (columns - 1)) / columns
-            val cardHeight = (cardSize * 0.75f).coerceAtMost(130.dp)
+            val cardHeight = cardSize
             val contentScale = (cardSize / 160.dp).coerceIn(0.5f, 1f)
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -147,33 +145,29 @@ fun HomeLayoutGrid(viewModel: MainViewModel, onSelect: (Int) -> Unit) {
 @Composable
 private fun MiniHomeLayout(layout: Int, scale: Float) {
     val ink = Theme.colors.text
-    val base = SettingsTheme.typography.item
+    val rows = when (layout) {
+        HomeLayout.TOP -> "CA__W"
+        HomeLayout.THUMB -> "C__AW"
+        HomeLayout.CENTERED -> "_CAW_"
+        HomeLayout.ALL_TOP -> "CAW__"
+        HomeLayout.ALL_BOTTOM -> "__CAW"
+        else -> "C_A_W"
+    }
+    val line = (8.dp * scale).coerceAtLeast(5.dp)
     Column(modifier = Modifier.fillMaxSize()) {
-        @Composable
-        fun clock() {
-            Text(text = "10:42", style = base, fontSize = (20 * scale).sp, lineHeight = (20 * scale).sp, color = ink, maxLines = 1)
-            Text(text = "Sat 7 Nov", style = base, fontSize = (9 * scale).sp, lineHeight = (11 * scale).sp, color = ink, maxLines = 1)
-            Spacer(modifier = Modifier.height(8.dp * scale))
-        }
-        @Composable
-        fun apps() {
-            listOf(0.9f, 0.7f, 0.8f).forEach { fraction ->
-                Box(modifier = Modifier.fillMaxWidth(fraction).height(5.dp * scale).background(ink))
-                Spacer(modifier = Modifier.height(6.dp * scale))
+        rows.forEach { slot ->
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                val fraction = when (slot) {
+                    'C' -> 0.45f
+                    'A' -> 0.85f
+                    'W' -> 0.45f
+                    else -> 0f
+                }
+                if (fraction > 0f) Box(modifier = Modifier.fillMaxWidth(fraction).height(line).background(ink))
             }
-            Spacer(modifier = Modifier.height(2.dp * scale))
-        }
-        @Composable
-        fun widget() {
-            Box(modifier = Modifier.fillMaxWidth(0.5f).height(3.dp * scale).background(ink))
-        }
-        when (layout) {
-            HomeLayout.TOP -> { clock(); apps(); Spacer(modifier = Modifier.weight(1f)); widget() }
-            HomeLayout.THUMB -> { clock(); Spacer(modifier = Modifier.weight(1f)); apps(); widget() }
-            HomeLayout.CENTERED -> { Spacer(modifier = Modifier.weight(1f)); clock(); apps(); widget(); Spacer(modifier = Modifier.weight(1f)) }
-            HomeLayout.ALL_TOP -> { clock(); apps(); widget(); Spacer(modifier = Modifier.weight(1f)) }
-            HomeLayout.ALL_BOTTOM -> { Spacer(modifier = Modifier.weight(1f)); clock(); apps(); widget() }
-            else -> { clock(); Spacer(modifier = Modifier.weight(1f)); apps(); Spacer(modifier = Modifier.weight(1f)); widget() }
         }
     }
 }
