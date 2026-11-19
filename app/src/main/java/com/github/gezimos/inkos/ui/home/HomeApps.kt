@@ -280,6 +280,17 @@ internal fun HomeAppsPager(
     } else Modifier
 
     val appButton: @Composable (HomeAppUiState, Int, Boolean, Float) -> Unit = { app, gravity, measuring, textSize ->
+        val rowHeight = if (textSize == state.appTextSize || state.appTextSize <= 0f) appNameHeight else remember(textSize, screenScale, pagerAppsFontFamily, textMeasurer) {
+            try {
+                val measured = textMeasurer.measure(
+                    text = AnnotatedString("Ag"),
+                    style = TextStyle(fontSize = (textSize * screenScale).sp, fontFamily = pagerAppsFontFamily)
+                ).size.height
+                with(density) { measured.toDp() }
+            } catch (_: Exception) {
+                appNameHeight * (textSize / state.appTextSize)
+            }
+        }
         Box(modifier = Modifier.reportOutline(!measuring, app.id, outlineTargets)) {
             HomeAppButton(
                 app = app,
@@ -294,7 +305,7 @@ internal fun HomeAppsPager(
                 onLongClick = { callbacks.onAppLongClick(app) },
                 showTextIslands = state.textIslands,
                 iconCodes = iconCodes,
-                appNameHeight = if (textSize == state.appTextSize || state.appTextSize <= 0f) appNameHeight else appNameHeight * (textSize / state.appTextSize),
+                appNameHeight = rowHeight,
                 badgeConfig = badgeConfig,
                 notificationFontFamily = notificationFontFamily,
                 highlightColor = highlightColor,
@@ -981,7 +992,7 @@ private fun HomeAppButton(
                         }
                         Text(
                             text = labelAnnotated,
-                            modifier = Modifier.wrapContentWidth(),
+                            modifier = Modifier.wrapContentWidth().wrapContentHeight(unbounded = true),
                             style = TextStyle(
                                 color = labelColor,
                                 fontSize = scaledAppTextSize.sp,
