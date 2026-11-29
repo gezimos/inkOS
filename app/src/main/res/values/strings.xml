@@ -1422,4 +1422,6 @@
     <string name="date_gap">Gap to Clock</string>
     <string name="desc_date_gap">Space under the clock</string>
     <string name="desc_date_align">Align the date</string>
+    <string name="edit_info_functions_desc">Gestures, notifications, advanced and extras</string>
+    <string name="edit_info_exit_desc">Hold Back, or use the Quick Menu</string>
 </resources>

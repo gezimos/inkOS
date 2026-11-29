@@ -641,6 +641,7 @@ class HomeFragmentCompose : Fragment() {
                                         viewModel.refreshHomeAppsUiState(requireContext())
                                     }
                                 },
+                                onEditModeInfoClick = { dialogManager.showEditModeInfoSheet() },
                                 onAppsFit = { viewModel.setHomeAppsFit(it) }
                             ),
                             onHomeAppsBoundsChanged = {

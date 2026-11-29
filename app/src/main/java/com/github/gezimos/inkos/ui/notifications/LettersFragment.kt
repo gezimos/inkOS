@@ -315,9 +315,13 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                         try {
                             ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                         } catch (_: Exception) {
-                            ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                data = android.net.Uri.fromParts("package", ctx.packageName, null)
-                            })
+                            try {
+                                ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = android.net.Uri.fromParts("package", ctx.packageName, null)
+                                })
+                            } catch (_: Exception) {
+                                ctx.showShortToast(ctx.getString(R.string.toast_unable_to_open_settings))
+                            }
                         }
                     }
                 )

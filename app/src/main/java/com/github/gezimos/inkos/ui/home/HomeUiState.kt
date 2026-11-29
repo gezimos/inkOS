@@ -170,6 +170,7 @@ data class HomeUiCallbacks(
     val onBottomMarginDrag: (Int) -> Unit = {},
     val onHomeVisibilityClick: () -> Unit = {},
     val onEditFunctionsClick: () -> Unit = {},
+    val onEditModeInfoClick: () -> Unit = {},
     val onAppsFit: (Int) -> Unit = {},
     val onWidgetLongPress: () -> Unit = {}
 )

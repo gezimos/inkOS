@@ -179,6 +179,62 @@ private const val RECENTS_UNIT_CURRENCY     = "RECENTS_UNIT_CURRENCY"
 private const val RECENTS_UNIT_COFFEE_PRICE = "RECENTS_UNIT_COFFEE_PRICE"
 private const val RECENTS_UNIT_EMOJI        = "RECENTS_UNIT_EMOJI"
 
+private class LenientPrefs(private val base: SharedPreferences) : SharedPreferences by base {
+    private fun stored(key: String?): Any? = try {
+        if (key == null) null else base.all[key]
+    } catch (_: Exception) {
+        null
+    }
+
+    override fun getInt(key: String?, defValue: Int): Int = try {
+        base.getInt(key, defValue)
+    } catch (_: ClassCastException) {
+        when (val raw = stored(key)) {
+            is Number -> raw.toInt()
+            is String -> raw.toIntOrNull() ?: defValue
+            else -> defValue
+        }
+    }
+
+    override fun getLong(key: String?, defValue: Long): Long = try {
+        base.getLong(key, defValue)
+    } catch (_: ClassCastException) {
+        when (val raw = stored(key)) {
+            is Number -> raw.toLong()
+            is String -> raw.toLongOrNull() ?: defValue
+            else -> defValue
+        }
+    }
+
+    override fun getFloat(key: String?, defValue: Float): Float = try {
+        base.getFloat(key, defValue)
+    } catch (_: ClassCastException) {
+        when (val raw = stored(key)) {
+            is Number -> raw.toFloat()
+            is String -> raw.toFloatOrNull() ?: defValue
+            else -> defValue
+        }
+    }
+
+    override fun getBoolean(key: String?, defValue: Boolean): Boolean = try {
+        base.getBoolean(key, defValue)
+    } catch (_: ClassCastException) {
+        (stored(key) as? String)?.toBooleanStrictOrNull() ?: defValue
+    }
+
+    override fun getString(key: String?, defValue: String?): String? = try {
+        base.getString(key, defValue)
+    } catch (_: ClassCastException) {
+        defValue
+    }
+
+    override fun getStringSet(key: String?, defValues: MutableSet<String>?): MutableSet<String>? = try {
+        base.getStringSet(key, defValues)
+    } catch (_: ClassCastException) {
+        defValues
+    }
+}
+
 class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME) {
     /** UI scale override. 0 = auto-detect from screen width. See UiScaleMode enum. */
     var uiScaleMode: Int
@@ -365,7 +421,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         get() = prefs.getBoolean(Constants.PrefKeys.DATE_ROW_TWO_LINES, false)
         set(value) = prefs.edit { putBoolean(Constants.PrefKeys.DATE_ROW_TWO_LINES, value) }
 
-    private val prefs: SharedPreferences = context.getSharedPreferences(fileName, 0)
+    private val prefs: SharedPreferences = LenientPrefs(context.getSharedPreferences(fileName, 0))
 
     private val _preferenceChangeFlow get() = Shared.preferenceChanges
     val preferenceChangeFlow = Shared.preferenceChanges.asSharedFlow()

@@ -642,7 +642,11 @@ object OnboardingScreen {
                                             Intent(Settings.ACTION_HOME_SETTINGS)
                                         }
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        context.startActivity(intent)
+                                        try {
+                                            context.startActivity(intent)
+                                        } catch (_: Exception) {
+                                            android.widget.Toast.makeText(context, context.getString(R.string.toast_unable_to_open_settings), android.widget.Toast.LENGTH_SHORT).show()
+                                        }
                                     }
                                     .padding(horizontal = 24.dp.scaled(screenScale), vertical = 12.dp.scaled(screenScale))
                             ) {

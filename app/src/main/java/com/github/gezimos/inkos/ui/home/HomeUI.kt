@@ -694,6 +694,12 @@ fun HomeUI(
                     shape = state.textIslandsShape,
                     onClick = callbacks.onHomeVisibilityClick
                 )
+                HomeVisibilityButton(
+                    shape = state.textIslandsShape,
+                    onClick = callbacks.onEditModeInfoClick,
+                    icon = Icons.Rounded.Info,
+                    contentDescription = stringResource(R.string.edit_mode_help)
+                )
             }
         }
     }

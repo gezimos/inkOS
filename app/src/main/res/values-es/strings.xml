@@ -1381,4 +1381,6 @@
     <string name="date_gap">Espacio al reloj</string>
     <string name="desc_date_gap">Espacio bajo el reloj</string>
     <string name="desc_date_align">Alinear la fecha</string>
+    <string name="edit_info_functions_desc">Gestos, notificaciones, avanzado y extras</string>
+    <string name="edit_info_exit_desc">Mantén pulsado Atrás o usa el menú rápido</string>
 </resources>

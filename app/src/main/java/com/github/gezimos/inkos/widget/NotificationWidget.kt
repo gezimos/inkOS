@@ -20,6 +20,7 @@ import com.github.gezimos.inkos.MainActivity
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
+import com.github.gezimos.inkos.services.readableExtras
 import com.github.gezimos.inkos.helper.icon.IconUtility
 import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.data.Prefs
@@ -67,7 +68,7 @@ class NotificationWidget : AppWidgetProvider() {
             val perApp = filtered
                 .groupBy { it.packageName }
                 .map { (pkg, sbns) ->
-                    val activity = sbns.firstOrNull()?.notification?.extras?.getString("android.intent.extra.COMPONENT_NAME")
+                    val activity = sbns.firstOrNull()?.readableExtras()?.getString("android.intent.extra.COMPONENT_NAME")
                     AppNotifInfo(pkg, activity, sbns.size, sbns.maxOf { it.postTime })
                 }
                 .sortedByDescending { it.latestTime }

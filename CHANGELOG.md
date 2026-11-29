@@ -114,7 +114,7 @@
 - Turning off Search settings hides settings in drawer search.
 - HiBreak frontlight brightness (experimental).
 - Android widgets resize properly.
-- Crash fixes: work profile, Samsung notifications on Android 16, Edit Mode sheets, widget picker, home widget, tray permissions, Wallpaper Browse without a gallery app.
+- Crash fixes: work profile, Samsung notifications on Android 16 and 17, Edit Mode sheets, widget picker, home widget, tray permissions, Wallpaper Browse without a gallery app, a restored backup with mismatched settings, the brightness permission sheet, phones without a notification access screen.
 
 ## v0.6 - June 2026
 

@@ -1381,4 +1381,6 @@
     <string name="date_gap">المسافة عن الساعة</string>
     <string name="desc_date_gap">المسافة أسفل الساعة</string>
     <string name="desc_date_align">محاذاة التاريخ</string>
+    <string name="edit_info_functions_desc">الإيماءات والإشعارات والإعدادات المتقدمة والإضافات</string>
+    <string name="edit_info_exit_desc">اضغط مطولًا على رجوع، أو استخدم القائمة السريعة</string>
 </resources>

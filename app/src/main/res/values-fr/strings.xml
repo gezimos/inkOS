@@ -1381,4 +1381,6 @@
     <string name="date_gap">Écart avec l\'horloge</string>
     <string name="desc_date_gap">Espace sous l\'horloge</string>
     <string name="desc_date_align">Aligner la date</string>
+    <string name="edit_info_functions_desc">Gestes, notifications, avancé et extras</string>
+    <string name="edit_info_exit_desc">Maintenez Retour ou utilisez le menu rapide</string>
 </resources>

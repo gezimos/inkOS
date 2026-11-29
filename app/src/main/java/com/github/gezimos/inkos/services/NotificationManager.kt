@@ -10,6 +10,12 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.io.File
 
+internal fun android.service.notification.StatusBarNotification.readableExtras(): android.os.Bundle? = try {
+    notification.extras?.also { it.size() }
+} catch (_: Exception) {
+    null
+}
+
 class NotificationManager private constructor(private val context: Context) {
 
     data class NotificationInfo(
@@ -235,7 +241,7 @@ class NotificationManager private constructor(private val context: Context) {
         sbn: android.service.notification.StatusBarNotification,
         prefs: com.github.gezimos.inkos.data.Prefs
     ): Triple<String?, String?, String?> {
-        val extras = sbn.notification.extras
+        val extras = sbn.readableExtras()
         val showSender = prefs.showNotificationSenderName
         val showGroup = prefs.showNotificationGroupName
         val showMessage = prefs.showNotificationMessage

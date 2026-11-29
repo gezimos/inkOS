@@ -1381,4 +1381,6 @@
     <string name="date_gap">与时钟的间距</string>
     <string name="desc_date_gap">时钟下方的间距</string>
     <string name="desc_date_align">对齐日期</string>
+    <string name="edit_info_functions_desc">手势、通知、高级和附加功能</string>
+    <string name="edit_info_exit_desc">长按返回键，或使用快捷菜单</string>
 </resources>

@@ -1381,4 +1381,6 @@
     <string name="date_gap">מרווח מהשעון</string>
     <string name="desc_date_gap">רווח מתחת לשעון</string>
     <string name="desc_date_align">יישור התאריך</string>
+    <string name="edit_info_functions_desc">מחוות, התראות, מתקדם ותוספות</string>
+    <string name="edit_info_exit_desc">לחיצה ארוכה על חזרה, או התפריט המהיר</string>
 </resources>

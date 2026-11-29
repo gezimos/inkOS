@@ -129,6 +129,7 @@ import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.services.DirectBadgeHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
+import com.github.gezimos.inkos.services.readableExtras
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
@@ -280,7 +281,7 @@ internal fun convertSbnToHubConversationNotification(
     sbn: StatusBarNotification
 ): NotificationManager.ConversationNotification {
     val packageName = sbn.packageName
-    val extras = sbn.notification.extras
+    val extras = sbn.readableExtras()
     val showGroup = prefsLocal.showNotificationGroupName
 
     val conversationTitleRaw = if (showGroup) {
@@ -410,9 +411,13 @@ fun HubScreen(
                 try {
                     ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (_: Exception) {
-                    ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = android.net.Uri.fromParts("package", ctx.packageName, null)
-                    })
+                    try {
+                        ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = android.net.Uri.fromParts("package", ctx.packageName, null)
+                        })
+                    } catch (_: Exception) {
+                        ctx.showShortToast(ctx.getString(R.string.toast_unable_to_open_settings))
+                    }
                 }
             }
         }
@@ -1316,7 +1321,7 @@ internal fun convertSbnToSimpleTrayConversationNotification(
     sbn: StatusBarNotification
 ): NotificationManager.ConversationNotification {
     val packageName = sbn.packageName
-    val extras = sbn.notification.extras
+    val extras = sbn.readableExtras()
     val showGroup = prefsLocal.showNotificationGroupName
 
     val conversationTitleRaw = if (showGroup) {
@@ -1460,9 +1465,13 @@ fun SimpleTrayScreen(
                 try {
                     ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (_: Exception) {
-                    ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = android.net.Uri.fromParts("package", ctx.packageName, null)
-                    })
+                    try {
+                        ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = android.net.Uri.fromParts("package", ctx.packageName, null)
+                        })
+                    } catch (_: Exception) {
+                        ctx.showShortToast(ctx.getString(R.string.toast_unable_to_open_settings))
+                    }
                 }
             }
         }

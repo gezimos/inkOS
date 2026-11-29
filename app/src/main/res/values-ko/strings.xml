@@ -1381,4 +1381,6 @@
     <string name="date_gap">시계와의 간격</string>
     <string name="desc_date_gap">시계 아래 여백</string>
     <string name="desc_date_align">날짜 정렬</string>
+    <string name="edit_info_functions_desc">제스처, 알림, 고급 및 추가 기능</string>
+    <string name="edit_info_exit_desc">뒤로를 길게 누르거나 빠른 메뉴 사용</string>
 </resources>

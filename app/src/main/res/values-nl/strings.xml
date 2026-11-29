@@ -1267,4 +1267,6 @@
     <string name="date_gap">Afstand tot klok</string>
     <string name="desc_date_gap">Ruimte onder de klok</string>
     <string name="desc_date_align">Datum uitlijnen</string>
+    <string name="edit_info_functions_desc">Gebaren, meldingen, geavanceerd en extra\'s</string>
+    <string name="edit_info_exit_desc">Houd Terug ingedrukt of gebruik het snelmenu</string>
 </resources>

@@ -1381,4 +1381,6 @@
     <string name="date_gap">Odstęp od zegara</string>
     <string name="desc_date_gap">Odstęp pod zegarem</string>
     <string name="desc_date_align">Wyrównaj datę</string>
+    <string name="edit_info_functions_desc">Gesty, powiadomienia, zaawansowane i dodatki</string>
+    <string name="edit_info_exit_desc">Przytrzymaj Wstecz lub użyj szybkiego menu</string>
 </resources>

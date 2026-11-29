@@ -1374,7 +1374,7 @@ class SettingsFragment : Fragment() {
                         title = getString(R.string.write_settings_permission_title),
                         message = getString(R.string.write_settings_permission_message),
                         onContinue = {
-                            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}")))
+                            ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}")))
                         }
                     )
                 }
@@ -2015,9 +2015,13 @@ class SettingsFragment : Fragment() {
             val intent = Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             try { context.startActivity(intent) }
             catch (_: Exception) {
-                context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
-                })
+                try {
+                    context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", context.packageName, null)
+                    })
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(context, context.getString(R.string.toast_unable_to_open_settings), android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
         }
 

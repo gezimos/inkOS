@@ -69,6 +69,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PushPin
@@ -2113,13 +2116,32 @@ fun GestureVsPageConflictSheet(onDismiss: () -> Unit) {
 
 @Composable
 fun EditModeInfoSheet() {
-    SheetTitle(stringResource(R.string.edit_mode))
-    Text(
-        text = stringResource(R.string.edit_mode_info),
-        style = SettingsTheme.typography.item,
-        color = Theme.colors.text,
-        modifier = Modifier.padding(vertical = 8.dp)
-    )
+    SheetTitle(stringResource(R.string.edit_mode_help))
+    val screenScale = rememberScreenScale()
+    Column(
+        modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))
+    ) {
+        EditModeInfoRow(Icons.Rounded.Edit, stringResource(R.string.edit_mode), stringResource(R.string.edit_mode_info), screenScale)
+        EditModeInfoRow(Icons.Rounded.Tune, stringResource(R.string.edit_functions), stringResource(R.string.edit_info_functions_desc), screenScale)
+        EditModeInfoRow(Icons.Rounded.Visibility, stringResource(R.string.guide_edit_eye_title), stringResource(R.string.guide_edit_eye_desc), screenScale)
+        EditModeInfoRow(Icons.AutoMirrored.Rounded.ExitToApp, stringResource(R.string.exit_edit_mode), stringResource(R.string.edit_info_exit_desc), screenScale)
+    }
+}
+
+@Composable
+private fun EditModeInfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, description: String, screenScale: Float) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp.scaled(screenScale)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(imageVector = icon, contentDescription = null, tint = Theme.colors.text, modifier = Modifier.size(28.dp.scaled(screenScale)))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = title, style = SettingsTheme.typography.title, color = Theme.colors.text)
+            Text(text = description, style = SettingsTheme.typography.body, color = Theme.colors.text)
+        }
+    }
 }
 
 @Composable
