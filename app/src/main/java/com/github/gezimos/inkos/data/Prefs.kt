@@ -529,14 +529,16 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
 
     init {
         if (fileName == PREFS_FILENAME) registerSharedListenerOnce()
-        if (!prefs.contains(BACKGROUND_OPACITY)) {
-            prefs.edit { putInt(BACKGROUND_OPACITY, 255) }
-        }
-        if (!prefs.contains(DARK_TEXT_COLOR)) {
-            prefs.edit { putInt(DARK_TEXT_COLOR, android.graphics.Color.WHITE) }
-        }
-        if (!prefs.contains(DARK_BACKGROUND_COLOR)) {
-            prefs.edit { putInt(DARK_BACKGROUND_COLOR, android.graphics.Color.BLACK) }
+        if (Shared.seededFiles.add(fileName)) {
+            if (!prefs.contains(BACKGROUND_OPACITY)) {
+                prefs.edit { putInt(BACKGROUND_OPACITY, 255) }
+            }
+            if (!prefs.contains(DARK_TEXT_COLOR)) {
+                prefs.edit { putInt(DARK_TEXT_COLOR, android.graphics.Color.WHITE) }
+            }
+            if (!prefs.contains(DARK_BACKGROUND_COLOR)) {
+                prefs.edit { putInt(DARK_BACKGROUND_COLOR, android.graphics.Color.BLACK) }
+            }
         }
     }
 
@@ -940,6 +942,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     private object Shared {
         val forceRefreshHomeCounter = MutableStateFlow(0)
         val preferenceChanges = MutableSharedFlow<String>(extraBufferCapacity = 16)
+        val seededFiles: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
         @Volatile private var appThemeFlow: MutableStateFlow<Constants.Theme>? = null
         @Volatile private var backgroundColorFlow: MutableStateFlow<Int>? = null

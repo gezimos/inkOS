@@ -757,7 +757,7 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
         } else {
             kotlin.math.ceil(preset.homeAppsNum.toDouble() / pagesNum).toInt().coerceAtLeast(1)
         }
-        val previewLabels = listOf("Phone", "Messages", "Camera", "Gallery", "Contacts", "Spotify", "YouTube", "Podcasts", "Calendar", "Clock", "Maps", "Notes", "Music", "Weather", "Settings")
+        val previewLabels = listOf("Phone", "Messages", "Camera", "Gallery", "Contacts", "Spotify", "Podcasts", "Calendar", "Clock", "Maps", "Notes", "Music", "Weather", "Settings")
         val resolved = try {
             pm.queryIntentActivities(launchIntent, PackageManager.GET_META_DATA)
                 .filter { it.activityInfo.packageName != context.packageName }
@@ -771,6 +771,8 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
                 label = previewLabels.getOrElse(i) { "App" },
                 font = presetTypeface,
                 activityPackage = ri.activityInfo.packageName,
+                activityClass = ri.activityInfo.name,
+                user = android.os.Process.myUserHandle(),
             )
         }.ifEmpty {
             previewLabels.take(appsPerPage).mapIndexed { i, label ->

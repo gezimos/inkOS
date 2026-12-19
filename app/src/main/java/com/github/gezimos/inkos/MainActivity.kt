@@ -556,6 +556,13 @@ class MainActivity : AppCompatActivity() {
         migration = Migration(this)
         migration.migratePreferencesOnVersionUpdate(prefs)
 
+        val themeMode = when (prefs.appTheme) {
+            Constants.Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
+            Constants.Theme.Dark -> AppCompatDelegate.MODE_NIGHT_YES
+            Constants.Theme.System -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        AppCompatDelegate.setDefaultNightMode(themeMode)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -602,13 +609,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler(applicationContext))
-
-        val themeMode = when (prefs.appTheme) {
-            Constants.Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
-            Constants.Theme.Dark -> AppCompatDelegate.MODE_NIGHT_YES
-            Constants.Theme.System -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        }
-        AppCompatDelegate.setDefaultNightMode(themeMode)
 
         val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
         val isDarkTheme = prefs.getResolvedTheme() == Constants.Theme.Dark
