@@ -666,6 +666,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     ))
     val appsDrawerUiState: StateFlow<AppsDrawerUiState> = _appsDrawerUiState.asStateFlow()
 
+    private var drawerIconWarmJob: kotlinx.coroutines.Job? = null
+
     init {
         try {
             if (!prefs.initialLaunchCompleted) {
@@ -760,7 +762,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appsRepository.refreshAppList(includeHiddenApps = false, flag = null)
         appsRepository.refreshHiddenApps()
 
-        viewModelScope.launch(Dispatchers.Default) {
+        drawerIconWarmJob = viewModelScope.launch(Dispatchers.Default) {
             // Wait for app list to be populated
             appsRepository.appList.first { it.isNotEmpty() }
             preWarmDrawerIcons()
@@ -1872,6 +1874,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Uses cached sizePx from the Fragment's Compose TextMeasurer (persisted in Prefs).
      * Falls back to TextPaint computation on first-ever launch.
      */
+    private fun rewarmDrawerIcons() {
+        drawerIconWarmJob?.cancel()
+        drawerIconWarmJob = viewModelScope.launch(Dispatchers.Default) { preWarmDrawerIcons() }
+    }
+
     private suspend fun preWarmDrawerIcons() {
         if (!prefs.drawerShowIcons) return
         val iconMode = prefs.iconSourceMode
@@ -2070,11 +2077,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setIconSourceMode(mode: Int) {
+        if (prefs.iconSourceMode == mode && _homeUiState.value.iconSourceMode == mode &&
+            _appsDrawerUiState.value.iconSourceMode == mode) return
         prefs.iconSourceMode = mode
         IconPackUtility.refreshThemedPackActive(appContext, mode, prefs.selectedIconPackPackage)
         _homeUiState.value = _homeUiState.value.copy(iconSourceMode = mode)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(iconSourceMode = mode)
-        IconUtility.clearCache(appContext)
+        rewarmDrawerIcons()
     }
 
     fun setIconShape(shape: Int) {
@@ -2093,11 +2102,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setSelectedIconPackPackage(pkg: String) {
+        if (prefs.selectedIconPackPackage == pkg && _homeUiState.value.selectedIconPackPackage == pkg &&
+            _appsDrawerUiState.value.selectedIconPackPackage == pkg) return
         prefs.selectedIconPackPackage = pkg
         IconPackUtility.refreshThemedPackActive(appContext, prefs.iconSourceMode, pkg)
         _homeUiState.value = _homeUiState.value.copy(selectedIconPackPackage = pkg)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(selectedIconPackPackage = pkg)
-        IconUtility.clearCache(appContext)
+        if (prefs.iconSourceMode == 3) rewarmDrawerIcons()
     }
 
     fun setDrawerShowIcons(enabled: Boolean) {

@@ -107,17 +107,14 @@ object IconPackUtility {
     fun getIconFromPack(
         context: Context,
         iconPackPackage: String,
-        appPackage: String,
-        activityClass: String
+        appPackage: String
     ): Drawable? {
         if (iconPackPackage.isBlank() || appPackage.isBlank()) return null
 
         return try {
+            val drawableName = appFilterFor(context, iconPackPackage)[appPackage] ?: return null
             val packResources = context.packageManager
                 .getResourcesForApplication(iconPackPackage)
-            val drawableName = findIconPackDrawableName(
-                context, iconPackPackage, appPackage, activityClass
-            ) ?: return null
 
             val resId = packResources.getIdentifier(drawableName, "drawable", iconPackPackage)
             if (resId != 0) {
@@ -135,62 +132,59 @@ object IconPackUtility {
         }
     }
 
-    private fun findIconPackDrawableName(
-        context: Context,
-        iconPackPackage: String,
-        appPackage: String,
-        activityClass: String
-    ): String? {
-        try {
-            val packResources = context.packageManager
-                .getResourcesForApplication(iconPackPackage)
-            val resId = packResources.getIdentifier("appfilter", "xml", iconPackPackage)
+    @Volatile
+    private var appFilter: Pair<String, Map<String, String>>? = null
+    private val appFilterLock = Any()
 
-            if (resId != 0) {
-                val parser = packResources.getXml(resId)
-                return parseAppFilter(parser, appPackage, activityClass)
-            }
+    fun forgetPack(packPackage: String) {
+        if (appFilter?.first == packPackage) appFilter = null
+    }
 
-            val assets = context.packageManager
-                .getResourcesForApplication(iconPackPackage).assets
-            assets.open("appfilter.xml").use { inputStream ->
-                val factory = XmlPullParserFactory.newInstance()
-                val parser = factory.newPullParser()
-                parser.setInput(inputStream, "UTF-8")
-                return parseAppFilter(parser, appPackage, activityClass)
+    private fun appFilterFor(context: Context, iconPackPackage: String): Map<String, String> {
+        appFilter?.let { if (it.first == iconPackPackage) return it.second }
+        synchronized(appFilterLock) {
+            appFilter?.let { if (it.first == iconPackPackage) return it.second }
+            val map = HashMap<String, String>()
+            val complete = try {
+                val packResources = context.packageManager
+                    .getResourcesForApplication(iconPackPackage)
+                val resId = packResources.getIdentifier("appfilter", "xml", iconPackPackage)
+                if (resId != 0) {
+                    readAppFilter(packResources.getXml(resId), map)
+                } else {
+                    packResources.assets.open("appfilter.xml").use { inputStream ->
+                        val parser = XmlPullParserFactory.newInstance().newPullParser()
+                        parser.setInput(inputStream, "UTF-8")
+                        readAppFilter(parser, map)
+                    }
+                }
+                true
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not parse appfilter.xml from $iconPackPackage", e)
+                false
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not parse appfilter.xml from $iconPackPackage", e)
-            return null
+            if (complete) appFilter = iconPackPackage to map
+            return map
         }
     }
 
-    private fun parseAppFilter(
-        parser: XmlPullParser,
-        appPackage: String,
-        activityClass: String
-    ): String? {
-        val componentFull = "ComponentInfo{$appPackage/$activityClass}"
-        val componentShort = "ComponentInfo{$appPackage/"
-
+    private fun readAppFilter(parser: XmlPullParser, into: MutableMap<String, String>) {
+        val prefix = "ComponentInfo{"
         var eventType = parser.eventType
         while (eventType != XmlPullParser.END_DOCUMENT) {
             if (eventType == XmlPullParser.START_TAG && parser.name == "item") {
                 val component = parser.getAttributeValue(null, "component") ?: ""
                 val drawable = parser.getAttributeValue(null, "drawable") ?: ""
-
-                if (drawable.isNotEmpty()) {
-                    if (component == componentFull) {
-                        return drawable
-                    }
-                    if (component.startsWith(componentShort)) {
-                        return drawable
+                if (drawable.isNotEmpty() && component.startsWith(prefix)) {
+                    val slash = component.indexOf('/', prefix.length)
+                    if (slash > prefix.length) {
+                        val pkg = component.substring(prefix.length, slash)
+                        if (pkg !in into) into[pkg] = drawable
                     }
                 }
             }
             eventType = parser.next()
         }
-        return null
     }
 
     fun getInstalledIconPacks(context: Context): List<Pair<String, String>> {

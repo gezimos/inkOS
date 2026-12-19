@@ -1294,7 +1294,7 @@ class SettingsFragment : Fragment() {
                 )
                 val currentStyleName = when (uiState.iconSourceMode) {
                     0 -> stringResource(R.string.shortcut_letters_short); 2 -> stringResource(R.string.system_default)
-                    3 -> { val packs = IconPackUtility.getInstalledIconPacks(requireContext()); packs.firstOrNull { it.first == uiState.selectedIconPackPackage }?.second ?: stringResource(R.string.icon_pack) }
+                    3 -> { val packs = remember(uiState.selectedIconPackPackage) { IconPackUtility.getInstalledIconPacks(requireContext()) }; packs.firstOrNull { it.first == uiState.selectedIconPackPackage }?.second ?: stringResource(R.string.icon_pack) }
                     4 -> stringResource(R.string.icon_inkos); 5 -> stringResource(R.string.icon_minimal); 6 -> stringResource(R.string.icon_filled); else -> stringResource(R.string.shortcut_letters_short)
                 }
                 SettingsSelect(icon = Icons.Rounded.Stars, 

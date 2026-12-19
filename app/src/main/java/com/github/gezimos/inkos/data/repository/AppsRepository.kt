@@ -144,6 +144,7 @@ class AppsRepository(application: Application) {
 
                 // A reinstall or update can change the icon, so the stored one is no longer valid
                 IconUtility.evictPackage(context, packageName)
+                com.github.gezimos.inkos.helper.icon.IconPackUtility.forgetPack(packageName)
 
                 onPackageChanged()
             } catch (e: Exception) {

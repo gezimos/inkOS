@@ -1636,10 +1636,10 @@ object EditModeHelper {
                             vm.setShowIcons(false)
                         } else {
                             vm.setShowIcons(true)
-                            vm.setIconSourceMode(mode)
                             if (mode == 3 && packPkg != null) {
                                 vm.setSelectedIconPackPackage(packPkg)
                             }
+                            vm.setIconSourceMode(mode)
                         }
                         onUpdate()
                     },

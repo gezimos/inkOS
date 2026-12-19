@@ -306,10 +306,7 @@ object IconUtility {
                             lawniconsGenericName(packageName)
                                 ?.takeIf { IconPackUtility.isLawnicons(selectedIconPackPackage) }
                                 ?.let { IconPackUtility.getPackDrawable(context, selectedIconPackPackage, it) }
-                                ?: IconPackUtility.getIconFromPack(
-                                    context, selectedIconPackPackage, packageName.removeSuffix(".debug"),
-                                    activityClass.ifEmpty { context.packageManager.getLaunchIntentForPackage(packageName)?.component?.className ?: "" }
-                                )
+                                ?: IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName.removeSuffix(".debug"))
                         } else null
                     if (overrideIcon != null) {
                         packIconBitmap(overrideIcon, sizePx, tintArgb)
@@ -342,10 +339,7 @@ object IconUtility {
                         }
                     } else {
                         val raw = if (iconSourceMode == 3) {
-                            val cls = activityClass.ifEmpty {
-                                context.packageManager.getLaunchIntentForPackage(packageName)?.component?.className ?: ""
-                            }
-                            IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName, cls)
+                            IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName)
                                 ?.let { drawableToBitmap(it, sizePx) }
                                 ?: getSyntheticIconBitmap(context, packageName, sizePx)
                         } else getSyntheticIconBitmap(context, packageName, sizePx)
@@ -376,10 +370,7 @@ object IconUtility {
                         if (iconSourceMode == 6 && isPinned && sil != null) invertToFilledTile(sil, sizePx, tintArgb, bgArgb, iconShapeId) else sil
                     } else {
                         val raw = if (iconSourceMode == 3) {
-                            val cls = activityClass.ifEmpty {
-                                context.packageManager.getLaunchIntentForPackage(packageName)?.component?.className ?: ""
-                            }
-                            IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName, cls)
+                            IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName)
                                 ?.let { drawableToBitmap(it, sizePx) }
                                 ?: getShortcutIconBitmap(context, packageName, shortcutId!!, userHandle, sizePx)
                                 ?: getFullAppIconBitmap(context, packageName, sizePx, activityClass, userHandle)
@@ -399,12 +390,9 @@ object IconUtility {
                     6 -> getFilledAppIconBitmap(context, packageName, sizePx, tintArgb, bgArgb, activityClass, userHandle, iconShapeId)
                         ?: getInkOSMonochromeDrawable(context)?.let { renderMonochromeBaked(it, sizePx, tintArgb)?.let { silh -> invertToFilledTile(silh, sizePx, tintArgb, bgArgb, iconShapeId) } }
                     3 -> {
-                        val cls = activityClass.ifEmpty {
-                            context.packageManager.getLaunchIntentForPackage(packageName)?.component?.className ?: ""
-                        }
                         val override = if (shortcutId == null) IconOverrides.get(packageName) else null
                         (override?.let { IconPackUtility.getPackDrawable(context, it.packPackage, it.drawableName) }
-                            ?: IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName, cls))
+                            ?: IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName))
                             ?.let { packIconBitmap(it, sizePx, tintArgb) }
                             ?: if (tintArgb != 0) {
                                 getMinimalAppIconBitmap(context, packageName, sizePx, tintArgb, activityClass, userHandle, iconShapeId)
