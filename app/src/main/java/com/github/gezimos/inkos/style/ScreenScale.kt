@@ -49,7 +49,7 @@ fun detectScaleMode(context: Context): UiScaleMode {
 @Composable
 fun rememberScreenScale(): Float {
     val context = LocalContext.current
-    val override = Prefs(context).uiScaleMode
+    val override = remember(context) { Prefs(context) }.uiScaleMode
     if (override != 0) return UiScaleMode.fromId(override).scale
 
     val widthDp = LocalConfiguration.current.screenWidthDp

@@ -201,10 +201,19 @@ object SearchHelper {
             }
             return (topScore * 0.9).toInt()
         }
+        if (!isSubsequence(normalizedQuery, normalizedLabel)) return 0
         val spacedLabel = if (originalLabel != null) normalizeKeepSpaces(originalLabel) else null
         val fuzzyScore = calculateFuzzyScore(normalizedLabel, normalizedQuery, spacedLabel)
         if (fuzzyScore < 0.4f) return 0
         return (fuzzyScore * topScore).toInt()
+    }
+
+    private fun isSubsequence(query: String, label: String): Boolean {
+        var qi = 0
+        for (c in label) {
+            if (qi < query.length && c == query[qi]) qi++
+        }
+        return qi == query.length
     }
 
 

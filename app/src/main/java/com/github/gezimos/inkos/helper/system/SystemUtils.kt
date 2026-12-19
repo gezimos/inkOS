@@ -297,6 +297,8 @@ fun getShortcutAsAppListItem(
 }
 
 fun getUserHandleFromString(context: Context, userHandleString: String): UserHandle {
+    val current = Process.myUserHandle()
+    if (userHandleString.isEmpty() || userHandleString == current.toString()) return current
     val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
     for (userHandle in userManager.userProfiles) {
         if (userHandle.toString() == userHandleString) {

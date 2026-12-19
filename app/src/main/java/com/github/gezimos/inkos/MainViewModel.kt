@@ -1887,7 +1887,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     .obtain("Ag", 0, 2, paint, Int.MAX_VALUE)
                     .setIncludePad(false)
                     .build()
-                layout.height.coerceAtLeast(1)
+                (layout.height * 1.25f).toInt().coerceAtLeast(1)
             }
         }
 

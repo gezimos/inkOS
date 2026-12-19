@@ -179,6 +179,67 @@ private const val RECENTS_UNIT_CURRENCY     = "RECENTS_UNIT_CURRENCY"
 private const val RECENTS_UNIT_COFFEE_PRICE = "RECENTS_UNIT_COFFEE_PRICE"
 private const val RECENTS_UNIT_EMOJI        = "RECENTS_UNIT_EMOJI"
 
+private val gson = Gson()
+
+private val floatPrefKeys = setOf(SHORT_SWIPE_THRESHOLD_RATIO, LONG_SWIPE_THRESHOLD_RATIO)
+
+private val deprecatedImportKeys = setOf(
+    "SHOW_BATTERY", Constants.PrefKeys.DATE_ROW_PADDING,
+    "APP_COLOR","CLOCK_COLOR","BATTERY_COLOR","DATE_COLOR","QUOTE_COLOR","AUDIO_WIDGET_COLOR",
+    "HOME_BACKGROUND_IMAGE_URI","HOME_BACKGROUND_IMAGE_OPACITY",
+    // battery-related legacy keys from v0.2
+    "BATTERY_SIZE_TEXT","battery_font",
+    "WALLPAPER_ENABLED","show_background",
+    "use_vibration_for_paging",
+    APP_DRAWER_APPS_PER_PAGE_CACHE,
+    APP_DRAWER_CONTAINER_HEIGHT_CACHE,
+    "APP_DRAWER_CACHED_GAP",
+    "APP_DRAWER_CACHED_SIZE",
+    Constants.PrefKeys.EVENTS_CALENDAR_ID,
+    Constants.PrefKeys.EVENTS_CALENDAR_NAME,
+    Constants.PrefKeys.EVENTS_CALENDAR_IDS
+)
+
+private val themeExportKeys: Set<String> = setOf(
+    WIDGET_COLOR_MODE,
+    WIDGET_BORDERS,
+    PAGE_WIDGET_COLOR_MODE,
+    PAGE_WIDGET_BORDERS,
+    APP_THEME, BACKGROUND_COLOR, BACKGROUND_OPACITY, TEXT_COLOR,
+    *Constants.Page.entries.map { PAGE_OPACITY_PREFIX + it.name }.toTypedArray(), UNIVERSAL_OPACITY_ENABLED, TEXT_SHADOW_ENABLED,
+    DARK_BACKGROUND_COLOR, DARK_TEXT_COLOR,
+    "custom_theme_light_text_color", "custom_theme_light_background_color",
+    "custom_theme_dark_text_color", "custom_theme_dark_background_color",
+    STATUS_BAR, NAVIGATION_BAR, TEXT_SIZE_SETTINGS,
+    LAUNCHER_FONT, APPS_FONT, CLOCK_FONT, STATUS_FONT, NOTIFICATION_FONT, QUOTE_FONT,
+    "date_font", "letters_font", "letters_title_font", "notifications_font",
+    "universal_font", "universal_font_enabled",
+    APP_SIZE_TEXT, CLOCK_SIZE_TEXT, QUOTE_TEXT_SIZE, TEXT_PADDING_SIZE,
+    Constants.PrefKeys.DATE_SIZE_TEXT, "date_text_size",
+    SHOW_ICONS, DRAWER_SHOW_ICONS, "ICON_SOURCE_MODE", ICON_SHAPE,
+    HOME_APPS_NUM, HOME_PAGES_NUM, HOME_APPS_COLUMNS, HOME_APPS_COLUMN_GAP, HOME_ALIGNMENT,
+    "HOME_CLOCK_ALIGNMENT", "HOME_DATE_ALIGNMENT", "HOME_QUOTE_ALIGNMENT",
+    HOME_APPS_Y_OFFSET, HIDE_HOME_APPS,
+    "APP_DRAWER_ALIGNMENT", "APP_DRAWER_SIZE", "APP_DRAWER_GAP",
+    Constants.PrefKeys.APP_DRAWER_SEARCH_ENABLED,
+    "APP_DRAWER_AUTO_LAUNCH", "APP_DRAWER_AUTO_SHOW_KEYBOARD",
+    "APP_DRAWER_AZ_FILTER", "APP_DRAWER_PAGER",
+    SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
+    SECOND_CLOCK_OFFSET_HOURS, SECOND_CLOCK_ZONE, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER, Constants.PrefKeys.HIDE_DATE_ROW_ICONS, Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.HOME_APPS_POSITION, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE, Constants.PrefKeys.AUDIO_WIDGET_POSITION, Constants.PrefKeys.AUDIO_WIDGET_STYLE, Constants.PrefKeys.CLOCK_MODULE, Constants.PrefKeys.SHOW_HOME_APPS,
+    "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
+    Constants.PrefKeys.SCREEN_TIME_SPLIT_MODE, Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, Constants.PrefKeys.SHOW_UNLOCK_COUNT, Constants.PrefKeys.SCREEN_TIME_FORMAT, Constants.PrefKeys.TOTAL_USAGE_PERIOD,
+    Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
+    TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
+    "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
+    SHOW_AUDIO_WIDGET_ENABLE,
+    INKOS_WALLPAPER_RESOURCE_ID, MESH_SEED, PATTERN_SEED, PATTERN_COLORFUL, MESH_COLORFUL
+) + FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }
+
+private val clockHeaderKeys = setOf(
+    CLOCK_STYLE, SHOW_CLOCK, Constants.PrefKeys.HOME_CLOCK_ALIGNMENT, Constants.PrefKeys.HOME_DATE_ALIGNMENT, Constants.PrefKeys.DATE_GAP,
+    Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE
+)
+
 private class LenientPrefs(private val base: SharedPreferences) : SharedPreferences by base {
     private fun stored(key: String?): Any? = try {
         if (key == null) null else base.all[key]
@@ -488,62 +549,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         get() = prefs
 
     private val CUSTOM_FONT_PATH_MAP_KEY = "custom_font_path_map"
-    private val gson = Gson()
-
-    private val floatPrefKeys = setOf(SHORT_SWIPE_THRESHOLD_RATIO, LONG_SWIPE_THRESHOLD_RATIO)
-
-    private val deprecatedImportKeys = setOf(
-        "SHOW_BATTERY", Constants.PrefKeys.DATE_ROW_PADDING,
-        "APP_COLOR","CLOCK_COLOR","BATTERY_COLOR","DATE_COLOR","QUOTE_COLOR","AUDIO_WIDGET_COLOR",
-        "HOME_BACKGROUND_IMAGE_URI","HOME_BACKGROUND_IMAGE_OPACITY",
-        // battery-related legacy keys from v0.2
-        "BATTERY_SIZE_TEXT","battery_font",
-        "WALLPAPER_ENABLED","show_background",
-        "use_vibration_for_paging",
-        APP_DRAWER_APPS_PER_PAGE_CACHE,
-        APP_DRAWER_CONTAINER_HEIGHT_CACHE,
-        "APP_DRAWER_CACHED_GAP",
-        "APP_DRAWER_CACHED_SIZE",
-        Constants.PrefKeys.EVENTS_CALENDAR_ID,
-        Constants.PrefKeys.EVENTS_CALENDAR_NAME,
-        Constants.PrefKeys.EVENTS_CALENDAR_IDS
-    )
-
-    val themeExportKeys: Set<String> = setOf(
-        WIDGET_COLOR_MODE,
-        WIDGET_BORDERS,
-        PAGE_WIDGET_COLOR_MODE,
-        PAGE_WIDGET_BORDERS,
-        APP_THEME, BACKGROUND_COLOR, BACKGROUND_OPACITY, TEXT_COLOR,
-        *Constants.Page.entries.map { PAGE_OPACITY_PREFIX + it.name }.toTypedArray(), UNIVERSAL_OPACITY_ENABLED, TEXT_SHADOW_ENABLED,
-        DARK_BACKGROUND_COLOR, DARK_TEXT_COLOR,
-        "custom_theme_light_text_color", "custom_theme_light_background_color",
-        "custom_theme_dark_text_color", "custom_theme_dark_background_color",
-        STATUS_BAR, NAVIGATION_BAR, TEXT_SIZE_SETTINGS,
-        LAUNCHER_FONT, APPS_FONT, CLOCK_FONT, STATUS_FONT, NOTIFICATION_FONT, QUOTE_FONT,
-        "date_font", "letters_font", "letters_title_font", "notifications_font",
-        "universal_font", "universal_font_enabled",
-        APP_SIZE_TEXT, CLOCK_SIZE_TEXT, QUOTE_TEXT_SIZE, TEXT_PADDING_SIZE,
-        Constants.PrefKeys.DATE_SIZE_TEXT, "date_text_size",
-        SHOW_ICONS, DRAWER_SHOW_ICONS, "ICON_SOURCE_MODE", ICON_SHAPE,
-        HOME_APPS_NUM, HOME_PAGES_NUM, HOME_APPS_COLUMNS, HOME_APPS_COLUMN_GAP, HOME_ALIGNMENT,
-        "HOME_CLOCK_ALIGNMENT", "HOME_DATE_ALIGNMENT", "HOME_QUOTE_ALIGNMENT",
-        HOME_APPS_Y_OFFSET, HIDE_HOME_APPS,
-        "APP_DRAWER_ALIGNMENT", "APP_DRAWER_SIZE", "APP_DRAWER_GAP",
-        Constants.PrefKeys.APP_DRAWER_SEARCH_ENABLED,
-        "APP_DRAWER_AUTO_LAUNCH", "APP_DRAWER_AUTO_SHOW_KEYBOARD",
-        "APP_DRAWER_AZ_FILTER", "APP_DRAWER_PAGER",
-        SHOW_CLOCK, CLOCK_MODE, CLOCK_STYLE, SHOW_AM_PM, SHOW_SECOND_CLOCK,
-        SECOND_CLOCK_OFFSET_HOURS, SECOND_CLOCK_ZONE, "SHOW_DATE_BATTERY_COMBO", Constants.PrefKeys.SHOW_WEATHER, Constants.PrefKeys.HIDE_DATE_ROW_ICONS, Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.HOME_APPS_POSITION, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE, Constants.PrefKeys.AUDIO_WIDGET_POSITION, Constants.PrefKeys.AUDIO_WIDGET_STYLE, Constants.PrefKeys.CLOCK_MODULE, Constants.PrefKeys.SHOW_HOME_APPS,
-        "SHOW_NOTIFICATION_COUNT", "NOTIFICATION_COUNT_SOURCE", "DATE_FORMAT_STYLE",
-        Constants.PrefKeys.SCREEN_TIME_SPLIT_MODE, Constants.PrefKeys.SHOW_SCREEN_TIME_SPLIT, Constants.PrefKeys.SHOW_UNLOCK_COUNT, Constants.PrefKeys.SCREEN_TIME_FORMAT, Constants.PrefKeys.TOTAL_USAGE_PERIOD,
-        Constants.PrefKeys.BOTTOM_WIDGET_TYPE, QUOTE_TEXT, "top_widget_margin", "bottom_widget_margin",
-        TEXT_ISLANDS, TEXT_ISLANDS_INVERTED, TEXT_ISLANDS_SHAPE, HIGHLIGHT_STYLE,
-        "SHOW_DATE", SHOW_QUOTE, SMALL_CAPS_APPS, ALL_CAPS_APPS,
-        SHOW_AUDIO_WIDGET_ENABLE,
-        INKOS_WALLPAPER_RESOURCE_ID, MESH_SEED, PATTERN_SEED, PATTERN_COLORFUL, MESH_COLORFUL
-    ) + FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }
-
     fun loadCustomThemeFromMap(map: Map<String, Any?>) {
         prefs.edit {
             (map["custom_theme_light_text_color"] as? Number)?.toInt()?.let { putInt("custom_theme_light_text_color", it) }
@@ -650,11 +655,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             migrateImportedClockStyle(map, fullBackup = false)
         }
     }
-
-    private val clockHeaderKeys = setOf(
-        CLOCK_STYLE, SHOW_CLOCK, Constants.PrefKeys.HOME_CLOCK_ALIGNMENT, Constants.PrefKeys.HOME_DATE_ALIGNMENT, Constants.PrefKeys.DATE_GAP,
-        Constants.PrefKeys.DATE_ROW_TWO_LINES, Constants.PrefKeys.SHOW_DATE_ROW, Constants.PrefKeys.DATE_ROW_MODE
-    )
 
     private fun SharedPreferences.Editor.migrateImportedClockStyle(map: Map<String, Any?>, fullBackup: Boolean) {
         if (Constants.PrefKeys.CLOCK_MODULE !in map && (fullBackup || clockHeaderKeys.any { it in map })) {
