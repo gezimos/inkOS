@@ -157,6 +157,14 @@ class AppWidgetHelper private constructor(private val context: Context) {
             Log.e(TAG, "Failed to deallocate widget ID $widgetId", e)
         }
     }
+    fun deleteOrphanWidgets() {
+        val used = prefs.widgetPageWidgets.map { it.id } + prefs.androidWidgetId + prefs.topWidgetId
+        try {
+            appWidgetHost.appWidgetIds.filterNot { it in used }.forEach { deallocateWidgetId(it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "Orphan cleanup failed", e)
+        }
+    }
     fun buildPickerIntent(widgetId: Int): Intent {
         return Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)

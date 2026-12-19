@@ -75,6 +75,11 @@ object SmartspaceWeather {
             }
             prefs.smartspaceWeatherWidgetId = widgetId
         }
+        try {
+            widgetHost.appWidgetIds.filter { it != widgetId }.forEach { widgetHost.deleteAppWidgetId(it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "Cleanup failed", e)
+        }
 
         try {
             widgetHost.startListening()

@@ -592,6 +592,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        if (savedInstanceState == null) {
+            val appContext = applicationContext
+            Thread {
+                try {
+                    com.github.gezimos.inkos.helper.widget.AppWidgetHelper.getInstance(appContext).deleteOrphanWidgets()
+                } catch (_: Exception) {}
+            }.start()
+        }
 
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler(applicationContext))
 
