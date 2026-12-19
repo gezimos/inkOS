@@ -4,6 +4,7 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.text.font.FontFamily
+import com.github.gezimos.inkos.ClockState
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.HomeLayout
 import com.github.gezimos.inkos.data.HomeAppUiState
@@ -135,6 +136,14 @@ data class HomeUiRenderState(
     // Total Usage widget
     val usageLine: com.github.gezimos.inkos.helper.apps.ScreenTimeHelper.UsageLine = com.github.gezimos.inkos.helper.apps.ScreenTimeHelper.UsageLine()
 )
+fun HomeUiRenderState.withClock(clock: ClockState): HomeUiRenderState = copy(
+    clockText = clock.clockText,
+    amPmText = clock.amPmText,
+    is24Hour = clock.is24Hour,
+    secondClockText = clock.secondClockText,
+    secondAmPmText = clock.secondAmPmText
+)
+
 data class HomeUiCallbacks(
     val onAppClick: (HomeAppUiState) -> Unit,
     val onAppLongClick: (HomeAppUiState) -> Unit,

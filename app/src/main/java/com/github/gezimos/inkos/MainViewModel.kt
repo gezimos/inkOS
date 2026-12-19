@@ -29,12 +29,14 @@ import com.github.gezimos.inkos.helper.apps.ScreenTimeHelper
 import com.github.gezimos.inkos.helper.system.isinkosDefault
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.ui.home.HomeUiRenderState
+import com.github.gezimos.inkos.ui.home.withClock
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.stateIn
@@ -342,21 +344,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     ))
     val homeUiState: StateFlow<HomeUiState> = _homeUiState.asStateFlow()
 
-    val homeRenderState: StateFlow<HomeUiRenderState> = combine(
+    val clockState: StateFlow<ClockState> = _clockState.asStateFlow()
+
+    val homeBodyState: StateFlow<HomeUiRenderState> = combine(
         _homeUiState,
         NotificationManager.getInstance(appContext).notificationInfoState,
         NotificationManager.getInstance(appContext).conversationNotificationsState,
         AudioWidgetHelper.getInstance(appContext).mediaPlayerState,
         com.github.gezimos.inkos.services.NotificationService.sbnState,
         appsRepository.iconCodes,
-        _dailyUsage,
-        _clockState
+        _dailyUsage
     ) { values -> buildRenderState(values) }.stateIn(
         scope = viewModelScope,
         started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
         // Seeded from what is already known instead of a blank screen, so the first frame
         // carries the home apps and the saved look rather than filling in a moment later.
         initialValue = buildRenderState(currentRenderValues())
+    )
+
+    val homeRenderState: StateFlow<HomeUiRenderState> = combine(homeBodyState, _clockState) { body, clock ->
+        body.withClock(clock)
+    }.stateIn(
+        scope = viewModelScope,
+        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
+        initialValue = homeBodyState.value.withClock(_clockState.value)
     )
 
     private fun currentRenderValues(): Array<Any?> = arrayOf(
@@ -366,8 +377,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         AudioWidgetHelper.getInstance(appContext).mediaPlayerState.value,
         com.github.gezimos.inkos.services.NotificationService.sbnState.value,
         appsRepository.iconCodes.value,
-        _dailyUsage.value,
-        _clockState.value
+        _dailyUsage.value
     )
 
     private fun withFolderNotifications(
@@ -398,7 +408,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val rawNotifications = values[4] as List<android.service.notification.StatusBarNotification>
         @Suppress("UNCHECKED_CAST")
         val iconCodes = values[5] as Map<String, String>
-        val clock = values[7] as ClockState
         val (appsPerPage, totalPages) = homePaging(homeUi.homeApps.size, homeUi.homePagesNum, homeUi.homeAppsFit)
         
         // Compute notification count from selected source
@@ -443,10 +452,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         return HomeUiRenderState(
             homeApps = homeUi.homeApps,
-            clockText = clock.clockText,
+            clockText = "",
             dateText = homeUi.dateText,
-            amPmText = clock.amPmText,
-            is24Hour = clock.is24Hour,
+            amPmText = "",
+            is24Hour = false,
             isCharging = homeUi.isCharging,
             showClock = homeUi.hasClock,
             showDate = homeUi.showDate,
@@ -518,9 +527,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             hideHomeApps = homeUi.hideHomeApps,
             appDrawerGap = homeUi.appDrawerGap,
             showAmPm = homeUi.showAmPm,
-            showSecondClock = homeUi.showSecondClock && ClockStyles.supportsSecondClock(homeUi.effectiveClockStyle),
-            secondClockText = clock.secondClockText,
-            secondAmPmText = clock.secondAmPmText,
+            showSecondClock = homeUi.showSecondClock && ClockStyles.supportsSecondClock(homeUi.effectiveClockStyle) &&
+                !(homeUi.showClockSeconds && ClockStyles.supportsSeconds(homeUi.effectiveClockStyle)),
+            secondClockText = "",
+            secondAmPmText = "",
             allCapsApps = homeUi.allCapsApps,
             smallCapsApps = homeUi.smallCapsApps,
             showNotificationBadge = homeUi.showNotificationBadge,
@@ -707,7 +717,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            prefs.forceRefreshHomeFlow.collect {
+            prefs.forceRefreshHomeFlow.drop(1).collect {
                 try {
                     refreshHomeAppsUiState(appContext)
                 } catch (_: Exception) {
@@ -1063,10 +1073,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshHomeAppsUiState(context: Context) {
-        val notifications =
-            NotificationManager.getInstance(context).notificationInfoState.value
-        val textColor = try { resolveThemeColors(context).first } catch (_: Exception) { android.graphics.Color.BLACK }
-        val backgroundColor = try { resolveThemeColors(context).second } catch (_: Exception) { android.graphics.Color.WHITE }
+        val (textColor, backgroundColor) = try {
+            resolveThemeColors(context)
+        } catch (_: Exception) {
+            Pair(android.graphics.Color.BLACK, android.graphics.Color.WHITE)
+        }
         val appFont = prefs.getFontForContext("apps")
             .getFont(context, prefs.getCustomFontPathForContext("apps"), prefs.getFontWeight("apps"))
         // The stored label is frozen at whatever locale was active when the app was assigned, so
@@ -1087,13 +1098,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ] ?: appModel.activityLabel
             val label = if (Constants.isSeparator(appModel.activityPackage)) appModel.activityLabel
                         else if (customLabel.isNotEmpty()) customLabel else liveLabel
-            val notificationInfo = notifications[appModel.activityPackage]
             HomeAppUiState(
                 id = i,
                 label = label,
                 font = appFont,
-                color = textColor,
-                notificationInfo = notificationInfo,
                 activityPackage = appModel.activityPackage,
                 activityClass = appModel.activityClass,
                 user = appModel.user,
@@ -1110,6 +1118,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             backgroundColor = backgroundColor
         )
 
+        refreshMediaAndEvents(context)
+    }
+
+    fun refreshMediaAndEvents(context: Context) {
         refreshAudioWidgetState(context)
 
         if (_homeUiState.value.bottomWidgetType == Constants.BottomWidgetType.Events.value || showsNextEvent()) {
@@ -2734,8 +2746,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun removeCustomFontPathByPath(path: String) {
+    fun deleteCustomFont(path: String) {
         prefs.removeCustomFontPathByPath(path)
+        val custom = Constants.FontFamily.Custom
+        val system = Constants.FontFamily.System
+        prefs.customFontPathMap.filterValues { it == path }.keys.forEach { key ->
+            setCustomFontPath(key, null)
+            when (key) {
+                "universal" -> if (prefs.universalFont == custom) setUniversalFont(system)
+                "settings" -> if (prefs.fontFamily == custom) setFontFamily(system)
+                "apps" -> if (prefs.appsFont == custom) setAppsFont(system)
+                "clock" -> if (prefs.clockFont == custom) setClockFont(system)
+                "date" -> if (prefs.dateFont == custom) setDateFont(system)
+                "quote" -> if (prefs.quoteFont == custom) setQuoteFont(system)
+                "notification" -> if (prefs.labelnotificationsFont == custom) setLabelNotificationsFont(system)
+                "notifications" -> if (prefs.notificationsFont == custom) setNotificationsFont(system)
+                "lettersTitle" -> if (prefs.lettersTitleFont == custom) setLettersTitleFont(system)
+            }
+        }
     }
 
     fun addCustomFontPath(path: String) {

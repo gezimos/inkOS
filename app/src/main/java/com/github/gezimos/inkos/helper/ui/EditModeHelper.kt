@@ -438,21 +438,7 @@ object EditModeHelper {
                 val customIndex = customFontOptions.indexOf(deletedName)
                 if (customIndex != -1) {
                     val path = customFontPaths[customIndex]
-                    vm.removeCustomFontPathByPath(path)
-                    prefs.customFontPathMap.filterValues { it == path }.keys.forEach { key ->
-                        vm.setCustomFontPath(key, null)
-                        when (key) {
-                            "universal" -> vm.setUniversalFont(Constants.FontFamily.System)
-                            "settings" -> vm.setFontFamily(Constants.FontFamily.System)
-                            "apps" -> vm.setAppsFont(Constants.FontFamily.System)
-                            "clock" -> vm.setClockFont(Constants.FontFamily.System)
-                            "date" -> vm.setDateFont(Constants.FontFamily.System)
-                            "quote" -> vm.setQuoteFont(Constants.FontFamily.System)
-                            "notification" -> vm.setLabelNotificationsFont(Constants.FontFamily.System)
-                            "notifications" -> vm.setNotificationsFont(Constants.FontFamily.System)
-                            "lettersTitle" -> vm.setLettersTitleFont(Constants.FontFamily.System)
-                        }
-                    }
+                    vm.deleteCustomFont(path)
                     onUpdate()
                     dismiss()
                 }
@@ -1044,17 +1030,20 @@ object EditModeHelper {
                     }
 
                     val secondClockSupported = ClockStyles.supportsSecondClock(effectiveStyle)
-                    ToggleRow(
-                        stringResource(R.string.dual_clocks),
-                        uiState.showSecondClock && secondClockSupported,
-                        enabled = secondClockSupported,
-                        note = if (secondClockSupported) stringResource(R.string.desc_dual_clocks) else clockStylesNote(context, ClockStyles.SECOND_CLOCK), icon = Icons.Rounded.Public
-                    ) { checked ->
-                        vm.setShowSecondClock(checked)
-                        onUpdate()
+                    val secondsOn = uiState.showClockSeconds && secondsSupported
+                    if (!secondsOn) {
+                        ToggleRow(
+                            stringResource(R.string.dual_clocks),
+                            uiState.showSecondClock && secondClockSupported,
+                            enabled = secondClockSupported,
+                            note = if (secondClockSupported) stringResource(R.string.desc_dual_clocks) else clockStylesNote(context, ClockStyles.SECOND_CLOCK), icon = Icons.Rounded.Public
+                        ) { checked ->
+                            vm.setShowSecondClock(checked)
+                            onUpdate()
+                        }
                     }
 
-                    if (secondClockSupported) {
+                    if (secondClockSupported && !secondsOn) {
                         if (uiState.showSecondClock) {
                             SettingRow(label = stringResource(R.string.second_clock_zone), value = remember(uiState.secondClockZone) { com.github.gezimos.inkos.helper.time.TimeZones.city(uiState.secondClockZone) }, note = stringResource(R.string.desc_second_clock_zone), icon = Icons.Rounded.Public) {
                                 currentSheet?.dismiss()

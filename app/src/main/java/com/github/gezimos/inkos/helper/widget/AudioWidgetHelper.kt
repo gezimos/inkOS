@@ -196,10 +196,11 @@ class AudioWidgetHelper private constructor(private val context: Context) {
         val metadata = controller.metadata
         val playbackState = controller.playbackState
         val isPlaying = playbackState?.state == PlaybackState.STATE_PLAYING
+        val stableController = currentController?.takeIf { it.sessionToken == controller.sessionToken } ?: controller
 
         val state = MediaState(
             packageName = controller.packageName,
-            controller = controller,
+            controller = stableController,
             metadata = metadata,
             playbackState = playbackState,
             isPlaying = isPlaying
@@ -211,7 +212,7 @@ class AudioWidgetHelper private constructor(private val context: Context) {
             isPlaying = isPlaying,
             title = state.title,
             artist = state.artist,
-            controller = controller,
+            controller = stableController,
             albumArt = stableArt(metadata)
         )
     }

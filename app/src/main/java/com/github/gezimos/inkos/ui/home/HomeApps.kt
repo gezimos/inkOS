@@ -294,7 +294,7 @@ internal fun HomeAppsPager(
         Box(modifier = Modifier.reportOutline(!measuring, app.id, outlineTargets)) {
             HomeAppButton(
                 app = app,
-                state = if (textSize == state.appTextSize) state else state.copy(appTextSize = textSize),
+                state = if (textSize == state.appTextSize) state else remember(state, textSize) { state.copy(appTextSize = textSize) },
                 gravity = gravity,
                 isSelected = measuring || (selectedAppId != null && app.id == selectedAppId),
                 showDpadMode = measuring || showDpadMode,

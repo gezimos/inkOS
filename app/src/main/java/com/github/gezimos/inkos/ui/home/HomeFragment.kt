@@ -88,6 +88,7 @@ import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -274,7 +275,7 @@ class HomeFragmentCompose : Fragment() {
             setContent {
                 LocalContext.current
 
-                val fullRenderState by viewModel.homeRenderState.collectAsState()
+                val fullRenderState by viewModel.homeBodyState.collectAsState()
                 
                 val isDark = remember(fullRenderState.backgroundColor) {
                     val color = fullRenderState.backgroundColor
@@ -584,6 +585,7 @@ class HomeFragmentCompose : Fragment() {
                     ) {
                         HomeUI(
                             state = fullRenderState,
+                            clockState = viewModel.clockState,
                             selectedAppId = appsOnPage.getOrNull(selectedIndex.value)?.id,
                             showDpadMode = dpadMode.value,
                             dpadActivatedAppId = dpadActivatedAppId.value,
@@ -662,12 +664,10 @@ class HomeFragmentCompose : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.isinkosDefault()
-        viewModel.refreshHomeAppsUiState(requireContext())
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-                NotificationManager.getInstance(requireContext()).notificationInfoState.collect { _ ->
-                    // Refresh home apps to update notification badges
-                    viewModel.refreshHomeAppsUiState(requireContext())
+                NotificationManager.getInstance(requireContext()).notificationInfoState.drop(1).collect { _ ->
+                    viewModel.refreshMediaAndEvents(requireContext())
                 }
             }
         }
@@ -701,6 +701,7 @@ class HomeFragmentCompose : Fragment() {
 
     override fun onStart() {
         super.onStart()
+        viewModel.refreshHomeAppsUiState(requireContext())
         // Start listening for AppWidget updates
         appWidgetHelper.startListening()
         batteryReceiver = BatteryReceiver { newDateText: String, newBatteryText: String, isCharging: Boolean ->
@@ -760,10 +761,6 @@ class HomeFragmentCompose : Fragment() {
             goToFirstPageSignal = false
         } else if (prefs.homeReset) {
             viewModel.setCurrentPage(0)
-        }
-
-        if (prefs.bottomWidgetType == Constants.BottomWidgetType.Events.value || viewModel.showsNextEvent()) {
-            viewModel.refreshEvents(requireContext())
         }
 
         // Refresh total usage when returning to home

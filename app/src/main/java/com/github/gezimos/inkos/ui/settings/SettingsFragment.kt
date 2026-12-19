@@ -1928,22 +1928,7 @@ class SettingsFragment : Fragment() {
                 val customIndex = customFontOptions.indexOf(deletedName)
                 if (customIndex != -1) {
                     val path = customFontPaths[customIndex]
-                    viewModel.removeCustomFontPathByPath(path)
-                    val allKeys = prefs.customFontPathMap.filterValues { it == path }.keys
-                    for (key in allKeys) {
-                        viewModel.setCustomFontPath(key, null)
-                        when (key) {
-                            "universal" -> viewModel.setUniversalFont(Constants.FontFamily.System)
-                            "settings" -> viewModel.setFontFamily(Constants.FontFamily.System)
-                            "apps" -> viewModel.setAppsFont(Constants.FontFamily.System)
-                            "clock" -> viewModel.setClockFont(Constants.FontFamily.System)
-                            "date" -> viewModel.setDateFont(Constants.FontFamily.System)
-                            "quote" -> viewModel.setQuoteFont(Constants.FontFamily.System)
-                            "notification" -> viewModel.setLabelNotificationsFont(Constants.FontFamily.System)
-                            "notifications" -> viewModel.setNotificationsFont(Constants.FontFamily.System)
-                            "lettersTitle" -> viewModel.setLettersTitleFont(Constants.FontFamily.System)
-                        }
-                    }
+                    viewModel.deleteCustomFont(path)
                     dismiss()
                     showFontSelectionDialogWithCustoms(titleResId, contextKey, onFontSelected)
                 }

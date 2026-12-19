@@ -15,6 +15,8 @@ interface EnumOption {
 }
 
 
+private val customTypefaceCache = java.util.concurrent.ConcurrentHashMap<String, Typeface>()
+
 object Constants {
     // E-ink refresh delay (ms)
     const val DEFAULT_EINK_REFRESH_DELAY = 100
@@ -505,7 +507,9 @@ object Constants {
                         val file = java.io.File(path)
                         if (file.exists()) {
                             try {
-                                Typeface.createFromFile(path)
+                                customTypefaceCache.getOrPut("$path|${file.lastModified()}|${file.length()}") {
+                                    Typeface.createFromFile(path)
+                                }
                             } catch (_: Exception) {
                                 getTrueSystemFont()
                             }

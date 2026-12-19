@@ -117,7 +117,8 @@ fun HomeUI(
     showEditMode: Boolean = false,
     editOutline: EditOutline? = null,
     navBarPaddingDp: Dp = 0.dp,
-    isPreview: Boolean = false
+    isPreview: Boolean = false,
+    clockState: kotlinx.coroutines.flow.StateFlow<com.github.gezimos.inkos.ClockState>? = null
 ) {
     val alignment = when (state.quoteAlignment) {
         0 -> Alignment.Start
@@ -390,8 +391,9 @@ fun HomeUI(
                         )
                         Spacer(modifier = Modifier.height(16.dp.scaled(screenScale)))
                     }
+                    val clock = clockState?.collectAsState()?.value
                     HomeHeader(
-                        state = state,
+                        state = if (clock == null) state else remember(state, clock) { state.withClock(clock) },
                         onClockClick = callbacks.onClockClick,
                         onDateClick = callbacks.onDateClick,
                         onBatteryClick = callbacks.onBatteryClick,
@@ -770,12 +772,11 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
                 id = i,
                 label = previewLabels.getOrElse(i) { "App" },
                 font = presetTypeface,
-                color = textColorInt,
                 activityPackage = ri.activityInfo.packageName,
             )
         }.ifEmpty {
             previewLabels.take(appsPerPage).mapIndexed { i, label ->
-                HomeAppUiState(id = i, label = label, font = presetTypeface, color = textColorInt, activityPackage = "com.android.phone")
+                HomeAppUiState(id = i, label = label, font = presetTypeface, activityPackage = "com.android.phone")
             }
         }.take(appsPerPage)
         val isEvents = preset.bottomWidgetType == "events"
