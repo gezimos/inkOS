@@ -1,6 +1,7 @@
 package com.github.gezimos.inkos.helper.widget
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -34,6 +35,7 @@ class AppWidgetHelper private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "AppWidgetHelper"
+        const val REQUEST_CONFIGURE = 0x1F07
         const val COLORS_ORIGINAL = 0
         const val COLORS_THEME = 1
         const val COLORS_GRAYSCALE = 2
@@ -245,13 +247,14 @@ class AppWidgetHelper private constructor(private val context: Context) {
         }
         (if (top) _topWidgetView else _widgetView).value = null
     }
-    fun getConfigureIntent(widgetId: Int): Intent? {
-        val info = getWidgetInfo(widgetId) ?: return null
-        val configureActivity = info.configure ?: return null
-        return Intent().apply {
-            component = configureActivity
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-        }
+    fun needsConfigure(widgetId: Int): Boolean = getWidgetInfo(widgetId)?.configure != null
+
+    fun startConfigure(activity: Activity, widgetId: Int): Boolean = try {
+        appWidgetHost.startAppWidgetConfigureActivityForResult(activity, widgetId, 0, REQUEST_CONFIGURE, null)
+        true
+    } catch (e: Exception) {
+        Log.w(TAG, "Configure failed", e)
+        false
     }
     private fun restoreWidget() {
         val widgetId = prefs.androidWidgetId
@@ -386,7 +389,7 @@ class AppWidgetHelper private constructor(private val context: Context) {
         providerInfo: AppWidgetProviderInfo,
         onSuccess: (widgetId: Int) -> Unit,
         onNeedsPermission: (widgetId: Int, intent: Intent) -> Unit,
-        onNeedsConfigure: (widgetId: Int, configIntent: Intent) -> Unit,
+        onNeedsConfigure: (widgetId: Int) -> Unit,
         top: Boolean = false
     ) {
         if ((if (top) prefs.topWidgetId else prefs.androidWidgetId) != -1) removeWidget(top)
@@ -404,7 +407,7 @@ class AppWidgetHelper private constructor(private val context: Context) {
         providerInfo: AppWidgetProviderInfo,
         onSuccess: (widgetId: Int) -> Unit,
         onNeedsPermission: (widgetId: Int, intent: Intent) -> Unit,
-        onNeedsConfigure: (widgetId: Int, configIntent: Intent) -> Unit
+        onNeedsConfigure: (widgetId: Int) -> Unit
     ) {
         val widgetId = allocateWidgetId()
         val bound = bindWidget(widgetId, providerInfo)
@@ -417,13 +420,8 @@ class AppWidgetHelper private constructor(private val context: Context) {
             return
         }
 
-        val configureActivity = providerInfo.configure
-        if (configureActivity != null) {
-            val configIntent = Intent().apply {
-                component = configureActivity
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-            }
-            onNeedsConfigure(widgetId, configIntent)
+        if (providerInfo.configure != null) {
+            onNeedsConfigure(widgetId)
             return
         }
 

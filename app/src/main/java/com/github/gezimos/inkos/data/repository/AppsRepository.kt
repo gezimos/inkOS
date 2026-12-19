@@ -60,6 +60,7 @@ class AppsRepository(application: Application) {
     }
 
     private val appListCacheFile by lazy { java.io.File(appContext.filesDir, "app_list_cache.json") }
+    @Volatile private var persistedJson: String? = null
 
     // Profiles are stored by serial number because a UserHandle cannot be rebuilt from JSON.
     private data class CachedApp(
@@ -246,6 +247,7 @@ class AppsRepository(application: Application) {
             if (!appListCacheFile.exists()) return
             val json = appListCacheFile.readText()
             if (json.isBlank()) return
+            persistedJson = json
             val type = object : com.google.gson.reflect.TypeToken<List<CachedApp>>() {}.type
             val cached: List<CachedApp> = com.google.gson.Gson().fromJson(json, type) ?: return
             com.github.gezimos.inkos.data.AppInitials.configure(
@@ -294,7 +296,10 @@ class AppsRepository(application: Application) {
                         shortcutId = app.shortcutId
                     )
                 }
-                appListCacheFile.writeText(com.google.gson.Gson().toJson(cached))
+                val json = com.google.gson.Gson().toJson(cached)
+                if (json == persistedJson) return@launch
+                appListCacheFile.writeText(json)
+                persistedJson = json
             } catch (e: Exception) {
                 Log.w("AppsRepository", "Could not store app list", e)
             }
@@ -540,9 +545,14 @@ class AppsRepository(application: Application) {
         }
     }
     fun refreshHiddenApps() {
+        val hidden = prefs.hiddenApps
+        if (hidden.isEmpty()) {
+            _hiddenAppsList.value = emptyList()
+            return
+        }
         coroutineScope.launch {
             try {
-                val hiddenAppsList = getHiddenAppsList(prefs.hiddenApps)
+                val hiddenAppsList = getHiddenAppsList(hidden)
                 _hiddenAppsList.value = hiddenAppsList
             } catch (e: Exception) {
                 Log.e("AppsRepository", "Error refreshing hidden apps", e)

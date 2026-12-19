@@ -8,26 +8,20 @@ import com.github.gezimos.inkos.data.Constants
 @Stable
 class AppsDrawerState(
     val flag: Constants.AppDrawerFlag,
-    val position: Int,
     apps: List<AppListItem>,
     searchQuery: TextFieldValue = TextFieldValue(""),
     currentPage: Int = 0,
     selectedItemIndex: Int = 0,
     isDpadMode: Boolean = false,
-    showContextMenu: Boolean = false,
-    contextMenuApp: AppListItem? = null,
     showRenameOverlay: Boolean = false,
     renameApp: AppListItem? = null,
-    appsPerPage: Int = 4,
-    containerHeightPx: Int = 0
+    appsPerPage: Int = 4
 ) {
     var apps by mutableStateOf(apps)
     var searchQuery by mutableStateOf(searchQuery)
     var currentPage by mutableStateOf(currentPage)
     var selectedItemIndex by mutableStateOf(selectedItemIndex)
     var isDpadMode by mutableStateOf(isDpadMode)
-    var showContextMenu by mutableStateOf(showContextMenu)
-    var contextMenuApp by mutableStateOf(contextMenuApp)
     var showRenameOverlay by mutableStateOf(showRenameOverlay)
     var renameApp by mutableStateOf(renameApp)
     var appsPerPage by mutableStateOf(appsPerPage)

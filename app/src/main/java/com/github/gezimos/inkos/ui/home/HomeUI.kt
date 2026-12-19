@@ -116,7 +116,6 @@ fun HomeUI(
     selectedShortcutButton: Int? = null,
     showEditMode: Boolean = false,
     editOutline: EditOutline? = null,
-    navBarPaddingDp: Dp = 0.dp,
     isPreview: Boolean = false,
     clockState: kotlinx.coroutines.flow.StateFlow<com.github.gezimos.inkos.ClockState>? = null
 ) {
@@ -748,7 +747,6 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
     val bgColor = Color(bgColorInt)
     val textColor = Color(textColorInt)
     val context = LocalContext.current
-    remember { Prefs(context) }
     val presetTypeface = remember(preset.font) { preset.font.getFont(context) }
     val fakeState = remember(preset, isDark, presetTypeface) {
         val pm = context.packageManager
@@ -805,7 +803,6 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             batteryText = "75%",
             showNotificationCount = preset.showNotificationCount,
             notificationCount = if (preset.showNotificationCount) 3 else 0,
-            showQuote = !isEvents && preset.bottomWidgetType != Constants.BottomWidgetType.Media.value,
             audioWidgetStyle = preset.audioWidgetStyle ?: 0,
             quoteText = preset.quoteTextRes?.let { context.getString(it) } ?: "stay inspired",
             backgroundColor = bgColorInt,
@@ -824,7 +821,6 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
                     controller = null
                 )
             } else null,
-            mediaWidgetColor = textColorInt,
             showMediaWidget = false,
             showMediaIndicator = false,
             showMediaName = false,
@@ -832,7 +828,6 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             fontWeights = mapOf("clock" to preset.clockWeight),
             quoteFont = preset.font,
             clockSize = preset.clockSize,
-            clockMode = 0,
             clockStyle = preset.clockStyle,
             dateRowTwoLines = preset.dateRowTwoLines,
             quoteSize = preset.quoteSize ?: (context.resources.getDimensionPixelSize(R.dimen.default_quote_size) / context.resources.displayMetrics.scaledDensity).toInt(),
@@ -848,12 +843,9 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             bottomWidgetMargin = preset.bottomWidgetMargin ?: 32,
             topWidgetMargin = preset.topWidgetMargin ?: 32,
             pageIndicatorVisible = true,
-            pageIndicatorColor = textColorInt,
             pageIndicatorDotSize = 12f,
             appPadding = preset.appGap,
             appTextSize = preset.appSize.toFloat(),
-            hideHomeApps = false,
-            appDrawerGap = 8,
             showAmPm = false,
             showSecondClock = preset.showSecondClock,
             secondClockText = if (preset.showSecondClock) "02:24" else "",
@@ -888,7 +880,6 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             eventsList = fakeEventList,
             eventsIndex = 0,
             hasCalendarPermission = isEvents,
-            eventsFilter = 1,
         )
     }
     val fakeCallbacks = remember {
@@ -901,10 +892,6 @@ internal fun HomeScreenPreview(preset: ThemePreset, isDark: Boolean) {
             onNotificationCountClick = {},
             onBottomWidgetClick = {},
             onMediaAction = {},
-            onSwipeLeft = {},
-            onSwipeRight = {},
-            onPageDelta = {},
-            onRootLongPress = {},
         )
     }
     @Suppress("UnusedBoxWithConstraintsScope")

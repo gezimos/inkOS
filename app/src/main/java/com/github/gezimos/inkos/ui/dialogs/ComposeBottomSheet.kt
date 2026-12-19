@@ -1092,7 +1092,8 @@ fun GestureActionPickerSheet(
         addAll(Action.SYSTEM_ACTIONS.filter { it != Action.Disabled && it in allowedActions })
     }
 
-    val appList by viewModel.getAppList(includeHiddenApps = true, flag = null).collectAsState(initial = emptyList())
+    val appListFlow = remember { viewModel.getAppList(includeHiddenApps = true, flag = null) }
+    val appList by appListFlow.collectAsState()
     val filteredApps = remember(appList) {
         appList.filter {
             val pkg = it.activityPackage
@@ -1451,60 +1452,6 @@ data class ShortcutItem(
     val key: String,
     val label: String
 )
-
-@Composable
-private fun GroupHeader(
-    groupName: String,
-    isFullySelected: Boolean,
-    @Suppress("UNUSED_PARAMETER") isPartiallySelected: Boolean,
-    checkShape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(4.dp),
-    onClick: () -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused = interactionSource.collectIsFocusedAsState().value
-    val textColor = Theme.colors.text
-    val bgColor = Theme.colors.background
-    val rowTextColor = SettingsComposable.highlightContentColor(isFocused, textColor, bgColor)
-    val rowBgColor = SettingsComposable.highlightContentColor(isFocused, bgColor, textColor)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            )
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) {
-                Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 14.dp)
-            }),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .border(1.5.dp, rowTextColor, checkShape)
-                .then(if (isFullySelected) Modifier.background(rowTextColor, checkShape) else Modifier),
-            contentAlignment = Alignment.Center
-        ) {
-            if (isFullySelected) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = rowBgColor,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            groupName,
-            style = SettingsTheme.typography.title,
-            color = rowTextColor
-        )
-    }
-}
 
 @Composable
 private fun ShortcutItemRow(
@@ -2386,7 +2333,6 @@ fun IconStylePickerSheet(
     val prefs = remember { Prefs(context) }
     var liveIconShape by remember { mutableIntStateOf(currentIconShape) }
     val islandsShape = remember { prefs.textIslandsShape }
-    remember(islandsShape) { ShapeHelper.getRoundedCornerShape(islandsShape, pillRadius = 50.dp, roundedRadius = 4.dp) }
     val cardShape = remember(islandsShape) { ShapeHelper.getRoundedCornerShape(islandsShape, pillRadius = 12.dp, roundedRadius = 6.dp) }
     val iconPreviewShape = remember(liveIconShape) { ShapeHelper.getRoundedCornerShape(liveIconShape, pillRadius = 50.dp, roundedRadius = 8.dp) }
     val iconSizePx = remember { (48 * context.resources.displayMetrics.density).toInt() }

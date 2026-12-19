@@ -75,7 +75,6 @@ import com.github.gezimos.inkos.data.HomeAppUiState
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.icon.IconShape
 import com.github.gezimos.inkos.helper.icon.IconShapeUtility
-import com.github.gezimos.inkos.helper.icon.IconUtility
 import com.github.gezimos.inkos.helper.ui.HighlightHelper
 import com.github.gezimos.inkos.helper.ui.ShapeHelper
 import com.github.gezimos.inkos.helper.ui.drawHighlight
@@ -453,11 +452,6 @@ private fun HomeAppIconContent(
     val sizePx = with(density) { appNameHeight.toPx().toInt() }.coerceAtLeast(1)
 
     val isPlaceholder = app.activityPackage.isBlank() && app.shortcutId == null
-
-    val isSyntheticForIcon = remember(app.activityPackage, app.shortcutId) {
-        IconUtility.isSyntheticEntry(app.activityPackage, app.shortcutId)
-    }
-    val isShortcutOverride = app.shortcutId != null && !isSyntheticForIcon
 
     if (iconSourceMode == 0 && !isPlaceholder) {
         // Mode 0: Letter codes for all apps and shortcuts

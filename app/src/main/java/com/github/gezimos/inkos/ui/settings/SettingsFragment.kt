@@ -45,13 +45,10 @@ import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import android.Manifest
-import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.view.LayoutInflater
@@ -170,7 +167,6 @@ import com.github.gezimos.inkos.helper.system.showStatusBar
 import com.github.gezimos.inkos.helper.apps.AppReloader
 import com.github.gezimos.inkos.helper.apps.ProfileManager
 import com.github.gezimos.inkos.helper.system.VibrationHelper
-import com.github.gezimos.inkos.listener.DeviceAdmin
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
@@ -236,8 +232,6 @@ class SettingsFragment : Fragment() {
 
     private lateinit var prefs: Prefs
     private lateinit var viewModel: MainViewModel
-    private lateinit var deviceManager: DevicePolicyManager
-    private lateinit var componentName: ComponentName
     private lateinit var dialogBuilder: ComposeDialogManager
 
     private var currentRoute by mutableStateOf<SettingsRoute>(SettingsRoute.Home)
@@ -382,7 +376,6 @@ class SettingsFragment : Fragment() {
     ): View {
         viewModel = ViewModelProvider(requireActivity())[MainViewModel::class.java]
         prefs = viewModel.getPrefs()
-        viewModel.isinkosDefault()
         arguments?.getString("initialRoute")?.let { routeName ->
             val route = routeFor(routeName)
             if (route != null) {
@@ -392,9 +385,6 @@ class SettingsFragment : Fragment() {
             }
         }
         val context = requireContext()
-        deviceManager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        componentName = ComponentName(context, DeviceAdmin::class.java)
-        checkAdminPermission()
         dialogBuilder = ComposeDialogManager(context, requireActivity())
 
         val backgroundColor = getHexForOpacity(context)
@@ -629,12 +619,6 @@ class SettingsFragment : Fragment() {
             SettingsRoute.Support -> SupportContent(fontSize)
             SettingsRoute.Extras -> ExtrasContent(fontSize)
         }
-    }
-
-    private fun checkAdminPermission() {
-        val isAdmin: Boolean = deviceManager.isAdminActive(componentName)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)
-            viewModel.setLockModeOn(isAdmin)
     }
 
     // ==================================================================
@@ -899,7 +883,6 @@ class SettingsFragment : Fragment() {
         } else {
             R.string.advanced_settings_change_default_launcher
         }
-        val uiState by viewModel.homeUiState.collectAsState()
         Column(modifier = Modifier.fillMaxWidth()) {
             val languageTags = LanguageHelper.TAGS
             val languageLabels = languageTags.map { LanguageHelper.displayName(requireContext(), it) }
@@ -959,8 +942,6 @@ class SettingsFragment : Fragment() {
                 titleFontSize = titleFontSize,
                 onClick = {
                     prefs.commitFirstOpen(true)
-                    prefs.commitGuideShown(false)
-                    prefs.commitThemePickerShown(false)
                     AppReloader.restartApp(requireContext())
                 }
             )
@@ -1268,7 +1249,6 @@ class SettingsFragment : Fragment() {
         val uiState by viewModel.homeUiState.collectAsState()
         val navController = findNavController()
 
-        Constants.updateMaxHomePages(requireContext())
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsTitle(text = stringResource(R.string.visibility_display), fontSize = titleFontSize)
             SettingsSelect(icon = Icons.Rounded.Palette, 
@@ -1336,7 +1316,6 @@ class SettingsFragment : Fragment() {
     // GESTURES
     // ==================================================================
 
-    private fun getOpenAppLabel(label: String): String = label
     private fun openAppDisplay(label: String): String = if (label.isEmpty()) getString(R.string.open_app) else label
 
     private var permissionSheet: ComposeBottomSheetHost? = null
@@ -1435,7 +1414,7 @@ class SettingsFragment : Fragment() {
         fun keyRow(slot: String, title: String, allowed: List<Action>, enabled: Boolean, description: String? = null) {
             @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
             val current = uiState.keyActions[slot] ?: Action.Disabled
-            val appLabel = getOpenAppLabel(prefs.getKeyApp(slot).activityLabel)
+            val appLabel = prefs.getKeyApp(slot).activityLabel
             SettingsSelect(
                 icon = if (slot == Constants.KeySlot.VOLUME_DOWN) Icons.AutoMirrored.Rounded.VolumeDown else Icons.AutoMirrored.Rounded.VolumeUp,
                 title = title,
@@ -1468,7 +1447,7 @@ class SettingsFragment : Fragment() {
         ) {
             @Suppress("UNUSED_VARIABLE") val appsRevision = uiState.gestureAppsRevision
             val current = if (slot != null) uiState.keyActions[slot] ?: Action.Disabled else Action.Disabled
-            val appLabel = if (slot != null) getOpenAppLabel(prefs.getKeyApp(slot).activityLabel) else ""
+            val appLabel = if (slot != null) prefs.getKeyApp(slot).activityLabel else ""
             val screenScale = rememberScreenScale()
             val shape = remember(prefs.textIslandsShape) {
                 ShapeHelper.getRoundedCornerShape(prefs.textIslandsShape, pillRadius = 12.dp, roundedRadius = 4.dp)
@@ -1761,7 +1740,7 @@ class SettingsFragment : Fragment() {
                         viewModel.resetFontsToDefault()
                         viewModel.setSettingsSize(16); viewModel.setAppSize(27); viewModel.setClockSize(48)
                         viewModel.setLabelNotificationsTextSize(16); viewModel.setDateSize(18); viewModel.setQuoteSize(18)
-                        viewModel.setLettersTextSize(18); viewModel.setLettersTitleSize(36); viewModel.setNotificationsTextSize(18)
+                        viewModel.setLettersTitleSize(36); viewModel.setNotificationsTextSize(18)
                         viewModel.setLettersTitle(defaultLettersTitle)
                         universalFontState = Constants.FontFamily.PublicSans; universalFontEnabledState = false
                         typoRevision.intValue++
@@ -1870,7 +1849,6 @@ class SettingsFragment : Fragment() {
         val fontFamilyEntries = com.github.gezimos.inkos.helper.font.FontCoverage.selectable()
             .filter { it != Constants.FontFamily.Custom }
         val context = requireContext()
-        val prefs = Prefs(context)
         val builtInFontOptions = fontFamilyEntries.map { it.getString(context) }
         val builtInFonts = fontFamilyEntries.map { it.getFont(context) ?: getTrueSystemFont() }
         val oflFontOptions = fontFamilyEntries.filter { it != Constants.FontFamily.System }.map { it.getString(context) }
@@ -1963,7 +1941,6 @@ class SettingsFragment : Fragment() {
     private fun NotificationsContent(fontSize: TextUnit) {
         val context = requireContext()
         val titleFontSize = if (fontSize != TextUnit.Unspecified) (fontSize.value * 1.5).sp else fontSize
-        val uiState by viewModel.homeUiState.collectAsState()
         val hasNotificationListener = remember(context) { isNotificationListenerEnabled(context) }
         var pushNotificationsEnabled by remember { mutableStateOf(hasNotificationListener) }
 

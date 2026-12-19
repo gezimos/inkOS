@@ -71,7 +71,6 @@ fun AZSidebar(
     /** DPAD navigation: external control of selected index */
     dpadSelectedIndex: Int? = null,
     /** DPAD navigation: callback when DPAD changes selection */
-    onDpadIndexChange: ((Int) -> Unit)? = null,
     /** Shape preference for the indicator (0=Pill, 1=Rounded, 2=Square) */
     textIslandsShape: Int = 0,
     /** Font family for the A–Z letters (uses app drawer font when provided). */

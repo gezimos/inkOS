@@ -7,7 +7,6 @@
     <dimen name="default_date_size">16sp</dimen>
     <dimen name="default_quote_size">16sp</dimen>
     <dimen name="default_notifications_text_size">16sp</dimen>
-    <dimen name="default_letters_text_size">16sp</dimen>
     <dimen name="default_letters_title_size">33sp</dimen>
     <dimen name="default_app_drawer_size">22sp</dimen>
     <dimen name="default_app_gap">9dp</dimen>

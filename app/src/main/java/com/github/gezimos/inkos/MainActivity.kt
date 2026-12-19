@@ -434,6 +434,20 @@ class MainActivity : AppCompatActivity() {
         return false
     }
 
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != com.github.gezimos.inkos.helper.widget.AppWidgetHelper.REQUEST_CONFIGURE) return
+        val ok = resultCode == RESULT_OK
+        val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) ?: return
+        for (fragment in navHost.childFragmentManager.fragments) {
+            when (fragment) {
+                is com.github.gezimos.inkos.ui.home.HomeFragmentCompose -> fragment.onWidgetConfigureResult(ok)
+                is com.github.gezimos.inkos.ui.widgets.WidgetFragment -> fragment.onWidgetConfigureResult(ok)
+            }
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         if (isOnboarding()) return
         super.onNewIntent(intent)
@@ -649,8 +663,7 @@ class MainActivity : AppCompatActivity() {
             ) { allowEdgeSwipeBack && prefs.edgeSwipeBackEnabled }
         } catch (_: Exception) {}
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
-        viewModel.getAppList(includeHiddenApps = true)
-        
+
         try {
             val appsRepository = com.github.gezimos.inkos.data.repository.AppsRepository.getInstance(application)
             appsRepository.registerPackageReceiver(this)

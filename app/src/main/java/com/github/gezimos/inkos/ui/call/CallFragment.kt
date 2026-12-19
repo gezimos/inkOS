@@ -99,7 +99,6 @@ class CallFragment : Fragment() {
                 val state = remember {
                     AppsDrawerState(
                         flag = Constants.AppDrawerFlag.LaunchApp,
-                        position = 0,
                         apps = emptyList(),
                         appsPerPage = MAX_RESULTS
                     ).apply {

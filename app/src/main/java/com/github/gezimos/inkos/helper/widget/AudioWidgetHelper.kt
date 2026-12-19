@@ -353,40 +353,4 @@ class AudioWidgetHelper private constructor(private val context: Context) {
 
     // Legacy compatibility methods
     fun getCurrentMediaPlayer(): MediaPlayerInfo? = _mediaPlayerState.value
-    
-    @Suppress("unused")
-    fun clearMediaPlayer() {
-        clearState()
-    }
-
-    @Suppress("unused")
-    fun forceRefreshState() {
-        val manager = mediaSessionManager ?: return
-        val componentName = ComponentName(context, com.github.gezimos.inkos.services.NotificationService::class.java)
-        try {
-            val controllers = manager.getActiveSessions(componentName)
-            handleActiveSessionsChanged(controllers)
-        } catch (_: Exception) {}
-    }
-
-    @Deprecated("No longer needed - MediaSessionManager handles this automatically")
-    @Suppress("UNUSED_PARAMETER", "unused")
-    fun updateMediaPlayer(
-        packageName: String,
-        token: android.media.session.MediaSession.Token?,
-        isPlaying: Boolean,
-        title: String?,
-        artist: String?
-    ) {
-    }
-
-    interface MediaActionCallback {
-        fun onMediaActionPerformed(packageName: String)
-    }
-
-    @Deprecated("No longer needed - callbacks are handled internally")
-    @Suppress("UNUSED_PARAMETER", "unused")
-    fun setMediaActionCallback(callback: MediaActionCallback?) {
-        // No-op - kept for compatibility
-    }
 }

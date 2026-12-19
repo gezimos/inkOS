@@ -107,7 +107,6 @@ import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.ZoomIn
 import android.content.Context
 import com.github.gezimos.inkos.ui.dialogs.fadingScroll
-import com.github.gezimos.common.showLongToast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -484,7 +483,7 @@ object EditModeHelper {
                 )
                 Spacer(modifier = Modifier.height(8.dp.scaled(screenScale)))
                 Column(modifier = Modifier.fadingScroll()) {
-                ClockTab(context, fragment, prefs, selectedTab.value, dialogManager, onUpdate, reopen = { if (fragment.isAdded) showClockSettings(context, fragment, prefs, lastTab, onUpdate) })
+                ClockTab(context, fragment, prefs, selectedTab.value, dialogManager, onUpdate)
                 }
             }
         }
@@ -836,7 +835,6 @@ object EditModeHelper {
         showDialog(context, prefs) {
             val selectedTabIndex = remember { mutableStateOf(0) }
             val screenScale = rememberScreenScale()
-            val uiState by vm.homeUiState.collectAsState()
             val widgetTitle = when (selectedTabIndex.value) { 0 -> stringResource(R.string.tab_function); 1 -> stringResource(R.string.tab_style); else -> stringResource(R.string.tab_gestures) }
             SheetTitle(widgetTitle)
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -851,7 +849,7 @@ object EditModeHelper {
                 )
                 Spacer(modifier = Modifier.height(8.dp.scaled(screenScale)))
                 Column(modifier = Modifier.fadingScroll()) {
-                BottomWidgetTab(context, fragment, prefs, selectedTabIndex.value, dialogManager, onUpdate, reopen = { if (fragment.isAdded) showBottomWidgetSettings(context, fragment, prefs, onUpdate) })
+                BottomWidgetTab(context, fragment, prefs, selectedTabIndex.value, dialogManager, onUpdate)
                 }
             }
         }
@@ -868,7 +866,6 @@ object EditModeHelper {
             val selectedTabIndex = remember { mutableStateOf(initialTab) }
             lastTab = selectedTabIndex.value
             val screenScale = rememberScreenScale()
-            val uiState by vm.homeUiState.collectAsState()
             val bgTitle = when (selectedTabIndex.value) { 0 -> stringResource(R.string.tab_theme); 1 -> stringResource(R.string.tab_alignment); else -> stringResource(R.string.tab_islands_corners) }
             SheetTitle(bgTitle)
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -898,7 +895,6 @@ object EditModeHelper {
         showDialog(context, prefs) {
             val selectedTab = remember { mutableStateOf(initialTab) }
             lastTab = selectedTab.value
-            val uiState by vm.homeUiState.collectAsState()
             val screenScale = rememberScreenScale()
             val title = when (selectedTab.value) {
                 0 -> stringResource(R.string.swipe_movement)
@@ -925,9 +921,8 @@ object EditModeHelper {
     }
 
     @Composable
-    fun ClockTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit, reopen: () -> Unit = {}) {
+    fun ClockTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit) {
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
-        val screenScale = rememberScreenScale()
         val uiState by vm.homeUiState.collectAsState()
         val hasClock = uiState.hasClock
         when (tab) {
@@ -1105,9 +1100,8 @@ object EditModeHelper {
     }
 
     @Composable
-    fun BottomWidgetTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit, reopen: () -> Unit = {}) {
+    fun BottomWidgetTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit) {
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
-        val screenScale = rememberScreenScale()
         val uiState by vm.homeUiState.collectAsState()
         val appWidgetHelper = AppWidgetHelper.getInstance(context)
         val bottomWidgetLabels = listOf(
@@ -1430,7 +1424,6 @@ object EditModeHelper {
     @Composable
     fun BackgroundTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit, reopen: () -> Unit = {}) {
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
-        val screenScale = rememberScreenScale()
         val uiState by vm.homeUiState.collectAsState()
         when (tab) {
             0 -> {
@@ -1600,9 +1593,8 @@ object EditModeHelper {
     }
 
     @Composable
-    fun AppsTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit, reopen: () -> Unit = {}) {
+    fun AppsTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit) {
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
-        val screenScale = rememberScreenScale()
         val uiState by vm.homeUiState.collectAsState()
         when (tab) {
             0 -> {
@@ -1720,9 +1712,8 @@ object EditModeHelper {
     fun DrawerTab(context: Context, fragment: Fragment, prefs: Prefs, tab: Int, dialogManager: ComposeDialogManager, onUpdate: () -> Unit,
         folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<android.net.Uri?>? = null,
         contactsPermissionLauncher: androidx.activity.result.ActivityResultLauncher<String>? = null,
-        audioPermissionLauncher: androidx.activity.result.ActivityResultLauncher<String>? = null, reopen: () -> Unit = {}) {
+        audioPermissionLauncher: androidx.activity.result.ActivityResultLauncher<String>? = null) {
         val vm = androidx.lifecycle.ViewModelProvider(fragment.requireActivity())[com.github.gezimos.inkos.MainViewModel::class.java]
-        val screenScale = rememberScreenScale()
         val uiState by vm.homeUiState.collectAsState()
         val drawerState by vm.appsDrawerUiState.collectAsState()
         when (tab) {
@@ -2231,17 +2222,12 @@ object EditModeHelper {
                                     try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
                                 }
                             },
-                            onNeedsConfigure = { widgetId, configIntent ->
+                            onNeedsConfigure = { widgetId ->
                                 val homeFragment = fragment as? com.github.gezimos.inkos.ui.home.HomeFragmentCompose
                                 if (homeFragment != null) {
                                     homeFragment.pendingWidgetId = widgetId
                                     homeFragment.pendingWidgetTop = top
-                                    try {
-                                        homeFragment.widgetConfigureLauncher.launch(configIntent)
-                                    } catch (e: SecurityException) {
-                                        android.util.Log.e("EditModeHelper", "Widget configure activity not exported", e)
-                                        context.showLongToast(context.getString(R.string.toast_widget_config_unavailable))
-                                    }
+                                    homeFragment.launchWidgetConfigure(widgetId)
                                 } else {
                                     com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingWidgetPickerSignal = false
                                     try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
@@ -2263,7 +2249,6 @@ object EditModeHelper {
         
         showDialog(context, prefs) {
         val selectedTabIndex = remember { mutableStateOf(initialTabIndex.coerceIn(0, 2)) }
-        val uiState by vm.homeUiState.collectAsState()
         val appTitle = when (selectedTabIndex.value) { 0 -> stringResource(R.string.tab_style); 1 -> stringResource(R.string.tab_icons); else -> stringResource(R.string.tab_function) }
         SheetTitle(appTitle)
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -2278,7 +2263,7 @@ object EditModeHelper {
                 )
             Spacer(modifier = Modifier.height(16.dp))
             Column(modifier = Modifier.fadingScroll()) {
-            AppsTab(context, fragment, prefs, selectedTabIndex.value, dialogManager, onUpdate, reopen = { if (fragment.isAdded) showAppSettings(context, fragment, prefs, initialTabIndex, onUpdate) })
+            AppsTab(context, fragment, prefs, selectedTabIndex.value, dialogManager, onUpdate)
             }
         }
     }
@@ -2293,7 +2278,6 @@ object EditModeHelper {
         showDialog(context, prefs) {
             val selectedTab = remember { mutableStateOf(initialTab) }
             lastTab = selectedTab.value
-            val uiState by vm.homeUiState.collectAsState()
             val screenScale = rememberScreenScale()
             val title = when (selectedTab.value) {
                 0 -> stringResource(R.string.notification_home)
@@ -2574,8 +2558,6 @@ object EditModeHelper {
             val selectedTabIndex = remember { mutableStateOf(initialTab) }
             lastTab = selectedTabIndex.value
             val screenScale = rememberScreenScale()
-            val uiState by vm.homeUiState.collectAsState()
-            val drawerState by vm.appsDrawerUiState.collectAsState()
             val drawerTitle = when (selectedTabIndex.value) { 0 -> stringResource(R.string.tab_style); 1 -> stringResource(R.string.search); else -> stringResource(R.string.tab_filtering) }
             SheetTitle(drawerTitle)
             Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -2590,7 +2572,7 @@ object EditModeHelper {
                 )
                 Spacer(modifier = Modifier.height(8.dp.scaled(screenScale)))
                 Column(modifier = Modifier.fadingScroll()) {
-                DrawerTab(context, fragment, prefs, selectedTabIndex.value, dialogManager, onUpdate, folderPickerLauncher, contactsPermissionLauncher, audioPermissionLauncher, reopen = { if (fragment.isAdded) showAppDrawerSettings(context, fragment, prefs, onUpdate, folderPickerLauncher, contactsPermissionLauncher, audioPermissionLauncher, lastTab) })
+                DrawerTab(context, fragment, prefs, selectedTabIndex.value, dialogManager, onUpdate, folderPickerLauncher, contactsPermissionLauncher, audioPermissionLauncher)
                 }
             }
         }

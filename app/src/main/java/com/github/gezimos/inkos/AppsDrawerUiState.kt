@@ -21,7 +21,6 @@ data class AppsDrawerUiState(
     val notificationIndicatorStyle: Int = 0,
     val hapticFeedback: Boolean = false,
 
-    val lockedApps: Set<String> = emptySet(),
     val newlyInstalledApps: Set<String> = emptySet(),
     val appTheme: Constants.Theme = Constants.Theme.Light,
     val appDrawerAzFilter: Boolean = false,

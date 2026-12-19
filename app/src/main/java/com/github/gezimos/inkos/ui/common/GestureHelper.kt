@@ -192,7 +192,6 @@ object GestureHelper {
                 val bundle = bundleOf(
                     "flag" to Constants.AppDrawerFlag.LaunchApp.toString(),
                     "n" to 0,
-                    "showSearch" to true,
                     "searchMode" to 0
                 )
                 try {

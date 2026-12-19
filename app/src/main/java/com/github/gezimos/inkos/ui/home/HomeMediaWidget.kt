@@ -821,8 +821,7 @@ fun AudioWidgetStylePreview(state: HomeUiRenderState, style: Int) {
         state = state.copy(audioWidgetStyle = style, showMediaWidget = true),
         callbacks = HomeUiCallbacks(
             onAppClick = {}, onAppLongClick = {}, onClockClick = {}, onDateClick = {}, onBatteryClick = {},
-            onNotificationCountClick = {}, onBottomWidgetClick = {}, onMediaAction = {}, onSwipeLeft = {},
-            onSwipeRight = {}, onPageDelta = {}, onRootLongPress = {}
+            onNotificationCountClick = {}, onBottomWidgetClick = {}, onMediaAction = {}
         ),
         showTextIslands = state.textIslands,
         textIslandsInverted = state.textIslandsInverted,

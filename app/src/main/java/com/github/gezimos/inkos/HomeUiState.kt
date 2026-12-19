@@ -187,16 +187,10 @@ data class HomeUiState(
     val notificationCustomFontPath: String? = null,
     val currentPage: Int = 0,
     
-    // Runtime clock data (updated by ticker)
-    val clockText: String = "",
-    val amPmText: String = "",
-    val is24Hour: Boolean = false,
     val dateFormatStyle: Int = 0,
     val clockMode: Int = 0,
     val clockModule: Int = 0,
     val showHomeApps: Boolean = true,
-    val secondClockText: String = "",
-    val secondAmPmText: String = "",
     // Events widget
     val eventsList: List<CalendarEventsHelper.CalendarEvent> = emptyList(),
     val eventsIndex: Int = 0,

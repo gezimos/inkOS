@@ -65,6 +65,7 @@ internal class HomeWeatherUpdater(
     fun stop() {
         job?.cancel()
         job = null
+        SmartspaceWeather.stop()
         val registered = observer ?: return
         observer = null
         try {

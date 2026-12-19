@@ -2,7 +2,6 @@ package com.github.gezimos.inkos.ui.drawer
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Vibrator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -100,7 +99,6 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
     }
     private var appPosition: Int = 0
     private var currentSearchQuery: String = ""
-    private var showSearchArg: Boolean = false
     private var searchMode: Int = -1 // -1=normal, 0=search (forces search bar + keyboard), 1=contacts (pre-loads all contacts)
     private var folderId: String? = null
 
@@ -148,15 +146,8 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
             ?: Constants.AppDrawerFlag.LaunchApp.toString()
         flag = Constants.AppDrawerFlag.valueOf(flagString)
         appPosition = arguments?.getInt("n", 0) ?: 0
-        showSearchArg = arguments?.getBoolean("showSearch", false) ?: false
         searchMode = arguments?.getInt("searchMode", -1) ?: -1
         folderId = arguments?.getString("folderId")
-
-        val includeHidden = flag == Constants.AppDrawerFlag.SetHomeApp || flag == Constants.AppDrawerFlag.HiddenApps || flag == Constants.AppDrawerFlag.EditFavorites || flag == Constants.AppDrawerFlag.EditHiddenApps
-
-        if (includeHidden || flag == Constants.AppDrawerFlag.HiddenApps) {
-            viewModel.getAppList(includeHiddenApps = includeHidden, flag = flag)
-        }
     }
 
     override fun onCreateView(
@@ -182,9 +173,6 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
             setContent {
                 val context = LocalContext.current
                 val density = LocalDensity.current
-                remember {
-                    try { context.getSystemService(Vibrator::class.java) } catch (_: Exception) { null }
-                }
                 
                 // Consolidated ViewModel state
                 val appsDrawer by viewModel.appsDrawerUiState.collectAsState()
@@ -220,7 +208,6 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                 val state = remember {
                     AppsDrawerState(
                         flag = flag,
-                        position = appPosition,
                         apps = appsForDrawer
                     ).also {
                         if (searchMode >= 0) {
@@ -450,7 +437,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                     if (appsDrawer.appDrawerSearchContactsEnabled) {
                         allContacts = withContext(Dispatchers.IO) {
                             if (com.github.gezimos.inkos.helper.search.ContactsHelper.hasContactsPermission(requireContext())) {
-                                com.github.gezimos.inkos.helper.search.ContactsHelper.searchContacts(requireContext(), "", listAll = true, allowedAccounts = appsDrawer.appDrawerSearchContactAccounts)
+                                com.github.gezimos.inkos.helper.search.ContactsHelper.searchContacts(requireContext(), "", listAll = true, allowedAccounts = appsDrawer.appDrawerSearchContactAccounts, withNumbers = false)
                                     .map { com.github.gezimos.inkos.helper.search.ContactsHelper.convertToAppListItem(it) }
                             } else emptyList()
                         }
@@ -1323,9 +1310,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                 },
                                 onInteract = { state.isDpadMode = false },
                                 onCloseMenu = {
-                                    state.showContextMenu = false
                                     state.showRenameOverlay = false
-                                    state.contextMenuApp = null
                                     state.renameApp = null
                                 },
                                 // Selection mode parameters (Edit Favorites / Edit Hidden Apps)
@@ -1448,18 +1433,6 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                         } catch (_: Exception) {}
                                     },
                                     dpadSelectedIndex = if (state.azFilterFocused) state.azFilterSelectedIndex else null,
-                                    onDpadIndexChange = { index ->
-                                        state.azFilterSelectedIndex = index
-                                        val letter = azLetters.getOrNull(index)?.toString()
-                                        if (letter != null) {
-                                            try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
-                                            val newFilter = if (letter == "★") null else letter.firstOrNull()?.uppercaseChar()
-                                            if (newFilter != state.azFilterLetter) {
-                                                state.azFilterLetter = newFilter
-                                                setCurrentPageSafe(0)
-                                            }
-                                        }
-                                    },
                                     textIslandsShape = appsDrawer.textIslandsShape,
                                     fontFamily = iconFontFamily,
                                     showPrivateSpace = appsDrawer.hasPrivateSpace,

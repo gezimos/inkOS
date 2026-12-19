@@ -88,12 +88,10 @@ class OnboardingFragment : Fragment() {
                         findNavController().popBackStack()
                     },
                     onEditFavorites = {
-                        viewModel.getAppList(includeHiddenApps = true, flag = Constants.AppDrawerFlag.EditFavorites)
                         findNavController().navigate(
                             R.id.appsFragment,
                             androidx.core.os.bundleOf(
-                                "flag" to Constants.AppDrawerFlag.EditFavorites.toString(),
-                                "showSearch" to false
+                                "flag" to Constants.AppDrawerFlag.EditFavorites.toString()
                             )
                         )
                     }

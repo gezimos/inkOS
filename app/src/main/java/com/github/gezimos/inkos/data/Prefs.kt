@@ -21,7 +21,6 @@ private const val PREFS_FILENAME = "com.github.gezimos.inkos"
 private const val APP_VERSION = "APP_VERSION"
 private const val FIRST_OPEN = "FIRST_OPEN"
 private const val DEFAULT_FAVORITES_SET = "DEFAULT_FAVORITES_SET"
-private const val LOCK_MODE = "LOCK_MODE"
 private const val HOME_APPS_NUM = "HOME_APPS_NUM"
 private const val HOME_PAGES_NUM = "HOME_PAGES_NUM"
 private const val HOME_APPS_FIT = "HOME_APPS_FIT"
@@ -890,10 +889,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         get() = prefs.getBoolean(SHOW_BRIGHTNESS_SLIDER, true)
         set(value) = prefs.edit { putBoolean(SHOW_BRIGHTNESS_SLIDER, value) }
 
-    var showNotificationSenderFullName: Boolean
-        get() = prefs.getBoolean("show_notification_sender_full_name", false)
-        set(value) = prefs.edit { putBoolean("show_notification_sender_full_name", value) }
-
     var showWeather: Boolean
         get() = prefs.getBoolean(Constants.PrefKeys.SHOW_WEATHER, false)
         set(value) = prefs.edit { putBoolean(Constants.PrefKeys.SHOW_WEATHER, value) }
@@ -1133,39 +1128,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         prefs.edit().putBoolean(FIRST_OPEN, value).commit()
     }
 
-    var guideShown: Boolean
-        get() = prefs.getBoolean("guide_shown", false)
-        set(value) = prefs.edit { putBoolean("guide_shown", value) }
-
-    fun commitGuideShown(value: Boolean) {
-        prefs.edit().putBoolean("guide_shown", value).commit()
-    }
-
-    var themePickerShown: Boolean
-        get() = prefs.getBoolean("theme_picker_shown", false)
-        set(value) = prefs.edit { putBoolean("theme_picker_shown", value) }
-
-    fun commitThemePickerShown(value: Boolean) {
-        prefs.edit().putBoolean("theme_picker_shown", value).commit()
-    }
-
-    // One-time tooltip tracking
-    var tooltipQuickMenuShown: Boolean
-        get() = prefs.getBoolean("tooltip_quick_menu_shown", false)
-        set(value) = prefs.edit { putBoolean("tooltip_quick_menu_shown", value) }
-
-    var tooltipRecentsShown: Boolean
-        get() = prefs.getBoolean("tooltip_recents_shown", false)
-        set(value) = prefs.edit { putBoolean("tooltip_recents_shown", value) }
-
-    var tooltipLettersShown: Boolean
-        get() = prefs.getBoolean("tooltip_letters_shown", false)
-        set(value) = prefs.edit { putBoolean("tooltip_letters_shown", value) }
-
-    var tooltipEditModeShown: Boolean
-        get() = prefs.getBoolean("tooltip_edit_mode_shown", false)
-        set(value) = prefs.edit { putBoolean("tooltip_edit_mode_shown", value) }
-
     /** Generic one-time flag accessor for tooltips */
     fun isTooltipShown(key: String): Boolean = prefs.getBoolean(key, false)
     fun resetTooltips() {
@@ -1177,10 +1139,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
     var einkHelperMode: Int
         get() = prefs.getInt("eink_helper_mode", 0)
         set(value) = prefs.edit { putInt("eink_helper_mode", value) }
-
-    var lockModeOn: Boolean
-        get() = prefs.getBoolean(LOCK_MODE, false)
-        set(value) = prefs.edit { putBoolean(LOCK_MODE, value) }
 
     // ------------------
     // Home prefs (HomeFragment)
@@ -2060,10 +2018,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         }
         set(value) = prefs.edit { putString(LETTERS_FONT, value.name) }
 
-    var lettersTextSize: Int
-        get() = prefs.getInt(LETTERS_TEXT_SIZE, dimenSp(R.dimen.default_letters_text_size))
-        set(value) = prefs.edit { putInt(LETTERS_TEXT_SIZE, value) }
-
     var lettersTitle: String
         get() = prefs.getString(LETTERS_TITLE, context.getString(R.string.shortcut_letters_short)) ?: context.getString(R.string.shortcut_letters_short)
         set(value) = prefs.edit { putString(LETTERS_TITLE, value) }
@@ -2280,23 +2234,8 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         get() = prefs.getInt(APP_DRAWER_APPS_PER_PAGE_CACHE, -1)
         set(value) = prefs.edit { putInt(APP_DRAWER_APPS_PER_PAGE_CACHE, value) }
 
-    var cachedContainerHeight: Int
-        get() = prefs.getInt(APP_DRAWER_CONTAINER_HEIGHT_CACHE, -1)
-        private set(value) = prefs.edit { putInt(APP_DRAWER_CONTAINER_HEIGHT_CACHE, value) }
-
-    private var cachedAppDrawerGap: Int
-        get() = prefs.getInt("APP_DRAWER_CACHED_GAP", -1)
-        set(value) = prefs.edit { putInt("APP_DRAWER_CACHED_GAP", value) }
-
-    private var cachedAppDrawerSize: Int
-        get() = prefs.getInt("APP_DRAWER_CACHED_SIZE", -1)
-        set(value) = prefs.edit { putInt("APP_DRAWER_CACHED_SIZE", value) }
-
     fun invalidateAppsPerPageCache() {
         cachedAppsPerPage = -1
-        cachedContainerHeight = -1
-        cachedAppDrawerGap = -1
-        cachedAppDrawerSize = -1
     }
 
     var cachedDrawerIconSizePx: Int
@@ -2632,7 +2571,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         private var sharedListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
         private const val LETTERS_FONT = "letters_font"
-        private const val LETTERS_TEXT_SIZE = "letters_text_size"
         private const val LETTERS_TITLE = "letters_title"
         private const val LETTERS_TITLE_FONT = "letters_title_font"
         private const val LETTERS_TITLE_SIZE = "letters_title_size"

@@ -43,7 +43,14 @@ object SmartspaceWeather {
     fun isAvailable(context: Context): Boolean = provider(context) != null
 
     fun start(context: Context) {
-        if (host != null) return
+        host?.let { existing ->
+            try {
+                existing.startListening()
+            } catch (e: Exception) {
+                Log.w(TAG, "Listening failed", e)
+            }
+            return
+        }
         val appContext = context.applicationContext
         val info = provider(appContext) ?: return
         val prefs = Prefs(appContext)
@@ -81,6 +88,14 @@ object SmartspaceWeather {
         reportSize(appContext, readerView)
         readerView.onUpdate = { read(it) }
         read(readerView)
+    }
+
+    fun stop() {
+        try {
+            host?.stopListening()
+        } catch (e: Exception) {
+            Log.w(TAG, "Stop failed", e)
+        }
     }
 
     fun click(): Boolean {

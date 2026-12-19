@@ -75,7 +75,6 @@ class WidgetFragment : Fragment(), TranslucentPage {
     private var pendingWidgetId = -1
     private var pendingReplaceId = -1
     private lateinit var bindLauncher: ActivityResultLauncher<Intent>
-    private lateinit var configureLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,15 +86,16 @@ class WidgetFragment : Fragment(), TranslucentPage {
 
         bindLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == android.app.Activity.RESULT_OK && pendingWidgetId != -1) {
-                val configIntent = appWidgetHelper.getConfigureIntent(pendingWidgetId)
-                if (configIntent != null) launchConfigure(configIntent) else commitPending()
+                if (appWidgetHelper.needsConfigure(pendingWidgetId)) launchConfigure(pendingWidgetId) else commitPending()
             } else {
                 cancelPending()
             }
         }
-        configureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == android.app.Activity.RESULT_OK && pendingWidgetId != -1) commitPending() else cancelPending()
-        }
+    }
+
+    fun onWidgetConfigureResult(ok: Boolean) {
+        if (pendingWidgetId == -1) return
+        if (ok) commitPending() else cancelPending()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -331,20 +331,17 @@ class WidgetFragment : Fragment(), TranslucentPage {
                     cancelPending()
                 }
             },
-            onNeedsConfigure = { id, intent ->
+            onNeedsConfigure = { id ->
                 pendingWidgetId = id
-                launchConfigure(intent)
+                launchConfigure(id)
             }
         )
     }
 
-    private fun launchConfigure(intent: Intent) {
-        try {
-            configureLauncher.launch(intent)
-        } catch (_: Exception) {
-            cancelPending()
-            requireContext().showShortToast(getString(R.string.toast_widget_config_unavailable))
-        }
+    private fun launchConfigure(widgetId: Int) {
+        if (appWidgetHelper.startConfigure(requireActivity(), widgetId)) return
+        cancelPending()
+        requireContext().showShortToast(getString(R.string.toast_widget_config_unavailable))
     }
 
     private fun commitPending() {

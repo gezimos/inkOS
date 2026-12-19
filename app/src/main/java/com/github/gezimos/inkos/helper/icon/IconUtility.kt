@@ -1,7 +1,6 @@
 package com.github.gezimos.inkos.helper.icon
 
 import com.github.gezimos.inkos.helper.apps.PinnedShortcutUtility
-import com.github.gezimos.inkos.helper.ui.drawableToBitmap
 
 import android.content.Context
 import android.content.pm.LauncherApps

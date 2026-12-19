@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.github.gezimos.inkos.helper.ui.HighlightHelper
 import com.github.gezimos.inkos.helper.ui.drawHighlight
-import com.github.gezimos.inkos.helper.ui.underlineHighlight
 import com.github.gezimos.inkos.style.LocalPrefs
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
@@ -61,14 +60,6 @@ import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
 
 object SettingsComposable {
-
-    @Composable
-    fun tuToDp(textUnit: TextUnit): Dp {
-        val density = LocalDensity.current.density
-        val scaledDensity = LocalDensity.current.fontScale
-        val dpValue = textUnit.value * (density / scaledDensity)
-        return dpValue.dp
-    }
 
     @Composable
     fun Modifier.pillHighlight(
@@ -105,20 +96,6 @@ object SettingsComposable {
                     )
                 }
             }
-    }
-
-    // Underline for the text of a row highlighted by pillHighlight. Applied to the label itself
-    // so it spans the text rather than the whole row.
-    @Composable
-    fun Modifier.focusUnderline(
-        isHighlighted: Boolean,
-        color: Color = Theme.colors.text,
-        allowUnderline: Boolean = true
-    ): Modifier {
-        val style = if (allowUnderline) LocalPrefs.current?.highlightStyle ?: 0 else HighlightHelper.FILLED
-        return if (isHighlighted && HighlightHelper.isUnderline(style)) {
-            this.underlineHighlight(color)
-        } else this
     }
 
     // Content color for a row highlighted by pillHighlight.

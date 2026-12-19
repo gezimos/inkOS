@@ -485,7 +485,7 @@ object ContactsHelper {
         return ids
     }
 
-    fun searchContacts(context: Context, query: String, listAll: Boolean = false, allowedAccounts: Set<String>? = null): List<ContactItem> {
+    fun searchContacts(context: Context, query: String, listAll: Boolean = false, allowedAccounts: Set<String>? = null, withNumbers: Boolean = true): List<ContactItem> {
         if (!hasContactsPermission(context)) return emptyList()
         if (query.isBlank() && !listAll) return emptyList()
         if (allowedAccounts != null && allowedAccounts.isEmpty()) return emptyList()
@@ -554,7 +554,7 @@ object ContactsHelper {
 
             val contacts = scored.map { it.first }.toMutableList()
 
-            if (contacts.isNotEmpty()) {
+            if (withNumbers && contacts.isNotEmpty()) {
                 val contactIds = contacts.map { it.id }
                 val phoneProjection = arrayOf(
                     ContactsContract.CommonDataKinds.Phone.CONTACT_ID,

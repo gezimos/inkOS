@@ -26,7 +26,6 @@ import com.github.gezimos.inkos.helper.icon.IconPackUtility
 import com.github.gezimos.inkos.helper.icon.IconShapeUtility
 import com.github.gezimos.inkos.helper.icon.IconUtility
 import com.github.gezimos.inkos.helper.apps.ScreenTimeHelper
-import com.github.gezimos.inkos.helper.system.isinkosDefault
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.ui.home.HomeUiRenderState
 import com.github.gezimos.inkos.ui.home.withClock
@@ -61,7 +60,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         setDateSize((18 * scale).toInt())
         setQuoteSize((18 * scale).toInt())
         setNotificationsTextSize((18 * scale).toInt())
-        setLettersTextSize((18 * scale).toInt())
         setLettersTitleSize((36 * scale).toInt())
         setAppDrawerSize((24 * scale).toInt())
         setTextPaddingSize((10 * scale).toInt())
@@ -472,7 +470,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             weatherIcon = homeUi.weatherIcon,
             showNotificationCount = homeUi.showNotificationCount,
             notificationCount = notificationCount,
-            showQuote = homeUi.showQuote,
             quoteText = homeUi.quoteText,
             backgroundColor = homeUi.backgroundColor,
             backgroundOpacity = homeUi.backgroundOpacity,
@@ -484,7 +481,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             currentPage = homeUi.currentPage,
             notifications = notifications,
             mediaInfo = mediaInfo,
-            mediaWidgetColor = homeUi.textColor,
             showMediaWidget = homeUi.showAudioWidget,
             showMediaIndicator = homeUi.showMediaIndicator,
             showMediaName = homeUi.showMediaName,
@@ -494,9 +490,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             quoteSize = homeUi.quoteSize,
             dateFont = homeUi.dateFont,
             dateSize = homeUi.dateSize,
-            clockMode = homeUi.clockMode,
             clockStyle = homeUi.effectiveClockStyle,
-            clockModule = homeUi.clockModule,
             showHomeApps = homeUi.showHomeApps,
             homeAlignment = homeUi.homeAlignment,
             homeLayout = homeUi.homeLayout,
@@ -511,7 +505,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             bottomWidgetMargin = homeUi.bottomWidgetMargin,
             topWidgetMargin = homeUi.topWidgetMargin,
             pageIndicatorVisible = homeUi.pageIndicatorVisible,
-            pageIndicatorColor = homeUi.textColor,
             appPadding = homeUi.textPaddingSize,
             textIslands = homeUi.textIslands,
             textIslandsInverted = homeUi.textIslandsInverted,
@@ -524,8 +517,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             selectedIconPackPackage = homeUi.selectedIconPackPackage,
             iconCodes = iconCodes,
             appTextSize = homeUi.appSize.toFloat(),
-            hideHomeApps = homeUi.hideHomeApps,
-            appDrawerGap = homeUi.appDrawerGap,
             showAmPm = homeUi.showAmPm,
             showSecondClock = homeUi.showSecondClock && ClockStyles.supportsSecondClock(homeUi.effectiveClockStyle) &&
                 !(homeUi.showClockSeconds && ClockStyles.supportsSeconds(homeUi.effectiveClockStyle)),
@@ -549,7 +540,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             fontWeights = homeUi.fontWeights,
             extendHomeAppsArea = homeUi.extendHomeAppsArea,
             bottomWidgetType = homeUi.bottomWidgetType,
-            showAndroidWidget = homeUi.showAndroidWidget,
             androidWidgetId = homeUi.androidWidgetId,
             showTopWidget = homeUi.clockModule == ClockModule.WIDGET,
             topWidgetId = homeUi.topWidgetId,
@@ -561,11 +551,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             eventsIndex = homeUi.eventsIndex,
             hasCalendarPermission = homeUi.hasCalendarPermission,
             eventsHideControls = prefs.eventsHideControls,
-            eventsFilter = prefs.eventsFilter,
             shortcutLeftIcon = homeUi.shortcutLeftIcon,
-            shortcutLeftAction = homeUi.shortcutLeftAction,
             shortcutRightIcon = homeUi.shortcutRightIcon,
-            shortcutRightAction = homeUi.shortcutRightAction,
             shortcutPageDots = homeUi.shortcutPageDots,
             shortcutHideOutline = homeUi.shortcutHideOutline,
             usageLine = ScreenTimeHelper.usageLine(
@@ -634,7 +621,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         notificationIndicatorStyle = prefs.notificationIndicatorStyle,
         hapticFeedback = prefs.hapticFeedback,
 
-        lockedApps = prefs.lockedApps,
         newlyInstalledApps = prefs.newlyInstalledApps,
         appTheme = prefs.appTheme,
         appDrawerSearchEnabled = prefs.appDrawerSearchEnabled,
@@ -890,7 +876,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.NOTIFICATION_INDICATOR_STYLE -> currentAppsState.copy(notificationIndicatorStyle = prefs.notificationIndicatorStyle)
             PrefKeys.HAPTIC_FEEDBACK -> currentAppsState.copy(hapticFeedback = prefs.hapticFeedback)
             
-            PrefKeys.LOCKED_APPS -> currentAppsState.copy(lockedApps = prefs.lockedApps)
             "NEWLY_INSTALLED_APPS" -> currentAppsState.copy(newlyInstalledApps = prefs.newlyInstalledApps)
             PrefKeys.APP_THEME -> currentAppsState.copy(appTheme = prefs.appTheme)
             PrefKeys.APP_DRAWER_AZ_FILTER -> currentAppsState.copy(appDrawerAzFilter = prefs.appDrawerAzFilter)
@@ -1651,11 +1636,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     
-    @Deprecated("Use updateDateAndBatteryText instead", ReplaceWith("updateDateAndBatteryText(dateText, \"\", isCharging)"))
-    fun updateDateText(dateText: String, isCharging: Boolean) {
-        updateDateAndBatteryText(dateText, "", isCharging)
-    }
-
 
     fun getAppLockKey(app: AppListItem): String {
         return if (app.isShortcut && app.shortcutId != null) {
@@ -1778,10 +1758,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun getHiddenApps() {
         appsRepository.refreshHiddenApps()
-    }
-
-    fun isinkosDefault() {
-        isinkosDefault(appContext)
     }
 
 
@@ -2178,13 +2154,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val clamped = offset.coerceIn(Constants.MIN_HOME_APPS_Y_OFFSET, max)
         prefs.homeAppsYOffset = clamped
         _homeUiState.value = _homeUiState.value.copy(homeAppsYOffset = clamped)
-    }
-
-    fun updateScreenHeightDp(heightDp: Int) {
-        if (_homeUiState.value.screenHeightDp != heightDp) {
-            _homeUiState.value = _homeUiState.value.copy(screenHeightDp = heightDp)
-            recomputeMaxYOffset()
-        }
     }
 
     fun updateBottomWidgetHeightPx(heightPx: Int) {
@@ -2699,16 +2668,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setFirstOpen(open: Boolean) {
         prefs.firstOpen = open
-        _homeUiState.value = _homeUiState.value.copy()
-    }
-
-    fun setLockModeOn(enabled: Boolean) {
-        prefs.lockModeOn = enabled
-        _homeUiState.value = _homeUiState.value.copy()
-    }
-
-    fun setLettersTextSize(size: Int) {
-        prefs.lettersTextSize = size
         _homeUiState.value = _homeUiState.value.copy()
     }
 

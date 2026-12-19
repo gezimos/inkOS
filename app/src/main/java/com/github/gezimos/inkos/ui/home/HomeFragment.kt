@@ -44,7 +44,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -85,7 +84,6 @@ import com.github.gezimos.inkos.ui.home.HomeUiCallbacks
 import com.github.gezimos.inkos.ui.common.NavHelper
 import com.github.gezimos.inkos.ui.common.gestureHelper
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -151,7 +149,6 @@ class HomeFragmentCompose : Fragment() {
     var pendingWidgetTop: Boolean = false
     private lateinit var widgetPickerLauncher: ActivityResultLauncher<Intent>
     private lateinit var calendarPermissionLauncher: ActivityResultLauncher<String>
-    lateinit var widgetConfigureLauncher: ActivityResultLauncher<Intent>
     lateinit var widgetBindLauncher: ActivityResultLauncher<Intent>
 
     // Font picker launcher for edit mode
@@ -174,16 +171,9 @@ class HomeFragmentCompose : Fragment() {
                 val widgetId = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
                 if (widgetId != -1) {
                     // Check if widget needs configuration
-                    val configIntent = appWidgetHelper.getConfigureIntent(widgetId)
-                    if (configIntent != null) {
+                    if (appWidgetHelper.needsConfigure(widgetId)) {
                         pendingWidgetId = widgetId
-                        try {
-                            widgetConfigureLauncher.launch(configIntent)
-                        } catch (_: Exception) {
-                            appWidgetHelper.deallocateWidgetId(widgetId)
-                            pendingWidgetId = -1
-                            requireContext().showShortToast(requireContext().getString(R.string.toast_widget_config_unavailable))
-                        }
+                        launchWidgetConfigure(widgetId)
                     } else {
                         appWidgetHelper.onWidgetPicked(widgetId)
                         viewModel.setAndroidWidgetId(widgetId)
@@ -195,16 +185,6 @@ class HomeFragmentCompose : Fragment() {
                     pendingWidgetId = -1
                 }
             }
-        }
-
-        // Register widget configure result handler
-        widgetConfigureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == android.app.Activity.RESULT_OK && pendingWidgetId != -1) {
-                commitPendingWidget(pendingWidgetId)
-            } else if (pendingWidgetId != -1) {
-                appWidgetHelper.deallocateWidgetId(pendingWidgetId)
-            }
-            pendingWidgetId = -1
         }
 
         // Register calendar permission for Events widget
@@ -245,15 +225,8 @@ class HomeFragmentCompose : Fragment() {
         widgetBindLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == android.app.Activity.RESULT_OK && pendingWidgetId != -1) {
                 // Binding granted — check if configure is needed
-                val configIntent = appWidgetHelper.getConfigureIntent(pendingWidgetId)
-                if (configIntent != null) {
-                    try {
-                        widgetConfigureLauncher.launch(configIntent)
-                    } catch (_: Exception) {
-                        appWidgetHelper.deallocateWidgetId(pendingWidgetId)
-                        pendingWidgetId = -1
-                        requireContext().showShortToast(requireContext().getString(R.string.toast_widget_config_unavailable))
-                    }
+                if (appWidgetHelper.needsConfigure(pendingWidgetId)) {
+                    launchWidgetConfigure(pendingWidgetId)
                 } else {
                     commitPendingWidget(pendingWidgetId)
                     pendingWidgetId = -1
@@ -273,14 +246,11 @@ class HomeFragmentCompose : Fragment() {
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                LocalContext.current
-
                 val fullRenderState by viewModel.homeBodyState.collectAsState()
                 
                 SettingsTheme {
                     val homeAppsBoundsState = remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
                     val gestureOrigin = remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-                    LocalDensity.current
 
                     val chunks = remember(fullRenderState.homeApps, fullRenderState.appsPerPage) {
                         fullRenderState.homeApps.chunked(fullRenderState.appsPerPage)
@@ -611,10 +581,6 @@ class HomeFragmentCompose : Fragment() {
                                 onShortcutLeftClick = { activateShortcutLeft() },
                                 onShortcutRightClick = { activateShortcutRight() },
                                 onMediaAction = { action -> handleMediaAction(action) },
-                                onSwipeLeft = {},
-                                onSwipeRight = {},
-                                onPageDelta = { delta -> adjustPageBy(delta, fullRenderState.totalPages) },
-                                onRootLongPress = { /* handled by wrapper */ },
                                 onBackgroundClick = { handleBackgroundClick() },
                                 onAndroidWidgetHeightChange = { height -> viewModel.setAndroidWidgetHeight(height) },
                                 onTopWidgetClick = { handleTopWidgetClick() },
@@ -654,7 +620,6 @@ class HomeFragmentCompose : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.isinkosDefault()
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
                 NotificationManager.getInstance(requireContext()).notificationInfoState.drop(1).collect { _ ->
@@ -903,6 +868,19 @@ class HomeFragmentCompose : Fragment() {
             return
         }
         showQuickMenuWithAuth(app)
+    }
+
+    fun launchWidgetConfigure(widgetId: Int) {
+        if (appWidgetHelper.startConfigure(requireActivity(), widgetId)) return
+        appWidgetHelper.deallocateWidgetId(widgetId)
+        pendingWidgetId = -1
+        requireContext().showShortToast(requireContext().getString(R.string.toast_widget_config_unavailable))
+    }
+
+    fun onWidgetConfigureResult(ok: Boolean) {
+        if (pendingWidgetId == -1) return
+        if (ok) commitPendingWidget(pendingWidgetId) else appWidgetHelper.deallocateWidgetId(pendingWidgetId)
+        pendingWidgetId = -1
     }
 
     private fun commitPendingWidget(widgetId: Int) {
@@ -1192,12 +1170,10 @@ class HomeFragmentCompose : Fragment() {
         viewModel.launchApp(appListItem)
     }
 
-    private fun showAppList(flag: AppDrawerFlag, includeHiddenApps: Boolean, n: Int = 0) {
-        viewModel.getAppList(includeHiddenApps = includeHiddenApps, flag = flag)
+    private fun showAppList(flag: AppDrawerFlag, n: Int = 0) {
         val bundle = bundleOf(
             "flag" to flag.toString(),
-            "n" to n,
-            "showSearch" to false
+            "n" to n
         )
         try {
             findNavController().navigate(R.id.appsFragment, bundle)
@@ -1215,7 +1191,7 @@ class HomeFragmentCompose : Fragment() {
         dialogManager.showQuickMenu(
             slotTitle = slotApp?.let { getString(if (slotHasApp) R.string.replace_app else R.string.select_app) },
             slotIcon = if (slotHasApp) Icons.Rounded.SwapHoriz else Icons.Rounded.Add,
-            onSlotAction = slotApp?.let { { showAppList(AppDrawerFlag.SetHomeApp, includeHiddenApps = true, n = it.id) } },
+            onSlotAction = slotApp?.let { { showAppList(AppDrawerFlag.SetHomeApp, n = it.id) } },
             onInkOSSettings = { sendToSettingFragment() },
             onEditMode = {
                 EditModeHelper.toggleEditMode()
@@ -1254,40 +1230,6 @@ class HomeFragmentCompose : Fragment() {
         }
     }
 
-    private fun trySettings() {
-        try {
-            VibrationHelper.trigger(VibrationHelper.Effect.LONG_PRESS)
-        } catch (_: Exception) {}
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-            if (prefs.settingsLocked) {
-                biometricHelper.startBiometricSettingsAuth(object : BiometricHelper.CallbackSettings {
-                    override fun onAuthenticationSucceeded() {
-                        sendToSettingFragment()
-                    }
-
-                    override fun onAuthenticationFailed() {
-                        android.util.Log.e("Authentication", getString(R.string.text_authentication_failed))
-                    }
-
-                    override fun onAuthenticationError(errorCode: Int, errorMessage: CharSequence?) {
-                        when (errorCode) {
-                            BiometricPrompt.ERROR_USER_CANCELED -> android.util.Log.e(
-                                "Authentication",
-                                getString(R.string.text_authentication_cancel)
-                            )
-                            else -> android.util.Log.e(
-                                "Authentication",
-                                getString(R.string.text_authentication_error).format(errorMessage, errorCode)
-                            )
-                        }
-                    }
-                })
-            } else {
-                sendToSettingFragment()
-            }
-        }
-    }
-
     private fun sendToSettingFragment() {
         try {
             findNavController().navigate(R.id.action_mainFragment_to_settingsFragment)
@@ -1303,42 +1245,7 @@ class HomeFragmentCompose : Fragment() {
         VibrationHelper.trigger(VibrationHelper.Effect.CLICK)
     }
 
-    private fun showLongPressToast() = requireContext().showShortToast(getString(R.string.long_press_to_select_app))
-    
     // Quick Menu Actions
-    private fun navigateToInkOSSettings() {
-        try {
-            findNavController().navigate(R.id.action_mainFragment_to_settingsFragment)
-        } catch (_: Exception) {
-            // Fallback to direct navigation
-            try {
-                findNavController().navigate(R.id.settingsFragment)
-            } catch (_: Exception) {}
-        }
-    }
-    
-    private fun toggleHomeLock() {
-        val isLocked = prefs.homeLocked
-        viewModel.setHomeLocked(!isLocked)
-        VibrationHelper.trigger(VibrationHelper.Effect.CLICK)
-    }
-    
-    private fun openSystemSettings() {
-        try {
-            val intent = Intent(Settings.ACTION_SETTINGS)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            requireContext().startActivity(intent)
-        } catch (_: Exception) {
-            navigateToInkOSSettings()
-        }
-    }
-    
-    private fun navigateToWallpaper() {
-        try {
-            findNavController().navigate(R.id.wallpaperFragment)
-        } catch (_: Exception) {}
-    }
-    
     private fun navigateToLookFeel() {
         try {
             findNavController().navigate(
@@ -1358,7 +1265,7 @@ class HomeFragmentCompose : Fragment() {
     }
     
     private fun navigateToEditFavorites() {
-        showAppList(AppDrawerFlag.EditFavorites, includeHiddenApps = true)
+        showAppList(AppDrawerFlag.EditFavorites)
     }
 
     private fun copyFontToInternalStorage(uri: android.net.Uri): java.io.File? {

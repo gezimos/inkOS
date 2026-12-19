@@ -46,8 +46,6 @@ object IconShapeUtility {
     fun isTintedMode(iconSourceMode: Int): Boolean =
         iconSourceMode == 4 || iconSourceMode == 5 || iconSourceMode == 6 || (iconSourceMode == 3 && IconPackUtility.themedPackActive)
     fun isInkOsMode(iconSourceMode: Int): Boolean = iconSourceMode == 4
-    fun isMinimalMode(iconSourceMode: Int): Boolean = iconSourceMode == 5
-    fun isFilledMode(iconSourceMode: Int): Boolean = iconSourceMode == 6
     fun isFullBleedMode(iconSourceMode: Int): Boolean =
         iconSourceMode == 5 || iconSourceMode == 6 || (iconSourceMode == 3 && IconPackUtility.themedPackActive)
 }

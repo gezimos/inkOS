@@ -275,7 +275,7 @@ internal object HubLayoutCache {
     fun clear() { cachedItemsPerPage = null; cachedContainerHeight = 0 }
 }
 
-internal fun convertSbnToHubConversationNotification(
+internal fun convertSbnToConversationNotification(
     ctx: Context,
     prefsLocal: Prefs,
     sbn: StatusBarNotification
@@ -459,7 +459,7 @@ fun HubScreen(
                 !notificationManager.isNotificationSummary(sbn) &&
                     (allowed.isEmpty() || allowed.contains(sbn.packageName))
             }
-            .map { sbn -> HubNotification(sbn.packageName, convertSbnToHubConversationNotification(ctx, prefsLocal, sbn), sbn) } +
+            .map { sbn -> HubNotification(sbn.packageName, convertSbnToConversationNotification(ctx, prefsLocal, sbn), sbn) } +
             directNotifications)
             .sortedByDescending { it.notif.timestamp }
     }
@@ -1314,114 +1314,6 @@ private fun HubClearAllRow(
 }
 
 // ================================================================================
-// SIMPLE TRAY HELPERS
-// ================================================================================
-
-internal fun convertSbnToSimpleTrayConversationNotification(
-    ctx: Context,
-    prefsLocal: Prefs,
-    sbn: StatusBarNotification
-): NotificationManager.ConversationNotification {
-    val packageName = sbn.packageName
-    val extras = sbn.readableExtras()
-    val showGroup = prefsLocal.showNotificationGroupName
-
-    val conversationTitleRaw = if (showGroup) {
-        extras?.getCharSequence("android.conversationTitle")?.toString()
-            ?: extras?.getString("android.conversationTitle")
-    } else null
-
-    val titleRaw = extras?.getCharSequence("android.title")?.toString()
-        ?: extras?.getString("android.title")
-
-    val senderRaw = if (!titleRaw.isNullOrBlank() && titleRaw.contains(": ")) {
-        titleRaw.split(": ", limit = 2).firstOrNull()?.trim()
-    } else titleRaw
-        ?: extras?.getCharSequence("android.subText")?.toString()
-        ?: extras?.getString("android.subText")
-
-    val messageRaw = when {
-        extras?.getCharSequence("android.bigText") != null ->
-            extras.getCharSequence("android.bigText")?.toString()
-        extras?.getCharSequence("android.text") != null ->
-            extras.getCharSequence("android.text")?.toString()
-        extras?.getCharSequenceArray("android.textLines") != null ->
-            extras.getCharSequenceArray("android.textLines")?.lastOrNull()?.toString()
-        extras?.getCharSequence("android.summaryText") != null ->
-            extras.getCharSequence("android.summaryText")?.toString()
-        extras?.getCharSequence("android.infoText") != null ->
-            extras.getCharSequence("android.infoText")?.toString()
-        sbn.notification.tickerText != null ->
-            sbn.notification.tickerText?.toString()
-        else -> null
-    }
-
-    val message = if (!messageRaw.isNullOrBlank() &&
-        !conversationTitleRaw.isNullOrBlank() &&
-        messageRaw.trim().equals(conversationTitleRaw.trim(), ignoreCase = true)) {
-        null
-    } else messageRaw
-
-    val notificationGroup = sbn.notification.group
-    val conversationId = when {
-        !notificationGroup.isNullOrBlank() -> "group_${packageName}_$notificationGroup"
-        !conversationTitleRaw.isNullOrBlank() -> conversationTitleRaw
-        sbn.notification.category == Notification.CATEGORY_MESSAGE -> {
-            val phoneNumber = extras?.getString("android.people")?.firstOrNull()?.toString()
-                ?: extras?.getString("android.subText")
-                ?: extras?.getString("android.summaryText")
-                ?: senderRaw
-            phoneNumber?.let { "sms_$it" } ?: senderRaw ?: "default"
-        }
-        !senderRaw.isNullOrBlank() -> senderRaw
-        else -> sbn.key
-    }
-
-    var conversationTitle = if (showGroup) conversationTitleRaw else null
-    var sender = senderRaw
-    var finalMessage = message?.replace("\n", " ")
-        ?.replace("\r", " ")?.trim()
-        ?.replace(Regex("\\s+"), " ")?.take(300)
-
-    if ((conversationTitle.isNullOrBlank() && sender.isNullOrBlank()) && finalMessage.isNullOrBlank()) {
-        val pm = ctx.packageManager
-        val appLabel = try {
-            pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
-        } catch (_: Exception) { packageName }
-        conversationTitle = appLabel
-        sender = appLabel
-        finalMessage = when (sbn.notification.category) {
-            Notification.CATEGORY_MESSAGE -> ctx.getString(R.string.notif_new_message)
-            Notification.CATEGORY_EMAIL -> ctx.getString(R.string.notif_new_email)
-            Notification.CATEGORY_CALL -> ctx.getString(R.string.notif_missed_call)
-            Notification.CATEGORY_ALARM -> ctx.getString(R.string.notif_alarm)
-            Notification.CATEGORY_REMINDER -> ctx.getString(R.string.notif_reminder)
-            Notification.CATEGORY_EVENT -> ctx.getString(R.string.notif_event)
-            Notification.CATEGORY_PROMO -> ctx.getString(R.string.notif_promotion)
-            Notification.CATEGORY_TRANSPORT -> ctx.getString(R.string.notif_media_playing)
-            Notification.CATEGORY_SYSTEM -> ctx.getString(R.string.notif_system)
-            Notification.CATEGORY_SERVICE -> ctx.getString(R.string.notif_service)
-            Notification.CATEGORY_ERROR -> ctx.getString(R.string.notif_error)
-            Notification.CATEGORY_PROGRESS -> ctx.getString(R.string.notif_progress)
-            Notification.CATEGORY_SOCIAL -> ctx.getString(R.string.notif_social)
-            Notification.CATEGORY_STATUS -> ctx.getString(R.string.notif_status)
-            Notification.CATEGORY_RECOMMENDATION -> ctx.getString(R.string.notif_recommendation)
-            else -> null
-        }
-    }
-
-    return NotificationManager.ConversationNotification(
-        conversationId = conversationId,
-        conversationTitle = conversationTitle,
-        sender = sender,
-        message = finalMessage,
-        timestamp = sbn.postTime,
-        category = sbn.notification.category,
-        notificationKey = sbn.key
-    )
-}
-
-// ================================================================================
 // SIMPLE TRAY SCREEN
 // ================================================================================
 
@@ -1504,7 +1396,7 @@ fun SimpleTrayScreen(
                 !notificationManager.isNotificationSummary(sbn) &&
                     (allowed.isEmpty() || allowed.contains(sbn.packageName))
             }
-            .map { sbn -> sbn.packageName to convertSbnToSimpleTrayConversationNotification(ctx, prefsLocal, sbn) }
+            .map { sbn -> sbn.packageName to convertSbnToConversationNotification(ctx, prefsLocal, sbn) }
 
         val directNotifications = conversationState
             .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }

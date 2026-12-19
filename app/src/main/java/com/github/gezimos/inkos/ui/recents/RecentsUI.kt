@@ -236,11 +236,10 @@ fun RecentsLayout(
                                 isSelected = (index == state.selectedItemIndex),
                                 isDpadMode = state.isDpadMode,
                                 onClick = { onAppClick(recentApp) },
-                                onLongClick = { onAppLongClick(recentApp) },
-                                isLastItem = index == paddedRecentApps.lastIndex
+                                onLongClick = { onAppLongClick(recentApp) }
                             )
                         } else {
-                            RecentAppPlaceholderItem(uiState = uiState, isLastItem = index == paddedRecentApps.lastIndex)
+                            RecentAppPlaceholderItem(uiState = uiState)
                         }
                     }
                 }
@@ -257,8 +256,7 @@ fun RecentAppItem(
     isSelected: Boolean = false,
     isDpadMode: Boolean = false,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    isLastItem: Boolean = false
+    onLongClick: () -> Unit
 ) {
     val screenScale = rememberScreenScale()
     val app = recentApp.app
@@ -533,7 +531,7 @@ fun RecentAppItem(
             }
         }
 @Composable
-fun RecentAppPlaceholderItem(uiState: AppsDrawerUiState, isLastItem: Boolean = false) {
+fun RecentAppPlaceholderItem(uiState: AppsDrawerUiState) {
     val screenScale = rememberScreenScale()
     val boxAlignment = when (uiState.appDrawerAlignment) {
         1 -> Alignment.Center

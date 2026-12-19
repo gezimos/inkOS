@@ -230,7 +230,6 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                 val state = remember {
                     AppsDrawerState(
                         flag = Constants.AppDrawerFlag.LaunchApp,
-                        position = 0,
                         apps = recentApps.map { it.app },
                         searchQuery = TextFieldValue("")
                     )

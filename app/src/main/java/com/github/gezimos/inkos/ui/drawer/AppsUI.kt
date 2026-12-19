@@ -156,7 +156,6 @@ fun AppsDrawerLayout(
     selectedFavoritesCount: Int = 0,
     maxFavorites: Int = 0,
     isFavoriteChecked: ((AppListItem) -> Boolean)? = null,
-    onReorderFavorites: ((Int, Int) -> Unit)? = null,
     onTitleClick: (() -> Unit)? = null,
     homePagesNum: Int = 1
 ) {
@@ -543,7 +542,6 @@ fun AppsDrawerLayout(
                                                 if (targetIndex != fromIndex && fromIndex in state.selectedFavorites.indices) {
                                                     val item = state.selectedFavorites.removeAt(fromIndex)
                                                     state.selectedFavorites.add(targetIndex.coerceAtMost(state.selectedFavorites.size), item)
-                                                    onReorderFavorites?.invoke(fromIndex, targetIndex)
                                                 }
                                             }
                                             state.draggingIndex = null
@@ -567,14 +565,12 @@ fun AppsDrawerLayout(
                                             }
                                         }
                                     } } else null,
-                                    isLastItem = index == paddedDisplayApps.lastIndex,
                                     modifier = sepMod
                                 )
                             } else {
                                 AppPlaceholderItem(
                                     uiState = uiState,
                                     appFontFamily = appFontFamily,
-                                    isLastItem = index == paddedDisplayApps.lastIndex,
                                     iconHeight = iconHeight,
                                     isSelectionMode = state.isEditFavoritesMode || state.isMultiSelectMode
                                 )
@@ -840,7 +836,6 @@ fun AppItem(
     isDragHandleFocused: Boolean = false,
     isDpadGrabbed: Boolean = false,
     onDragHandleTap: (() -> Unit)? = null,
-    isLastItem: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val screenScale = rememberScreenScale()
@@ -915,7 +910,6 @@ fun AppItem(
         }
     }
     
-    val ctx = LocalContext.current
     val density = LocalDensity.current
     val highlightPaddingPx = with(density) { 8.dp.toPx() }
     val textColor = Theme.colors.text
@@ -1392,11 +1386,6 @@ internal fun DrawerAppIconContent(
     val density = LocalDensity.current
     val sizePx = with(density) { appNameHeight.toPx().toInt() }.coerceAtLeast(1)
 
-    val isSyntheticForIcon = remember(packageName, shortcutId) {
-        IconUtility.isSyntheticEntry(packageName, shortcutId)
-    }
-    val isShortcutOverride = shortcutId != null && !isSyntheticForIcon
-
     // Contact with a photo URI stored in activityClass
     val isContactWithPhoto = remember(packageName, activityClass) {
         packageName.startsWith(Constants.INTERNAL_CONTACT_PREFIX) && activityClass.startsWith("content://")
@@ -1639,7 +1628,7 @@ fun AppContextMenuSheet(
     }
 }
 @Composable
-fun AppPlaceholderItem(uiState: AppsDrawerUiState, appFontFamily: FontFamily = FontFamily.Default, isLastItem: Boolean = false, iconHeight: Dp = 0.dp, isSelectionMode: Boolean = false) {
+fun AppPlaceholderItem(uiState: AppsDrawerUiState, appFontFamily: FontFamily = FontFamily.Default, iconHeight: Dp = 0.dp, isSelectionMode: Boolean = false) {
     val screenScale = rememberScreenScale()
     val boxAlignment = when (uiState.appDrawerAlignment) {
         1 -> Alignment.Center
