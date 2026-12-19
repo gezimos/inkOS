@@ -103,6 +103,8 @@ class HomeFragmentCompose : Fragment() {
         @JvmStatic
         var pendingWidgetPickerSignal: Boolean = false
         var pendingTopWidgetPickerSignal: Boolean = false
+        var pendingConfigureWidgetId: Int = -1
+        var pendingConfigureTop: Boolean = false
 
         @JvmStatic
         fun sendGoToFirstPageSignal() {
@@ -733,6 +735,12 @@ class HomeFragmentCompose : Fragment() {
             EditModeHelper.showWidgetPickerSheet(requireContext(), this, prefs, appWidgetHelper, viewModel, top = true) {
                 viewModel.refreshHomeAppsUiState(requireContext())
             }
+        }
+        if (pendingConfigureWidgetId != -1) {
+            pendingWidgetId = pendingConfigureWidgetId
+            pendingWidgetTop = pendingConfigureTop
+            pendingConfigureWidgetId = -1
+            launchWidgetConfigure(pendingWidgetId)
         }
 
         val act = activity as? com.github.gezimos.inkos.MainActivity ?: return

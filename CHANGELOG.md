@@ -21,6 +21,7 @@
 - **Show seconds** on the Default, Box and Horizontal clocks.
 - **Clock sizes that fit** next to your home apps when picking a style or theme.
 - Options that a clock style doesn't support stay visible and say why.
+- Dual Clocks is hidden while Show seconds is on.
 
 ### Edit Mode & Settings
 - **Edit Mode outlines** the clock, date, apps and widgets, and highlights what you're editing.
@@ -85,7 +86,16 @@
 ### Startup
 - No blank home screen on launch.
 - The drawer opens populated.
+- Drawer icons show right away after a restart.
 - The wallpaper stays in memory.
+
+### Speed & Battery
+- Clock ticks redraw only the clock, not the whole home screen.
+- Icon packs load faster, and changing the icon style keeps the icon cache.
+- SimpleTray and Hub only rebuild when something changes.
+- SimpleTray no longer leaves system listeners running after it closes.
+- The tray media card stops checking the player while music is paused.
+- At a Glance weather stops updating while the home screen is hidden.
 
 ### Languages
 - **14 languages** with a language picker in Settings, and right-to-left support.
@@ -114,6 +124,9 @@
 - Turning off Search settings hides settings in drawer search.
 - HiBreak frontlight brightness (experimental).
 - Android widgets resize properly.
+- Widgets with their own setup screen open it when added, from home, the Widgets page or Settings.
+- Sliders can be dragged back to their starting value, and repeated drags on home Edit Mode handles add up.
+- Deleting a custom font no longer resets fonts that had stopped using it.
 - Crash fixes: work profile, Samsung notifications on Android 16 and 17, Edit Mode sheets, widget picker, home widget, tray permissions, Wallpaper Browse without a gallery app, a restored backup with mismatched settings, the brightness permission sheet, phones without a notification access screen.
 
 ## v0.6 - June 2026

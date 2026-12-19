@@ -2229,7 +2229,8 @@ object EditModeHelper {
                                     homeFragment.pendingWidgetTop = top
                                     homeFragment.launchWidgetConfigure(widgetId)
                                 } else {
-                                    com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingWidgetPickerSignal = false
+                                    com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingConfigureWidgetId = widgetId
+                                    com.github.gezimos.inkos.ui.home.HomeFragmentCompose.pendingConfigureTop = top
                                     try { fragment.findNavController().popBackStack(R.id.mainFragment, false) } catch (_: Exception) {}
                                 }
                             }
@@ -2940,6 +2941,7 @@ object EditModeHelper {
             Column(modifier = Modifier.fadingScroll(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 TitleWithAction(
                     text = stringResource(R.string.shortcut_widgets_short),
+                    label = stringResource(R.string.cd_add),
                     icon = androidx.compose.material.icons.Icons.Rounded.Add,
                     actionDescription = stringResource(R.string.add_widget)
                 ) {
@@ -3048,7 +3050,7 @@ object EditModeHelper {
     // Helper functions (Compose)
 
     @Composable
-    private fun TitleWithAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, actionDescription: String, onAction: () -> Unit) {
+    private fun TitleWithAction(text: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, actionDescription: String, onAction: () -> Unit) {
         val interaction = remember { MutableInteractionSource() }
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
@@ -3060,21 +3062,27 @@ object EditModeHelper {
                 color = Theme.colors.text,
                 modifier = Modifier.weight(1f)
             )
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(32.dp)
-                    .focusHalo(interaction, androidx.compose.foundation.shape.CircleShape)
+                    .focusHalo(interaction, androidx.compose.foundation.shape.RoundedCornerShape(50))
                     .clickable(interactionSource = interaction, indication = null) {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                         onAction()
-                    },
-                contentAlignment = Alignment.Center
+                    }
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Text(
+                    text = label,
+                    style = SettingsTheme.typography.item,
+                    color = Theme.colors.text
+                )
+                Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = icon,
                     contentDescription = actionDescription,
                     tint = Theme.colors.text,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }

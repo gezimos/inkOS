@@ -89,6 +89,7 @@
                         <li><strong>Show seconds</strong> on the Default, Box and Horizontal clocks.</li>
                         <li><strong>Clock sizes that fit</strong> next to your home apps when picking a style or theme.</li>
                         <li>Options that a clock style doesn't support stay visible and say why.</li>
+                        <li>Dual Clocks is hidden while Show seconds is on.</li>
                     </ul>
                 </div>
             </div>
@@ -197,7 +198,21 @@
                     <ul class="changelog-list">
                         <li>No blank home screen on launch.</li>
                         <li>The drawer opens populated.</li>
+                        <li>Drawer icons show right away after a restart.</li>
                         <li>The wallpaper stays in memory.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="faq-item open">
+                <button class="faq-q changelog-q" onclick="this.parentElement.classList.toggle('open')">Speed &amp; Battery<span class="faq-plus">+</span></button>
+                <div class="faq-a">
+                    <ul class="changelog-list">
+                        <li>Clock ticks redraw only the clock, not the whole home screen.</li>
+                        <li>Icon packs load faster, and changing the icon style keeps the icon cache.</li>
+                        <li>SimpleTray and Hub only rebuild when something changes.</li>
+                        <li>SimpleTray no longer leaves system listeners running after it closes.</li>
+                        <li>The tray media card stops checking the player while music is paused.</li>
+                        <li>At a Glance weather stops updating while the home screen is hidden.</li>
                     </ul>
                 </div>
             </div>
@@ -236,6 +251,9 @@
                         <li>Turning off Search settings hides settings in drawer search.</li>
                         <li>HiBreak frontlight brightness (experimental).</li>
                         <li>Android widgets resize properly.</li>
+                        <li>Widgets with their own setup screen open it when added, from home, the Widgets page or Settings.</li>
+                        <li>Sliders can be dragged back to their starting value, and repeated drags on home Edit Mode handles add up.</li>
+                        <li>Deleting a custom font no longer resets fonts that had stopped using it.</li>
                         <li>Crash fixes: work profile, Samsung notifications on Android 16 and 17, Edit Mode sheets, widget picker, home widget, tray permissions, Wallpaper Browse without a gallery app, a restored backup with mismatched settings, the brightness permission sheet, phones without a notification access screen.</li>
                     </ul>
                 </div>
