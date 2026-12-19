@@ -131,10 +131,9 @@ class LettersFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
         vibrator = requireContext().getSystemService(Vibrator::class.java)
         val composeView = ComposeView(requireContext())
         composeView.setContent {
-            val isDark = prefs.appTheme == com.github.gezimos.inkos.data.Constants.Theme.Dark
             val triggerState = remember { mutableStateOf(0) }
             focusRestoreTriggerState = triggerState
-            SettingsTheme(isDark = isDark) {
+            SettingsTheme {
                 NotificationsScreen(
                     composeView = composeView,
                     focusRestoreTrigger = triggerState.value,

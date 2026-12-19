@@ -443,24 +443,26 @@ fun HubScreen(
     }
 
     val rawNotifications by NotificationService.sbnState.collectAsState(initial = emptyList())
-    val prefsLocal = Prefs(ctx)
+    val prefsLocal = prefs
     val notificationManager = NotificationManager.getInstance(ctx)
 
     val allowed = prefsLocal.allowedSimpleTrayApps
     val conversationState by notificationManager.conversationNotificationsState.collectAsState()
-    val directNotifications = conversationState
-        .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
-        .flatMap { (pkg, list) -> list.map { HubNotification(pkg, it, null) } }
-    val validNotifications = (rawNotifications
-        .filter { sbn ->
-            if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
-            if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
-            !notificationManager.isNotificationSummary(sbn) &&
-                (allowed.isEmpty() || allowed.contains(sbn.packageName))
-        }
-        .map { sbn -> HubNotification(sbn.packageName, convertSbnToHubConversationNotification(ctx, prefsLocal, sbn), sbn) } +
-        directNotifications)
-        .sortedByDescending { it.notif.timestamp }
+    val validNotifications = remember(rawNotifications, conversationState, allowed) {
+        val directNotifications = conversationState
+            .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
+            .flatMap { (pkg, list) -> list.map { HubNotification(pkg, it, null) } }
+        (rawNotifications
+            .filter { sbn ->
+                if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
+                if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
+                !notificationManager.isNotificationSummary(sbn) &&
+                    (allowed.isEmpty() || allowed.contains(sbn.packageName))
+            }
+            .map { sbn -> HubNotification(sbn.packageName, convertSbnToHubConversationNotification(ctx, prefsLocal, sbn), sbn) } +
+            directNotifications)
+            .sortedByDescending { it.notif.timestamp }
+    }
 
     val selectedCategoryIndex = remember { mutableIntStateOf(0) }
 
@@ -1484,48 +1486,51 @@ fun SimpleTrayScreen(
     }
 
     val rawNotifications by NotificationService.sbnState.collectAsState(initial = emptyList())
-    val prefsLocal = Prefs(ctx)
+    val prefsLocal = prefs
     val notificationManager = NotificationManager.getInstance(ctx)
     val screenScale = rememberScreenScale()
 
     val allowed = prefsLocal.allowedSimpleTrayApps
-
-    val notificationsFromSbn = rawNotifications
-        .filter { sbn ->
-            if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
-            if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
-            !notificationManager.isNotificationSummary(sbn) &&
-                (allowed.isEmpty() || allowed.contains(sbn.packageName))
-        }
-        .map { sbn -> sbn.packageName to convertSbnToSimpleTrayConversationNotification(ctx, prefsLocal, sbn) }
-
     val conversationState by notificationManager.conversationNotificationsState.collectAsState()
-    val directNotifications = conversationState
-        .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
-        .flatMap { (pkg, list) -> list.map { pkg to it } }
-
     val audioWidgetHelper = AudioWidgetHelper.getInstance(ctx)
     val currentMediaPlayer by audioWidgetHelper.mediaPlayerState.collectAsState()
-    val mediaNotifications: List<Pair<String, NotificationManager.ConversationNotification>> =
-        currentMediaPlayer?.let { player ->
-            if (allowed.isNotEmpty() && !allowed.contains(player.packageName)) {
-                emptyList()
-            } else {
-                val mediaNotif = NotificationManager.ConversationNotification(
-                    conversationId = "media_${player.packageName}",
-                    conversationTitle = null,
-                    sender = player.title ?: stringResource(R.string.notif_media_playing),
-                    message = player.artist,
-                    timestamp = System.currentTimeMillis(),
-                    category = Notification.CATEGORY_TRANSPORT,
-                    notificationKey = null
-                )
-                listOf(player.packageName to mediaNotif)
-            }
-        } ?: emptyList()
+    val mediaPlayingLabel = stringResource(R.string.notif_media_playing)
 
-    val validNotifications = (notificationsFromSbn + mediaNotifications + directNotifications)
-        .sortedByDescending { (_, notif) -> notif.timestamp }
+    val validNotifications = remember(rawNotifications, conversationState, currentMediaPlayer, allowed, mediaPlayingLabel) {
+        val notificationsFromSbn = rawNotifications
+            .filter { sbn ->
+                if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
+                if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
+                !notificationManager.isNotificationSummary(sbn) &&
+                    (allowed.isEmpty() || allowed.contains(sbn.packageName))
+            }
+            .map { sbn -> sbn.packageName to convertSbnToSimpleTrayConversationNotification(ctx, prefsLocal, sbn) }
+
+        val directNotifications = conversationState
+            .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
+            .flatMap { (pkg, list) -> list.map { pkg to it } }
+
+        val mediaNotifications: List<Pair<String, NotificationManager.ConversationNotification>> =
+            currentMediaPlayer?.let { player ->
+                if (allowed.isNotEmpty() && !allowed.contains(player.packageName)) {
+                    emptyList()
+                } else {
+                    val mediaNotif = NotificationManager.ConversationNotification(
+                        conversationId = "media_${player.packageName}",
+                        conversationTitle = null,
+                        sender = player.title ?: mediaPlayingLabel,
+                        message = player.artist,
+                        timestamp = System.currentTimeMillis(),
+                        category = Notification.CATEGORY_TRANSPORT,
+                        notificationKey = null
+                    )
+                    listOf(player.packageName to mediaNotif)
+                }
+            } ?: emptyList()
+
+        (notificationsFromSbn + mediaNotifications + directNotifications)
+            .sortedByDescending { (_, notif) -> notif.timestamp }
+    }
 
     val isDpadModeState = remember { mutableStateOf(false) }
     var isDpadMode by isDpadModeState
@@ -1679,15 +1684,13 @@ fun SimpleTrayScreen(
         applyBrightness(sliderToSystem(newBrightness))
     }
 
-    val wifiState = vmLocal?.wifiEnabled?.collectAsState(initial = currentWifiState()) ?: remember { mutableStateOf(currentWifiState()) }
+    val wifiState = vmLocal?.wifiEnabled?.collectAsState() ?: remember { mutableStateOf(currentWifiState()) }
     val wifiEnabled by wifiState
-    val bluetoothState = vmLocal?.bluetoothEnabled?.collectAsState(initial = currentBluetoothState()) ?: remember { mutableStateOf(currentBluetoothState()) }
+    val bluetoothState = vmLocal?.bluetoothEnabled?.collectAsState() ?: remember { mutableStateOf(currentBluetoothState()) }
     val bluetoothEnabled by bluetoothState
-    val signalState = vmLocal?.mobileDataEnabled?.collectAsState(initial = run {
-        try { readMobileToggleState() } catch (_: Exception) { currentMobileDataState() }
-    }) ?: remember { mutableStateOf(currentMobileDataState()) }
+    val signalState = vmLocal?.mobileDataEnabled?.collectAsState() ?: remember { mutableStateOf(currentMobileDataState()) }
     val signalEnabled by signalState
-    val flashlightState = vmLocal?.flashlightEnabled?.collectAsState(initial = false) ?: remember { mutableStateOf(false) }
+    val flashlightState = vmLocal?.flashlightEnabled?.collectAsState() ?: remember { mutableStateOf(false) }
     val flashlightEnabled by flashlightState
     val brightnessEnabled = brightnessLevel > 1
 
@@ -1712,20 +1715,8 @@ fun SimpleTrayScreen(
         }
     }
 
-    DisposableEffect(Unit) {
+    LaunchedEffect(phonePermissionGranted) {
         simpleTrayViewModel?.refreshStates()
-        onDispose { }
-    }
-
-    @SuppressLint("MissingPermission")
-    DisposableEffect(telephonyManager, phonePermissionGranted) {
-        simpleTrayViewModel?.refreshStates()
-        onDispose { }
-    }
-
-    DisposableEffect(cameraManager, torchCameraId) {
-        simpleTrayViewModel?.refreshStates()
-        onDispose { }
     }
 
     fun openWifiPanel() {
@@ -2503,9 +2494,10 @@ private fun BrightnessSliderBar(
 ) {
     var localLastWriteTime by remember { mutableLongStateOf(0L) }
     var localBrightness by remember { mutableFloatStateOf(internalBrightness) }
+    val dragging = remember { booleanArrayOf(false) }
 
     LaunchedEffect(internalBrightness) {
-        if (kotlin.math.abs(internalBrightness - localBrightness) > 0.01f) {
+        if (!dragging[0] && kotlin.math.abs(internalBrightness - localBrightness) > 0.01f) {
             localBrightness = internalBrightness
         }
     }
@@ -2594,6 +2586,8 @@ private fun BrightnessSliderBar(
                             }
                             .pointerInput(Unit) {
                                 detectHorizontalDragGestures(
+                                    onDragStart = { dragging[0] = true },
+                                    onDragCancel = { dragging[0] = false },
                                     onHorizontalDrag = { change, _ ->
                                         isDpadMode.value = false
                                         val w = size.width.toFloat().coerceAtLeast(1f)
@@ -2603,16 +2597,14 @@ private fun BrightnessSliderBar(
                                         localBrightness = frac
 
                                         val intVal = if (frac == 0f) 0 else sliderToSystem(frac)
-                                        if (Settings.System.canWrite(ctx)) {
-                                            val now = System.currentTimeMillis()
-                                            if (now - localLastWriteTime >= 80L || intVal == 0) {
-                                                if (BrightnessHelper.setBrightness(ctx, prefs, intVal)) {
-                                                    localLastWriteTime = now
-                                                }
+                                        val now = System.currentTimeMillis()
+                                        if (now - localLastWriteTime >= 80L || intVal == 0) {
+                                            if (Settings.System.canWrite(ctx)) {
+                                                BrightnessHelper.setBrightness(ctx, prefs, intVal)
                                             }
+                                            localLastWriteTime = now
+                                            onBrightnessChanged(frac)
                                         }
-
-                                        onBrightnessChanged(frac)
                                     },
                                     onDragEnd = {
                                         val finalInt = if (localBrightness == 0f) 0 else sliderToSystem(localBrightness)
@@ -2620,6 +2612,8 @@ private fun BrightnessSliderBar(
                                             BrightnessHelper.setBrightness(ctx, prefs, finalInt)
                                             localLastWriteTime = System.currentTimeMillis()
                                         }
+                                        onBrightnessChanged(localBrightness)
+                                        dragging[0] = false
                                     }
                                 )
                             }
@@ -2936,7 +2930,7 @@ private fun NotificationCardItem(
 
     var mediaTimeString by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(mediaController, isMediaNotification) {
+    LaunchedEffect(mediaController, isMediaNotification, isPlaying) {
         if (isMediaNotification && mediaController != null) {
             while (true) {
                 try {
@@ -2967,7 +2961,8 @@ private fun NotificationCardItem(
                 } catch (_: Exception) {
                     mediaTimeString = null
                 }
-                kotlinx.coroutines.delay(if (isPlaying) 1000L else 2000L)
+                if (!isPlaying) break
+                kotlinx.coroutines.delay(1000L)
             }
         } else {
             mediaTimeString = null

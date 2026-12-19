@@ -292,7 +292,6 @@ class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transl
         val composeView = ComposeView(requireContext())
         val fragment = this
         composeView.setContent {
-            val isDark = prefs.appTheme == com.github.gezimos.inkos.data.Constants.Theme.Dark
             val isEditMode by EditModeHelper.isEditModeFlow.collectAsState(initial = EditModeHelper.isEditMode())
             val simpleTrayRefreshTrigger = remember { mutableStateOf(0) }
             val triggerState = remember { mutableStateOf(0) }
@@ -300,7 +299,7 @@ class SimpleTrayFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transl
             val onSimpleTraySettingsUpdate: () -> Unit = {
                 simpleTrayRefreshTrigger.value += 1
             }
-            SettingsTheme(isDark = isDark) {
+            SettingsTheme {
                 key(simpleTrayRefreshTrigger.value) {
                     SimpleTrayScreen(
                         prefs = prefs,

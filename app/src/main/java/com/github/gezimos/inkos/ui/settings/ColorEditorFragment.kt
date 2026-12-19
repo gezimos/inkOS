@@ -65,7 +65,7 @@ class ColorEditorFragment : Fragment() {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalPrefs provides prefs
                 ) {
-                    SettingsTheme(currentIsDark) {
+                    SettingsTheme {
                         Box(Modifier.fillMaxSize().inkOsSafeDrawingPadding()) {
                             val settingsSize = (homeUiStateValue.settingsSize - 3)
 

@@ -46,9 +46,7 @@ class CrashReportActivity : AppCompatActivity() {
 
         crashSheet = ComposeBottomSheetHost(this)
         crashSheet?.show {
-            val prefs = com.github.gezimos.inkos.data.Prefs(this@CrashReportActivity)
-            val isDark = prefs.appTheme == com.github.gezimos.inkos.data.Constants.Theme.Dark
-            SettingsTheme(isDark) {
+            SettingsTheme {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SheetTitle(getString(R.string.acra_crash))
                     Text(

@@ -277,16 +277,7 @@ class HomeFragmentCompose : Fragment() {
 
                 val fullRenderState by viewModel.homeBodyState.collectAsState()
                 
-                val isDark = remember(fullRenderState.backgroundColor) {
-                    val color = fullRenderState.backgroundColor
-                    val r = android.graphics.Color.red(color) / 255f
-                    val g = android.graphics.Color.green(color) / 255f
-                    val b = android.graphics.Color.blue(color) / 255f
-                    val luminance = 0.299f * r + 0.587f * g + 0.114f * b
-                    luminance < 0.5f
-                }
-
-                SettingsTheme(isDark = isDark) {
+                SettingsTheme {
                     val homeAppsBoundsState = remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
                     val gestureOrigin = remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
                     LocalDensity.current

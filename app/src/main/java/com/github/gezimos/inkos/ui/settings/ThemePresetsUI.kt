@@ -680,7 +680,7 @@ fun ThemePresetsPage(
         try { focusRequester.requestFocus() } catch (_: Exception) {}
     }
 
-    SettingsTheme(isDark) {
+    SettingsTheme {
         val screenScale = rememberScreenScale()
         val prefTextColor = Theme.colors.text
         val prefBackgroundColor = Theme.colors.background

@@ -173,7 +173,7 @@ object OnboardingScreen {
             }
         }
 
-        SettingsTheme(isDark = isDark) {
+        SettingsTheme {
             val textColor = Theme.colors.text
             val bgColor = Theme.colors.background
             val screenScale = rememberScreenScale()

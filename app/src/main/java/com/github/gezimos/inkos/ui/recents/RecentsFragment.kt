@@ -386,7 +386,6 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                     } catch (_: Exception) {}
                 }
                 
-                val isDark = appsDrawer.appTheme == Constants.Theme.Dark
                 val backgroundColor = getHexForOpacity(requireContext())
                 val recentsOpacity = com.github.gezimos.inkos.ui.common.rememberPageOpacity(Constants.Page.Recents)
                 val columnFocusRequester = remember { FocusRequester() }
@@ -398,7 +397,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                     } catch (_: Exception) {}
                 }
                 
-                SettingsTheme(isDark = isDark) {
+                SettingsTheme {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()

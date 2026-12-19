@@ -430,12 +430,11 @@ class SettingsFragment : Fragment() {
         fun updateHeader() {
             headerView.setContent {
                 val uiState by viewModel.homeUiState.collectAsState()
-                val isDark = uiState.appTheme == Dark
                 val settingsSize = (uiState.settingsSize - 3)
                 val route = currentRoute
                 val navController = findNavController()
 
-                SettingsTheme(isDark) {
+                SettingsTheme {
                     Column(Modifier.fillMaxWidth()) {
                         if (route is SettingsRoute.Home) {
                             val textIslandsShape = uiState.textIslandsShape
@@ -517,12 +516,9 @@ class SettingsFragment : Fragment() {
         contentComposeView = ComposeView(context).apply {
             setContent {
                 val uiState by viewModel.homeUiState.collectAsState()
-                val isDark = if (currentRoute is SettingsRoute.LookFeel || (currentRoute as? SettingsRoute.Tab)?.key == "background")
-                    prefs.getResolvedTheme() == Dark
-                else uiState.appTheme == Dark
                 val settingsSize = (uiState.settingsSize - 3)
 
-                SettingsTheme(isDark) {
+                SettingsTheme {
                     val scrollState = rememberScrollState()
                     val scope = rememberCoroutineScope()
                     val overlapFraction = 0.2f
@@ -1136,20 +1132,12 @@ class SettingsFragment : Fragment() {
             SettingsSelect(icon = Icons.Rounded.Bolt, 
                 title = getString(R.string.app_shortcuts),
                 description = stringResource(R.string.desc_app_shortcuts),
-                option = run {
-                    val allShortcuts = com.github.gezimos.inkos.helper.system.getAllAppShortcuts(requireContext())
-                    val settingsPairs = com.github.gezimos.inkos.helper.search.SettingsSearchHelper.asShortcutItems(requireContext())
-                    val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
-                    val selectedRaw = prefs.selectedAppShortcuts
-                    val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
-                    val effectiveSelection = if (!selectionBeenSet) {
-                        com.github.gezimos.inkos.helper.system.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID)
-                    } else {
-                        selectedRaw.filter { validKeys.contains(it) }.toSet()
+                option = com.github.gezimos.inkos.helper.system.rememberAppShortcutCount(requireContext(), prefs).let {
+                    when (it) {
+                        null -> ""
+                        0 -> stringResource(R.string.option_none_widget)
+                        else -> "$it"
                     }
-                    if (allShortcuts.isEmpty()) stringResource(R.string.option_none_widget)
-                    else if (effectiveSelection.isEmpty()) stringResource(R.string.option_none_widget)
-                    else "${effectiveSelection.size}"
                 },
                 fontSize = titleFontSize,
                 onClick = {
@@ -1278,72 +1266,69 @@ class SettingsFragment : Fragment() {
     private fun LookFeelContent(fontSize: TextUnit) {
         val titleFontSize = if (fontSize.isSpecified) (fontSize.value * 1.5).sp else fontSize
         val uiState by viewModel.homeUiState.collectAsState()
-        val isDarkParam = prefs.getResolvedTheme() == Dark
         val navController = findNavController()
 
         Constants.updateMaxHomePages(requireContext())
-        SettingsTheme(isDarkParam) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                SettingsTitle(text = stringResource(R.string.visibility_display), fontSize = titleFontSize)
-                SettingsSelect(icon = Icons.Rounded.Palette, 
-                    title = stringResource(R.string.tab_theme),
-                    option = remember(uiState.textColor, uiState.backgroundColor) { getChosenThemeDisplayName(requireContext()) },
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_theme_sheet),
-                    onClick = { navigateTo(SettingsRoute.Tab("background", 0, R.string.tab_theme)) }
-                )
-                val currentStyleName = when (uiState.iconSourceMode) {
-                    0 -> stringResource(R.string.shortcut_letters_short); 2 -> stringResource(R.string.system_default)
-                    3 -> { val packs = remember(uiState.selectedIconPackPackage) { IconPackUtility.getInstalledIconPacks(requireContext()) }; packs.firstOrNull { it.first == uiState.selectedIconPackPackage }?.second ?: stringResource(R.string.icon_pack) }
-                    4 -> stringResource(R.string.icon_inkos); 5 -> stringResource(R.string.icon_minimal); 6 -> stringResource(R.string.icon_filled); else -> stringResource(R.string.shortcut_letters_short)
-                }
-                SettingsSelect(icon = Icons.Rounded.Stars, 
-                    title = stringResource(R.string.tab_icons),
-                    option = if (uiState.showIcons) currentStyleName else stringResource(R.string.disabled),
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_icons_sheet),
-                    onClick = { navigateTo(SettingsRoute.Tab("apps", 1, R.string.row_app_icons)) }
-                )
-                val shapeLabels = listOf(stringResource(R.string.option_pill), stringResource(R.string.option_rounded), stringResource(R.string.option_square))
-                SettingsSelect(icon = Icons.Rounded.RoundedCorner, 
-                    title = stringResource(R.string.tab_islands_corners),
-                    option = shapeLabels.getOrElse(uiState.textIslandsShape) { shapeLabels[0] },
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_islands_sheet),
-                    onClick = { navigateTo(SettingsRoute.Tab("background", 2, R.string.tab_islands_corners)) }
-                )
-                SettingsTitle(text = stringResource(R.string.system_section), fontSize = titleFontSize)
-                SettingsSwitch(icon = Icons.Rounded.Vibration, text = stringResource(R.string.vibration_feedback), fontSize = titleFontSize, description = stringResource(R.string.desc_vibration), defaultState = uiState.hapticFeedback,
-                    onCheckedChange = { checked -> viewModel.setHapticFeedback(checked); try { VibrationHelper.setEnabled(checked) } catch (_: Exception) {} })
-                val vibrationFormatter: (Int) -> String = { v ->
-                    if (v == 0) "0x" else {
-                        val s = "%.2f".format(v / 100f).trimEnd('0').trimEnd('.')
-                        "${s}x"
-                    }
-                }
-                SettingsSelect(icon = Icons.Rounded.GraphicEq, 
-                    title = stringResource(R.string.vibration_strength),
-                    option = vibrationFormatter(uiState.vibrationScale),
-                    fontSize = titleFontSize,
-                    description = stringResource(R.string.desc_vibration_strength),
-                    onClick = {
-                        dialogBuilder.showSliderDialog(
-                            requireContext(),
-                            getString(R.string.vibration_strength),
-                            0,
-                            500,
-                            uiState.vibrationScale,
-                            liveUpdate = true,
-                            step = 25,
-                            valueFormatter = vibrationFormatter,
-                        defaultValue = Prefs.defaults(requireContext()).vibrationScale
-                        ) { value ->
-                            viewModel.setVibrationScale(value)
-                            try { VibrationHelper.trigger(VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
-                        }
-                    }
-                )
+        Column(modifier = Modifier.fillMaxSize()) {
+            SettingsTitle(text = stringResource(R.string.visibility_display), fontSize = titleFontSize)
+            SettingsSelect(icon = Icons.Rounded.Palette, 
+                title = stringResource(R.string.tab_theme),
+                option = remember(uiState.textColor, uiState.backgroundColor) { getChosenThemeDisplayName(requireContext()) },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_theme_sheet),
+                onClick = { navigateTo(SettingsRoute.Tab("background", 0, R.string.tab_theme)) }
+            )
+            val currentStyleName = when (uiState.iconSourceMode) {
+                0 -> stringResource(R.string.shortcut_letters_short); 2 -> stringResource(R.string.system_default)
+                3 -> { val packs = remember(uiState.selectedIconPackPackage) { IconPackUtility.getInstalledIconPacks(requireContext()) }; packs.firstOrNull { it.first == uiState.selectedIconPackPackage }?.second ?: stringResource(R.string.icon_pack) }
+                4 -> stringResource(R.string.icon_inkos); 5 -> stringResource(R.string.icon_minimal); 6 -> stringResource(R.string.icon_filled); else -> stringResource(R.string.shortcut_letters_short)
             }
+            SettingsSelect(icon = Icons.Rounded.Stars, 
+                title = stringResource(R.string.tab_icons),
+                option = if (uiState.showIcons) currentStyleName else stringResource(R.string.disabled),
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_icons_sheet),
+                onClick = { navigateTo(SettingsRoute.Tab("apps", 1, R.string.row_app_icons)) }
+            )
+            val shapeLabels = listOf(stringResource(R.string.option_pill), stringResource(R.string.option_rounded), stringResource(R.string.option_square))
+            SettingsSelect(icon = Icons.Rounded.RoundedCorner, 
+                title = stringResource(R.string.tab_islands_corners),
+                option = shapeLabels.getOrElse(uiState.textIslandsShape) { shapeLabels[0] },
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_islands_sheet),
+                onClick = { navigateTo(SettingsRoute.Tab("background", 2, R.string.tab_islands_corners)) }
+            )
+            SettingsTitle(text = stringResource(R.string.system_section), fontSize = titleFontSize)
+            SettingsSwitch(icon = Icons.Rounded.Vibration, text = stringResource(R.string.vibration_feedback), fontSize = titleFontSize, description = stringResource(R.string.desc_vibration), defaultState = uiState.hapticFeedback,
+                onCheckedChange = { checked -> viewModel.setHapticFeedback(checked); try { VibrationHelper.setEnabled(checked) } catch (_: Exception) {} })
+            val vibrationFormatter: (Int) -> String = { v ->
+                if (v == 0) "0x" else {
+                    val s = "%.2f".format(v / 100f).trimEnd('0').trimEnd('.')
+                    "${s}x"
+                }
+            }
+            SettingsSelect(icon = Icons.Rounded.GraphicEq, 
+                title = stringResource(R.string.vibration_strength),
+                option = vibrationFormatter(uiState.vibrationScale),
+                fontSize = titleFontSize,
+                description = stringResource(R.string.desc_vibration_strength),
+                onClick = {
+                    dialogBuilder.showSliderDialog(
+                        requireContext(),
+                        getString(R.string.vibration_strength),
+                        0,
+                        500,
+                        uiState.vibrationScale,
+                        liveUpdate = true,
+                        step = 25,
+                        valueFormatter = vibrationFormatter,
+                    defaultValue = Prefs.defaults(requireContext()).vibrationScale
+                    ) { value ->
+                        viewModel.setVibrationScale(value)
+                        try { VibrationHelper.trigger(VibrationHelper.Effect.SOFT) } catch (_: Exception) {}
+                    }
+                }
+            )
         }
     }
 

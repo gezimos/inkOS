@@ -45,7 +45,6 @@ class WallpaperFragment : Fragment() {
         prefs = viewModel.getPrefs()
         
         val backgroundColor = getHexForOpacity(requireContext())
-        val isDark = prefs.appTheme == Constants.Theme.Dark
         val context = requireContext()
         
         val rootLayout = android.widget.LinearLayout(context).apply {
@@ -59,7 +58,7 @@ class WallpaperFragment : Fragment() {
 
         val composeView = ComposeView(context).apply {
             setContent {
-                SettingsTheme(isDark) {
+                SettingsTheme {
                     Box(Modifier.fillMaxSize().inkOsSafeDrawingPadding()) {
                         val homeUiStateValue by viewModel.homeUiState.collectAsState()
                         val settingsSize = (homeUiStateValue.settingsSize - 3)
@@ -69,7 +68,6 @@ class WallpaperFragment : Fragment() {
                             showSheet = { content -> dialogManager.showSheet(content) },
                             dismissSheet = { dialogManager.dismissAll() },
                             fontSize = if (settingsSize > 0) settingsSize.sp else TextUnit.Unspecified,
-                            isDark = isDark,
                             showStatusBar = homeUiStateValue.showStatusBar,
                             onExternalWallpaperClick = {
                                 try {

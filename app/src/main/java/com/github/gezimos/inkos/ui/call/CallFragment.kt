@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -94,8 +93,6 @@ class CallFragment : Fragment() {
             setContent {
                 val homeUi by viewModel.homeUiState.collectAsState()
                 val drawerUi by viewModel.appsDrawerUiState.collectAsState()
-                val isDark = homeUi.appTheme == Constants.Theme.Dark ||
-                        (homeUi.appTheme == Constants.Theme.System && isSystemInDarkTheme())
                 val screenScale = rememberScreenScale()
                 val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -190,7 +187,7 @@ class CallFragment : Fragment() {
                 }
 
                 CompositionLocalProvider(LocalPrefs provides prefs) {
-                    SettingsTheme(isDark) {
+                    SettingsTheme {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()

@@ -189,7 +189,6 @@ class ComposeBottomSheetHost(private val activity: Activity) {
         
         val root = activity.window.decorView.findViewById<ViewGroup>(android.R.id.content) ?: return
         val prefs = Prefs(activity)
-        val isDark = prefs.appTheme == Constants.Theme.Dark
         val shouldHideStatusBar = !prefs.showStatusBar
         val shouldHideNavBar = !prefs.showNavigationBar
         val navBarHeightPx = if (prefs.showNavigationBar) {
@@ -221,7 +220,7 @@ class ComposeBottomSheetHost(private val activity: Activity) {
 
         val hostView = ComposeView(activity).apply {
             setContent {
-                SettingsTheme(isDark) {
+                SettingsTheme {
                     var open by remember { mutableStateOf(true) }
                     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
                     val scope = rememberCoroutineScope()
@@ -512,6 +511,8 @@ fun StepperSlider(
         val trackHeight = 2.dp.scaled(screenScale)
         val borderWidth = 1.5.dp.scaled(screenScale)
         val range = maxValue.toFloat() - minValue.toFloat()
+        val latestValue by rememberUpdatedState(value)
+        val latestOnValueChange by rememberUpdatedState(onValueChange)
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -522,14 +523,14 @@ fun StepperSlider(
                             val fraction = (offset.x / size.width).coerceIn(0f, 1f)
                             val raw = ((fraction * range + minValue) / step).roundToInt() * step
                             val nv = raw.coerceIn(minValue, maxValue)
-                            if (nv != value) onValueChange(nv)
+                            if (nv != latestValue) latestOnValueChange(nv)
                         }
                     ) { change, _ ->
                         change.consume()
                         val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
                         val raw = ((fraction * range + minValue) / step).roundToInt() * step
                         val nv = raw.coerceIn(minValue, maxValue)
-                        if (nv != value) onValueChange(nv)
+                        if (nv != latestValue) latestOnValueChange(nv)
                     }
                 },
             contentAlignment = Alignment.Center

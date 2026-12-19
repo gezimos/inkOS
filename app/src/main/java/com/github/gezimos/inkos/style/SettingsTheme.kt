@@ -60,10 +60,7 @@ val LocalReplacementColor = staticCompositionLocalOf {
 }
 
 @Composable
-fun SettingsTheme(
-    isDark: Boolean,
-    content: @Composable () -> Unit
-) {
+fun SettingsTheme(content: @Composable () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { Prefs(context) }
 

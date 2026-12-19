@@ -111,93 +111,91 @@ fun ColorEditorUI(
         onBackClick()
     }
 
-    SettingsTheme(isDark) {
-        val screenScale = rememberScreenScale()
-        val prefTextColor = Theme.colors.text
-        val prefBackgroundColor = Theme.colors.background
-        val backHighlighted = isDpadMode && ceZone.value == ColorEditorFocusZone.HEADER && ceHeaderIndex.intValue == 0
-        val saveHighlighted = isDpadMode && ceZone.value == ColorEditorFocusZone.HEADER && ceHeaderIndex.intValue == 1
+    val screenScale = rememberScreenScale()
+    val prefTextColor = Theme.colors.text
+    val prefBackgroundColor = Theme.colors.background
+    val backHighlighted = isDpadMode && ceZone.value == ColorEditorFocusZone.HEADER && ceHeaderIndex.intValue == 0
+    val saveHighlighted = isDpadMode && ceZone.value == ColorEditorFocusZone.HEADER && ceHeaderIndex.intValue == 1
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(prefBackgroundColor)
-                .focusRequester(outerFocusRequester)
-                .focusable()
-                .onPreviewKeyEvent { event ->
-                    NavHelper.handleColorEditorKeyEvent(
-                        keyEvent = event,
-                        isDpadModeSetter = { isDpadMode = it },
-                        focusZone = ceZone,
-                        headerIndex = ceHeaderIndex,
-                        tabIndex = ceTabIndex,
-                        colorRowIndex = ceColorRowIndex,
-                        onBackClick = onBackClick,
-                        onSave = { applyColors() },
-                        onTabSelect = {},
-                        onColorRowClick = { idx -> ceColorRowClickAction.value?.invoke(idx) },
-                        isRtl = isRtl
-                    )
-                }
-        ) {
-            // Header with Save button
-            SettingsComposable.PageHeader(
-                iconRes = R.drawable.ic_back,
-                title = stringResource(R.string.element_colors),
-                onClick = onBackClick,
-                showStatusBar = showStatusBar,
-                titleFontSize = titleFontSize,
-                backHighlighted = backHighlighted,
-                pageIndicator = {
-                    Box(
-                        modifier = Modifier
-                            .then(with(SettingsComposable) {
-                                Modifier.pillHighlight(
-                                    isHighlighted = saveHighlighted,
-                                    color = prefTextColor,
-                                    outerHorizontal = 4.dp,
-                                    outerVertical = 4.dp,
-                                    allowUnderline = false
-                                )
-                            })
-                            .clip(buttonShape)
-                            .background(if (saveHighlighted) prefTextColor else prefBackgroundColor)
-                            .then(if (!saveHighlighted) Modifier.border(1.5.dp.scaled(screenScale), prefTextColor, buttonShape) else Modifier)
-                            .clickable(onClick = { applyColors() })
-                            .padding(horizontal = 12.dp.scaled(screenScale), vertical = 6.dp.scaled(screenScale)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.btn_save),
-                            style = SettingsTheme.typography.title,
-                            color = if (saveHighlighted) prefBackgroundColor else prefTextColor,
-                            fontSize = titleFontSize
-                        )
-                    }
-                }
-            )
-
-            // Content
-            Box(modifier = Modifier.weight(1f)) {
-                CustomThemeCreator(
-                    fontSize = titleFontSize,
-                    prefs = prefs,
-                    dialogManager = dialogManager,
-                    lightTextColor = customLightTextColor,
-                    lightBackgroundColor = customLightBackgroundColor,
-                    darkTextColor = customDarkTextColor,
-                    darkBackgroundColor = customDarkBackgroundColor,
-                    onLightTextColorChange = { customLightTextColor = it },
-                    onLightBackgroundColorChange = { customLightBackgroundColor = it },
-                    onDarkTextColorChange = { customDarkTextColor = it },
-                    onDarkBackgroundColorChange = { customDarkBackgroundColor = it },
-                    isDpadMode = isDpadMode,
-                    focusZone = ceZone.value,
-                    tabIndex = ceTabIndex.intValue,
-                    colorRowIndex = ceColorRowIndex.intValue,
-                    onColorRowClickAction = ceColorRowClickAction
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(prefBackgroundColor)
+            .focusRequester(outerFocusRequester)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                NavHelper.handleColorEditorKeyEvent(
+                    keyEvent = event,
+                    isDpadModeSetter = { isDpadMode = it },
+                    focusZone = ceZone,
+                    headerIndex = ceHeaderIndex,
+                    tabIndex = ceTabIndex,
+                    colorRowIndex = ceColorRowIndex,
+                    onBackClick = onBackClick,
+                    onSave = { applyColors() },
+                    onTabSelect = {},
+                    onColorRowClick = { idx -> ceColorRowClickAction.value?.invoke(idx) },
+                    isRtl = isRtl
                 )
             }
+    ) {
+        // Header with Save button
+        SettingsComposable.PageHeader(
+            iconRes = R.drawable.ic_back,
+            title = stringResource(R.string.element_colors),
+            onClick = onBackClick,
+            showStatusBar = showStatusBar,
+            titleFontSize = titleFontSize,
+            backHighlighted = backHighlighted,
+            pageIndicator = {
+                Box(
+                    modifier = Modifier
+                        .then(with(SettingsComposable) {
+                            Modifier.pillHighlight(
+                                isHighlighted = saveHighlighted,
+                                color = prefTextColor,
+                                outerHorizontal = 4.dp,
+                                outerVertical = 4.dp,
+                                allowUnderline = false
+                            )
+                        })
+                        .clip(buttonShape)
+                        .background(if (saveHighlighted) prefTextColor else prefBackgroundColor)
+                        .then(if (!saveHighlighted) Modifier.border(1.5.dp.scaled(screenScale), prefTextColor, buttonShape) else Modifier)
+                        .clickable(onClick = { applyColors() })
+                        .padding(horizontal = 12.dp.scaled(screenScale), vertical = 6.dp.scaled(screenScale)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_save),
+                        style = SettingsTheme.typography.title,
+                        color = if (saveHighlighted) prefBackgroundColor else prefTextColor,
+                        fontSize = titleFontSize
+                    )
+                }
+            }
+        )
+
+        // Content
+        Box(modifier = Modifier.weight(1f)) {
+            CustomThemeCreator(
+                fontSize = titleFontSize,
+                prefs = prefs,
+                dialogManager = dialogManager,
+                lightTextColor = customLightTextColor,
+                lightBackgroundColor = customLightBackgroundColor,
+                darkTextColor = customDarkTextColor,
+                darkBackgroundColor = customDarkBackgroundColor,
+                onLightTextColorChange = { customLightTextColor = it },
+                onLightBackgroundColorChange = { customLightBackgroundColor = it },
+                onDarkTextColorChange = { customDarkTextColor = it },
+                onDarkBackgroundColorChange = { customDarkBackgroundColor = it },
+                isDpadMode = isDpadMode,
+                focusZone = ceZone.value,
+                tabIndex = ceTabIndex.intValue,
+                colorRowIndex = ceColorRowIndex.intValue,
+                onColorRowClickAction = ceColorRowClickAction
+            )
         }
     }
 }

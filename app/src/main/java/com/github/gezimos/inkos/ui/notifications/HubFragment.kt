@@ -87,10 +87,9 @@ class HubFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentPa
         prefs = vm?.getPrefs() ?: Prefs(requireContext())
         val composeView = ComposeView(requireContext())
         composeView.setContent {
-            val isDark = prefs.appTheme == com.github.gezimos.inkos.data.Constants.Theme.Dark
             val triggerState = remember { mutableStateOf(0) }
             focusRestoreTriggerState = triggerState
-            SettingsTheme(isDark = isDark) {
+            SettingsTheme {
                 HubScreen(
                     prefs = prefs,
                     composeView = composeView,

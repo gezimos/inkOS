@@ -90,7 +90,6 @@ fun WallpaperUI(
     showSheet: (@Composable () -> Unit) -> Unit,
     dismissSheet: () -> Unit,
     fontSize: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
-    isDark: Boolean = false,
     showStatusBar: Boolean = false,
     onExternalWallpaperClick: () -> Unit = {},
     onRegisterBack: ((() -> Boolean) -> Unit) = {},
@@ -214,135 +213,133 @@ fun WallpaperUI(
         }
     }
 
-    SettingsTheme(isDark) {
-        val textColor = Theme.colors.text
-        val bgColor = Theme.colors.background
-        Box(Modifier.fillMaxSize().background(bgColor)) {
-            when (val cat = category) {
-                null -> WallpaperCategoryList(
-                    onBack = onBackClick,
-                    onSelect = { category = it },
-                    onBrowse = { launchPicker() },
-                    pillFontSize = fontSize,
-                    onPattern = {
-                        startPattern = it
-                        category = WallpaperCategory.Patterns
+    val textColor = Theme.colors.text
+    val bgColor = Theme.colors.background
+    Box(Modifier.fillMaxSize().background(bgColor)) {
+        when (val cat = category) {
+            null -> WallpaperCategoryList(
+                onBack = onBackClick,
+                onSelect = { category = it },
+                onBrowse = { launchPicker() },
+                pillFontSize = fontSize,
+                onPattern = {
+                    startPattern = it
+                    category = WallpaperCategory.Patterns
+                },
+                showStatusBar = showStatusBar,
+                titleFontSize = titleFontSize
+            )
+            WallpaperCategory.Mesh -> {
+                val bgInt = bgColor.toArgb()
+                val fgInt = textColor.toArgb()
+                var baseSeed by remember { mutableIntStateOf(prefs.meshSeed) }
+                var meshColorful by remember { mutableStateOf(prefs.meshColorful) }
+                var meshIndex by remember { mutableIntStateOf(0) }
+                val variants = remember(baseSeed) { MeshWallpaper.seeds(baseSeed, 6) }
+                val safe = meshIndex.coerceIn(0, variants.lastIndex)
+                val metrics = context.resources.displayMetrics
+                WallpaperGallery(
+                    title = stringResource(cat.labelRes).uppercase(),
+                    count = variants.size,
+                    selectedIndex = safe,
+                    onSelect = { meshIndex = it },
+                    onBack = { category = null },
+                    onApply = {
+                        val variant = variants[safe]
+                        showSheet {
+                            com.github.gezimos.inkos.ui.dialogs.SheetTitle(stringResource(R.string.mesh_noise))
+                            NoisePickerRow(seed = variant, bg = bgInt, fg = fgInt, colorful = meshColorful, onSelect = { noise ->
+                                dismissSheet()
+                                prefs.meshSeed = variant
+                                prefs.meshColorful = meshColorful
+                                openSetSheet(WallpaperUtility.meshIdFor(noise), null)
+                            })
+                        }
                     },
                     showStatusBar = showStatusBar,
-                    titleFontSize = titleFontSize
+                    titleFontSize = titleFontSize,
+                    headerAction = {
+                        Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+                            HeaderIconToggle(Icons.Rounded.Palette, meshColorful, stringResource(R.string.pattern_colors)) { meshColorful = !meshColorful }
+                            HeaderPill(stringResource(R.string.mesh_generate), fontSize) {
+                                baseSeed = kotlin.random.Random.nextInt()
+                                meshIndex = 0
+                            }
+                        }
+                    },
+                    item = { index, large, modifier ->
+                        val w = if (large) metrics.widthPixels / 2 else metrics.widthPixels / 8
+                        val h = if (large) metrics.heightPixels / 2 else metrics.heightPixels / 8
+                        MeshPreview(variants[index], bgInt, fgInt, w, h, MeshWallpaper.NOISE_OFF, modifier, meshColorful)
+                    }
                 )
-                WallpaperCategory.Mesh -> {
-                    val bgInt = bgColor.toArgb()
-                    val fgInt = textColor.toArgb()
-                    var baseSeed by remember { mutableIntStateOf(prefs.meshSeed) }
-                    var meshColorful by remember { mutableStateOf(prefs.meshColorful) }
-                    var meshIndex by remember { mutableIntStateOf(0) }
-                    val variants = remember(baseSeed) { MeshWallpaper.seeds(baseSeed, 6) }
-                    val safe = meshIndex.coerceIn(0, variants.lastIndex)
-                    val metrics = context.resources.displayMetrics
-                    WallpaperGallery(
-                        title = stringResource(cat.labelRes).uppercase(),
-                        count = variants.size,
-                        selectedIndex = safe,
-                        onSelect = { meshIndex = it },
-                        onBack = { category = null },
-                        onApply = {
-                            val variant = variants[safe]
-                            showSheet {
-                                com.github.gezimos.inkos.ui.dialogs.SheetTitle(stringResource(R.string.mesh_noise))
-                                NoisePickerRow(seed = variant, bg = bgInt, fg = fgInt, colorful = meshColorful, onSelect = { noise ->
-                                    dismissSheet()
-                                    prefs.meshSeed = variant
-                                    prefs.meshColorful = meshColorful
-                                    openSetSheet(WallpaperUtility.meshIdFor(noise), null)
-                                })
-                            }
-                        },
-                        showStatusBar = showStatusBar,
-                        titleFontSize = titleFontSize,
-                        headerAction = {
-                            Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-                                HeaderIconToggle(Icons.Rounded.Palette, meshColorful, stringResource(R.string.pattern_colors)) { meshColorful = !meshColorful }
-                                HeaderPill(stringResource(R.string.mesh_generate), fontSize) {
-                                    baseSeed = kotlin.random.Random.nextInt()
-                                    meshIndex = 0
-                                }
-                            }
-                        },
-                        item = { index, large, modifier ->
-                            val w = if (large) metrics.widthPixels / 2 else metrics.widthPixels / 8
-                            val h = if (large) metrics.heightPixels / 2 else metrics.heightPixels / 8
-                            MeshPreview(variants[index], bgInt, fgInt, w, h, MeshWallpaper.NOISE_OFF, modifier, meshColorful)
-                        }
-                    )
-                }
-                WallpaperCategory.Patterns -> {
-                    val bgInt = bgColor.toArgb()
-                    val fgInt = textColor.toArgb()
-                    val id = PatternWallpaper.ALL[startPattern.coerceIn(0, PatternWallpaper.ALL.lastIndex)]
-                    val firstSeed = remember(id) { if (prefs.inkosWallpaperResourceId == id) prefs.patternSeed else 0 }
-                    var baseSeed by remember(id) { mutableIntStateOf(kotlin.random.Random.nextInt().let { if (it == 0) 1 else it }) }
-                    var keepFirst by remember(id) { mutableStateOf(true) }
-                    var colorful by remember { mutableStateOf(prefs.patternColorful) }
-                    var variantIndex by remember(id) { mutableIntStateOf(0) }
-                    val seeds = remember(baseSeed, keepFirst) {
-                        List(6) { i -> if (i == 0 && keepFirst) firstSeed else PatternWallpaper.seedFor(baseSeed, i + 1) }
-                    }
-                    val safe = variantIndex.coerceIn(0, seeds.lastIndex)
-                    val name = remember(id) { WallpaperUtility.PRESET_WALLPAPERS.firstOrNull { it.resourceId == id }?.labelRes ?: cat.labelRes }
-                    WallpaperGallery(
-                        title = stringResource(name).uppercase(),
-                        count = seeds.size,
-                        selectedIndex = safe,
-                        onSelect = { variantIndex = it },
-                        onBack = { category = null },
-                        onApply = {
-                            prefs.patternSeed = seeds[safe]
-                            prefs.patternColorful = colorful
-                            openSetSheet(id, null)
-                        },
-                        showStatusBar = showStatusBar,
-                        titleFontSize = titleFontSize,
-                        headerAction = {
-                            Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-                                HeaderIconToggle(Icons.Rounded.Palette, colorful, stringResource(R.string.pattern_colors)) { colorful = !colorful }
-                                HeaderPill(stringResource(R.string.mesh_generate), fontSize) {
-                                    baseSeed = kotlin.random.Random.nextInt().let { if (it == 0) 1 else it }
-                                    keepFirst = false
-                                    variantIndex = 0
-                                }
-                            }
-                        },
-                        item = { index, large, modifier ->
-                            PatternPreview(id, bgInt, fgInt, modifier, seeds[index], if (large) 2 else 8, colorful)
-                        }
-                    )
-                }
-                else -> {
-                    val presets = remember(cat) { WallpaperUtility.PRESET_WALLPAPERS.filter { it.category == cat } }
-                    var selectedIndex by remember(cat) {
-                        val current = prefs.inkosWallpaperResourceId
-                        mutableIntStateOf(presets.indexOfFirst { it.resourceId == current || it.variants?.contains(current) == true }.coerceAtLeast(0))
-                    }
-                    val safe = selectedIndex.coerceIn(0, presets.lastIndex)
-                    WallpaperGallery(
-                        title = stringResource(presets[safe].labelRes).uppercase(),
-                        count = presets.size,
-                        selectedIndex = safe,
-                        onSelect = { selectedIndex = it },
-                        onBack = { category = null },
-                        onApply = { triggerSet(presets[safe]) },
-                        showStatusBar = showStatusBar,
-                        titleFontSize = titleFontSize,
-                        item = { index, _, modifier -> WallpaperPreviewContent(presets[index].resourceId, bgColor, textColor, modifier) }
-                    )
-                }
             }
-
-            if (isLoading) {
-                Box(Modifier.fillMaxSize().background(bgColor), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.toast_please_wait), style = SettingsTheme.typography.body, fontSize = titleFontSize, color = textColor)
+            WallpaperCategory.Patterns -> {
+                val bgInt = bgColor.toArgb()
+                val fgInt = textColor.toArgb()
+                val id = PatternWallpaper.ALL[startPattern.coerceIn(0, PatternWallpaper.ALL.lastIndex)]
+                val firstSeed = remember(id) { if (prefs.inkosWallpaperResourceId == id) prefs.patternSeed else 0 }
+                var baseSeed by remember(id) { mutableIntStateOf(kotlin.random.Random.nextInt().let { if (it == 0) 1 else it }) }
+                var keepFirst by remember(id) { mutableStateOf(true) }
+                var colorful by remember { mutableStateOf(prefs.patternColorful) }
+                var variantIndex by remember(id) { mutableIntStateOf(0) }
+                val seeds = remember(baseSeed, keepFirst) {
+                    List(6) { i -> if (i == 0 && keepFirst) firstSeed else PatternWallpaper.seedFor(baseSeed, i + 1) }
                 }
+                val safe = variantIndex.coerceIn(0, seeds.lastIndex)
+                val name = remember(id) { WallpaperUtility.PRESET_WALLPAPERS.firstOrNull { it.resourceId == id }?.labelRes ?: cat.labelRes }
+                WallpaperGallery(
+                    title = stringResource(name).uppercase(),
+                    count = seeds.size,
+                    selectedIndex = safe,
+                    onSelect = { variantIndex = it },
+                    onBack = { category = null },
+                    onApply = {
+                        prefs.patternSeed = seeds[safe]
+                        prefs.patternColorful = colorful
+                        openSetSheet(id, null)
+                    },
+                    showStatusBar = showStatusBar,
+                    titleFontSize = titleFontSize,
+                    headerAction = {
+                        Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+                            HeaderIconToggle(Icons.Rounded.Palette, colorful, stringResource(R.string.pattern_colors)) { colorful = !colorful }
+                            HeaderPill(stringResource(R.string.mesh_generate), fontSize) {
+                                baseSeed = kotlin.random.Random.nextInt().let { if (it == 0) 1 else it }
+                                keepFirst = false
+                                variantIndex = 0
+                            }
+                        }
+                    },
+                    item = { index, large, modifier ->
+                        PatternPreview(id, bgInt, fgInt, modifier, seeds[index], if (large) 2 else 8, colorful)
+                    }
+                )
+            }
+            else -> {
+                val presets = remember(cat) { WallpaperUtility.PRESET_WALLPAPERS.filter { it.category == cat } }
+                var selectedIndex by remember(cat) {
+                    val current = prefs.inkosWallpaperResourceId
+                    mutableIntStateOf(presets.indexOfFirst { it.resourceId == current || it.variants?.contains(current) == true }.coerceAtLeast(0))
+                }
+                val safe = selectedIndex.coerceIn(0, presets.lastIndex)
+                WallpaperGallery(
+                    title = stringResource(presets[safe].labelRes).uppercase(),
+                    count = presets.size,
+                    selectedIndex = safe,
+                    onSelect = { selectedIndex = it },
+                    onBack = { category = null },
+                    onApply = { triggerSet(presets[safe]) },
+                    showStatusBar = showStatusBar,
+                    titleFontSize = titleFontSize,
+                    item = { index, _, modifier -> WallpaperPreviewContent(presets[index].resourceId, bgColor, textColor, modifier) }
+                )
+            }
+        }
+
+        if (isLoading) {
+            Box(Modifier.fillMaxSize().background(bgColor), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.toast_please_wait), style = SettingsTheme.typography.body, fontSize = titleFontSize, color = textColor)
             }
         }
     }

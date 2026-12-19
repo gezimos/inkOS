@@ -138,7 +138,7 @@ class WidgetFragment : Fragment(), TranslucentPage {
                     try { focusRequester.requestFocus() } catch (_: Exception) {}
                 }
 
-                SettingsTheme(isDark = appsDrawer.appTheme == Constants.Theme.Dark) {
+                SettingsTheme {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()

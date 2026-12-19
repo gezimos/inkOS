@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -174,19 +173,13 @@ object GuideScreen {
         val bodyFontSize = (settingsSize * 1.2f * screenScaleRaw).sp
         val bigTitleSize = (settingsSize * 3f * screenScaleRaw).sp
 
-        val systemDark = isSystemInDarkTheme()
-        val isDark = when (prefs.appTheme) {
-            Constants.Theme.Dark -> true
-            Constants.Theme.Light -> false
-            Constants.Theme.System -> systemDark
-        }
         var page by remember { mutableStateOf(0) }
 
         BackHandler(enabled = page > 0) {
             page--
         }
 
-        SettingsTheme(isDark = isDark) {
+        SettingsTheme {
             val textColor = Theme.colors.text
             val bgColor = Theme.colors.background
             val screenScale = rememberScreenScale()

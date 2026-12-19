@@ -249,9 +249,11 @@ object EditModeHelper {
         includeOpenApp: Boolean
     ): List<Constants.Action> {
         val psm = ProfileManager(context)
+        val hasPrivateSpace = psm.isPrivateSpaceSetUp()
+        val hasWorkProfile = psm.hasWorkProfile()
         val actions = Constants.Action.entries.filter {
-            (psm.isPrivateSpaceSetUp() || it != Constants.Action.TogglePrivateSpace) &&
-            (psm.hasWorkProfile() || it != Constants.Action.ToggleWorkProfile)
+            (hasPrivateSpace || it != Constants.Action.TogglePrivateSpace) &&
+            (hasWorkProfile || it != Constants.Action.ToggleWorkProfile)
         }
         val result = actions.filter { action ->
             if (!includeOpenApp && action == Constants.Action.OpenApp) return@filter false
@@ -658,7 +660,7 @@ object EditModeHelper {
         dialogManager: ComposeDialogManager,
         onUpdate: () -> Unit
     ) {
-        val clickDateActions = buildGestureActions(context, includeOpenApp = true)
+        val clickDateActions = remember { buildGestureActions(context, includeOpenApp = true) }
         val appLabelClickDate = prefs.appClickDate.activityLabel
         val clickDateDisplay = when (uiState.clickDateAction) {
             Constants.Action.OpenApp -> if (appLabelClickDate.isEmpty()) context.getString(R.string.open_app) else appLabelClickDate
@@ -1057,7 +1059,7 @@ object EditModeHelper {
                 }
             }
             2 -> {
-                val clickClockActions = buildGestureActions(context, includeOpenApp = true)
+                val clickClockActions = remember { buildGestureActions(context, includeOpenApp = true) }
                 val appLabelClickClock = prefs.appClickClock.activityLabel
                 val clickClockDisplay = when (uiState.clickClockAction) {
                     Constants.Action.OpenApp -> if (appLabelClickClock.isEmpty()) context.getString(R.string.open_app) else appLabelClickClock
@@ -1214,7 +1216,7 @@ object EditModeHelper {
                         }
                     }
                     Constants.BottomWidgetType.Shortcuts.value -> {
-                        val shortcutActions = buildGestureActions(context, includeOpenApp = true)
+                        val shortcutActions = remember { buildGestureActions(context, includeOpenApp = true) }
 
                         SettingRow(label = stringResource(R.string.shortcut_left_icon), value = uiState.shortcutLeftIcon.name, note = stringResource(R.string.desc_shortcut_icon), icon = Icons.Rounded.Stars) {
                             currentSheet?.dismiss()
@@ -1382,7 +1384,7 @@ object EditModeHelper {
             2 -> {
                 when (uiState.bottomWidgetType) {
                     Constants.BottomWidgetType.Quote.value -> {
-                        val quoteActions = buildGestureActions(context, includeOpenApp = true)
+                        val quoteActions = remember { buildGestureActions(context, includeOpenApp = true) }
                         val appLabelQuote = prefs.appQuoteWidget.activityLabel
                         val quoteDisplay = when (uiState.quoteAction) {
                             Constants.Action.OpenApp -> if (appLabelQuote.isEmpty()) context.getString(R.string.open_app) else appLabelQuote
@@ -1883,20 +1885,12 @@ object EditModeHelper {
                     )
                     onUpdate()
                 }
-                val appShortcutsOptionText = run {
-                    val allShortcuts = getAllAppShortcuts(context)
-                    val settingsPairs = SettingsSearchHelper.asShortcutItems(context)
-                    val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
-                    val selectedRaw = prefs.selectedAppShortcuts
-                    val selectionBeenSet = prefs.hasSelectedAppShortcutsBeenSet()
-                    val effectiveSelection = if (!selectionBeenSet) {
-                        com.github.gezimos.inkos.helper.system.computeDefaultShortcutSelection(allShortcuts, BuildConfig.APPLICATION_ID)
-                    } else {
-                        selectedRaw.filter { validKeys.contains(it) }.toSet()
+                val appShortcutsOptionText = com.github.gezimos.inkos.helper.system.rememberAppShortcutCount(context, prefs).let {
+                    when (it) {
+                        null -> ""
+                        0 -> stringResource(R.string.option_none_widget)
+                        else -> "$it"
                     }
-                    if (allShortcuts.isEmpty() && settingsPairs.isEmpty()) stringResource(R.string.option_none_widget)
-                    else if (effectiveSelection.isEmpty()) stringResource(R.string.option_none_widget)
-                    else "${effectiveSelection.size}"
                 }
                 SettingRow(
                     label = context.getString(R.string.app_shortcuts),
@@ -3273,9 +3267,7 @@ object EditModeHelper {
             }
         }
         host.show {
-            SettingsTheme(isDark = prefs.getResolvedTheme() == Constants.Theme.Dark) {
-                content()
-            }
+            content()
         }
         currentSheet = host
     }

@@ -251,6 +251,34 @@ fun computeDefaultShortcutSelection(allShortcuts: List<AppShortcutInfo>, applica
         .map { it.key }.toSet()
     return pinnedKeys + inkosKeys
 }
+
+@Volatile
+private var lastAppShortcutCount: Int? = null
+
+fun countSelectedAppShortcuts(context: Context, prefs: Prefs): Int {
+    val allShortcuts = getAllAppShortcuts(context)
+    val settingsPairs = com.github.gezimos.inkos.helper.search.SettingsSearchHelper.asShortcutItems(context)
+    val count = when {
+        allShortcuts.isEmpty() && settingsPairs.isEmpty() -> 0
+        !prefs.hasSelectedAppShortcutsBeenSet() ->
+            computeDefaultShortcutSelection(allShortcuts, com.github.gezimos.inkos.BuildConfig.APPLICATION_ID).size
+        else -> {
+            val validKeys = allShortcuts.map { it.key }.toSet() + settingsPairs.map { it.first }.toSet()
+            prefs.selectedAppShortcuts.count { validKeys.contains(it) }
+        }
+    }
+    lastAppShortcutCount = count
+    return count
+}
+
+@androidx.compose.runtime.Composable
+fun rememberAppShortcutCount(context: Context, prefs: Prefs): Int? {
+    val selection = prefs.selectedAppShortcuts
+    val selectionSet = prefs.hasSelectedAppShortcutsBeenSet()
+    return androidx.compose.runtime.produceState(lastAppShortcutCount, selection, selectionSet) {
+        value = withContext(Dispatchers.IO) { countSelectedAppShortcuts(context, prefs) }
+    }.value
+}
 fun getShortcutAsAppListItem(
     context: Context,
     packageName: String,

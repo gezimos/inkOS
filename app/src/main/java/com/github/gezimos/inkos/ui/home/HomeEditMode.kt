@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +81,8 @@ internal fun DragCueHandle(
     var dragStartValueDp by remember { mutableStateOf(currentValueDp) }
     var dragAccumulatorPx by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
+    val latestValueDp by rememberUpdatedState(currentValueDp)
+    val latestOnValueChanged by rememberUpdatedState(onValueChanged)
 
     val directionMultiplier = if (invertDirection) -1f else 1f
 
@@ -91,7 +94,7 @@ internal fun DragCueHandle(
                 detectVerticalDragGestures(
                     onDragStart = {
                         isDragging = true
-                        dragStartValueDp = currentValueDp
+                        dragStartValueDp = latestValueDp
                         dragAccumulatorPx = 0f
                     },
                     onDragEnd = {
@@ -107,7 +110,7 @@ internal fun DragCueHandle(
                         dragAccumulatorPx += dragAmount
                         val deltaDp = (dragAccumulatorPx * directionMultiplier / density.density).toInt()
                         val newValue = (dragStartValueDp + deltaDp).coerceIn(minValueDp, maxValueDp)
-                        onValueChanged(newValue)
+                        if (newValue != latestValueDp) latestOnValueChanged(newValue)
                     }
                 )
             },

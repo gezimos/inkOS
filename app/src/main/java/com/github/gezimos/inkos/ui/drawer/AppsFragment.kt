@@ -762,7 +762,6 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                     } catch (_: Exception) {}
                 }
                 
-                val isDark = appsDrawer.appTheme == Constants.Theme.Dark
                 
                 val backgroundColor = getHexForOpacity(requireContext())
                 val drawerOpacity = com.github.gezimos.inkos.ui.common.rememberPageOpacity(Constants.Page.Drawer)
@@ -850,7 +849,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                     } catch (_: Exception) {}
                 }
                 
-                SettingsTheme(isDark = isDark) {
+                SettingsTheme {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
