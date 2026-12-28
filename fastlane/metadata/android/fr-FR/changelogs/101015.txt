@@ -1,0 +1,12 @@
+v0.7
+- Dispositions de l'accueil et deux colonnes
+- Réglages séparés pour l'horloge et la date
+- Dossiers d'applis et recherche T9 dans le tiroir
+- Page de widgets et couleurs des widgets
+- Touches réglables et appel depuis l'accueil
+- Balayages courts et longs séparés
+- Graisse de police, nouveaux fonds et thèmes
+- Aide, Nouveautés et astuces
+- Nouvelles langues, choix de langue et droite à gauche
+- Démarrage plus rapide et moins de redessins
+- Nombreuses corrections, voir le changelog

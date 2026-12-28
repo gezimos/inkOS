@@ -1,0 +1,12 @@
+v0.7
+- Layout della home e due colonne
+- Impostazioni separate per orologio e data
+- Cartelle app e ricerca T9 nel cassetto
+- Pagina widget con colori dei widget
+- Assegnazione tasti e chiamate dalla home
+- Scorrimenti brevi e lunghi separati
+- Spessore del carattere, nuovi sfondi e temi
+- Aiuto, Novità e suggerimenti
+- Nuove lingue, selettore della lingua e supporto da destra a sinistra
+- Avvio più rapido e meno ridisegni
+- Molte correzioni, vedi il changelog completo

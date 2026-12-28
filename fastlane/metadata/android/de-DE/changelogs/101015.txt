@@ -1,0 +1,12 @@
+v0.7
+- Startbildschirm-Layouts und zwei Spalten
+- Eigene Einstellungen für Uhr und Datum
+- App-Ordner und T9-Suche in der App-Liste
+- Widget-Seite mit Widget-Farben
+- Tastenbelegung und Wählen vom Startbildschirm
+- Getrennte kurze und lange Wischgesten
+- Schriftstärke, neue Hintergründe und Themes
+- Hilfe, Neuigkeiten und Tipps
+- Neue Sprachen, Sprachauswahl und Rechts-nach-links-Unterstützung
+- Schnellerer Start und weniger Neuzeichnen
+- Viele Fehlerbehebungen, siehe Changelog

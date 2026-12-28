@@ -1,0 +1,12 @@
+v0.7
+- Layouts da tela inicial e duas colunas
+- Configurações separadas para relógio e data
+- Pastas de apps e busca T9 na gaveta
+- Página de widgets com cores de widget
+- Mapeamento de teclas e ligações pela tela inicial
+- Gestos de deslizar curto e longo separados
+- Peso da fonte, novos papéis de parede e temas
+- Ajuda, Novidades e dicas
+- Novos idiomas, seletor de idioma e suporte a direita para esquerda
+- Início mais rápido e menos redesenhos
+- Muitas correções, veja o changelog completo

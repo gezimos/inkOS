@@ -1,0 +1,12 @@
+v0.7
+- Home layouts and dual columns
+- Separate clock and date settings
+- App folders and T9 search in the drawer
+- Widgets page with widget colors
+- Key Mapper and dialing from home
+- Separate short and long swipe gestures
+- Font weight, new wallpapers and themes
+- Help, What's New and tooltips
+- New languages, a language picker and right-to-left support
+- Faster startup and fewer redraws
+- Many fixes, see the full changelog

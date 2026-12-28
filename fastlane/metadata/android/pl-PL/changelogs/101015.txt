@@ -1,0 +1,12 @@
+v0.7
+- Układy ekranu głównego i dwie kolumny
+- Osobne ustawienia zegara i daty
+- Foldery aplikacji i wyszukiwanie T9 w szufladzie
+- Strona widżetów z kolorami widżetów
+- Przypisanie klawiszy i dzwonienie z ekranu głównego
+- Osobne krótkie i długie przesunięcia
+- Grubość czcionki, nowe tapety i motywy
+- Pomoc, Nowości i podpowiedzi
+- Nowe języki, wybór języka i obsługa pisma od prawej do lewej
+- Szybsze uruchamianie i mniej odświeżeń
+- Wiele poprawek, pełna lista w changelogu
