@@ -160,7 +160,7 @@ class MainActivity : AppCompatActivity() {
                                 return@registerForActivityResult
                             }
                         } else {
-                            prefs.clear()
+                            prefs.clear(deleteFiles = false)
                             prefs.loadFromString(string)
                         }
                     }

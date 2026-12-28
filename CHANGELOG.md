@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.7 - June 2026
+## v0.7 - December 2026
 
 ### Home Screen
 - **Home Layout.** Classic, Top, Low, Center, All Top or Bottom.

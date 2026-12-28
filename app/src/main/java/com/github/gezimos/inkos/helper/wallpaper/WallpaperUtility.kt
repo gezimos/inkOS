@@ -30,6 +30,19 @@ class WallpaperUtility(private val context: Context) {
     val screenHeight = displayMetrics.heightPixels
 
     companion object {
+        private val V06_PRESET_IDS = mapOf(
+            0x7f080059 to R.drawable.bamboo,
+            0x7f08005a to R.drawable.blossom3,
+            0x7f08006b to R.drawable.forrest,
+            0x7f080089 to R.drawable.halfdots_two,
+            0x7f08008a to R.drawable.halfdots_two,
+            0x7f0800a5 to R.drawable.japan2,
+            0x7f0800a6 to R.drawable.japan_left,
+            0x7f0800a7 to R.drawable.leaf,
+            0x7f0800cb to R.drawable.nyc_left,
+            0x7f0800d3 to R.drawable.trees_left
+        )
+
         val PRESET_WALLPAPERS = listOf(
             PresetWallpaper(R.string.wallpaper_preset_halfdots, R.drawable.halfdots_two, category = WallpaperCategory.Halftone),
             PresetWallpaper(R.string.wallpaper_preset_dots, DOTS_LEFT, intArrayOf(DOTS_LEFT, DOTS_CENTER, DOTS_RIGHT)),
@@ -106,6 +119,17 @@ class WallpaperUtility(private val context: Context) {
         const val MESH_NOISE_LOW = -33
         const val MESH_NOISE_HIGH = -34
         private const val GENERATED_MIN = PatternWallpaper.TOPO
+    }
+
+    fun presetName(resourceId: Int): String? {
+        if (resourceId <= 0 || PRESET_WALLPAPERS.none { it.resourceId == resourceId }) return null
+        return context.resources.getResourceEntryName(resourceId)
+    }
+
+    fun resolveImportedPreset(storedId: Int, name: String?): Int {
+        if (storedId <= 0) return storedId
+        if (name != null) return PRESET_WALLPAPERS.firstOrNull { presetName(it.resourceId) == name }?.resourceId ?: 0
+        return V06_PRESET_IDS[storedId] ?: 0
     }
 
     data class PresetWallpaper(

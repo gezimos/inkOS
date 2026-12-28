@@ -157,6 +157,7 @@ private const val ICON_TINT_CONTRAST = "ICON_TINT_CONTRAST"
 private const val SELECTED_ICON_PACK_PACKAGE = "SELECTED_ICON_PACK_PACKAGE"
 private const val INKOS_WALLPAPER_PATH = "INKOS_WALLPAPER_PATH"
 private const val INKOS_WALLPAPER_RESOURCE_ID = "INKOS_WALLPAPER_RESOURCE_ID"
+private const val BACKUP_WALLPAPER_NAME = "BACKUP_WALLPAPER_NAME"
 const val INKOS_WALLPAPER_VERSION = "INKOS_WALLPAPER_VERSION"
 private const val MESH_SEED = "MESH_SEED"
 private const val PATTERN_SEED = "PATTERN_SEED"
@@ -572,6 +573,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         val root = mapOf(
             "type" to "inkos_theme",
             "version" to 1,
+            "wallpaper" to com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context).presetName(inkosWallpaperResourceId),
             "prefs" to saveThemeToMap()
         )
         return com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root)
@@ -587,22 +589,42 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         loadThemeFromMap(filtered, useCommit = true)
         loadCustomThemeFromMap(filtered)
         appTheme = appTheme
-        val resId = inkosWallpaperResourceId
-        if (resId != 0) {
-            try {
-                val wu = com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context)
-                val bitmap = if (resId < 0) wu.loadGeneratedWallpaper(resId) else wu.loadBitmapFromResource(resId)
-                if (bitmap != null) {
-                    val fitted = wu.createFittedBitmap(bitmap, wu.screenWidth, wu.screenHeight)
-                    val path = wu.saveBitmapToInternalStorage(fitted, "inkos_wallpaper.png")
-                    inkosWallpaperPath = path
-                    if (fitted != bitmap) fitted.recycle()
-                    bitmap.recycle()
-                }
-            } catch (_: Exception) {}
+        val wu = com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context)
+        if (INKOS_WALLPAPER_RESOURCE_ID in filtered && inkosWallpaperResourceId > 0) {
+            inkosWallpaperResourceId = wu.resolveImportedPreset(inkosWallpaperResourceId, root["wallpaper"] as? String)
+            if (inkosWallpaperResourceId == 0) inkosWallpaperPath = null
         }
+        renderPresetWallpaper(wu, inkosWallpaperResourceId)
         ensureWrittenToDisk()
         triggerForceRefreshHome()
+    }
+
+    private fun renderPresetWallpaper(wu: com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility, resId: Int) {
+        if (resId == 0) return
+        try {
+            val bitmap = if (resId < 0) wu.loadGeneratedWallpaper(resId) else wu.loadBitmapFromResource(resId)
+            if (bitmap != null) {
+                val fitted = wu.createFittedBitmap(bitmap, wu.screenWidth, wu.screenHeight)
+                inkosWallpaperPath = wu.saveBitmapToInternalStorage(fitted, "inkos_wallpaper.png")
+                if (fitted != bitmap) fitted.recycle()
+                bitmap.recycle()
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun restoreBackupWallpaper(name: String?) {
+        val storedId = inkosWallpaperResourceId
+        if (storedId == 0) return
+        val wu = com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context)
+        val fromV06 = appVersion in 1..101013
+        val resId = when {
+            fromV06 -> wu.resolveImportedPreset(storedId, null)
+            name == null && storedId > 0 -> if (wu.presetName(storedId) != null) storedId else 0
+            else -> wu.resolveImportedPreset(storedId, name)
+        }
+        if (!fromV06) inkosWallpaperResourceId = resId
+        if (resId == 0) inkosWallpaperPath = null
+        renderPresetWallpaper(wu, resId)
     }
 
     fun loadThemeFromMap(map: Map<String, Any?>, useCommit: Boolean = false) {
@@ -985,14 +1007,17 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_ID)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_NAME)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_IDS)
+        com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context).presetName(inkosWallpaperResourceId)?.let { all[BACKUP_WALLPAPER_NAME] = it }
         return Gson().toJson(all)
     }
 
     fun loadFromString(json: String) {
+        var wallpaperName: String? = null
         prefs.edit {
             val all: HashMap<String, Any?> =
                 Gson().fromJson(json, object : TypeToken<HashMap<String, Any?>>() {}.type)
             val pm = context.packageManager
+            wallpaperName = all.remove(BACKUP_WALLPAPER_NAME) as? String
             for ((key, value) in all) {
                 if (key in deprecatedImportKeys) continue
                 if (key == "allowed_notification_apps" || key == "allowed_badge_notification_apps" ||
@@ -1059,6 +1084,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             migrateImportedClockStyle(all, fullBackup = true)
             if (SHOW_AUDIO_WIDGET_ENABLE !in all) putBoolean(SHOW_AUDIO_WIDGET_ENABLE, false)
         }
+        restoreBackupWallpaper(wallpaperName)
     }
 
     fun getAppAlias(key: String): String {
@@ -2444,8 +2470,9 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         prefs.edit { remove(prefName) }
     }
 
-    fun clear() {
+    fun clear(deleteFiles: Boolean = true) {
         prefs.edit { clear() }
+        if (!deleteFiles) return
         context.filesDir.listFiles()?.forEach { file ->
             if (file.isDirectory) file.deleteRecursively() else file.delete()
         }

@@ -25,7 +25,11 @@ class Migration(val context: Context) {
             }
         }
         val freshInstall = savedVersionCode == -1 && prefs.firstOpen
-        if (savedVersionCode in 1..101013) prefs.updateNoticePending = true
+        if (savedVersionCode in 1..101013) {
+            prefs.updateNoticePending = true
+            prefs.inkosWallpaperResourceId = com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context)
+                .resolveImportedPreset(prefs.inkosWallpaperResourceId, null)
+        }
         prefs.clockModule
         prefs.migrateAudioWidgetDefaultIfNeeded(freshInstall)
         prefs.migrateGestureSplitIfNeeded()
