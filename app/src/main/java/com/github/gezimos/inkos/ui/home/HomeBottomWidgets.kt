@@ -318,7 +318,8 @@ internal fun EventsBlock(
     onBottomWidgetClick: () -> Unit,
     isEditMode: Boolean = false,
     isFocused: Boolean = false,
-    showTextIslands: Boolean = false
+    showTextIslands: Boolean = false,
+    is24Hour: Boolean
 ) {
     val context = LocalContext.current
     LocalDensity.current
@@ -561,7 +562,7 @@ internal fun EventsBlock(
                 else -> {
                     val event = state.eventsList.getOrNull(state.eventsIndex.coerceIn(0, state.eventsList.size - 1))
                         ?: state.eventsList.first()
-                    val dateStr = formatEventDate(context, event.beginTime)
+                    val dateStr = formatEventDate(context, event, is24Hour)
                     val locationStr = event.location?.takeIf { it.isNotBlank() }
                     val titleLine = buildString {
                         append(dateStr)
@@ -602,17 +603,32 @@ internal fun EventsBlock(
     }
 }
 
-internal fun formatEventDate(context: android.content.Context, beginTime: Long): String {
-    val cal = java.util.Calendar.getInstance()
+internal fun formatEventDate(
+    context: android.content.Context,
+    event: com.github.gezimos.inkos.helper.time.CalendarEventsHelper.CalendarEvent,
+    is24Hour: Boolean
+): String {
+    val beginTime = event.beginTime
+    val cal = if (event.allDay) java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")) else java.util.Calendar.getInstance()
     cal.timeInMillis = beginTime
     val today = java.util.Calendar.getInstance()
     val isToday = cal.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) &&
             cal.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR)
+    if (event.allDay) {
+        return if (isToday) {
+            context.getString(R.string.option_today)
+        } else {
+            java.text.SimpleDateFormat("MMM d", Locale.getDefault())
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+                .format(java.util.Date(beginTime))
+        }
+    }
+    val timePattern = if (is24Hour) "HH:mm" else "h:mm a"
     return if (isToday) {
-        java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(java.util.Date(beginTime))
+        java.text.SimpleDateFormat(timePattern, Locale.getDefault()).format(java.util.Date(beginTime))
             .let { context.getString(R.string.events_today_time, it) }
     } else {
-        java.text.SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(java.util.Date(beginTime))
+        java.text.SimpleDateFormat("MMM d, $timePattern", Locale.getDefault()).format(java.util.Date(beginTime))
     }
 }
 

@@ -969,6 +969,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             clockText = clockText,
             amPmText = amPmText,
             is24Hour = effectiveIs24Hour,
+            systemIs24Hour = is24HourSystem,
             secondClockText = secondClockText,
             secondAmPmText = secondAmPmText
         )

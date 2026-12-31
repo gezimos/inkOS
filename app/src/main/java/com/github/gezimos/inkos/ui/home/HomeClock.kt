@@ -1797,7 +1797,7 @@ internal fun HomeHeader(
                 val eventText = when {
                     !state.hasCalendarPermission -> stringResource(R.string.events_grant_permission)
                     nextEvent == null -> stringResource(R.string.events_no_events)
-                    else -> formatEventDate(context, nextEvent.beginTime) + " · " + nextEvent.title
+                    else -> formatEventDate(context, nextEvent, android.text.format.DateFormat.is24HourFormat(context)) + " · " + nextEvent.title
                 }
                 Box(
                     modifier = Modifier

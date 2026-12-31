@@ -211,6 +211,7 @@ data class ClockState(
     val clockText: String = "",
     val amPmText: String = "",
     val is24Hour: Boolean = false,
+    val systemIs24Hour: Boolean = false,
     val secondClockText: String = "",
     val secondAmPmText: String = ""
 )

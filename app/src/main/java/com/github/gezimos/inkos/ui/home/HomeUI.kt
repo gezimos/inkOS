@@ -96,6 +96,8 @@ import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
 import androidx.compose.runtime.CompositionLocalProvider
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.unit.Dp
 import kotlin.math.abs
 
@@ -543,13 +545,17 @@ fun HomeUI(
                             }
                             Constants.BottomWidgetType.Events.value -> {
                                 Spacer(modifier = Modifier.height(12.dp.scaled(screenScale)))
+                                val eventsIs24Hour = if (clockState == null) state.is24Hour else remember(clockState) {
+                                    clockState.map { it.systemIs24Hour }.distinctUntilChanged()
+                                }.collectAsState(initial = clockState.value.systemIs24Hour).value
                                 EventsBlock(
                                     state = state,
                                     callbacks = callbacks,
                                     onBottomWidgetClick = callbacks.onBottomWidgetClick,
                                     isEditMode = showEditMode,
                                     isFocused = showDpadMode && focusZone == FocusZone.QUOTE,
-                                    showTextIslands = state.textIslands
+                                    showTextIslands = state.textIslands,
+                                    is24Hour = eventsIs24Hour
                                 )
                             }
                             Constants.BottomWidgetType.AndroidWidget.value -> {
