@@ -74,6 +74,8 @@ data class AppListItem(
     /** Returns true if this item represents an app shortcut */
     val isShortcut: Boolean get() = shortcutId != null
 
+    val identity: String get() = if (shortcutId != null) "$activityPackage|shortcut:$shortcutId|$user" else "$activityPackage|$activityClass|$user"
+
     /** Pre-computed normalized label for search/filter — avoids repeated Unicode normalization. */
     val normalizedLabel: String by lazy { normalizeLabel(label) }
 

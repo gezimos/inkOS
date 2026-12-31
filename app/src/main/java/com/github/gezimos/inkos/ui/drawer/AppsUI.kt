@@ -486,8 +486,8 @@ fun AppsDrawerLayout(
                                 val isSelectionMode = state.isEditFavoritesMode || state.isMultiSelectMode
                                 val isChecked = if (isSelectionMode) isFavoriteChecked?.invoke(app) ?: false else false
                                 val dimWhenMaxAndUnselected = state.isEditFavoritesMode && selectedFavoritesCount >= maxFavorites && !isChecked
-                                val isDragging = state.isEditFavoritesMode && state.draggingIndex != null && state.selectedFavorites.getOrNull(state.draggingIndex!!)?.let { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass } == true
-                                val favIndex = if (isChecked) state.selectedFavorites.indexOfFirst { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass } else -1
+                                val isDragging = state.isEditFavoritesMode && state.draggingIndex != null && state.selectedFavorites.getOrNull(state.draggingIndex!!)?.let { it.identity == app.identity } == true
+                                val favIndex = if (isChecked) state.selectedFavorites.indexOfFirst { it.identity == app.identity } else -1
                                 val showPageSep = state.isEditFavoritesMode && homePagesNum > 1 && maxFavorites > 0 && isChecked && favIndex >= 0 && run {
                                     val appsPerPage = maxFavorites / homePagesNum
                                     appsPerPage > 0 && (favIndex + 1) % appsPerPage == 0 && (favIndex + 1) < maxFavorites
@@ -532,7 +532,7 @@ fun AppsDrawerLayout(
                                     isDragging = isDragging,
                                     dragOffsetY = state.dragOffsetY,
                                     onDragStart = if (state.isEditFavoritesMode && isChecked) {
-                                        { state.draggingIndex = state.selectedFavorites.indexOfFirst { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass } }
+                                        { state.draggingIndex = state.selectedFavorites.indexOfFirst { it.identity == app.identity } }
                                     } else null,
                                     onDragEnd = if (state.isEditFavoritesMode && isChecked) {
                                         {

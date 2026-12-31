@@ -1,5 +1,7 @@
 package com.github.gezimos.inkos.helper.apps
 
+import android.content.Context
+import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -8,9 +10,6 @@ import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.AppListItem
 
 class BiometricHelper(private val fragment: Fragment) {
-    private lateinit var callbackApp: CallbackApp
-    private lateinit var callbackSettings: CallbackSettings
-
     interface CallbackApp {
         fun onAuthenticationSucceeded(appListItem: AppListItem)
         fun onAuthenticationFailed()
@@ -24,81 +23,76 @@ class BiometricHelper(private val fragment: Fragment) {
     }
 
     fun startBiometricAuth(appListItem: AppListItem, callbackApp: CallbackApp) {
-        this.callbackApp = callbackApp
-
-        val authenticationCallback = object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                callbackApp.onAuthenticationSucceeded(appListItem)
-            }
-
-            override fun onAuthenticationFailed() {
-                callbackApp.onAuthenticationFailed()
-            }
-
-            override fun onAuthenticationError(errorCode: Int, errorMessage: CharSequence) {
-                callbackApp.onAuthenticationError(errorCode, errorMessage)
-            }
-        }
-
-        val executor = ContextCompat.getMainExecutor(fragment.requireContext())
-        val biometricPrompt = BiometricPrompt(fragment, executor, authenticationCallback)
-
-        val authenticators =
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        val canAuthenticate =
-            BiometricManager.from(fragment.requireContext()).canAuthenticate(authenticators)
-
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(fragment.getString(R.string.text_biometric_login))
-            .setSubtitle(
-                fragment.getString(
-                    R.string.text_biometric_login_app,
-                    appListItem.activityLabel
-                )
-            )
-            .setAllowedAuthenticators(authenticators)
-            .setConfirmationRequired(false)
-            .build()
-
-        if (canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS) {
-            biometricPrompt.authenticate(promptInfo)
-        }
+        authenticate(
+            title = fragment.getString(R.string.text_biometric_login),
+            subtitle = fragment.getString(R.string.text_biometric_login_app, appListItem.activityLabel),
+            onFailed = { callbackApp.onAuthenticationFailed() },
+            onError = { code, message -> callbackApp.onAuthenticationError(code, message) },
+            onSuccess = { callbackApp.onAuthenticationSucceeded(appListItem) }
+        )
     }
 
-    fun startBiometricSettingsAuth(callbackApp: CallbackSettings) {
-        this.callbackSettings = callbackApp
+    fun startBiometricSettingsAuth(callbackSettings: CallbackSettings) {
+        authenticate(
+            title = fragment.getString(R.string.text_biometric_login),
+            subtitle = fragment.getString(R.string.text_biometric_login_sub),
+            onFailed = { callbackSettings.onAuthenticationFailed() },
+            onError = { code, message -> callbackSettings.onAuthenticationError(code, message) },
+            onSuccess = { callbackSettings.onAuthenticationSucceeded() }
+        )
+    }
 
-        val authenticationCallback = object : BiometricPrompt.AuthenticationCallback() {
+    fun authenticate(
+        title: String,
+        subtitle: String? = null,
+        onFailed: () -> Unit = {},
+        onError: (Int, CharSequence) -> Unit = { _, _ -> },
+        onSuccess: () -> Unit
+    ) {
+        val context = fragment.requireContext()
+        if (!canAuthenticate(context)) {
+            Toast.makeText(context, R.string.toast_biometric_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val callback = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                callbackSettings.onAuthenticationSucceeded()
+                onSuccess()
             }
 
             override fun onAuthenticationFailed() {
-                callbackSettings.onAuthenticationFailed()
+                onFailed()
             }
 
             override fun onAuthenticationError(errorCode: Int, errorMessage: CharSequence) {
-                callbackSettings.onAuthenticationError(errorCode, errorMessage)
+                if (errorCode !in CANCEL_CODES) {
+                    Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                }
+                onError(errorCode, errorMessage)
             }
         }
 
-        val executor = ContextCompat.getMainExecutor(fragment.requireContext())
-        val biometricPrompt = BiometricPrompt(fragment, executor, authenticationCallback)
-
-        val authenticators =
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        val canAuthenticate =
-            BiometricManager.from(fragment.requireContext()).canAuthenticate(authenticators)
-
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(fragment.getString(R.string.text_biometric_login))
-            .setSubtitle(fragment.getString(R.string.text_biometric_login_sub))
-            .setAllowedAuthenticators(authenticators)
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setAllowedAuthenticators(AUTHENTICATORS)
             .setConfirmationRequired(false)
             .build()
 
-        if (canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS) {
-            biometricPrompt.authenticate(promptInfo)
-        }
+        BiometricPrompt(fragment, ContextCompat.getMainExecutor(context), callback).authenticate(promptInfo)
+    }
+
+    companion object {
+        private const val AUTHENTICATORS =
+            BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+
+        private val CANCEL_CODES = setOf(
+            BiometricPrompt.ERROR_CANCELED,
+            BiometricPrompt.ERROR_USER_CANCELED,
+            BiometricPrompt.ERROR_NEGATIVE_BUTTON
+        )
+
+        fun canAuthenticate(context: Context): Boolean =
+            BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS
     }
 }

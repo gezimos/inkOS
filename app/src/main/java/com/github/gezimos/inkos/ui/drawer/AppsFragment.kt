@@ -6,8 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -50,7 +48,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -64,6 +61,7 @@ import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.helper.apps.AppFolders
+import com.github.gezimos.inkos.helper.apps.BiometricHelper
 import com.github.gezimos.inkos.helper.ui.EditModeHelper
 import com.github.gezimos.inkos.helper.system.getHexForOpacity
 import com.github.gezimos.inkos.helper.system.openAppInfo
@@ -388,14 +386,14 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                 val sortedApps by remember {
                     derivedStateOf {
                         if (state.isEditFavoritesMode) {
-                            val favSet = state.selectedFavorites.map { it.activityPackage to it.activityClass }.toSet()
+                            val favSet = state.selectedFavorites.mapTo(HashSet()) { it.identity }
                             val remaining = state.apps.filter { app ->
-                                (app.activityPackage to app.activityClass) !in favSet
+                                app.identity !in favSet
                             }.sorted()
                             state.selectedFavorites.toList() + remaining
                         } else if (state.isCheckListMode) {
                             val (checked, unchecked) = state.apps.partition { app ->
-                                state.selectedHidden.any { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
+                                state.selectedHidden.any { it.identity == app.identity }
                             }
                             checked.sorted() + unchecked.sorted()
                         } else if (state.isEditAppFolderMode) {
@@ -1045,11 +1043,11 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                                     if (state.isEditAppFolderMode) {
                                                         toggleFolderApp(state, app)
                                                     } else if (state.isCheckListMode) {
-                                                        val existingIndex = state.selectedHidden.indexOfFirst { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
+                                                        val existingIndex = state.selectedHidden.indexOfFirst { it.identity == app.identity }
                                                         if (existingIndex >= 0) state.selectedHidden.removeAt(existingIndex)
                                                         else state.selectedHidden.add(app)
                                                     } else {
-                                                        val existingIndex = state.selectedFavorites.indexOfFirst { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
+                                                        val existingIndex = state.selectedFavorites.indexOfFirst { it.identity == app.identity }
                                                         if (existingIndex >= 0) {
                                                             state.selectedFavorites.removeAt(existingIndex)
                                                         } else if (state.selectedFavorites.size < prefs.homeAppsNum) {
@@ -1068,7 +1066,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                                 val app = displayApps.getOrNull(state.selectedItemIndex)
                                                 if (app != null) {
                                                     val favIndex = state.selectedFavorites.indexOfFirst {
-                                                        it.activityPackage == app.activityPackage && it.activityClass == app.activityClass
+                                                        it.identity == app.identity
                                                     }
                                                     if (favIndex >= 0) {
                                                         state.dpadGrabbedIndex = favIndex
@@ -1114,7 +1112,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                                 val app = displayApps.getOrNull(index)
                                                 val targetList = if (state.isCheckListMode) state.selectedHidden else state.selectedFavorites
                                                 app != null && targetList.any {
-                                                    it.activityPackage == app.activityPackage && it.activityClass == app.activityClass
+                                                    it.identity == app.identity
                                                 }
                                             } } else null,
                                             isRtl = isRtl,
@@ -1317,7 +1315,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                 // Selection mode parameters (Edit Favorites / Edit Hidden Apps)
                                 onFavoriteToggle = when (flag) {
                                     Constants.AppDrawerFlag.EditFavorites -> { app ->
-                                        val existingIndex = state.selectedFavorites.indexOfFirst { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
+                                        val existingIndex = state.selectedFavorites.indexOfFirst { it.identity == app.identity }
                                         if (existingIndex >= 0) {
                                             state.selectedFavorites.removeAt(existingIndex)
                                         } else if (state.selectedFavorites.size < prefs.homeAppsNum) {
@@ -1327,7 +1325,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                         }
                                     }
                                     Constants.AppDrawerFlag.EditHiddenApps, Constants.AppDrawerFlag.EditOnlineApps -> { app ->
-                                        val existingIndex = state.selectedHidden.indexOfFirst { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
+                                        val existingIndex = state.selectedHidden.indexOfFirst { it.identity == app.identity }
                                         if (existingIndex >= 0) {
                                             state.selectedHidden.removeAt(existingIndex)
                                         } else {
@@ -1368,10 +1366,10 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                 maxFavorites = if (flag == Constants.AppDrawerFlag.EditFavorites) maxFavoritesState else 0,
                                 isFavoriteChecked = when (flag) {
                                     Constants.AppDrawerFlag.EditFavorites -> { app ->
-                                        state.selectedFavorites.any { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
+                                        state.selectedFavorites.any { it.identity == app.identity }
                                     }
                                     Constants.AppDrawerFlag.EditHiddenApps, Constants.AppDrawerFlag.EditOnlineApps -> { app ->
-                                        state.selectedHidden.any { it.activityPackage == app.activityPackage && it.activityClass == app.activityClass }
+                                        state.selectedHidden.any { it.identity == app.identity }
                                     }
                                     Constants.AppDrawerFlag.EditAppFolder -> { app -> isFolderAppChecked(state, app) }
                                     else -> null
@@ -1676,34 +1674,11 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
     }
 
     private fun promptBiometric(onSuccess: () -> Unit, title: String = getString(R.string.biometric_authenticate)) {
-        val biometricManager = BiometricManager.from(requireContext())
-        val canAuth = biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        )
-        if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
-            Toast.makeText(requireContext(), getString(R.string.toast_biometric_unavailable), Toast.LENGTH_SHORT).show()
-            return
+        BiometricHelper(this).authenticate(title = title) {
+            try {
+                onSuccess()
+            } catch (_: Exception) {}
         }
-
-        val executor = ContextCompat.getMainExecutor(requireContext())
-        val callback = object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                super.onAuthenticationSucceeded(result)
-                try {
-                    onSuccess()
-                } catch (_: Exception) {}
-            }
-
-        }
-
-        val biometricPrompt = BiometricPrompt(this, executor, callback)
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(title)
-            .setNegativeButtonText(getString(R.string.cancel))
-            .build()
-
-        biometricPrompt.authenticate(promptInfo)
     }
 
     override fun onResume() {

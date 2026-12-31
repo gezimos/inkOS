@@ -24,7 +24,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.github.gezimos.inkos.R
@@ -202,14 +201,8 @@ fun Context.isSystemApp(packageName: String): Boolean {
     }
 }
 
-fun Context.isBiometricEnabled(): Boolean {
-    val biometricManager = BiometricManager.from(this)
-
-    return when (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)) {
-        BiometricManager.BIOMETRIC_SUCCESS -> true
-        else -> false
-    }
-}
+fun Context.isBiometricEnabled(): Boolean =
+    com.github.gezimos.inkos.helper.apps.BiometricHelper.canAuthenticate(this)
 
 
 fun Context.openAccessibilitySettings() {
