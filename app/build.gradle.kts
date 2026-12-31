@@ -15,8 +15,13 @@ android {
         applicationId = "app.inkos"
         minSdk = 26
         targetSdk = 36
-        versionCode = 101013
-        versionName = "0.6"
+        versionCode = 101015
+        versionName = "0.7"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "iw", "ja", "ko", "nl", "pl", "pt-rBR", "ru", "uk", "zh-rCN")
     }
 
     dependenciesInfo {
@@ -42,7 +47,7 @@ android {
         getByName("debug") {
             isMinifyEnabled = false
             isShrinkResources = false
-            isDebuggable = true
+            isDebuggable = false
             applicationIdSuffix = ".debug"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

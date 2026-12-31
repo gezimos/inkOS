@@ -1,0 +1,12 @@
+v0.7
+- Diseños de inicio y dos columnas
+- Ajustes separados para reloj y fecha
+- Carpetas de apps y búsqueda T9 en el cajón
+- Página de widgets con colores de widget
+- Teclas configurables y llamadas desde inicio
+- Gestos de deslizamiento corto y largo por separado
+- Grosor de fuente, nuevos fondos y temas
+- Ayuda, Novedades y consejos
+- Nuevos idiomas, selector de idioma y soporte de derecha a izquierda
+- Inicio más rápido y menos redibujados
+- Muchas correcciones, ver el registro completo

@@ -1,5 +1,13 @@
 package com.github.gezimos.inkos.ui.dialogs
 
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DriveFileRenameOutline
+import androidx.compose.material.icons.rounded.Checklist
 import android.app.Activity
 import android.content.Context
 import androidx.compose.ui.graphics.Color
@@ -11,11 +19,12 @@ import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.MainActivity
-import com.github.gezimos.inkos.helper.loadFile
-import com.github.gezimos.inkos.helper.storeFile
-import com.github.gezimos.inkos.helper.utils.AppReloader
-import com.github.gezimos.inkos.ui.compose.AppContextMenuSheet
-import com.github.gezimos.inkos.ui.compose.QuickMenuSheet
+import com.github.gezimos.inkos.helper.apps.AppFolders
+import com.github.gezimos.inkos.helper.system.loadFile
+import com.github.gezimos.inkos.helper.system.storeFile
+import com.github.gezimos.inkos.helper.apps.AppReloader
+import com.github.gezimos.inkos.ui.drawer.AppContextMenuSheet
+import com.github.gezimos.inkos.ui.home.QuickMenuSheet
 class ComposeDialogManager(val context: Context, val activity: Activity) {
 
     private val prefs by lazy { Prefs(context) }
@@ -33,40 +42,47 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onEditMode: () -> Unit,
         onEditFavorites: () -> Unit,
         onLookFeel: () -> Unit,
-        onAbout: () -> Unit
+        onHelp: () -> Unit,
+        slotTitle: String? = null,
+        slotIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+        onSlotAction: (() -> Unit)? = null
     ) {
         sheetHost.show {
             QuickMenuSheet(
+                slotTitle = slotTitle,
+                slotIcon = slotIcon,
+                onSlotAction = onSlotAction,
                 onInkOSSettings = onInkOSSettings,
                 onEditMode = onEditMode,
                 onEditFavorites = onEditFavorites,
                 onLookFeel = onLookFeel,
-                onAbout = onAbout,
+                onHelp = onHelp,
                 onDismiss = sheetHost::dismiss
             )
         }
     }
 
-    fun showIconStylePicker(
-        currentMode: Int,
-        currentIconPack: String,
-        iconPacks: List<Pair<String, String>>,
-        showIcons: Boolean = true,
-        currentIconShape: Int = 0,
-        onSelect: (mode: Int, packPackage: String?) -> Unit,
-        onShapeSelect: ((Int) -> Unit)? = null
-    ) {
+    fun showHelpMenu(onTooltips: () -> Unit, onWhatsNew: () -> Unit, onGuide: () -> Unit, onAbout: () -> Unit) {
         sheetHost.show {
-            IconStylePickerSheet(
-                currentMode = currentMode,
-                currentIconPack = currentIconPack,
-                iconPacks = iconPacks,
-                showIcons = showIcons,
-                currentIconShape = currentIconShape,
-                onSelect = onSelect,
-                onShapeSelect = onShapeSelect,
-                onDismiss = sheetHost::dismiss
-            )
+            androidx.compose.foundation.layout.Column {
+                SheetTitle(androidx.compose.ui.res.stringResource(R.string.help))
+                val items = listOf(
+                    Triple(androidx.compose.ui.res.stringResource(R.string.tooltips), androidx.compose.material.icons.Icons.Rounded.Lightbulb, onTooltips),
+                    Triple(androidx.compose.ui.res.stringResource(R.string.whats_new_in, com.github.gezimos.inkos.BuildConfig.VERSION_NAME), androidx.compose.material.icons.Icons.Rounded.NewReleases, onWhatsNew),
+                    Triple(androidx.compose.ui.res.stringResource(R.string.guide), androidx.compose.material.icons.Icons.AutoMirrored.Rounded.MenuBook, onGuide),
+                    Triple(androidx.compose.ui.res.stringResource(R.string.about), androidx.compose.material.icons.Icons.Rounded.Info, onAbout)
+                )
+                items.forEach { (title, icon, action) ->
+                    com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                        title = title,
+                        imageVector = icon,
+                        onClick = { sheetHost.dismiss(); action() },
+                        horizontalPadding = 0.dp,
+                        verticalPadding = 8.dp,
+                        focusVerticalPadding = 16.dp
+                    )
+                }
+            }
         }
     }
 
@@ -103,6 +119,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         liveUpdate: Boolean = false,
         step: Int = 1,
         valueFormatter: (Int) -> String = { it.toString() },
+        defaultValue: Int? = null,
         onValueSelected: (Int) -> Unit
     ) {
         sheetHost.show {
@@ -111,6 +128,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 minValue = minValue,
                 maxValue = maxValue,
                 currentValue = currentValue,
+                defaultValue = defaultValue?.coerceIn(minValue, maxValue),
                 liveUpdate = liveUpdate,
                 step = step,
                 valueFormatter = valueFormatter,
@@ -124,6 +142,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         context: Context,
         options: Array<T>,
         titleResId: Int,
+        description: String? = null,
         fonts: List<android.graphics.Typeface>? = null,
         fontSize: Float = 18f,
         selectedIndex: Int? = null,
@@ -132,12 +151,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onInfoClick: (() -> Unit)? = null,
         nonSelectable: ((T) -> Boolean)? = null,
         onItemSelected: (T) -> Unit,
-        onItemDeleted: ((T, () -> Unit) -> Unit)? = null,
-        maxHeightRatio: Float = 0.30f
+        onItemDeleted: ((T, () -> Unit) -> Unit)? = null
     ) {
         sheetHost.show {
             SingleChoiceSheet(
                 title = context.getString(titleResId),
+                description = description,
                 options = options.toList(),
                 selectedIndex = selectedIndex,
                 optionLabel = { it.toString() },
@@ -200,6 +219,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
+    fun showEditModeInfoSheet() {
+        sheetHost.show {
+            EditModeInfoSheet()
+        }
+    }
+
     fun showPrivacyPolicySheet() {
         sheetHost.show {
             PrivacyPolicySheet(onDismiss = sheetHost::dismiss)
@@ -214,10 +239,12 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         currentAction: Action,
         currentAppLabel: String,
         viewModel: MainViewModel,
+        resetAction: Action? = null,
         onSelect: (Action, AppListItem?) -> Unit
     ) {
         sheetHost.show {
             GestureActionPickerSheet(
+                resetAction = resetAction,
                 title = context.getString(titleResId),
                 flag = flag,
                 allowedActions = allowedActions,
@@ -236,7 +263,6 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         items: Array<String>,
         initialChecked: BooleanArray,
         onConfirm: (selectedIndices: List<Int>) -> Unit,
-        maxHeightRatio: Float = 0.60f,
         showSelectAll: Boolean = false
     ) {
         sheetHost.show {
@@ -251,30 +277,11 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
     
-    fun showGroupedShortcutsDialog(
-        context: Context,
-        title: String,
-        pinnedGroup: ShortcutGroup?,
-        appGroups: List<ShortcutGroup>,
-        selectedKeys: Set<String>,
-        onSelectionChanged: (Set<String>) -> Unit
-    ) {
-        sheetHost.show {
-            GroupedMultiChoiceSheet(
-                title = title,
-                pinnedGroup = pinnedGroup,
-                appGroups = appGroups,
-                selectedKeys = selectedKeys,
-                onSelectionChanged = onSelectionChanged,
-                onDismiss = sheetHost::dismiss
-            )
-        }
-    }
-
     fun showTabbedShortcutsDialog(
         title: String,
         appGroups: List<ShortcutGroup>,
         inkosItems: List<ShortcutItem>,
+        systemItems: List<ShortcutItem>,
         pinnedItems: List<ShortcutItem>,
         selectedKeys: Set<String>,
         onSelectionChanged: (Set<String>) -> Unit
@@ -284,6 +291,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 title = title,
                 appGroups = appGroups,
                 inkosItems = inkosItems,
+                systemItems = systemItems,
                 pinnedItems = pinnedItems,
                 selectedKeys = selectedKeys,
                 onSelectionChanged = onSelectionChanged,
@@ -296,6 +304,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         context: Context,
         title: String,
         initialValue: String,
+        capitalization: androidx.compose.ui.text.input.KeyboardCapitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None,
         onValueEntered: (String) -> Unit
     ) {
         sheetHost.show {
@@ -303,7 +312,8 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 title = title,
                 initialValue = initialValue,
                 onConfirm = onValueEntered,
-                onDismiss = sheetHost::dismiss
+                onDismiss = sheetHost::dismiss,
+                capitalization = capitalization
             )
         }
     }
@@ -368,6 +378,25 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         }
     }
 
+    fun showConfirmSheet(
+        title: String,
+        message: String,
+        confirmText: String,
+        cancelText: String,
+        onConfirm: () -> Unit
+    ) {
+        sheetHost.show {
+            ConfirmSheet(
+                title = title,
+                message = message,
+                confirmText = confirmText,
+                cancelText = cancelText,
+                onConfirm = onConfirm,
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
     private fun confirmClearData() {
         sheetHost.show {
             ConfirmSheet(
@@ -393,8 +422,17 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         onRename: (String, String) -> Unit,
         onHideShow: (AppDrawerFlag, AppListItem) -> Unit,
         onLock: (AppListItem) -> Unit,
-        onInfo: (AppListItem) -> Unit
+        onInfo: (AppListItem) -> Unit,
+        onEditFolder: ((String) -> Unit)? = null
     ) {
+        val prefs = Prefs(context)
+        val pack = prefs.selectedIconPackPackage
+        val canChangeIcon = prefs.iconSourceMode == 3 && pack.isNotBlank() && app.shortcutId == null
+        val folderId = AppFolders.idOf(app.activityPackage)
+        val folderContext = flag == AppDrawerFlag.LaunchApp || flag == AppDrawerFlag.AppFolder
+        val key = AppFolders.keyOf(app)
+        val canFolder = folderContext && folderId == null && AppFolders.isEligible(app) && !isPrivateSpaceApp(app)
+        val currentFolder = if (canFolder) AppFolders.folderOf(context, key) else null
         sheetHost.show {
             AppContextMenuSheet(
                 app = app,
@@ -405,6 +443,186 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 onHideShow = onHideShow,
                 onLock = onLock,
                 onInfo = onInfo,
+                onChangeIcon = if (canChangeIcon) { a -> showIconPicker(a, pack) } else null,
+                onAddToFolder = if (canFolder && currentFolder == null) { { showAddToFolder(key) } } else null,
+                onRemoveFromFolder = if (currentFolder != null) { { AppFolders.removeApp(context, key) } } else null,
+                onEditFolder = if (folderId != null && folderContext && onEditFolder != null) { { onEditFolder(folderId) } } else null,
+                onDeleteFolder = if (folderId != null && folderContext) { { confirmDeleteFolder(folderId) } } else null,
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    private fun isPrivateSpaceApp(app: AppListItem): Boolean = try {
+        com.github.gezimos.inkos.helper.apps.ProfileManager(context).getPrivateSpaceUser() == app.user
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun showAddToFolder(key: String) {
+        val folders = AppFolders.all(context)
+        if (folders.isEmpty()) {
+            showNewFolder(key)
+            return
+        }
+        val newFolderLabel = context.getString(R.string.app_folder_new)
+        val options: List<AppFolders.AppFolder?> = folders + listOf(null)
+        val prefs = Prefs(context)
+        sheetHost.show {
+            SingleChoiceSheet(
+                title = context.getString(R.string.app_folder_add),
+                options = options,
+                selectedIndex = null,
+                optionLabel = { folder ->
+                    folder?.let { prefs.getAppAlias("app_alias_${it.packageName}").ifEmpty { it.name } } ?: newFolderLabel
+                },
+                nonSelectable = { it == null },
+                onSelect = { folder, _ ->
+                    if (folder != null) {
+                        AppFolders.addApp(context, folder.id, key)
+                    } else {
+                        sheetHost.dismiss()
+                        showNewFolder(key)
+                    }
+                },
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    private fun showNewFolder(key: String) {
+        showInputDialog(context, context.getString(R.string.app_folder_new), "", androidx.compose.ui.text.input.KeyboardCapitalization.Sentences) { name ->
+            if (name.isNotBlank()) {
+                val id = AppFolders.create(context, name)
+                AppFolders.addApp(context, id, key)
+            }
+        }
+    }
+
+    fun showFolderMenu(id: String, onEdit: () -> Unit, onRename: (String) -> Unit) {
+        val folder = AppFolders.get(context, id) ?: return
+        val name = Prefs(context).getAppAlias("app_alias_${folder.packageName}").ifEmpty { folder.name }
+        sheetHost.show {
+            androidx.compose.foundation.layout.Column {
+                SheetTitle(name)
+                com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                    title = androidx.compose.ui.res.stringResource(R.string.app_folder_edit_apps),
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.Checklist,
+                    onClick = { sheetHost.dismiss(); onEdit() },
+                    horizontalPadding = 0.dp,
+                    verticalPadding = 8.dp,
+                    focusVerticalPadding = 16.dp
+                )
+                com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                    title = androidx.compose.ui.res.stringResource(R.string.app_folder_rename),
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.DriveFileRenameOutline,
+                    onClick = {
+                        sheetHost.dismiss()
+                        showInputDialog(context, context.getString(R.string.app_folder_rename), name, androidx.compose.ui.text.input.KeyboardCapitalization.Sentences) { value ->
+                            if (value.isNotBlank()) onRename(value.trim())
+                        }
+                    },
+                    horizontalPadding = 0.dp,
+                    verticalPadding = 8.dp,
+                    focusVerticalPadding = 16.dp
+                )
+                com.github.gezimos.inkos.ui.settings.SettingsComposable.SettingsHomeItem(
+                    title = androidx.compose.ui.res.stringResource(R.string.app_folder_delete),
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.Delete,
+                    onClick = { sheetHost.dismiss(); confirmDeleteFolder(id) },
+                    horizontalPadding = 0.dp,
+                    verticalPadding = 8.dp,
+                    focusVerticalPadding = 16.dp
+                )
+            }
+        }
+    }
+
+    private fun confirmDeleteFolder(id: String) {
+        showConfirmSheet(
+            title = context.getString(R.string.app_folder_delete),
+            message = context.getString(R.string.app_folder_delete_confirm),
+            confirmText = context.getString(R.string.app_folder_delete),
+            cancelText = context.getString(R.string.cancel)
+        ) {
+            AppFolders.delete(context, id)
+        }
+    }
+
+    fun showLawniconsInfo() {
+        sheetHost.show {
+            LawniconsSheet(onDismiss = sheetHost::dismiss)
+        }
+    }
+
+    fun showIconPicker(app: AppListItem, packPackage: String) {
+        sheetHost.show {
+            IconPickerSheet(
+                appLabel = app.customLabel.ifEmpty { app.label },
+                packageName = app.activityPackage,
+                packPackage = packPackage,
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    fun showTimeZonePicker(selectedId: String, onSelect: (String) -> Unit) {
+        sheetHost.show {
+            TimeZonePickerSheet(selectedId = selectedId, onSelect = onSelect, onDismiss = sheetHost::dismiss)
+        }
+    }
+
+    fun showClockDateStylePicker(viewModel: MainViewModel, initialTab: Int = 0, onWidgetChosen: () -> Unit = {}, onChanged: () -> Unit = {}) {
+        sheetHost.show {
+            ClockDateStyleSheet(
+                renderState = viewModel.homeRenderState,
+                uiState = viewModel.homeUiState,
+                initialTab = initialTab,
+                onSelectClock = { module ->
+                    viewModel.setClockModule(module)
+                    if (com.github.gezimos.inkos.data.ClockModule.hasClock(module)) viewModel.suggestClockSize()
+                    onChanged()
+                    if (module == com.github.gezimos.inkos.data.ClockModule.WIDGET) {
+                        onWidgetChosen()
+                        sheetHost.dismiss()
+                    }
+                },
+                onSelectDate = { option ->
+                    viewModel.setDateStyle(option)
+                    onChanged()
+                    if (option == com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT && !com.github.gezimos.inkos.helper.time.CalendarEventsHelper.hasCalendarPermission(context)) {
+                        (activity as? MainActivity)?.requestAppPermission(android.Manifest.permission.READ_CALENDAR) {
+                            viewModel.loadEvents(context)
+                        }
+                    }
+                }
+            )
+        }
+    }
+
+    fun showHomeLayoutPicker(viewModel: MainViewModel, initialTab: Int = 0, onChanged: () -> Unit = {}) {
+        sheetHost.show {
+            HomeLayoutSheet(
+                viewModel = viewModel,
+                initialTab = initialTab,
+                onSelect = {
+                    viewModel.setHomeLayout(it)
+                    onChanged()
+                },
+                onDismiss = sheetHost::dismiss
+            )
+        }
+    }
+
+    fun showAudioWidgetStylePicker(viewModel: MainViewModel, onChanged: () -> Unit = {}) {
+        sheetHost.show {
+            AudioWidgetStyleSheet(
+                renderState = viewModel.homeRenderState,
+                selected = viewModel.homeUiState.value.audioWidgetStyle,
+                onSelect = {
+                    viewModel.setAudioWidgetStyle(it)
+                    onChanged()
+                },
                 onDismiss = sheetHost::dismiss
             )
         }
@@ -416,5 +634,16 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
 
     fun dismissAll() {
         sheetHost.dismiss()
+    }
+
+    fun openChild(onBack: (() -> Unit)?, show: () -> Unit) {
+        onAfterDismiss = null
+        sheetHost.dismiss()
+        show()
+        onAfterDismiss = onBack
+    }
+
+    fun swapSheet(show: () -> Unit) {
+        openChild(sheetHost.onDismissed, show)
     }
 }

@@ -23,7 +23,7 @@ import com.github.gezimos.common.CrashHandler
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.ui.dialogs.SheetTitle
-import com.github.gezimos.inkos.helper.utils.SimpleEmailSender
+import com.github.gezimos.inkos.helper.system.SimpleEmailSender
 import com.github.gezimos.inkos.ui.dialogs.ComposeBottomSheetHost
 
 class CrashReportActivity : AppCompatActivity() {
@@ -46,9 +46,7 @@ class CrashReportActivity : AppCompatActivity() {
 
         crashSheet = ComposeBottomSheetHost(this)
         crashSheet?.show {
-            val prefs = com.github.gezimos.inkos.data.Prefs(this@CrashReportActivity)
-            val isDark = prefs.appTheme == com.github.gezimos.inkos.data.Constants.Theme.Dark
-            SettingsTheme(isDark) {
+            SettingsTheme {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SheetTitle(getString(R.string.acra_crash))
                     Text(
@@ -83,7 +81,7 @@ class CrashReportActivity : AppCompatActivity() {
 
         val emailSender = SimpleEmailSender()
         val crashReportContent = getString(R.string.acra_mail_body)
-        val subject = String.format("Crash Report %s - %s", pkgName, pkgVersion)
+        val subject = getString(R.string.acra_email_subject, pkgName, pkgVersion)
         val recipient = getString(R.string.acra_email)
 
         emailSender.sendCrashReport(context, crashReportContent, crashFileUris, subject, recipient)

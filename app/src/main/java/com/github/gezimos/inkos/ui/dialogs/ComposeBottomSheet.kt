@@ -1,18 +1,20 @@
 package com.github.gezimos.inkos.ui.dialogs
 
 import android.app.Activity
-import com.github.gezimos.inkos.ui.compose.toImageVector
+import com.github.gezimos.inkos.ui.home.toImageVector
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyRow
-import com.github.gezimos.inkos.ui.compose.SettingsComposable.PageIndicator
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.rounded.FileOpen
-import com.github.gezimos.inkos.helper.IconUtility
+import com.github.gezimos.inkos.helper.icon.IconPackUtility
+import com.github.gezimos.inkos.helper.icon.IconUtility
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Shop
+import androidx.compose.material.icons.rounded.Code
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -44,6 +46,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -51,11 +54,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.filled.Delete
@@ -65,6 +69,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PushPin
@@ -79,12 +86,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -101,18 +108,15 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -124,14 +128,14 @@ import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.Action
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.ShapeHelper
-import com.github.gezimos.inkos.helper.hideNavigationBar
-import com.github.gezimos.inkos.helper.hideStatusBar
+import com.github.gezimos.inkos.helper.ui.ShapeHelper
+import com.github.gezimos.inkos.helper.system.hideNavigationBar
+import com.github.gezimos.inkos.helper.system.hideStatusBar
 import com.github.gezimos.inkos.style.SettingsTheme
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.SettingsComposable
+import com.github.gezimos.inkos.ui.settings.SettingsComposable
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 class ComposeBottomSheetHost(private val activity: Activity) {
@@ -143,6 +147,7 @@ class ComposeBottomSheetHost(private val activity: Activity) {
 
     companion object {
         private var isAnySheetShowing = false
+        val isShowing: Boolean get() = isAnySheetShowing
     }
 
     init {
@@ -184,7 +189,6 @@ class ComposeBottomSheetHost(private val activity: Activity) {
         
         val root = activity.window.decorView.findViewById<ViewGroup>(android.R.id.content) ?: return
         val prefs = Prefs(activity)
-        val isDark = prefs.appTheme == Constants.Theme.Dark
         val shouldHideStatusBar = !prefs.showStatusBar
         val shouldHideNavBar = !prefs.showNavigationBar
         val navBarHeightPx = if (prefs.showNavigationBar) {
@@ -216,7 +220,7 @@ class ComposeBottomSheetHost(private val activity: Activity) {
 
         val hostView = ComposeView(activity).apply {
             setContent {
-                SettingsTheme(isDark) {
+                SettingsTheme {
                     var open by remember { mutableStateOf(true) }
                     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
                     val scope = rememberCoroutineScope()
@@ -295,10 +299,13 @@ class ComposeBottomSheetHost(private val activity: Activity) {
                             ) {
                                 val sheetOpenTime = remember { System.currentTimeMillis() }
 
+                                // Long lists would otherwise grow into the status bar
+                                val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.75f).dp
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .wrapContentHeight()
+                                        .heightIn(max = maxSheetHeight)
                                         .onPreviewKeyEvent { keyEvent ->
                                             if (keyEvent.type == KeyEventType.KeyUp &&
                                                 (keyEvent.key == Key.DirectionCenter || keyEvent.key == Key.Enter) &&
@@ -504,6 +511,8 @@ fun StepperSlider(
         val trackHeight = 2.dp.scaled(screenScale)
         val borderWidth = 1.5.dp.scaled(screenScale)
         val range = maxValue.toFloat() - minValue.toFloat()
+        val latestValue by rememberUpdatedState(value)
+        val latestOnValueChange by rememberUpdatedState(onValueChange)
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -514,14 +523,14 @@ fun StepperSlider(
                             val fraction = (offset.x / size.width).coerceIn(0f, 1f)
                             val raw = ((fraction * range + minValue) / step).roundToInt() * step
                             val nv = raw.coerceIn(minValue, maxValue)
-                            if (nv != value) onValueChange(nv)
+                            if (nv != latestValue) latestOnValueChange(nv)
                         }
                     ) { change, _ ->
                         change.consume()
                         val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
                         val raw = ((fraction * range + minValue) / step).roundToInt() * step
                         val nv = raw.coerceIn(minValue, maxValue)
-                        if (nv != value) onValueChange(nv)
+                        if (nv != latestValue) latestOnValueChange(nv)
                     }
                 },
             contentAlignment = Alignment.Center
@@ -558,6 +567,7 @@ fun StepperSlider(
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.cd_increase), tint = Theme.colors.text, modifier = Modifier.size(20.dp.scaled(screenScale)))
         }
+
     }
 
 }
@@ -571,12 +581,20 @@ fun SliderSheet(
     liveUpdate: Boolean = false,
     step: Int = 1,
     valueFormatter: (Int) -> String = { it.toString() },
+    defaultValue: Int? = null,
     onValueSelected: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     var sliderValue by remember { mutableIntStateOf(currentValue) }
 
-    SheetTitle(title)
+    SheetTitle(
+        title,
+        onReset = defaultValue?.let { d -> {
+            sliderValue = d
+            if (liveUpdate) onValueSelected(d)
+        } },
+        resetEnabled = sliderValue != defaultValue
+    )
     Text(
         text = valueFormatter(sliderValue),
         style = SettingsTheme.typography.item,
@@ -611,6 +629,7 @@ fun SliderSheet(
 @Composable
 fun <T> SingleChoiceSheet(
     title: String,
+    description: String? = null,
     options: List<T>,
     selectedIndex: Int?,
     optionLabel: (T) -> String = { it.toString() },
@@ -630,13 +649,22 @@ fun <T> SingleChoiceSheet(
     Theme.colors.background
 
     SheetTitle(title)
+    if (description != null) {
+        Text(
+            text = description,
+            color = textColor,
+            style = SettingsTheme.typography.item,
+            fontSize = SettingsTheme.typography.item.fontSize * 0.7f,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+    }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         itemsIndexed(options) { index, option ->
             val interactionSource = remember { MutableInteractionSource() }
             val isFocused = interactionSource.collectIsFocusedAsState().value
             val prefTextColor = Theme.colors.text
             val prefBackgroundColor = Theme.colors.background
-            val controlColor = if (isFocused) prefBackgroundColor else Theme.colors.text
+            val controlColor = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor)
             val isNonSelectable = nonSelectable(option)
             val showDelete = onItemDeleted != null && isCustomFont(option)
             val label = optionLabel(option)
@@ -645,10 +673,6 @@ fun <T> SingleChoiceSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor)
-                    })
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null,
@@ -661,7 +685,11 @@ fun <T> SingleChoiceSheet(
                                 onDismiss()
                             }
                         }
-                    ),
+                    )
+                    .padding(vertical = 8.dp)
+                    .then(with(SettingsComposable) {
+                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
+                    }),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
@@ -674,7 +702,7 @@ fun <T> SingleChoiceSheet(
                 )
                 Spacer(Modifier.width(12.dp))
                 if (typeface != null) {
-                    val labelColor = if (isFocused) prefBackgroundColor else textColor
+                    val labelColor = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor)
                     AndroidView(
                         factory = { ctx ->
                             TextView(ctx).apply {
@@ -697,7 +725,7 @@ fun <T> SingleChoiceSheet(
                     Text(
                         label,
                         style = SettingsTheme.typography.item,
-                        color = if (isFocused) prefBackgroundColor else Theme.colors.text,
+                        color = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor),
                         modifier = Modifier.weight(1f, fill = false)
                     )
                 }
@@ -812,15 +840,15 @@ fun TabbedFontPickerSheet(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 8.dp)
-                                    .then(with(SettingsComposable) {
-                                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor)
-                                    })
                                     .clickable(
                                         interactionSource = interactionSource,
                                         indication = null,
                                         onClick = { onAddCustomFont() }
-                                    ),
+                                    )
+                                    .padding(vertical = 8.dp)
+                                    .then(with(SettingsComposable) {
+                                        Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
+                                    }),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 // Match RadioButton sizing for alignment
@@ -833,7 +861,7 @@ fun TabbedFontPickerSheet(
                                     Icon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = stringResource(R.string.cd_add),
-                                        tint = if (isFocused) prefBackgroundColor else textColor,
+                                        tint = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor),
                                         modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))
                                     )
                                 }
@@ -841,7 +869,7 @@ fun TabbedFontPickerSheet(
                                 Text(
                                     addCustomFontLabel,
                                     style = SettingsTheme.typography.item,
-                                    color = if (isFocused) prefBackgroundColor else textColor,
+                                    color = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor),
                                     maxLines = 1
                                 )
                             }
@@ -896,25 +924,25 @@ private fun FontPickerRow(
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val prefTextColor = Theme.colors.text
     val prefBackgroundColor = Theme.colors.background
-    val controlColor = if (isFocused) prefBackgroundColor else Theme.colors.text
+    val controlColor = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor)
 
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
             modifier = Modifier
                 .weight(1f)
-                .then(with(SettingsComposable) {
-                    Modifier.pillHighlight(isFocused, 6.dp, prefTextColor)
-                })
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
                     onClick = onClick
-                ),
+                )
+                .padding(vertical = 8.dp)
+                .then(with(SettingsComposable) {
+                    Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp)
+                }),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(
@@ -927,7 +955,7 @@ private fun FontPickerRow(
             )
             Spacer(Modifier.width(12.dp))
             if (typeface != null) {
-                val labelColor = if (isFocused) prefBackgroundColor else textColor
+                val labelColor = SettingsComposable.highlightContentColor(isFocused, textColor, prefBackgroundColor)
                 AndroidView(
                     factory = { ctx ->
                         TextView(ctx).apply {
@@ -954,7 +982,7 @@ private fun FontPickerRow(
                 Text(
                     label,
                     style = SettingsTheme.typography.item,
-                    color = if (isFocused) prefBackgroundColor else Theme.colors.text,
+                    color = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor),
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
@@ -969,7 +997,7 @@ private fun FontPickerRow(
                 modifier = Modifier
                     .size(28.dp.scaled(rememberScreenScale()))
                     .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(deleteIsFocused, 4.dp, prefTextColor)
+                        Modifier.pillHighlight(deleteIsFocused, 4.dp, prefTextColor, allowUnderline = false)
                     })
                     .focusable(interactionSource = deleteInteractionSource)
                     .clickable(
@@ -1004,7 +1032,7 @@ private fun FontPickerRow(
                 modifier = Modifier
                     .size(28.dp.scaled(rememberScreenScale()))
                     .then(with(SettingsComposable) {
-                        Modifier.pillHighlight(infoIsFocused, 4.dp, prefTextColor)
+                        Modifier.pillHighlight(infoIsFocused, 4.dp, prefTextColor, allowUnderline = false)
                     })
                     .focusable(interactionSource = infoInteractionSource)
                     .clickable(
@@ -1033,16 +1061,22 @@ private fun FontPickerRow(
     }
 }
 
+private const val TAB_INKOS = "inkos"
+private const val TAB_FUNCTIONS = "functions"
+private const val TAB_APPS = "apps"
+private const val TAB_SYSTEM = "system"
+
 @Composable
 fun GestureActionPickerSheet(
     title: String,
-    @Suppress("UNUSED_PARAMETER") flag: AppDrawerFlag,
+    flag: AppDrawerFlag,
     allowedActions: List<Action>,
     currentAction: Action,
     currentAppLabel: String,
     viewModel: MainViewModel,
     onSelect: (Action, AppListItem?) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    resetAction: Action? = null
 ) {
     val context = LocalContext.current
     val selectedTabIndex = remember { mutableIntStateOf(0) }
@@ -1052,12 +1086,14 @@ fun GestureActionPickerSheet(
         if (Action.Disabled in allowedActions) add(Action.Disabled)
         addAll(Action.INKOS_ACTIONS.filter { it in allowedActions })
     }
+    val functionActions = Action.INKOS_FUNCTION_ACTIONS.filter { it in allowedActions }
     val systemActions = buildList {
         if (Action.Disabled in allowedActions) add(Action.Disabled)
         addAll(Action.SYSTEM_ACTIONS.filter { it != Action.Disabled && it in allowedActions })
     }
 
-    val appList by viewModel.getAppList(includeHiddenApps = true, flag = null).collectAsState(initial = emptyList())
+    val appListFlow = remember { viewModel.getAppList(includeHiddenApps = true, flag = null) }
+    val appList by appListFlow.collectAsState()
     val filteredApps = remember(appList) {
         appList.filter {
             val pkg = it.activityPackage
@@ -1071,20 +1107,42 @@ fun GestureActionPickerSheet(
         )
     }
 
-    val gestureTabTitle = when (selectedTabIndex.intValue) {
-        0 -> if (showOpenAppTab) context.getString(R.string.open_app) else "inkOS"
-        1 -> if (showOpenAppTab) "inkOS" else "Android"
-        2 -> "Android"
+    // inkOS first, apps in the middle, system last. Tracked by identity rather than index
+    // arithmetic so the order can change without every branch below having to agree on offsets.
+    val tabKinds = buildList {
+        add(TAB_INKOS)
+        if (functionActions.isNotEmpty()) add(TAB_FUNCTIONS)
+        if (showOpenAppTab) add(TAB_APPS)
+        add(TAB_SYSTEM)
+    }
+    val gestureTabTitle = when (tabKinds.getOrNull(selectedTabIndex.intValue)) {
+        TAB_INKOS -> context.getString(R.string.gesture_tab_inkos)
+        TAB_FUNCTIONS -> context.getString(R.string.tab_function)
+        TAB_APPS -> context.getString(R.string.open_app)
+        TAB_SYSTEM -> context.getString(R.string.wallpaper_android)
         else -> title
     }
-    SheetTitle(gestureTabTitle)
+    val defaultAction = remember(flag, resetAction) { resetAction ?: gestureDefaultAction(context, flag) }
+    SheetTitle(
+        gestureTabTitle,
+        onReset = defaultAction?.let { action -> {
+            onSelect(action, null)
+            onDismiss()
+        } },
+        resetEnabled = currentAction != defaultAction
+    )
     Column(modifier = Modifier.fillMaxWidth()) {
         SheetTabRow(
             selectedIndex = selectedTabIndex.intValue,
-            tabs = buildList {
-                if (showOpenAppTab) add(@Composable { Text(context.getString(R.string.open_app), style = SettingsTheme.typography.item, color = LocalContentColor.current) })
-                add(@Composable { Icon(painter = painterResource(R.drawable.ic_foreground), contentDescription = context.getString(R.string.gesture_tab_inkos), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) })
-                add(@Composable { Icon(painter = painterResource(R.drawable.ic_system_shortcut), contentDescription = context.getString(R.string.gesture_tab_system), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) })
+            tabs = buildList<@Composable () -> Unit> {
+                tabKinds.forEach { kind ->
+                    when (kind) {
+                        TAB_APPS -> add { Text(context.getString(R.string.open_app), style = SettingsTheme.typography.item, color = LocalContentColor.current) }
+                        TAB_INKOS -> add { Icon(painter = painterResource(R.drawable.ic_foreground), contentDescription = context.getString(R.string.gesture_tab_inkos), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
+                        TAB_FUNCTIONS -> add { Icon(painter = painterResource(R.drawable.ic_inkos), contentDescription = context.getString(R.string.tab_function), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
+                        else -> add { Icon(painter = painterResource(R.drawable.ic_system_shortcut), contentDescription = context.getString(R.string.gesture_tab_system), modifier = Modifier.size(24.dp.scaled(rememberScreenScale()))) }
+                    }
+                }
             },
             onTabSelected = { selectedTabIndex.intValue = it }
         )
@@ -1096,8 +1154,8 @@ fun GestureActionPickerSheet(
                 .fillMaxWidth()
                 .height(280.dp)
         ) {
-            when {
-                showOpenAppTab && currentTab == 0 -> {
+            when (tabKinds.getOrNull(currentTab)) {
+                TAB_APPS -> {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         if (Action.Disabled in allowedActions) {
                             item {
@@ -1122,7 +1180,20 @@ fun GestureActionPickerSheet(
                         }
                     }
                 }
-                (showOpenAppTab && currentTab == 1) || (!showOpenAppTab && currentTab == 0) -> {
+                TAB_FUNCTIONS -> {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        items(functionActions) { action ->
+                            GesturePickerRow(
+                                label = action.getString(context),
+                                isSelected = currentAction == action
+                            ) {
+                                onSelect(action, null)
+                                onDismiss()
+                            }
+                        }
+                    }
+                }
+                TAB_INKOS -> {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         items(inkosActions) { action ->
                             val label = if (action == Action.OpenAppDrawer) {
@@ -1163,6 +1234,25 @@ fun GestureActionPickerSheet(
     }
 }
 
+private fun gestureDefaultAction(context: Context, flag: AppDrawerFlag): Action? {
+    val d = Prefs.defaults(context)
+    return when (flag) {
+        AppDrawerFlag.SetShortSwipeUp -> d.shortSwipeUpAction
+        AppDrawerFlag.SetShortSwipeDown -> d.shortSwipeDownAction
+        AppDrawerFlag.SetShortSwipeLeft -> d.shortSwipeLeftAction
+        AppDrawerFlag.SetShortSwipeRight -> d.shortSwipeRightAction
+        AppDrawerFlag.SetSwipeUp -> d.longSwipeUpAction
+        AppDrawerFlag.SetSwipeDown -> d.longSwipeDownAction
+        AppDrawerFlag.SetSwipeLeft -> d.longSwipeLeftAction
+        AppDrawerFlag.SetSwipeRight -> d.longSwipeRightAction
+        AppDrawerFlag.SetDoubleTap -> d.doubleTapAction
+        AppDrawerFlag.SetClickClock -> d.clickClockAction
+        AppDrawerFlag.SetClickDate -> d.clickDateAction
+        AppDrawerFlag.SetQuoteWidget -> d.quoteAction
+        else -> null
+    }
+}
+
 @Composable
 private fun GesturePickerRow(
     label: String,
@@ -1173,18 +1263,18 @@ private fun GesturePickerRow(
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val prefTextColor = Theme.colors.text
     val prefBackgroundColor = Theme.colors.background
-    val controlColor = if (isFocused) prefBackgroundColor else Theme.colors.text
+    val controlColor = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, prefTextColor) })
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick
-            ),
+            )
+            .padding(vertical = 8.dp)
+            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, prefTextColor, outerVertical = 14.dp) }),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(
@@ -1199,7 +1289,7 @@ private fun GesturePickerRow(
         Text(
             label,
             style = SettingsTheme.typography.item,
-            color = if (isFocused) prefBackgroundColor else Theme.colors.text,
+            color = SettingsComposable.highlightContentColor(isFocused, Theme.colors.text, prefBackgroundColor),
             modifier = Modifier.weight(1f, fill = false)
         )
     }
@@ -1245,7 +1335,7 @@ fun MultiChoiceSheet(
                 screenScale = screenScale,
                 onClick = {
                     for (i in checkedList.indices) checkedList[i] = true
-                    try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
+                    try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
                 }
             )
             SelectAllToggleButton(
@@ -1256,7 +1346,7 @@ fun MultiChoiceSheet(
                 screenScale = screenScale,
                 onClick = {
                     for (i in checkedList.indices) checkedList[i] = false
-                    try { com.github.gezimos.inkos.helper.utils.VibrationHelper.trigger(com.github.gezimos.inkos.helper.utils.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
+                    try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
                 }
             )
         }
@@ -1318,19 +1408,19 @@ private fun MultiChoiceRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
-    val rowTextColor = if (isFocused) bgColor else textColor
-    val rowBgColor = if (isFocused) textColor else bgColor
+    val rowTextColor = SettingsComposable.highlightContentColor(isFocused, textColor, bgColor)
+    val rowBgColor = SettingsComposable.highlightContentColor(isFocused, bgColor, textColor)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 6.dp) })
             .clickable(
                 interactionSource = interactionSource,
                 indication = null
             ) {
                 onToggle(!checked)
-            },
+            }
+            .padding(vertical = 8.dp)
+            .then(with(SettingsComposable) { Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 14.dp) }),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -1364,159 +1454,6 @@ data class ShortcutItem(
 )
 
 @Composable
-fun GroupedMultiChoiceSheet(
-    title: String,
-    pinnedGroup: ShortcutGroup?,
-    appGroups: List<ShortcutGroup>,
-    selectedKeys: Set<String>,
-    onSelectionChanged: (Set<String>) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val currentSelection = remember { mutableStateOf(selectedKeys.toMutableSet()) }
-    val checkShapeContext = LocalContext.current
-    val checkShape = remember { ShapeHelper.getRoundedCornerShape(Prefs(checkShapeContext).textIslandsShape, pillRadius = 50.dp, roundedRadius = 4.dp) }
-
-    fun toggleItem(key: String) {
-        val newSelection = currentSelection.value.toMutableSet()
-        if (newSelection.contains(key)) {
-            newSelection.remove(key)
-        } else {
-            newSelection.add(key)
-        }
-        currentSelection.value = newSelection
-        onSelectionChanged(newSelection)
-    }
-
-    fun toggleGroup(group: ShortcutGroup) {
-        val groupKeys = group.items.map { it.key }.toSet()
-        val allSelected = groupKeys.all { currentSelection.value.contains(it) }
-        val newSelection = currentSelection.value.toMutableSet()
-        if (allSelected) {
-            // Deselect all in group
-            newSelection.removeAll(groupKeys)
-        } else {
-            // Select all in group
-            newSelection.addAll(groupKeys)
-        }
-        currentSelection.value = newSelection
-        onSelectionChanged(newSelection)
-    }
-    
-    fun isGroupFullySelected(group: ShortcutGroup): Boolean {
-        return group.items.all { currentSelection.value.contains(it.key) }
-    }
-    
-    fun isGroupPartiallySelected(group: ShortcutGroup): Boolean {
-        val selectedCount = group.items.count { currentSelection.value.contains(it.key) }
-        return selectedCount > 0 && selectedCount < group.items.size
-    }
-
-    SheetTitle(title)
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        // Pinned shortcuts section
-        if (pinnedGroup != null && pinnedGroup.items.isNotEmpty()) {
-            item {
-                GroupHeader(
-                    groupName = pinnedGroup.groupName,
-                    isFullySelected = isGroupFullySelected(pinnedGroup),
-                    isPartiallySelected = isGroupPartiallySelected(pinnedGroup),
-                    checkShape = checkShape,
-                    onClick = { toggleGroup(pinnedGroup) }
-                )
-            }
-            items(pinnedGroup.items) { item ->
-                ShortcutItemRow(
-                    item = item,
-                    isSelected = currentSelection.value.contains(item.key),
-                    onToggle = { toggleItem(item.key) },
-                    indented = true,
-                    checkShape = checkShape
-                )
-            }
-            item {
-                Spacer(Modifier.height(8.dp))
-            }
-        }
-        
-        // App groups
-        appGroups.forEach { group ->
-            item {
-                GroupHeader(
-                    groupName = group.groupName,
-                    isFullySelected = isGroupFullySelected(group),
-                    isPartiallySelected = isGroupPartiallySelected(group),
-                    checkShape = checkShape,
-                    onClick = { toggleGroup(group) }
-                )
-            }
-            items(group.items) { item ->
-                ShortcutItemRow(
-                    item = item,
-                    isSelected = currentSelection.value.contains(item.key),
-                    onToggle = { toggleItem(item.key) },
-                    indented = true,
-                    checkShape = checkShape
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun GroupHeader(
-    groupName: String,
-    isFullySelected: Boolean,
-    @Suppress("UNUSED_PARAMETER") isPartiallySelected: Boolean,
-    checkShape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(4.dp),
-    onClick: () -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused = interactionSource.collectIsFocusedAsState().value
-    val textColor = Theme.colors.text
-    val bgColor = Theme.colors.background
-    val rowTextColor = if (isFocused) bgColor else textColor
-    val rowBgColor = if (isFocused) textColor else bgColor
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) {
-                Modifier.pillHighlight(isFocused, 6.dp, textColor)
-            })
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .border(1.5.dp, rowTextColor, checkShape)
-                .then(if (isFullySelected) Modifier.background(rowTextColor, checkShape) else Modifier),
-            contentAlignment = Alignment.Center
-        ) {
-            if (isFullySelected) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = rowBgColor,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            groupName,
-            style = SettingsTheme.typography.item.copy(fontWeight = FontWeight.Bold),
-            color = rowTextColor
-        )
-    }
-}
-
-@Composable
 private fun ShortcutItemRow(
     item: ShortcutItem,
     isSelected: Boolean,
@@ -1528,21 +1465,21 @@ private fun ShortcutItemRow(
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val textColor = Theme.colors.text
     val bgColor = Theme.colors.background
-    val rowTextColor = if (isFocused) bgColor else textColor
-    val rowBgColor = if (isFocused) textColor else bgColor
+    val rowTextColor = SettingsComposable.highlightContentColor(isFocused, textColor, bgColor)
+    val rowBgColor = SettingsComposable.highlightContentColor(isFocused, bgColor, textColor)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .then(with(SettingsComposable) {
-                Modifier.pillHighlight(isFocused, 6.dp, textColor)
-            })
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onToggle
-            ),
+            )
+            .padding(vertical = 8.dp)
+            .then(with(SettingsComposable) {
+                Modifier.pillHighlight(isFocused, 6.dp, textColor, outerVertical = 14.dp)
+            }),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -1563,7 +1500,7 @@ private fun ShortcutItemRow(
         }
         Spacer(Modifier.width(12.dp))
         Text(
-            "• ${item.label}",
+            stringResource(R.string.bullet_item, item.label),
             style = SettingsTheme.typography.item,
             color = rowTextColor
         )
@@ -1580,7 +1517,7 @@ private fun AppGroupLabelRow(groupName: String) {
     ) {
         Text(
             groupName,
-            style = SettingsTheme.typography.item.copy(fontWeight = FontWeight.Bold),
+            style = SettingsTheme.typography.title,
             color = Theme.colors.text
         )
     }
@@ -1591,6 +1528,7 @@ fun TabbedShortcutsSheet(
     title: String,
     appGroups: List<ShortcutGroup>,
     inkosItems: List<ShortcutItem>,
+    systemItems: List<ShortcutItem>,
     pinnedItems: List<ShortcutItem>,
     selectedKeys: Set<String>,
     onSelectionChanged: (Set<String>) -> Unit,
@@ -1610,8 +1548,8 @@ fun TabbedShortcutsSheet(
     }
 
     val tabTitle = when (selectedTabIndex.intValue) {
-        1 -> "inkOS"
-        2 -> "Android"
+        1 -> context.getString(R.string.gesture_tab_inkos)
+        2 -> context.getString(R.string.wallpaper_android)
         3 -> context.getString(R.string.shortcut_tab_pinned)
         else -> title
     }
@@ -1675,15 +1613,26 @@ fun TabbedShortcutsSheet(
                         }
                     }
                 }
-                2 -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        stringResource(R.string.system_shortcuts_search_hint),
-                        style = SettingsTheme.typography.item,
-                        color = Theme.colors.text
-                    )
+                2 -> LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    items(systemItems) { item ->
+                        ShortcutItemRow(
+                            item = item,
+                            isSelected = currentSelection.value.contains(item.key),
+                            onToggle = { toggleItem(item.key) },
+                            indented = false,
+                            checkShape = checkShape
+                        )
+                    }
+                    if (systemItems.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(R.string.no_system_shortcuts),
+                                style = SettingsTheme.typography.item,
+                                color = Theme.colors.text,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                    }
                 }
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     items(pinnedItems) { item ->
@@ -1716,7 +1665,8 @@ fun InputSheet(
     title: String,
     initialValue: String,
     onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    capitalization: androidx.compose.ui.text.input.KeyboardCapitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None
 ) {
     var textValue by remember { mutableStateOf(initialValue) }
 
@@ -1742,7 +1692,7 @@ fun InputSheet(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             textStyle = SettingsTheme.typography.item.copy(color = Theme.colors.text),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, capitalization = capitalization),
             keyboardActions = KeyboardActions(onDone = { saveAndDismiss() })
         )
         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.End) {
@@ -2040,23 +1990,23 @@ fun ColorPickerSheet(
 
 @Composable
 fun PrivacyPolicySheet(onDismiss: () -> Unit) {
-    SheetTitle("Privacy Policy")
+    SheetTitle(stringResource(R.string.privacy_policy))
     Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
         LazyColumn {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 4.dp)) {
                     Text(stringResource(R.string.privacy_updated), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_no_data_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_no_data_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_no_data_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_no_server_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_no_server_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_no_server_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_local_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_local_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_local_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
 
-                    Text(stringResource(R.string.privacy_open_source_title), style = SettingsTheme.typography.title, color = Theme.colors.text, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_open_source_title), style = SettingsTheme.typography.title, color = Theme.colors.text)
                     Text(stringResource(R.string.privacy_open_source_body), style = SettingsTheme.typography.item, color = Theme.colors.text)
                 }
             }
@@ -2087,7 +2037,7 @@ fun FontLicenseSheet(onDismiss: () -> Unit) {
 
 @Composable
 fun GestureVsPageConflictSheet(onDismiss: () -> Unit) {
-    SheetTitle("Gesture vs page conflict")
+    SheetTitle(stringResource(R.string.gesture_vs_page_conflict_title))
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -2095,20 +2045,50 @@ fun GestureVsPageConflictSheet(onDismiss: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "By default if you have multiple pages of apps in home, the swipe up/down will require long swipes.",
+            text = stringResource(R.string.gesture_conflict_body_multiple_pages),
             style = SettingsTheme.typography.item,
             color = Theme.colors.text
         )
         Text(
-            text = "If you have only one page of apps, it will require short swipes.",
+            text = stringResource(R.string.gesture_conflict_body_single_page),
             style = SettingsTheme.typography.item,
             color = Theme.colors.text
         )
         Text(
-            text = "So you can choose either way, also below you can adjust the swiping thresholds.",
+            text = stringResource(R.string.gesture_conflict_body_thresholds),
             style = SettingsTheme.typography.item,
             color = Theme.colors.text
         )
+    }
+}
+
+@Composable
+fun EditModeInfoSheet() {
+    SheetTitle(stringResource(R.string.edit_mode_help))
+    val screenScale = rememberScreenScale()
+    Column(
+        modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp.scaled(screenScale))
+    ) {
+        EditModeInfoRow(Icons.Rounded.Edit, stringResource(R.string.edit_mode), stringResource(R.string.edit_mode_info), screenScale)
+        EditModeInfoRow(Icons.Rounded.Tune, stringResource(R.string.edit_functions), stringResource(R.string.edit_info_functions_desc), screenScale)
+        EditModeInfoRow(Icons.Rounded.Visibility, stringResource(R.string.guide_edit_eye_title), stringResource(R.string.guide_edit_eye_desc), screenScale)
+        EditModeInfoRow(Icons.AutoMirrored.Rounded.ExitToApp, stringResource(R.string.exit_edit_mode), stringResource(R.string.edit_info_exit_desc), screenScale)
+    }
+}
+
+@Composable
+private fun EditModeInfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, description: String, screenScale: Float) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp.scaled(screenScale)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(imageVector = icon, contentDescription = null, tint = Theme.colors.text, modifier = Modifier.size(28.dp.scaled(screenScale)))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = title, style = SettingsTheme.typography.title, color = Theme.colors.text)
+            Text(text = description, style = SettingsTheme.typography.body, color = Theme.colors.text)
+        }
     }
 }
 
@@ -2223,11 +2203,11 @@ fun SetWallpaperSheet(
 ) {
     var showAndroidOptions by remember { mutableStateOf(false) }
 
-    SheetTitle("Set wallpaper for")
+    SheetTitle(stringResource(R.string.set_wallpaper_for))
 
     Column(
         verticalArrangement = Arrangement.spacedBy(0.dp),
-        modifier = Modifier.verticalScroll(rememberScrollState())
+        modifier = Modifier.fadingScroll()
     ) {
         if (!showAndroidOptions) {
             SettingsComposable.SettingsHomeItem(
@@ -2289,7 +2269,7 @@ fun SetWallpaperSheet(
 
 @Composable
 fun InkosWallpaperInfoSheet(onDismiss: () -> Unit) {
-    SheetTitle("What is inkOS Wallpaper?")
+    SheetTitle(stringResource(R.string.what_is_inkos_wallpaper))
     Box(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.inkos_wallpaper_explanation),
@@ -2301,6 +2281,40 @@ fun InkosWallpaperInfoSheet(onDismiss: () -> Unit) {
 }
 
 @Composable
+fun LawniconsSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    SheetTitle(stringResource(R.string.lawnicons))
+    Text(
+        text = stringResource(R.string.lawnicons_description),
+        style = SettingsTheme.typography.item,
+        color = Theme.colors.text,
+        modifier = Modifier.padding(vertical = 4.dp)
+    )
+    SettingsComposable.SettingsHomeItem(
+        title = stringResource(R.string.get_on_google_play),
+        imageVector = Icons.Rounded.Shop,
+        horizontalPadding = 0.dp,
+        verticalPadding = 8.dp,
+        focusVerticalPadding = 16.dp,
+        onClick = {
+            IconPackUtility.openLawniconsOnPlay(context)
+            onDismiss()
+        }
+    )
+    SettingsComposable.SettingsHomeItem(
+        title = stringResource(R.string.get_on_github),
+        imageVector = Icons.Rounded.Code,
+        horizontalPadding = 0.dp,
+        verticalPadding = 8.dp,
+        focusVerticalPadding = 16.dp,
+        onClick = {
+            IconPackUtility.openLawniconsOnGithub(context)
+            onDismiss()
+        }
+    )
+}
+
+@Composable
 fun IconStylePickerSheet(
     currentMode: Int,
     currentIconPack: String,
@@ -2309,6 +2323,7 @@ fun IconStylePickerSheet(
     currentIconShape: Int = 0,
     onSelect: (mode: Int, packPackage: String?) -> Unit,
     onShapeSelect: ((Int) -> Unit)? = null,
+    onGetLawnicons: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -2318,7 +2333,6 @@ fun IconStylePickerSheet(
     val prefs = remember { Prefs(context) }
     var liveIconShape by remember { mutableIntStateOf(currentIconShape) }
     val islandsShape = remember { prefs.textIslandsShape }
-    remember(islandsShape) { ShapeHelper.getRoundedCornerShape(islandsShape, pillRadius = 50.dp, roundedRadius = 4.dp) }
     val cardShape = remember(islandsShape) { ShapeHelper.getRoundedCornerShape(islandsShape, pillRadius = 12.dp, roundedRadius = 6.dp) }
     val iconPreviewShape = remember(liveIconShape) { ShapeHelper.getRoundedCornerShape(liveIconShape, pillRadius = 50.dp, roundedRadius = 8.dp) }
     val iconSizePx = remember { (48 * context.resources.displayMetrics.density).toInt() }
@@ -2331,241 +2345,32 @@ fun IconStylePickerSheet(
         } catch (_: Exception) { null }
     }
 
-    data class IconOption(val label: String, val mode: Int, val packPkg: String? = null)
+    data class IconOption(val label: String, val mode: Int, val packPkg: String? = null, val lawnicons: Boolean = false)
     val options = remember(iconPacks) {
+        val lawniconsPkg = iconPacks.firstOrNull { IconPackUtility.isLawnicons(it.first) }?.first
         buildList {
             add(IconOption(context.getString(R.string.icon_none), -1))
-            add(IconOption(context.getString(R.string.icon_letters), 0))
+            add(IconOption(context.getString(R.string.lawnicons), 3, lawniconsPkg, lawnicons = true))
             add(IconOption(context.getString(R.string.icon_inkos), 4))
             add(IconOption(context.getString(R.string.icon_minimal), 5))
             add(IconOption(context.getString(R.string.icon_filled), 6))
             add(IconOption(context.getString(R.string.icon_system), 2))
-            iconPacks.forEach { (pkg, name) -> add(IconOption(name, 3, pkg)) }
+            iconPacks.filterNot { IconPackUtility.isLawnicons(it.first) }.forEach { (pkg, name) -> add(IconOption(name, 3, pkg)) }
+            add(IconOption(context.getString(R.string.icon_letters), 0))
         }
     }
-    var selectedIdx by remember(currentMode, currentIconPack, showIcons) {
-        mutableIntStateOf(if (!showIcons) 0 else when (currentMode) {
-            0 -> 1
-            4 -> 2
-            5 -> 3
-            6 -> 4
-            2 -> 5
-            3 -> {
-                val packIdx = iconPacks.indexOfFirst { it.first == currentIconPack }
-                if (packIdx >= 0) 6 + packIdx else 1
-            }
-            else -> 1
-        })
+    var selectedIdx by remember(currentMode, currentIconPack, showIcons, options) {
+        mutableIntStateOf(
+            options.indexOfFirst { option ->
+                if (!showIcons) option.mode == -1
+                else option.mode == currentMode && (currentMode != 3 || option.packPkg == currentIconPack)
+            }.coerceAtLeast(0)
+        )
     }
 
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 5).coerceAtMost(options.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        val pageCount = ((options.size + visibleCount - 1) / visibleCount).coerceAtLeast(1)
-        val initialPage = (selectedIdx / visibleCount).coerceIn(0, pageCount - 1)
-        var currentPage by remember(pageCount) { mutableIntStateOf(initialPage) }
-        Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp.scaled(screenScale)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "ICON STYLE",
-                style = SettingsTheme.typography.header,
-                fontWeight = FontWeight.Bold,
-                color = textColor,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f)
-            )
-            if (pageCount > 1) {
-                PageIndicator(currentPage = currentPage, pageCount = pageCount)
-            }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp.scaled(screenScale))
-                .pointerInput(pageCount) {
-                    var totalDrag = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { totalDrag = 0f },
-                        onDragEnd = {
-                            val threshold = 50f
-                            if (totalDrag < -threshold && currentPage < pageCount - 1) currentPage++
-                            else if (totalDrag > threshold && currentPage > 0) currentPage--
-                        }
-                    ) { _, dragAmount -> totalDrag += dragAmount }
-                }
-        ) {
-            val start = currentPage * visibleCount
-            val end = minOf(start + visibleCount, options.size)
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-                for (index in start until end) {
-                    val option = options[index]
-                    val isSelected = index == selectedIdx
-                    val cardInteraction = remember { MutableInteractionSource() }
-                Column(
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .focusHalo(cardInteraction, cardShape)
-                        .clip(cardShape)
-                    .border(1.5.dp.scaled(screenScale), textColor, cardShape)
-                    .background(if (isSelected) textColor else Color.Transparent)
-                    .clickable(
-                        interactionSource = cardInteraction,
-                        indication = null
-                    ) {
-                        selectedIdx = index
-                        onSelect(option.mode, option.packPkg)
-                    }
-                    .padding(12.dp.scaled(screenScale)),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val itemFg = if (isSelected) bgColor else textColor
-                val itemBg = if (isSelected) textColor else bgColor
-                val previewSize = 40.dp.scaled(screenScale)
-                Box(
-                    modifier = Modifier.size(previewSize),
-                    contentAlignment = Alignment.Center
-                ) {
-                    when (option.mode) {
-                        -1 -> {
-                            // None: crossed-out icon
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.VisibilityOff,
-                                    contentDescription = stringResource(R.string.icon_none),
-                                    tint = itemFg,
-                                    modifier = Modifier.size(previewSize * 0.5f)
-                                )
-                            }
-                        }
-                        0 -> {
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.icon_preview_text),
-                                    style = SettingsTheme.typography.title,
-                                    fontSize = with(LocalDensity.current) { (previewSize * 0.4f).toSp() },
-                                    fontWeight = FontWeight.Bold,
-                                    color = itemFg
-                                )
-                            }
-                        }
-                        2 -> {
-                            // System: Android settings icon (full color)
-                            androidBitmap?.let {
-                                Image(
-                                    bitmap = it.asImageBitmap(),
-                                    contentDescription = stringResource(R.string.icon_system),
-                                    modifier = Modifier.size(previewSize).clip(iconPreviewShape)
-                                )
-                            }
-                        }
-                        4 -> {
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .clip(iconPreviewShape)
-                                    .background(itemBg)
-                                    .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_foreground),
-                                    contentDescription = "Tinted",
-                                    tint = itemFg,
-                                    modifier = Modifier.size(previewSize * 0.55f)
-                                )
-                            }
-                        }
-                        6 -> {
-                            // Filled: tinted tile clipped to iconShape with glyph carved out as bgColor.
-                            Box(
-                                modifier = Modifier
-                                    .size(previewSize)
-                                    .clip(iconPreviewShape)
-                                    .background(itemFg),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_foreground),
-                                    contentDescription = "Filled",
-                                    tint = itemBg,
-                                    modifier = Modifier.size(previewSize * 0.6f)
-                                )
-                            }
-                        }
-                        5 -> {
-                            Box(
-                                modifier = Modifier.size(previewSize),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_foreground),
-                                    contentDescription = "Glyph",
-                                    tint = itemFg,
-                                    modifier = Modifier.size(previewSize * 0.8f)
-                                )
-                            }
-                        }
-                        3 -> {
-                            // Icon pack: show the icon pack app's own icon
-                            val packAppBitmap = remember(option.packPkg) {
-                                option.packPkg?.let { pkg ->
-                                    try {
-                                        val drawable = context.packageManager.getApplicationIcon(pkg)
-                                        IconUtility.drawableToBitmap(drawable, iconSizePx)
-                                    } catch (_: Exception) { null }
-                                }
-                            }
-                            packAppBitmap?.let {
-                                Image(
-                                    bitmap = it.asImageBitmap(),
-                                    contentDescription = option.label,
-                                    modifier = Modifier.size(previewSize).clip(iconPreviewShape)
-                                )
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp.scaled(screenScale)))
-                Text(
-                    text = option.label,
-                    style = SettingsTheme.typography.item,
-                    fontSize = (15 * screenScale).sp,
-                    color = itemFg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)
-                )
-            }
-                }
-            }
-        }
-        }
-    }
-
-    // Icon Shape picker — Minimal (mode 5) clips Type 3 output (composite + bg-context)
-    // to this shape, so it's relevant for that mode too.
     if (onShapeSelect != null) {
-        Spacer(Modifier.height(12.dp.scaled(screenScale)))
-        SheetTitle("Icon Shape")
+        SheetTitle(stringResource(R.string.icon_shape))
         var shapeIdx by remember(currentIconShape) { mutableIntStateOf(currentIconShape) }
         val shapeOptions = listOf(context.getString(R.string.option_pill) to RoundedCornerShape(50), context.getString(R.string.option_rounded) to RoundedCornerShape(4.dp.scaled(screenScale)), context.getString(R.string.option_square) to RoundedCornerShape(0.dp))
         Row(
@@ -2611,7 +2416,182 @@ fun IconStylePickerSheet(
                 }
             }
         }
+        Spacer(Modifier.height(16.dp.scaled(screenScale)))
     }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing)) {
+            Text(
+                text = stringResource(R.string.icon_style_header),
+                style = SettingsTheme.typography.header,
+                color = textColor,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+            options.withIndex().chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { (index, option) ->
+                        val isSelected = index == selectedIdx
+                        val cardInteraction = remember { MutableInteractionSource() }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusHalo(cardInteraction, cardShape)
+                                .clip(cardShape)
+                            .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                            .background(if (isSelected) textColor else Color.Transparent)
+                            .clickable(
+                                interactionSource = cardInteraction,
+                                indication = null
+                            ) {
+                                if (option.lawnicons && option.packPkg == null) {
+                                    onGetLawnicons()
+                                } else {
+                                    selectedIdx = index
+                                    onSelect(option.mode, option.packPkg)
+                                }
+                            }
+                            .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        val itemFg = if (isSelected) bgColor else textColor
+                        val itemBg = if (isSelected) textColor else bgColor
+                        val previewSize = 48.dp.scaled(screenScale)
+                        Box(
+                            modifier = Modifier.size(previewSize),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (option.lawnicons) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_inkos_outline),
+                                    contentDescription = option.label,
+                                    tint = itemFg,
+                                    modifier = Modifier.size(previewSize * 0.8f)
+                                )
+                            } else when (option.mode) {
+                                -1 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.VisibilityOff,
+                                            contentDescription = stringResource(R.string.icon_none),
+                                            tint = itemFg,
+                                            modifier = Modifier.size(previewSize * 0.5f)
+                                        )
+                                    }
+                                }
+                                0 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.icon_preview_text),
+                                            style = SettingsTheme.typography.title,
+                                            fontSize = with(LocalDensity.current) { (previewSize * 0.4f).toSp() },
+                                            color = itemFg
+                                        )
+                                    }
+                                }
+                                2 -> {
+                                    androidBitmap?.let {
+                                        Image(
+                                            bitmap = it.asImageBitmap(),
+                                            contentDescription = stringResource(R.string.icon_system),
+                                            modifier = Modifier.size(previewSize).clip(iconPreviewShape)
+                                        )
+                                    }
+                                }
+                                4 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .clip(iconPreviewShape)
+                                            .background(itemBg)
+                                            .border(1.5.dp.scaled(screenScale), itemFg, iconPreviewShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_foreground),
+                                            contentDescription = stringResource(R.string.icon_inkos),
+                                            tint = itemFg,
+                                            modifier = Modifier.size(previewSize * 0.55f)
+                                        )
+                                    }
+                                }
+                                6 -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(previewSize)
+                                            .clip(iconPreviewShape)
+                                            .background(itemFg),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_foreground),
+                                            contentDescription = stringResource(R.string.icon_filled),
+                                            tint = itemBg,
+                                            modifier = Modifier.size(previewSize * 0.6f)
+                                        )
+                                    }
+                                }
+                                5 -> {
+                                    Box(
+                                        modifier = Modifier.size(previewSize),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_foreground),
+                                            contentDescription = stringResource(R.string.icon_minimal),
+                                            tint = itemFg,
+                                            modifier = Modifier.size(previewSize * 0.8f)
+                                        )
+                                    }
+                                }
+                                3 -> {
+                                    val packAppBitmap = remember(option.packPkg) {
+                                        option.packPkg?.let { pkg ->
+                                            try {
+                                                val drawable = context.packageManager.getApplicationIcon(pkg)
+                                                IconUtility.drawableToBitmap(drawable, iconSizePx)
+                                            } catch (_: Exception) { null }
+                                        }
+                                    }
+                                    packAppBitmap?.let {
+                                        Image(
+                                            bitmap = it.asImageBitmap(),
+                                            contentDescription = option.label,
+                                            modifier = Modifier.size(previewSize).clip(iconPreviewShape)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp.scaled(screenScale)))
+                        Text(
+                            text = option.label,
+                            style = SettingsTheme.typography.item,
+                            fontSize = (15 * screenScale).sp,
+                            color = itemFg,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)
+                        )
+                    }
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+
 
 }
 
@@ -2630,64 +2610,69 @@ fun ShortcutIconPickerSheet(
     val icons = Constants.ShortcutIcon.entries
     var selectedIdx by remember { mutableIntStateOf(icons.indexOf(currentIcon).coerceAtLeast(0)) }
 
-    SheetTitle("Shortcut Icon")
+    SheetTitle(stringResource(R.string.shortcut_icon))
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 6).coerceAtMost(icons.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing),
-            contentPadding = PaddingValues(vertical = 4.dp.scaled(screenScale))
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(
+            modifier = Modifier
+                .heightIn(max = 520.dp)
+                .fadingScroll()
+                .padding(vertical = 4.dp.scaled(screenScale)),
+            verticalArrangement = Arrangement.spacedBy(spacing)
         ) {
-            itemsIndexed(icons.toList()) { index, icon ->
-                val isSelected = index == selectedIdx
-                val fg = if (isSelected) bgColor else textColor
-                val cardInteraction = remember { MutableInteractionSource() }
-                Column(
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .focusHalo(cardInteraction, cardShape)
-                        .clip(cardShape)
-                        .border(1.5.dp.scaled(screenScale), textColor, cardShape)
-                        .background(if (isSelected) textColor else Color.Transparent)
-                        .clickable(
-                            interactionSource = cardInteraction,
-                            indication = null
+            icons.toList().withIndex().chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { (index, icon) ->
+                        val isSelected = index == selectedIdx
+                        val fg = if (isSelected) bgColor else textColor
+                        val cardInteraction = remember { MutableInteractionSource() }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusHalo(cardInteraction, cardShape)
+                                .clip(cardShape)
+                                .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                                .background(if (isSelected) textColor else Color.Transparent)
+                                .clickable(
+                                    interactionSource = cardInteraction,
+                                    indication = null
+                                ) {
+                                    selectedIdx = index
+                                    onSelect(icon)
+                                }
+                                .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            selectedIdx = index
-                            onSelect(icon)
+                            if (icon == Constants.ShortcutIcon.Disabled) {
+                                Icon(
+                                    imageVector = Icons.Rounded.VisibilityOff,
+                                    contentDescription = stringResource(R.string.disabled),
+                                    tint = fg,
+                                    modifier = Modifier.size(36.dp.scaled(screenScale))
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = icon.toImageVector(),
+                                    contentDescription = stringResource(icon.labelRes()),
+                                    tint = fg,
+                                    modifier = Modifier.size(36.dp.scaled(screenScale))
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp.scaled(screenScale)))
+                            Text(
+                                text = stringResource(icon.labelRes()),
+                                style = SettingsTheme.typography.item,
+                                color = fg,
+                                fontSize = (13 * screenScale).sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                        .padding(12.dp.scaled(screenScale)),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (icon == Constants.ShortcutIcon.Disabled) {
-                        Icon(
-                            imageVector = Icons.Rounded.VisibilityOff,
-                            contentDescription = stringResource(R.string.disabled),
-                            tint = fg,
-                            modifier = Modifier.size(28.dp.scaled(screenScale))
-                        )
-                    } else {
-                        Icon(
-                            imageVector = icon.toImageVector(),
-                            contentDescription = icon.name,
-                            tint = fg,
-                            modifier = Modifier.size(28.dp.scaled(screenScale))
-                        )
                     }
-                    Spacer(Modifier.height(6.dp.scaled(screenScale)))
-                    Text(
-                        text = icon.name,
-                        style = SettingsTheme.typography.item,
-                        color = fg,
-                        fontSize = (11 * screenScale).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -2697,19 +2682,76 @@ fun ShortcutIconPickerSheet(
 
 
 
+@androidx.annotation.StringRes
+private fun Constants.ShortcutIcon.labelRes(): Int = when (this) {
+    Constants.ShortcutIcon.Disabled -> R.string.disabled
+    Constants.ShortcutIcon.Search -> R.string.search
+    Constants.ShortcutIcon.Phone -> R.string.shortcut_icon_phone
+    Constants.ShortcutIcon.Messages -> R.string.shortcut_icon_messages
+    Constants.ShortcutIcon.Camera -> R.string.shortcut_icon_camera
+    Constants.ShortcutIcon.Notes -> R.string.shortcut_icon_notes
+    Constants.ShortcutIcon.Bubble -> R.string.shortcut_icon_bubble
+    Constants.ShortcutIcon.Music -> R.string.shortcut_icon_music
+    Constants.ShortcutIcon.Light -> R.string.shortcut_icon_light
+    Constants.ShortcutIcon.Star -> R.string.shortcut_icon_star
+    Constants.ShortcutIcon.Clock -> R.string.shortcut_icon_clock
+}
+
 @Composable
-fun SheetTitle(text: String) {
+fun Modifier.fadingScroll(): Modifier {
+    val state = rememberScrollState()
+    return this.bottomFade(state).verticalScroll(state)
+}
+
+@Composable
+fun Modifier.bottomFade(state: androidx.compose.foundation.ScrollState): Modifier {
+    val bg = Theme.colors.background
+    val fade = 48.dp
+    return this.drawWithContent {
+        drawContent()
+        if (state.canScrollForward) {
+            val h = fade.toPx().coerceAtMost(size.height)
+            drawRect(
+                brush = Brush.verticalGradient(listOf(bg.copy(alpha = 0f), bg), startY = size.height - h, endY = size.height),
+                topLeft = Offset(0f, size.height - h),
+                size = Size(size.width, h)
+            )
+        }
+    }
+}
+
+@Composable
+fun SheetTitle(text: String, onReset: (() -> Unit)? = null, resetEnabled: Boolean = true) {
     val screenScale = rememberScreenScale()
-    Text(
-        text = text.uppercase(),
-        style = SettingsTheme.typography.header,
-        fontWeight = FontWeight.Bold,
-        color = Theme.colors.text,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp.scaled(screenScale)),
-        textAlign = TextAlign.Start
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp.scaled(screenScale)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text.uppercase(),
+            style = SettingsTheme.typography.header,
+            color = Theme.colors.text,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.weight(1f)
+        )
+        if (onReset != null) {
+            val resetInteraction = remember { MutableInteractionSource() }
+            Box(
+                modifier = Modifier
+                    .size(32.dp.scaled(screenScale))
+                    .focusHalo(resetInteraction, CircleShape)
+                    .clickable(enabled = resetEnabled, interactionSource = resetInteraction, indication = null) { onReset() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RestartAlt,
+                    contentDescription = stringResource(R.string.reset),
+                    tint = Theme.colors.text.copy(alpha = if (resetEnabled) 1f else 0.38f),
+                    modifier = Modifier.size(22.dp.scaled(screenScale))
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -2720,6 +2762,25 @@ fun Modifier.focusHalo(
     val highlightColor = Theme.colors.text.copy(alpha = 0.3f)
     val isFocused = interactionSource.collectIsFocusedAsState().value
     return if (isFocused) this.background(highlightColor, shape) else this
+}
+
+@Composable
+fun SheetTabLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp)) {
+        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = SettingsTheme.typography.item,
+            color = LocalContentColor.current,
+            maxLines = 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                minFontSize = 12.sp,
+                maxFontSize = SettingsTheme.typography.item.fontSize,
+                stepSize = 0.5.sp
+            )
+        )
+    }
 }
 
 @Composable
@@ -2774,7 +2835,7 @@ fun SearchFoldersSheet(
     @Suppress("UNUSED_PARAMETER") onDismiss: () -> Unit
 ) {
     var folders by remember {
-        mutableStateOf(com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(context))
+        mutableStateOf(com.github.gezimos.inkos.helper.search.FileSearchHelper.getPersistedFolders(context))
     }
 
     Column(
@@ -2783,7 +2844,7 @@ fun SearchFoldersSheet(
             .padding(horizontal = 24.dp.scaled(rememberScreenScale()), vertical = 16.dp)
     ) {
         Text(
-            "Search Folders",
+            stringResource(R.string.search_folders),
             style = SettingsTheme.typography.title,
             color = SettingsTheme.typography.title.color
         )
@@ -2813,7 +2874,7 @@ fun SearchFoldersSheet(
                 Box(
                     modifier = Modifier.size(32.dp.scaled(rememberScreenScale())).clickable {
                         onRemoveFolder(uri)
-                        folders = com.github.gezimos.inkos.helper.FileSearchHelper.getPersistedFolders(context)
+                        folders = com.github.gezimos.inkos.helper.search.FileSearchHelper.getPersistedFolders(context)
                         onFolderCountChanged(folders.size)
                     },
                     contentAlignment = Alignment.Center
@@ -2829,7 +2890,7 @@ fun SearchFoldersSheet(
 
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            "+ Add folder",
+            stringResource(R.string.add_folder),
             style = SettingsTheme.typography.title,
             color = SettingsTheme.typography.title.color,
             modifier = Modifier
@@ -2867,74 +2928,40 @@ fun ThemeConfigSheet(
     )
 
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 6).coerceAtMost(items.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        val pageCount = ((items.size + visibleCount - 1) / visibleCount).coerceAtLeast(1)
-        var currentPage by remember(pageCount) { mutableIntStateOf(0) }
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp.scaled(screenScale)),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "THEME CONFIG",
-                    style = SettingsTheme.typography.header,
-                    fontWeight = FontWeight.Bold,
-                    color = textColor,
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.weight(1f)
-                )
-                if (pageCount > 1) {
-                    PageIndicator(currentPage = currentPage, pageCount = pageCount)
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp.scaled(screenScale))
-                    .pointerInput(pageCount) {
-                        var totalDrag = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { totalDrag = 0f },
-                            onDragEnd = {
-                                val threshold = 50f
-                                if (totalDrag < -threshold && currentPage < pageCount - 1) currentPage++
-                                else if (totalDrag > threshold && currentPage > 0) currentPage--
-                            }
-                        ) { _, dragAmount -> totalDrag += dragAmount }
-                    }
-            ) {
-                val start = currentPage * visibleCount
-                val end = minOf(start + visibleCount, items.size)
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-                    for (index in start until end) {
-                        val item = items[index]
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing)) {
+            Text(
+                text = stringResource(R.string.theme_config_header),
+                style = SettingsTheme.typography.header,
+                color = textColor,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+            items.chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { item ->
                         val isActive = item.state.value
                         val fg = if (isActive) bgColor else textColor
                         Column(
                             modifier = Modifier
-                                .width(cardWidth)
+                                .weight(1f)
                                 .clip(cardShape)
                                 .border(1.5.dp.scaled(screenScale), textColor, cardShape)
                                 .background(if (isActive) textColor else Color.Transparent)
                                 .clickable { item.state.value = !item.state.value }
-                                .padding(12.dp.scaled(screenScale)),
+                                .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Box(
-                                modifier = Modifier.height(28.dp.scaled(screenScale)),
+                                modifier = Modifier.height(36.dp.scaled(screenScale)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = if (isActive) Icons.Rounded.Check else Icons.Rounded.VisibilityOff,
+                                    imageVector = if (isActive) Icons.Rounded.CheckCircle else Icons.Rounded.VisibilityOff,
                                     contentDescription = null,
                                     tint = fg,
-                                    modifier = Modifier.size(22.dp.scaled(screenScale))
+                                    modifier = Modifier.size(30.dp.scaled(screenScale))
                                 )
                             }
                             Spacer(Modifier.height(6.dp.scaled(screenScale)))
@@ -2942,7 +2969,7 @@ fun ThemeConfigSheet(
                                 text = item.label,
                                 style = SettingsTheme.typography.item,
                                 color = fg,
-                                fontSize = (11 * screenScale).sp,
+                                fontSize = (13 * screenScale).sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
@@ -2950,6 +2977,7 @@ fun ThemeConfigSheet(
                             )
                         }
                     }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -2978,60 +3006,65 @@ fun BadgeIndicatorPickerSheet(
     val indicators = Constants.NotificationIndicator.entries
     var selectedIdx by remember { mutableIntStateOf(indicators.indexOf(currentIndicator).coerceAtLeast(0)) }
 
-    SheetTitle("Badge Indicator")
+    SheetTitle(stringResource(R.string.badge_indicator))
     val spacing = 12.dp.scaled(screenScale)
-    val minCardWidth = 70.dp.scaled(screenScale)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val visibleCount = ((maxWidth + spacing) / (minCardWidth + spacing)).toInt().coerceIn(3, 6).coerceAtMost(indicators.size)
-        val totalSpacing = spacing * (visibleCount - 1)
-        val cardWidth = (maxWidth - totalSpacing) / visibleCount
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing),
-            contentPadding = PaddingValues(vertical = 4.dp.scaled(screenScale))
+        val columns = if (maxWidth >= 340.dp) 4 else 2
+        Column(
+            modifier = Modifier
+                .heightIn(max = 520.dp)
+                .fadingScroll()
+                .padding(vertical = 4.dp.scaled(screenScale)),
+            verticalArrangement = Arrangement.spacedBy(spacing)
         ) {
-            itemsIndexed(indicators.toList()) { index, indicator ->
-                val isSelected = index == selectedIdx
-                val fg = if (isSelected) bgColor else textColor
-                val cardInteraction = remember { MutableInteractionSource() }
-                Column(
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .focusHalo(cardInteraction, cardShape)
-                        .clip(cardShape)
-                        .border(1.5.dp.scaled(screenScale), textColor, cardShape)
-                        .background(if (isSelected) textColor else Color.Transparent)
-                        .clickable(
-                            interactionSource = cardInteraction,
-                            indication = null
+            indicators.toList().withIndex().chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    row.forEach { (index, indicator) ->
+                        val isSelected = index == selectedIdx
+                        val fg = if (isSelected) bgColor else textColor
+                        val cardInteraction = remember { MutableInteractionSource() }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusHalo(cardInteraction, cardShape)
+                                .clip(cardShape)
+                                .border(1.5.dp.scaled(screenScale), textColor, cardShape)
+                                .background(if (isSelected) textColor else Color.Transparent)
+                                .clickable(
+                                    interactionSource = cardInteraction,
+                                    indication = null
+                                ) {
+                                    selectedIdx = index
+                                    onSelect(indicator)
+                                }
+                                .padding(vertical = 16.dp.scaled(screenScale), horizontal = 8.dp.scaled(screenScale)),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            selectedIdx = index
-                            onSelect(indicator)
+                            Box(
+                                modifier = Modifier.height(36.dp.scaled(screenScale)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = indicator.symbol,
+                                    color = fg,
+                                    fontSize = (28 * screenScale).sp,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp.scaled(screenScale)))
+                            Text(
+                                text = stringResource(indicator.labelRes),
+                                style = SettingsTheme.typography.item,
+                                color = fg,
+                                fontSize = (13 * screenScale).sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                        .padding(12.dp.scaled(screenScale)),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        modifier = Modifier.height(28.dp.scaled(screenScale)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = indicator.symbol,
-                            color = fg,
-                            fontSize = (22 * screenScale).sp,
-                            textAlign = TextAlign.Center,
-                        )
                     }
-                    Spacer(Modifier.height(6.dp.scaled(screenScale)))
-                    Text(
-                        text = indicator.label,
-                        style = SettingsTheme.typography.item,
-                        color = fg,
-                        fontSize = (11 * screenScale).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

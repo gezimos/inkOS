@@ -2,12 +2,19 @@ package com.github.gezimos.inkos.services
 
 import android.content.Context
 import android.util.Log
+import com.github.gezimos.inkos.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.io.File
+
+internal fun android.service.notification.StatusBarNotification.readableExtras(): android.os.Bundle? = try {
+    notification.extras?.also { it.size() }
+} catch (_: Exception) {
+    null
+}
 
 class NotificationManager private constructor(private val context: Context) {
 
@@ -28,6 +35,10 @@ class NotificationManager private constructor(private val context: Context) {
         val category: String? = null,
         val notificationKey: String? = null
     )
+
+    private fun isDirectBadgePackage(packageName: String): Boolean =
+        com.github.gezimos.inkos.helper.system.DeviceHelper.isMuditaKompakt() &&
+            packageName in DirectBadgeHelper.DIRECT_PACKAGES
 
     private val summaryCache = mutableMapOf<String, Boolean>()
 
@@ -130,6 +141,9 @@ class NotificationManager private constructor(private val context: Context) {
         conversation: ConversationNotification
     ) {
         val appMap = conversationNotifications.getOrPut(packageName) { mutableMapOf() }
+        if (isDirectBadgePackage(packageName)) {
+            appMap.keys.filter { it != conversation.conversationId }.forEach { appMap.remove(it) }
+        }
         appMap[conversation.conversationId] = conversation
         _conversationNotificationsState.value = getConversationNotifications()
         saveConversationNotifications()
@@ -203,6 +217,9 @@ class NotificationManager private constructor(private val context: Context) {
             val restored: Map<String, List<ConversationNotification>> = Gson().fromJson(json, type)
             conversationNotifications.clear()
             restored.forEach { (pkg, list) ->
+                // Direct-badge packages are owned by DirectBadgeHelper; drop any stale persisted
+                // entries so old placeholders don't show alongside the freshly built one.
+                if (isDirectBadgePackage(pkg)) return@forEach
                 val valid = list.filter { (it.conversationId as String?) != null }
                 if (valid.isNotEmpty()) {
                     conversationNotifications[pkg] =
@@ -224,7 +241,7 @@ class NotificationManager private constructor(private val context: Context) {
         sbn: android.service.notification.StatusBarNotification,
         prefs: com.github.gezimos.inkos.data.Prefs
     ): Triple<String?, String?, String?> {
-        val extras = sbn.notification.extras
+        val extras = sbn.readableExtras()
         val showSender = prefs.showNotificationSenderName
         val showGroup = prefs.showNotificationGroupName
         val showMessage = prefs.showNotificationMessage
@@ -331,21 +348,21 @@ class NotificationManager private constructor(private val context: Context) {
             notifTitle = appLabel
             
             notifText = when (category) {
-                android.app.Notification.CATEGORY_MESSAGE -> "New message"
-                android.app.Notification.CATEGORY_EMAIL -> "New email"
-                android.app.Notification.CATEGORY_CALL -> "Missed call"
-                android.app.Notification.CATEGORY_ALARM -> "Alarm"
-                android.app.Notification.CATEGORY_REMINDER -> "Reminder"
-                android.app.Notification.CATEGORY_EVENT -> "Event"
-                android.app.Notification.CATEGORY_PROMO -> "Promotion"
-                android.app.Notification.CATEGORY_TRANSPORT -> "Media playing"
-                android.app.Notification.CATEGORY_SYSTEM -> "System notification"
-                android.app.Notification.CATEGORY_SERVICE -> "Service notification"
-                android.app.Notification.CATEGORY_ERROR -> "Error"
-                android.app.Notification.CATEGORY_PROGRESS -> "Progress update"
-                android.app.Notification.CATEGORY_SOCIAL -> "Social update"
-                android.app.Notification.CATEGORY_STATUS -> "Status update"
-                android.app.Notification.CATEGORY_RECOMMENDATION -> "Recommendation"
+                android.app.Notification.CATEGORY_MESSAGE -> context.getString(R.string.notif_new_message)
+                android.app.Notification.CATEGORY_EMAIL -> context.getString(R.string.notif_new_email)
+                android.app.Notification.CATEGORY_CALL -> context.getString(R.string.notif_missed_call)
+                android.app.Notification.CATEGORY_ALARM -> context.getString(R.string.notif_alarm)
+                android.app.Notification.CATEGORY_REMINDER -> context.getString(R.string.notif_reminder)
+                android.app.Notification.CATEGORY_EVENT -> context.getString(R.string.notif_event)
+                android.app.Notification.CATEGORY_PROMO -> context.getString(R.string.notif_promotion)
+                android.app.Notification.CATEGORY_TRANSPORT -> context.getString(R.string.notif_media_playing)
+                android.app.Notification.CATEGORY_SYSTEM -> context.getString(R.string.notif_system)
+                android.app.Notification.CATEGORY_SERVICE -> context.getString(R.string.notif_service)
+                android.app.Notification.CATEGORY_ERROR -> context.getString(R.string.notif_error)
+                android.app.Notification.CATEGORY_PROGRESS -> context.getString(R.string.notif_progress)
+                android.app.Notification.CATEGORY_SOCIAL -> context.getString(R.string.notif_social)
+                android.app.Notification.CATEGORY_STATUS -> context.getString(R.string.notif_status)
+                android.app.Notification.CATEGORY_RECOMMENDATION -> context.getString(R.string.notif_recommendation)
                 else -> null // Don't show generic fallback - just show app name
             }
         }

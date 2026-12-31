@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
+import com.github.gezimos.inkos.R
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
 
 class NotificationService : NotificationListenerService() {
     private lateinit var notificationManager: NotificationManager
@@ -21,7 +22,14 @@ class NotificationService : NotificationListenerService() {
         audioWidgetHelper = AudioWidgetHelper.getInstance(applicationContext)
         notificationManager.restoreConversationNotifications()
 
-        _sbnState.value = activeNotifications?.toList() ?: emptyList()
+        _sbnState.value = safeActiveNotifications().toList()
+    }
+
+    private fun safeActiveNotifications(): Array<StatusBarNotification> = try {
+        activeNotifications ?: emptyArray()
+    } catch (e: Exception) {
+        android.util.Log.w("NotificationService", "Reading active notifications failed", e)
+        emptyArray()
     }
 
     override fun onListenerConnected() {
@@ -39,11 +47,17 @@ class NotificationService : NotificationListenerService() {
             }
 
             _sbnState.value = activeNotifications?.toList() ?: emptyList()
-        } catch (e: SecurityException) {
-            android.util.Log.w("NotificationService", "Listener not yet authorized", e)
+        } catch (e: Exception) {
+            android.util.Log.w("NotificationService", "Reading notifications on connect failed", e)
         }
 
         com.github.gezimos.inkos.widget.NotificationWidget.requestUpdate(applicationContext)
+    }
+
+    override fun onListenerDisconnected() {
+        instance = null
+        requestRebindThrottled(applicationContext)
+        super.onListenerDisconnected()
     }
 
     override fun onDestroy() {
@@ -58,27 +72,41 @@ class NotificationService : NotificationListenerService() {
         return allowed.isEmpty() || allowed.contains(packageName)
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification) {
-        updateBadgeNotification(sbn)
+    private fun isDirectBadgePackage(packageName: String): Boolean =
+        com.github.gezimos.inkos.helper.system.DeviceHelper.isMuditaKompakt() &&
+            packageName in DirectBadgeHelper.DIRECT_PACKAGES
 
-        if (shouldShowNotification(sbn.packageName)) {
-            updateConversationNotifications(sbn)
-        }
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        try {
+            updateBadgeNotification(sbn)
+
+            if (shouldShowNotification(sbn.packageName)) {
+                updateConversationNotifications(sbn)
+            }
+        } catch (e: Exception) { android.util.Log.w("NotificationService", "onNotificationPosted failed", e) }
 
         try {
             _sbnState.value = activeNotifications?.toList() ?: emptyList()
         } catch (e: Exception) { android.util.Log.w("NotificationService", "sbnState update failed", e) }
 
         // Update notification widget synchronously
-        com.github.gezimos.inkos.widget.NotificationWidget.requestUpdate(applicationContext)
+        try {
+            com.github.gezimos.inkos.widget.NotificationWidget.requestUpdate(applicationContext)
+        } catch (e: Exception) { android.util.Log.w("NotificationService", "widget update failed", e) }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        val activeNotifications = getActiveNotifications()
-        val remainingForPackage = activeNotifications.filter { 
-            it.packageName == sbn.packageName && it.key != sbn.key 
+        if (isDirectBadgePackage(sbn.packageName)) {
+            try {
+                _sbnState.value = getActiveNotifications()?.toList() ?: emptyList()
+            } catch (e: Exception) { android.util.Log.w("NotificationService", "sbnState update failed", e) }
+            return
         }
-        
+        val activeNotifications = safeActiveNotifications()
+        val remainingForPackage = activeNotifications.filter {
+            it.packageName == sbn.packageName && it.key != sbn.key
+        }
+
         if (remainingForPackage.isEmpty()) {
             notificationManager.updateBadgeNotification(sbn.packageName, null)
         } else {
@@ -110,8 +138,28 @@ class NotificationService : NotificationListenerService() {
         // Instance reference for accessing service methods
         @Volatile
         private var instance: NotificationService? = null
-        
+
         fun getInstance(): NotificationService? = instance
+
+        val isConnected: Boolean get() = instance != null
+
+        @Volatile
+        private var lastRebindRequestMs = 0L
+        private const val REBIND_MIN_INTERVAL_MS = 5_000L
+
+        fun requestRebindThrottled(context: Context) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastRebindRequestMs < REBIND_MIN_INTERVAL_MS) return
+            lastRebindRequestMs = now
+            try {
+                val component = ComponentName(
+                    context.applicationContext, NotificationService::class.java
+                )
+                NotificationListenerService.requestRebind(component)
+            } catch (e: Exception) {
+                android.util.Log.w("NotificationService", "requestRebind failed", e)
+            }
+        }
         
         /**
          * Send the conversation intent directly using the notification's PendingIntent.
@@ -212,9 +260,10 @@ class NotificationService : NotificationListenerService() {
     }
 
     private fun updateBadgeNotification(sbn: StatusBarNotification) {
+        if (isDirectBadgePackage(sbn.packageName)) return
         val activeNotifications = try {
             getActiveNotifications()
-        } catch (_: SecurityException) {
+        } catch (_: Exception) {
             return
         }
         val prefs = com.github.gezimos.inkos.data.Prefs(applicationContext)
@@ -226,6 +275,7 @@ class NotificationService : NotificationListenerService() {
 
     private fun updateConversationNotifications(sbn: StatusBarNotification) {
         val packageName = sbn.packageName
+        if (isDirectBadgePackage(packageName)) return
         val extras = sbn.notification.extras
         
         if (notificationManager.isNotificationSummary(sbn)) {
@@ -312,20 +362,20 @@ class NotificationService : NotificationListenerService() {
             
             // Provide category-specific fallback text
             message = when (sbn.notification.category) {
-                android.app.Notification.CATEGORY_MESSAGE -> "New message"
-                android.app.Notification.CATEGORY_EMAIL -> "New email"
-                android.app.Notification.CATEGORY_CALL -> "Missed call"
-                android.app.Notification.CATEGORY_ALARM -> "Alarm"
-                android.app.Notification.CATEGORY_REMINDER -> "Reminder"
-                android.app.Notification.CATEGORY_EVENT -> "Event"
-                android.app.Notification.CATEGORY_PROMO -> "Promotion"
-                android.app.Notification.CATEGORY_SYSTEM -> "System notification"
-                android.app.Notification.CATEGORY_SERVICE -> "Service notification"
-                android.app.Notification.CATEGORY_ERROR -> "Error"
-                android.app.Notification.CATEGORY_PROGRESS -> "Progress update"
-                android.app.Notification.CATEGORY_SOCIAL -> "Social update"
-                android.app.Notification.CATEGORY_STATUS -> "Status update"
-                android.app.Notification.CATEGORY_RECOMMENDATION -> "Recommendation"
+                android.app.Notification.CATEGORY_MESSAGE -> applicationContext.getString(R.string.notif_new_message)
+                android.app.Notification.CATEGORY_EMAIL -> applicationContext.getString(R.string.notif_new_email)
+                android.app.Notification.CATEGORY_CALL -> applicationContext.getString(R.string.notif_missed_call)
+                android.app.Notification.CATEGORY_ALARM -> applicationContext.getString(R.string.notif_alarm)
+                android.app.Notification.CATEGORY_REMINDER -> applicationContext.getString(R.string.notif_reminder)
+                android.app.Notification.CATEGORY_EVENT -> applicationContext.getString(R.string.notif_event)
+                android.app.Notification.CATEGORY_PROMO -> applicationContext.getString(R.string.notif_promotion)
+                android.app.Notification.CATEGORY_SYSTEM -> applicationContext.getString(R.string.notif_system)
+                android.app.Notification.CATEGORY_SERVICE -> applicationContext.getString(R.string.notif_service)
+                android.app.Notification.CATEGORY_ERROR -> applicationContext.getString(R.string.notif_error)
+                android.app.Notification.CATEGORY_PROGRESS -> applicationContext.getString(R.string.notif_progress)
+                android.app.Notification.CATEGORY_SOCIAL -> applicationContext.getString(R.string.notif_social)
+                android.app.Notification.CATEGORY_STATUS -> applicationContext.getString(R.string.notif_status)
+                android.app.Notification.CATEGORY_RECOMMENDATION -> applicationContext.getString(R.string.notif_recommendation)
                 else -> null
             }
         }

@@ -104,6 +104,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -118,25 +120,31 @@ import androidx.core.content.ContextCompat
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
-import com.github.gezimos.inkos.helper.IconShape
-import com.github.gezimos.inkos.helper.IconShapeUtility
-import com.github.gezimos.inkos.helper.IconUtility
-import com.github.gezimos.inkos.helper.utils.BrightnessHelper
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.icon.IconShape
+import com.github.gezimos.inkos.helper.icon.IconShapeUtility
+import com.github.gezimos.inkos.helper.icon.IconUtility
+import com.github.gezimos.inkos.helper.display.BrightnessHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
+import com.github.gezimos.inkos.services.DirectBadgeHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
+import com.github.gezimos.inkos.services.readableExtras
 import com.github.gezimos.inkos.style.Theme
 import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
-import com.github.gezimos.inkos.ui.compose.AppIconBox
-import com.github.gezimos.inkos.ui.compose.rememberAppIconBitmap
-import com.github.gezimos.inkos.ui.compose.EditModeOverlay
-import com.github.gezimos.inkos.ui.compose.HubFocusZone
-import com.github.gezimos.inkos.ui.compose.NavHelper
-import com.github.gezimos.inkos.ui.compose.SimpleTrayFocusZone
-import com.github.gezimos.inkos.ui.compose.gestureHelper
-import com.github.gezimos.inkos.ui.compose.inkOsSafeDrawingPadding
+import com.github.gezimos.inkos.ui.common.AppIconBox
+import com.github.gezimos.inkos.ui.common.rememberAppIconBitmap
+import com.github.gezimos.inkos.ui.home.EditModeOverlay
+import com.github.gezimos.inkos.ui.common.HubFocusZone
+import com.github.gezimos.inkos.ui.common.NavHelper
+import com.github.gezimos.inkos.ui.common.SimpleTrayFocusZone
+import com.github.gezimos.inkos.ui.common.gestureHelper
+import com.github.gezimos.inkos.data.Constants
+import com.github.gezimos.inkos.ui.common.pageBackground
+import com.github.gezimos.inkos.ui.common.textShadow
+import com.github.gezimos.inkos.ui.common.rememberPageOpacity
+import com.github.gezimos.inkos.ui.common.inkOsSafeDrawingPadding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -149,7 +157,7 @@ import kotlinx.coroutines.withContext
 internal data class HubNotification(
     val packageName: String,
     val notif: NotificationManager.ConversationNotification,
-    val sbn: StatusBarNotification
+    val sbn: StatusBarNotification?
 )
 
 internal data class CategoryTab(
@@ -267,13 +275,13 @@ internal object HubLayoutCache {
     fun clear() { cachedItemsPerPage = null; cachedContainerHeight = 0 }
 }
 
-internal fun convertSbnToHubConversationNotification(
+internal fun convertSbnToConversationNotification(
     ctx: Context,
     prefsLocal: Prefs,
     sbn: StatusBarNotification
 ): NotificationManager.ConversationNotification {
     val packageName = sbn.packageName
-    val extras = sbn.notification.extras
+    val extras = sbn.readableExtras()
     val showGroup = prefsLocal.showNotificationGroupName
 
     val conversationTitleRaw = if (showGroup) {
@@ -341,20 +349,20 @@ internal fun convertSbnToHubConversationNotification(
         conversationTitle = appLabel
         sender = appLabel
         finalMessage = when (sbn.notification.category) {
-            Notification.CATEGORY_MESSAGE -> "New message"
-            Notification.CATEGORY_EMAIL -> "New email"
-            Notification.CATEGORY_CALL -> "Missed call"
-            Notification.CATEGORY_ALARM -> "Alarm"
-            Notification.CATEGORY_REMINDER -> "Reminder"
-            Notification.CATEGORY_EVENT -> "Event"
-            Notification.CATEGORY_PROMO -> "Promotion"
-            Notification.CATEGORY_SYSTEM -> "System notification"
-            Notification.CATEGORY_SERVICE -> "Service notification"
-            Notification.CATEGORY_ERROR -> "Error"
-            Notification.CATEGORY_PROGRESS -> "Progress update"
-            Notification.CATEGORY_SOCIAL -> "Social update"
-            Notification.CATEGORY_STATUS -> "Status update"
-            Notification.CATEGORY_RECOMMENDATION -> "Recommendation"
+            Notification.CATEGORY_MESSAGE -> ctx.getString(R.string.notif_new_message)
+            Notification.CATEGORY_EMAIL -> ctx.getString(R.string.notif_new_email)
+            Notification.CATEGORY_CALL -> ctx.getString(R.string.notif_missed_call)
+            Notification.CATEGORY_ALARM -> ctx.getString(R.string.notif_alarm)
+            Notification.CATEGORY_REMINDER -> ctx.getString(R.string.notif_reminder)
+            Notification.CATEGORY_EVENT -> ctx.getString(R.string.notif_event)
+            Notification.CATEGORY_PROMO -> ctx.getString(R.string.notif_promotion)
+            Notification.CATEGORY_SYSTEM -> ctx.getString(R.string.notif_system)
+            Notification.CATEGORY_SERVICE -> ctx.getString(R.string.notif_service)
+            Notification.CATEGORY_ERROR -> ctx.getString(R.string.notif_error)
+            Notification.CATEGORY_PROGRESS -> ctx.getString(R.string.notif_progress)
+            Notification.CATEGORY_SOCIAL -> ctx.getString(R.string.notif_social)
+            Notification.CATEGORY_STATUS -> ctx.getString(R.string.notif_status)
+            Notification.CATEGORY_RECOMMENDATION -> ctx.getString(R.string.notif_recommendation)
             else -> null
         }
     }
@@ -384,6 +392,7 @@ fun HubScreen(
     onNavigateBack: () -> Unit
 ) {
     val ctx = LocalContext.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     var hasNotifPermission by remember {
         mutableStateOf(androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName))
@@ -397,21 +406,25 @@ fun HubScreen(
             hasShownNotifDialog = true
             onShowPermissionExplanationDialog(
                 ctx.getString(R.string.perm_notification_title),
-                "inkOS needs notification access to show your notifications here. You will be taken to Android settings to grant this permission."
+                ctx.getString(R.string.perm_notification_body)
             ) {
                 try {
                     ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (_: Exception) {
-                    ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = android.net.Uri.fromParts("package", ctx.packageName, null)
-                    })
+                    try {
+                        ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = android.net.Uri.fromParts("package", ctx.packageName, null)
+                        })
+                    } catch (_: Exception) {
+                        ctx.showShortToast(ctx.getString(R.string.toast_unable_to_open_settings))
+                    }
                 }
             }
         }
     }
 
-    val isEditMode by com.github.gezimos.inkos.helper.EditModeHelper.isEditModeFlow.collectAsState(
-        initial = com.github.gezimos.inkos.helper.EditModeHelper.isEditMode()
+    val isEditMode by com.github.gezimos.inkos.helper.ui.EditModeHelper.isEditModeFlow.collectAsState(
+        initial = com.github.gezimos.inkos.helper.ui.EditModeHelper.isEditMode()
     )
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(focusRestoreTrigger) {
@@ -430,18 +443,26 @@ fun HubScreen(
     }
 
     val rawNotifications by NotificationService.sbnState.collectAsState(initial = emptyList())
-    val prefsLocal = Prefs(ctx)
+    val prefsLocal = prefs
     val notificationManager = NotificationManager.getInstance(ctx)
 
     val allowed = prefsLocal.allowedSimpleTrayApps
-    val validNotifications = rawNotifications
-        .filter { sbn ->
-            if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
-            !notificationManager.isNotificationSummary(sbn) &&
-                (allowed.isEmpty() || allowed.contains(sbn.packageName))
-        }
-        .map { sbn -> HubNotification(sbn.packageName, convertSbnToHubConversationNotification(ctx, prefsLocal, sbn), sbn) }
-        .sortedByDescending { it.notif.timestamp }
+    val conversationState by notificationManager.conversationNotificationsState.collectAsState()
+    val validNotifications = remember(rawNotifications, conversationState, allowed) {
+        val directNotifications = conversationState
+            .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
+            .flatMap { (pkg, list) -> list.map { HubNotification(pkg, it, null) } }
+        (rawNotifications
+            .filter { sbn ->
+                if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
+                if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
+                !notificationManager.isNotificationSummary(sbn) &&
+                    (allowed.isEmpty() || allowed.contains(sbn.packageName))
+            }
+            .map { sbn -> HubNotification(sbn.packageName, convertSbnToConversationNotification(ctx, prefsLocal, sbn), sbn) } +
+            directNotifications)
+            .sortedByDescending { it.notif.timestamp }
+    }
 
     val selectedCategoryIndex = remember { mutableIntStateOf(0) }
 
@@ -515,13 +536,13 @@ fun HubScreen(
     }
 
     val notifTypefaceGlobal = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamilyGlobal = remember(notifTypefaceGlobal) { notifTypefaceGlobal?.let { FontFamily(it) } ?: FontFamily.Default }
 
     val pageDragThreshold = with(density) { 48.dp.toPx() }
-    val keyPressTracker = remember { com.github.gezimos.inkos.ui.compose.KeyPressTracker() }
+    val keyPressTracker = remember { com.github.gezimos.inkos.ui.common.KeyPressTracker() }
 
     DisposableEffect(pagerState, coroutineScope, filteredNotifications, composeView) {
         composeView.setTag(0xdeadbeef.toInt(), pagerState)
@@ -594,14 +615,16 @@ fun HubScreen(
                                 else hn.notif.notificationKey
                         }
                     },
-                    bottomNavEnabled = false
+                    bottomNavEnabled = false,
+                    isRtl = isRtl
                 )
             }
             .gestureHelper(onSwipeUp = {
                 try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                 onNavigateBack()
             })
-            .background(Theme.colors.background)
+            .pageBackground(Theme.colors.background, rememberPageOpacity(Constants.Page.Hub))
+            .textShadow()
             .inkOsSafeDrawingPadding()
     ) {
         Column(
@@ -670,7 +693,7 @@ fun HubScreen(
                     isFocused = isDpadMode && focusZone.value == HubFocusZone.CLEAR_ALL,
                     total = filteredNotifications.size,
                     isAllTab = selectedCategoryIndex.intValue == 0,
-                    categoryLabel = categoryTabs.getOrNull(selectedCategoryIndex.intValue)?.label ?: "All",
+                    categoryLabel = categoryTabs.getOrNull(selectedCategoryIndex.intValue)?.label ?: stringResource(R.string.option_all),
                     onClearAll = {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
                         filteredNotifications.forEach { hn ->
@@ -900,7 +923,7 @@ private fun HubNotificationList(
     ) {
         notifications.forEachIndexed { index, hn ->
             key(hn.notif.conversationId) {
-                val actions = hn.sbn.notification.actions?.toList() ?: emptyList()
+                val actions = hn.sbn?.notification?.actions?.toList() ?: emptyList()
                 HubNotificationItem(
                     prefs = prefs,
                     packageName = hn.packageName,
@@ -986,13 +1009,13 @@ private fun HubNotificationItem(
     val message: String? = remember(notif.message) { notif.message?.takeIf { it.isNotBlank() } }
 
     val notifTypeface = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamily = remember(notifTypeface) { notifTypeface?.let { FontFamily(it) } ?: FontFamily.Default }
 
     val appsTypeface = remember(prefs.appsFont, prefs.getCustomFontPathForContext("apps")) {
-        try { prefs.getFontForContext("apps").getFont(context, prefs.getCustomFontPathForContext("apps")) }
+        try { prefs.getFontForContext("apps").getFont(context, prefs.getCustomFontPathForContext("apps"), prefs.getFontWeight("apps")) }
         catch (_: Exception) { null }
     }
     val appsFontFamily = remember(appsTypeface) { appsTypeface?.let { FontFamily(it) } ?: FontFamily.Default }
@@ -1097,8 +1120,7 @@ private fun HubNotificationItem(
                         text = letterCode,
                         color = Theme.colors.text,
                         fontSize = if (letterCode.length > 1) (prefs.notificationsTextSize - 3).sp.scaled(screenScale) else prefs.notificationsTextSize.sp.scaled(screenScale),
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = appsFontFamily,
+                        fontFamily = notificationRoleFamily("apps", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                         textAlign = TextAlign.Center
                     )
                 } else if (imageBitmap != null) {
@@ -1123,8 +1145,7 @@ private fun HubNotificationItem(
                             text = title,
                             color = Theme.colors.text.copy(alpha = textAlpha),
                             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = notifFontFamily,
+                            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1225,8 +1246,7 @@ private fun HubActionPill(
             text = label,
             color = Theme.colors.text,
             fontSize = (prefs.notificationsTextSize - 4).sp.scaled(screenScale),
-            fontWeight = FontWeight.Medium,
-            fontFamily = fontFamily,
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
             maxLines = 1,
             modifier = Modifier
                 .border(1.5.dp, Theme.colors.text, pillShape)
@@ -1242,7 +1262,7 @@ private fun HubClearAllRow(
     isFocused: Boolean = false,
     total: Int? = null,
     isAllTab: Boolean = true,
-    categoryLabel: String = "All",
+    categoryLabel: String = stringResource(R.string.option_all),
     onClearAll: () -> Unit,
     fontFamily: FontFamily = FontFamily.Default
 ) {
@@ -1262,16 +1282,14 @@ private fun HubClearAllRow(
                 text = "$categoryLabel ($total)",
                 color = Theme.colors.text,
                 fontSize = (prefs.notificationsTextSize - 2).sp.scaled(screenScale),
-                fontWeight = FontWeight.Bold,
-                fontFamily = fontFamily
+                fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
             )
         }
         Text(
             text = if (isAllTab) stringResource(R.string.hub_clear_all) else stringResource(R.string.hub_clear),
             color = textColor,
             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-            fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
             modifier = Modifier
                 .then(
                     if (isFocused) {
@@ -1293,114 +1311,6 @@ private fun HubClearAllRow(
                 .clickable(onClick = onClearAll)
         )
     }
-}
-
-// ================================================================================
-// SIMPLE TRAY HELPERS
-// ================================================================================
-
-internal fun convertSbnToSimpleTrayConversationNotification(
-    ctx: Context,
-    prefsLocal: Prefs,
-    sbn: StatusBarNotification
-): NotificationManager.ConversationNotification {
-    val packageName = sbn.packageName
-    val extras = sbn.notification.extras
-    val showGroup = prefsLocal.showNotificationGroupName
-
-    val conversationTitleRaw = if (showGroup) {
-        extras?.getCharSequence("android.conversationTitle")?.toString()
-            ?: extras?.getString("android.conversationTitle")
-    } else null
-
-    val titleRaw = extras?.getCharSequence("android.title")?.toString()
-        ?: extras?.getString("android.title")
-
-    val senderRaw = if (!titleRaw.isNullOrBlank() && titleRaw.contains(": ")) {
-        titleRaw.split(": ", limit = 2).firstOrNull()?.trim()
-    } else titleRaw
-        ?: extras?.getCharSequence("android.subText")?.toString()
-        ?: extras?.getString("android.subText")
-
-    val messageRaw = when {
-        extras?.getCharSequence("android.bigText") != null ->
-            extras.getCharSequence("android.bigText")?.toString()
-        extras?.getCharSequence("android.text") != null ->
-            extras.getCharSequence("android.text")?.toString()
-        extras?.getCharSequenceArray("android.textLines") != null ->
-            extras.getCharSequenceArray("android.textLines")?.lastOrNull()?.toString()
-        extras?.getCharSequence("android.summaryText") != null ->
-            extras.getCharSequence("android.summaryText")?.toString()
-        extras?.getCharSequence("android.infoText") != null ->
-            extras.getCharSequence("android.infoText")?.toString()
-        sbn.notification.tickerText != null ->
-            sbn.notification.tickerText?.toString()
-        else -> null
-    }
-
-    val message = if (!messageRaw.isNullOrBlank() &&
-        !conversationTitleRaw.isNullOrBlank() &&
-        messageRaw.trim().equals(conversationTitleRaw.trim(), ignoreCase = true)) {
-        null
-    } else messageRaw
-
-    val notificationGroup = sbn.notification.group
-    val conversationId = when {
-        !notificationGroup.isNullOrBlank() -> "group_${packageName}_$notificationGroup"
-        !conversationTitleRaw.isNullOrBlank() -> conversationTitleRaw
-        sbn.notification.category == Notification.CATEGORY_MESSAGE -> {
-            val phoneNumber = extras?.getString("android.people")?.firstOrNull()?.toString()
-                ?: extras?.getString("android.subText")
-                ?: extras?.getString("android.summaryText")
-                ?: senderRaw
-            phoneNumber?.let { "sms_$it" } ?: senderRaw ?: "default"
-        }
-        !senderRaw.isNullOrBlank() -> senderRaw
-        else -> sbn.key
-    }
-
-    var conversationTitle = if (showGroup) conversationTitleRaw else null
-    var sender = senderRaw
-    var finalMessage = message?.replace("\n", " ")
-        ?.replace("\r", " ")?.trim()
-        ?.replace(Regex("\\s+"), " ")?.take(300)
-
-    if ((conversationTitle.isNullOrBlank() && sender.isNullOrBlank()) && finalMessage.isNullOrBlank()) {
-        val pm = ctx.packageManager
-        val appLabel = try {
-            pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
-        } catch (_: Exception) { packageName }
-        conversationTitle = appLabel
-        sender = appLabel
-        finalMessage = when (sbn.notification.category) {
-            Notification.CATEGORY_MESSAGE -> "New message"
-            Notification.CATEGORY_EMAIL -> "New email"
-            Notification.CATEGORY_CALL -> "Missed call"
-            Notification.CATEGORY_ALARM -> "Alarm"
-            Notification.CATEGORY_REMINDER -> "Reminder"
-            Notification.CATEGORY_EVENT -> "Event"
-            Notification.CATEGORY_PROMO -> "Promotion"
-            Notification.CATEGORY_TRANSPORT -> "Media playing"
-            Notification.CATEGORY_SYSTEM -> "System notification"
-            Notification.CATEGORY_SERVICE -> "Service notification"
-            Notification.CATEGORY_ERROR -> "Error"
-            Notification.CATEGORY_PROGRESS -> "Progress update"
-            Notification.CATEGORY_SOCIAL -> "Social update"
-            Notification.CATEGORY_STATUS -> "Status update"
-            Notification.CATEGORY_RECOMMENDATION -> "Recommendation"
-            else -> null
-        }
-    }
-
-    return NotificationManager.ConversationNotification(
-        conversationId = conversationId,
-        conversationTitle = conversationTitle,
-        sender = sender,
-        message = finalMessage,
-        timestamp = sbn.postTime,
-        category = sbn.notification.category,
-        notificationKey = sbn.key
-    )
 }
 
 // ================================================================================
@@ -1428,6 +1338,7 @@ fun SimpleTrayScreen(
     onBackgroundEditModeClick: () -> Unit = {}
 ) {
     val ctx = LocalContext.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val wifiPanelAction = "android.settings.panel.action.WIFI"
     val internetPanelAction = "android.settings.panel.action.INTERNET_CONNECTIVITY"
 
@@ -1448,9 +1359,13 @@ fun SimpleTrayScreen(
                 try {
                     ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (_: Exception) {
-                    ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = android.net.Uri.fromParts("package", ctx.packageName, null)
-                    })
+                    try {
+                        ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = android.net.Uri.fromParts("package", ctx.packageName, null)
+                        })
+                    } catch (_: Exception) {
+                        ctx.showShortToast(ctx.getString(R.string.toast_unable_to_open_settings))
+                    }
                 }
             }
         }
@@ -1463,42 +1378,51 @@ fun SimpleTrayScreen(
     }
 
     val rawNotifications by NotificationService.sbnState.collectAsState(initial = emptyList())
-    val prefsLocal = Prefs(ctx)
+    val prefsLocal = prefs
     val notificationManager = NotificationManager.getInstance(ctx)
     val screenScale = rememberScreenScale()
 
     val allowed = prefsLocal.allowedSimpleTrayApps
-
-    val notificationsFromSbn = rawNotifications
-        .filter { sbn ->
-            if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
-            !notificationManager.isNotificationSummary(sbn) &&
-                (allowed.isEmpty() || allowed.contains(sbn.packageName))
-        }
-        .map { sbn -> sbn.packageName to convertSbnToSimpleTrayConversationNotification(ctx, prefsLocal, sbn) }
-
+    val conversationState by notificationManager.conversationNotificationsState.collectAsState()
     val audioWidgetHelper = AudioWidgetHelper.getInstance(ctx)
     val currentMediaPlayer by audioWidgetHelper.mediaPlayerState.collectAsState()
-    val mediaNotifications: List<Pair<String, NotificationManager.ConversationNotification>> =
-        currentMediaPlayer?.let { player ->
-            if (allowed.isNotEmpty() && !allowed.contains(player.packageName)) {
-                emptyList()
-            } else {
-                val mediaNotif = NotificationManager.ConversationNotification(
-                    conversationId = "media_${player.packageName}",
-                    conversationTitle = null,
-                    sender = player.title ?: "Media playing",
-                    message = player.artist,
-                    timestamp = System.currentTimeMillis(),
-                    category = Notification.CATEGORY_TRANSPORT,
-                    notificationKey = null
-                )
-                listOf(player.packageName to mediaNotif)
-            }
-        } ?: emptyList()
+    val mediaPlayingLabel = stringResource(R.string.notif_media_playing)
 
-    val validNotifications = (notificationsFromSbn + mediaNotifications)
-        .sortedByDescending { (_, notif) -> notif.timestamp }
+    val validNotifications = remember(rawNotifications, conversationState, currentMediaPlayer, allowed, mediaPlayingLabel) {
+        val notificationsFromSbn = rawNotifications
+            .filter { sbn ->
+                if (sbn.notification.category == Notification.CATEGORY_TRANSPORT) return@filter false
+                if (sbn.packageName in DirectBadgeHelper.DIRECT_PACKAGES) return@filter false
+                !notificationManager.isNotificationSummary(sbn) &&
+                    (allowed.isEmpty() || allowed.contains(sbn.packageName))
+            }
+            .map { sbn -> sbn.packageName to convertSbnToConversationNotification(ctx, prefsLocal, sbn) }
+
+        val directNotifications = conversationState
+            .filter { (pkg, _) -> pkg in DirectBadgeHelper.DIRECT_PACKAGES && (allowed.isEmpty() || allowed.contains(pkg)) }
+            .flatMap { (pkg, list) -> list.map { pkg to it } }
+
+        val mediaNotifications: List<Pair<String, NotificationManager.ConversationNotification>> =
+            currentMediaPlayer?.let { player ->
+                if (allowed.isNotEmpty() && !allowed.contains(player.packageName)) {
+                    emptyList()
+                } else {
+                    val mediaNotif = NotificationManager.ConversationNotification(
+                        conversationId = "media_${player.packageName}",
+                        conversationTitle = null,
+                        sender = player.title ?: mediaPlayingLabel,
+                        message = player.artist,
+                        timestamp = System.currentTimeMillis(),
+                        category = Notification.CATEGORY_TRANSPORT,
+                        notificationKey = null
+                    )
+                    listOf(player.packageName to mediaNotif)
+                }
+            } ?: emptyList()
+
+        (notificationsFromSbn + mediaNotifications + directNotifications)
+            .sortedByDescending { (_, notif) -> notif.timestamp }
+    }
 
     val isDpadModeState = remember { mutableStateOf(false) }
     var isDpadMode by isDpadModeState
@@ -1628,9 +1552,7 @@ fun SimpleTrayScreen(
         v
     }
 
-    val onBrightnessChange: (Float) -> Unit = { newBrightness ->
-        val systemValue = sliderToSystem(newBrightness)
-
+    val applyBrightness: (Int) -> Unit = { systemValue ->
         if (!Settings.System.canWrite(ctx)) {
             onRequestWriteSettingsPermission()
         }
@@ -1650,15 +1572,17 @@ fun SimpleTrayScreen(
         }
     }
 
-    val wifiState = vmLocal?.wifiEnabled?.collectAsState(initial = currentWifiState()) ?: remember { mutableStateOf(currentWifiState()) }
+    val onBrightnessChange: (Float) -> Unit = { newBrightness ->
+        applyBrightness(sliderToSystem(newBrightness))
+    }
+
+    val wifiState = vmLocal?.wifiEnabled?.collectAsState() ?: remember { mutableStateOf(currentWifiState()) }
     val wifiEnabled by wifiState
-    val bluetoothState = vmLocal?.bluetoothEnabled?.collectAsState(initial = currentBluetoothState()) ?: remember { mutableStateOf(currentBluetoothState()) }
+    val bluetoothState = vmLocal?.bluetoothEnabled?.collectAsState() ?: remember { mutableStateOf(currentBluetoothState()) }
     val bluetoothEnabled by bluetoothState
-    val signalState = vmLocal?.mobileDataEnabled?.collectAsState(initial = run {
-        try { readMobileToggleState() } catch (_: Exception) { currentMobileDataState() }
-    }) ?: remember { mutableStateOf(currentMobileDataState()) }
+    val signalState = vmLocal?.mobileDataEnabled?.collectAsState() ?: remember { mutableStateOf(currentMobileDataState()) }
     val signalEnabled by signalState
-    val flashlightState = vmLocal?.flashlightEnabled?.collectAsState(initial = false) ?: remember { mutableStateOf(false) }
+    val flashlightState = vmLocal?.flashlightEnabled?.collectAsState() ?: remember { mutableStateOf(false) }
     val flashlightEnabled by flashlightState
     val brightnessEnabled = brightnessLevel > 1
 
@@ -1683,20 +1607,8 @@ fun SimpleTrayScreen(
         }
     }
 
-    DisposableEffect(Unit) {
+    LaunchedEffect(phonePermissionGranted) {
         simpleTrayViewModel?.refreshStates()
-        onDispose { }
-    }
-
-    @SuppressLint("MissingPermission")
-    DisposableEffect(telephonyManager, phonePermissionGranted) {
-        simpleTrayViewModel?.refreshStates()
-        onDispose { }
-    }
-
-    DisposableEffect(cameraManager, torchCameraId) {
-        simpleTrayViewModel?.refreshStates()
-        onDispose { }
     }
 
     fun openWifiPanel() {
@@ -1871,14 +1783,14 @@ fun SimpleTrayScreen(
     val density = LocalDensity.current
 
     val notifTypefaceGlobal = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(ctx, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamilyGlobal = remember(notifTypefaceGlobal) { notifTypefaceGlobal?.let { FontFamily(it) } ?: FontFamily.Default }
     val baseFontSize = prefs.notificationsTextSize * screenScale
 
     val pageDragThreshold = with(density) { 48.dp.toPx() }
-    val keyPressTracker = remember { com.github.gezimos.inkos.ui.compose.KeyPressTracker() }
+    val keyPressTracker = remember { com.github.gezimos.inkos.ui.common.KeyPressTracker() }
 
     Box(
         modifier = Modifier
@@ -1939,7 +1851,16 @@ fun SimpleTrayScreen(
                         }
                     },
                     onBrightnessAdjust = { delta ->
-                        onBrightnessChange((brightness + delta).coerceIn(0f, 1f))
+                        var systemValue = sliderToSystem((brightness + delta).coerceIn(0f, 1f))
+                        if (delta > 0f && systemValue <= brightnessLevel) {
+                            systemValue = (brightnessLevel + 1).coerceAtMost(255)
+                        } else if (delta < 0f && systemValue >= brightnessLevel) {
+                            systemValue = (brightnessLevel - 1).coerceAtLeast(0)
+                        }
+                        applyBrightness(systemValue)
+                    },
+                    onBrightnessActivate = {
+                        if (isEditMode) onNotificationEditModeClick()
                     },
                     onClearAll = {
                         try { VibrationHelper.trigger(VibrationHelper.Effect.SELECT) } catch (_: Exception) {}
@@ -2013,7 +1934,9 @@ fun SimpleTrayScreen(
                             }
                         }
                     },
-                    bottomNavEnabled = prefsLocal.enableBottomNav
+                    bottomNavEnabled = prefsLocal.enableBottomNav,
+                    brightnessSliderEnabled = prefsLocal.showBrightnessSlider,
+                    isRtl = isRtl
                 )
             }
             .gestureHelper(onSwipeUp = {
@@ -2028,7 +1951,8 @@ fun SimpleTrayScreen(
                     }
                 } else Modifier
             )
-            .background(Theme.colors.background)
+            .pageBackground(Theme.colors.background, rememberPageOpacity(Constants.Page.SimpleTray))
+            .textShadow()
             .inkOsSafeDrawingPadding()
     ) {
         Column(
@@ -2144,14 +2068,28 @@ fun SimpleTrayScreen(
                 onBrightnessLongPress = { openBrightnessSettings() }
             )
 
-            Box(modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)) {
-                BrightnessSlider(
-                    prefs = prefs,
-                    brightness = brightness,
-                    onBrightnessChange = onBrightnessChange,
-                    isDpadMode = isDpadModeState,
-                    isFocused = isDpadMode && focusZone.value == SimpleTrayFocusZone.BRIGHTNESS_SLIDER
-                )
+            if (prefs.showBrightnessSlider) {
+                Box(modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)) {
+                    BrightnessSlider(
+                        prefs = prefs,
+                        brightness = brightness,
+                        onBrightnessChange = onBrightnessChange,
+                        isDpadMode = isDpadModeState,
+                        isFocused = isDpadMode && focusZone.value == SimpleTrayFocusZone.BRIGHTNESS_SLIDER
+                    )
+                    if (isEditMode) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                                    try { VibrationHelper.trigger(VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
+                                    onNotificationEditModeClick()
+                                }
+                        )
+                    }
+                }
+            } else {
+                Spacer(modifier = Modifier.height(24.dp))
             }
 
             if (validNotifications.isNotEmpty()) {
@@ -2448,9 +2386,10 @@ private fun BrightnessSliderBar(
 ) {
     var localLastWriteTime by remember { mutableLongStateOf(0L) }
     var localBrightness by remember { mutableFloatStateOf(internalBrightness) }
+    val dragging = remember { booleanArrayOf(false) }
 
     LaunchedEffect(internalBrightness) {
-        if (kotlin.math.abs(internalBrightness - localBrightness) > 0.01f) {
+        if (!dragging[0] && kotlin.math.abs(internalBrightness - localBrightness) > 0.01f) {
             localBrightness = internalBrightness
         }
     }
@@ -2539,6 +2478,8 @@ private fun BrightnessSliderBar(
                             }
                             .pointerInput(Unit) {
                                 detectHorizontalDragGestures(
+                                    onDragStart = { dragging[0] = true },
+                                    onDragCancel = { dragging[0] = false },
                                     onHorizontalDrag = { change, _ ->
                                         isDpadMode.value = false
                                         val w = size.width.toFloat().coerceAtLeast(1f)
@@ -2548,16 +2489,14 @@ private fun BrightnessSliderBar(
                                         localBrightness = frac
 
                                         val intVal = if (frac == 0f) 0 else sliderToSystem(frac)
-                                        if (Settings.System.canWrite(ctx)) {
-                                            val now = System.currentTimeMillis()
-                                            if (now - localLastWriteTime >= 80L || intVal == 0) {
-                                                if (BrightnessHelper.setBrightness(ctx, prefs, intVal)) {
-                                                    localLastWriteTime = now
-                                                }
+                                        val now = System.currentTimeMillis()
+                                        if (now - localLastWriteTime >= 80L || intVal == 0) {
+                                            if (Settings.System.canWrite(ctx)) {
+                                                BrightnessHelper.setBrightness(ctx, prefs, intVal)
                                             }
+                                            localLastWriteTime = now
+                                            onBrightnessChanged(frac)
                                         }
-
-                                        onBrightnessChanged(frac)
                                     },
                                     onDragEnd = {
                                         val finalInt = if (localBrightness == 0f) 0 else sliderToSystem(localBrightness)
@@ -2565,6 +2504,8 @@ private fun BrightnessSliderBar(
                                             BrightnessHelper.setBrightness(ctx, prefs, finalInt)
                                             localLastWriteTime = System.currentTimeMillis()
                                         }
+                                        onBrightnessChanged(localBrightness)
+                                        dragging[0] = false
                                     }
                                 )
                             }
@@ -2666,7 +2607,7 @@ private fun BottomNavigationBar(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Home,
-                contentDescription = "Home",
+                contentDescription = stringResource(R.string.settings_home_title),
                 tint = Theme.colors.text,
                 modifier = Modifier.size(24.dp.scaled(screenScale))
             )
@@ -2714,7 +2655,7 @@ private fun BottomNavigationBar(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Settings,
-                contentDescription = "Settings",
+                contentDescription = stringResource(R.string.settings_name),
                 tint = Theme.colors.text,
                 modifier = Modifier.size(24.dp.scaled(screenScale))
             )
@@ -2742,11 +2683,10 @@ private fun SimpleTrayClearAllRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Clear All",
+            text = stringResource(R.string.hub_clear_all),
             color = textColor,
             fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-            fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
+            fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
             modifier = Modifier
                 .then(
                     if (isFocused) {
@@ -2776,8 +2716,7 @@ private fun SimpleTrayClearAllRow(
                     text = "$total",
                     color = Theme.colors.text,
                     fontSize = (prefs.notificationsTextSize - 2).sp.scaled(screenScale),
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = fontFamily
+                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis)
                 )
             }
         }
@@ -2883,7 +2822,7 @@ private fun NotificationCardItem(
 
     var mediaTimeString by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(mediaController, isMediaNotification) {
+    LaunchedEffect(mediaController, isMediaNotification, isPlaying) {
         if (isMediaNotification && mediaController != null) {
             while (true) {
                 try {
@@ -2914,7 +2853,8 @@ private fun NotificationCardItem(
                 } catch (_: Exception) {
                     mediaTimeString = null
                 }
-                kotlinx.coroutines.delay(if (isPlaying) 1000L else 2000L)
+                if (!isPlaying) break
+                kotlinx.coroutines.delay(1000L)
             }
         } else {
             mediaTimeString = null
@@ -2932,7 +2872,7 @@ private fun NotificationCardItem(
     val message: String? = remember(notif.message) { notif.message?.takeIf { it.isNotBlank() } }
 
     val notifTypeface = remember(prefs.notificationsFont, prefs.getCustomFontPathForContext("notifications")) {
-        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications")) }
+        try { prefs.getFontForContext("notifications").getFont(context, prefs.getCustomFontPathForContext("notifications"), prefs.getFontWeight("notifications")) }
         catch (_: Exception) { null }
     }
     val notifFontFamily = remember(notifTypeface) { notifTypeface?.let { FontFamily(it) } ?: FontFamily.Default }
@@ -3018,8 +2958,7 @@ private fun NotificationCardItem(
                     text = title,
                     color = Theme.colors.text,
                     fontSize = prefs.notificationsTextSize.sp.scaled(screenScale),
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = notifFontFamily,
+                    fontFamily = notificationRoleFamily("notifications", com.github.gezimos.inkos.helper.font.FontRole.Emphasis),
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -3032,41 +2971,41 @@ private fun NotificationCardItem(
                     if (isMediaNotification && mediaController != null) {
                         Icon(
                             imageVector = Icons.Rounded.SkipPrevious,
-                            contentDescription = "Previous",
+                            contentDescription = stringResource(R.string.cd_previous),
                             tint = Theme.colors.text,
                             modifier = Modifier
                                 .size(24.dp)
                                 .clickable {
-                                    try { mediaController.transportControls.skipToPrevious() } catch (_: Exception) {}
+                                    try { AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) } catch (_: Exception) {}
                                 }
                         )
                         Icon(
                             imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            contentDescription = if (isPlaying) stringResource(R.string.media_pause) else stringResource(R.string.media_play),
                             tint = Theme.colors.text,
                             modifier = Modifier
                                 .size(24.dp)
                                 .clickable {
                                     try {
-                                        if (isPlaying) mediaController.transportControls.pause()
-                                        else mediaController.transportControls.play()
+                                        if (isPlaying) AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE)
+                                        else AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_PLAY)
                                     } catch (_: Exception) {}
                                 }
                         )
                         Icon(
                             imageVector = Icons.Rounded.SkipNext,
-                            contentDescription = "Next",
+                            contentDescription = stringResource(R.string.next),
                             tint = Theme.colors.text,
                             modifier = Modifier
                                 .size(24.dp)
                                 .clickable {
-                                    try { mediaController.transportControls.skipToNext() } catch (_: Exception) {}
+                                    try { AudioWidgetHelper.sendMediaKey(mediaController, android.view.KeyEvent.KEYCODE_MEDIA_NEXT) } catch (_: Exception) {}
                                 }
                         )
                     }
                     Icon(
                         imageVector = Icons.Rounded.Settings,
-                        contentDescription = "Notification settings",
+                        contentDescription = stringResource(R.string.cd_notification_settings),
                         tint = Theme.colors.text,
                         modifier = Modifier
                             .size(16.dp)
@@ -3117,4 +3056,14 @@ private fun NotificationCardItem(
             )
         }
     }
+}
+
+@androidx.compose.runtime.Composable
+internal fun notificationRoleFamily(fontContext: String, role: com.github.gezimos.inkos.helper.font.FontRole): androidx.compose.ui.text.font.FontFamily {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = androidx.compose.runtime.remember(context) { com.github.gezimos.inkos.data.Prefs(context) }
+    val path = if (fontContext == "lettersTitle") prefs.getCustomFontPath("lettersTitle") else prefs.getCustomFontPathForContext(fontContext)
+    return com.github.gezimos.inkos.ui.common.rememberRoleFontFamily(
+        prefs.getFontForContext(fontContext), path, prefs.getFontWeight(fontContext), role
+    )
 }

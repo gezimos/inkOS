@@ -37,6 +37,11 @@ class ActionService : AccessibilityService() {
         return performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
     }
 
+    fun openNotificationShade(): Boolean {
+        CrashHandler.logUserAction("Notification Shade")
+        return performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+    }
+
     fun openPowerDialog(): Boolean {
         CrashHandler.logUserAction("Power Dialog")
         return performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)

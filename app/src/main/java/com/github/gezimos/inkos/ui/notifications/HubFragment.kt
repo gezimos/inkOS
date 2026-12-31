@@ -23,7 +23,7 @@ import androidx.navigation.fragment.findNavController
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.utils.VibrationHelper
+import com.github.gezimos.inkos.helper.system.VibrationHelper
 import com.github.gezimos.inkos.services.NotificationManager
 import com.github.gezimos.inkos.services.NotificationService
 import com.github.gezimos.inkos.style.SettingsTheme
@@ -32,7 +32,10 @@ import com.github.gezimos.inkos.style.rememberScreenScale
 import com.github.gezimos.inkos.style.scaled
 
 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
-class HubFragment : Fragment() {
+class HubFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentPage {
+
+    override fun isTranslucent(): Boolean = true
+
     companion object {
         fun clearHubCache() { HubLayoutCache.clear() }
     }
@@ -84,10 +87,9 @@ class HubFragment : Fragment() {
         prefs = vm?.getPrefs() ?: Prefs(requireContext())
         val composeView = ComposeView(requireContext())
         composeView.setContent {
-            val isDark = prefs.appTheme == com.github.gezimos.inkos.data.Constants.Theme.Dark
             val triggerState = remember { mutableStateOf(0) }
             focusRestoreTriggerState = triggerState
-            SettingsTheme(isDark = isDark) {
+            SettingsTheme {
                 HubScreen(
                     prefs = prefs,
                     composeView = composeView,
@@ -96,7 +98,7 @@ class HubFragment : Fragment() {
                         showPermissionExplanationDialog(title, message, onContinue)
                     },
                     onEditModeClick = {
-                        com.github.gezimos.inkos.helper.EditModeHelper.showHubSettings(
+                        com.github.gezimos.inkos.helper.ui.EditModeHelper.showHubSettings(
                             requireContext(), this@HubFragment, prefs
                         ) { /* recomposition handles update */ }
                     },
@@ -122,21 +124,21 @@ class HubFragment : Fragment() {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 when (keyCode) {
                     KeyEvent.KEYCODE_DPAD_LEFT -> {
-                        context?.showShortToast("Dismiss: Del, C, #1 | Long press to dismiss all")
+                        context?.showShortToast(getString(R.string.toast_dismiss_keys))
                         return@setOnKeyListener true
                     }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        context?.showShortToast("Open: Enter, Dpad Center, #3")
+                        context?.showShortToast(getString(R.string.toast_open_keys))
                         return@setOnKeyListener true
                     }
                 }
             }
 
-            val mapped = com.github.gezimos.inkos.ui.compose.NavHelper.mapNotificationsKey(prefs, keyCode, event)
-            if (mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.None) return@setOnKeyListener false
+            val mapped = com.github.gezimos.inkos.ui.common.NavHelper.mapNotificationsKey(prefs, keyCode, event)
+            if (mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.None) return@setOnKeyListener false
 
-            if (mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.PageUp ||
-                mapped == com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.PageDown) {
+            if (mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.PageUp ||
+                mapped == com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.PageDown) {
                 return@setOnKeyListener false
             }
 
@@ -151,7 +153,7 @@ class HubFragment : Fragment() {
             }
 
             when (mapped) {
-                com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.Dismiss -> {
+                com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.Dismiss -> {
                     when (event.action) {
                         KeyEvent.ACTION_DOWN -> {
                             dismissKeyDownTime = System.currentTimeMillis()
@@ -205,7 +207,7 @@ class HubFragment : Fragment() {
                     }
                     true
                 }
-                com.github.gezimos.inkos.ui.compose.NavHelper.NotificationKeyAction.Open -> {
+                com.github.gezimos.inkos.ui.common.NavHelper.NotificationKeyAction.Open -> {
                     val notifIndex = pagerState.currentPage * 3
                     val hn = validNotifications.getOrNull(notifIndex) ?: return@setOnKeyListener true
                     NotificationManager.getInstance(requireContext())

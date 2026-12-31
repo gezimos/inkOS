@@ -7,6 +7,9 @@ class Migration(val context: Context) {
     fun migratePreferencesOnVersionUpdate(prefs: Prefs) {
         val currentVersionCode = BuildConfig.VERSION_CODE
         val savedVersionCode = prefs.appVersion
+        if (savedVersionCode != -1) {
+            prefs.suppressInitialFavorites()
+        }
 
         val versionCleanupMap = mapOf<Int, List<String>>(
             101004 to listOf("HOME_BACKGROUND_IMAGE_URI", "HOME_BACKGROUND_IMAGE_OPACITY")
@@ -20,7 +23,22 @@ class Migration(val context: Context) {
                     prefs.remove(key)
                 }
             }
-        }        
+        }
+        val freshInstall = savedVersionCode == -1 && prefs.firstOpen
+        if (savedVersionCode in 1..101013) {
+            prefs.updateNoticePending = true
+            prefs.inkosWallpaperResourceId = com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context)
+                .resolveImportedPreset(prefs.inkosWallpaperResourceId, null)
+        }
+        prefs.clockModule
+        prefs.migrateAudioWidgetDefaultIfNeeded(freshInstall)
+        prefs.migrateGestureSplitIfNeeded()
+        prefs.migrateKeypadBindingsIfNeeded()
+        prefs.migrateDefaultKeysIfNeeded()
+        prefs.migrateVolumeKeysIfNeeded()
+        com.github.gezimos.inkos.helper.apps.AppFolders.seedInkosFolderIfNeeded(context)
+        com.github.gezimos.inkos.helper.apps.AppFolders.addWidgetsToInkosFolderIfNeeded(context)
+        com.github.gezimos.inkos.helper.apps.AppFolders.addInkosAppToInkosFolderIfNeeded(context)
         try {
             val stored = prefs.brightnessLevel
             if (stored == 20) {
@@ -28,6 +46,22 @@ class Migration(val context: Context) {
             }
         } catch (_: Exception) {
             // Ignore errors (permissions, prefs issues, etc.)
+        }
+
+        try {
+            val sp = prefs.sharedPrefs
+            val legacyId = Constants.PrefKeys.EVENTS_CALENDAR_ID
+            if (sp.contains(legacyId)) {
+                val raw = try {
+                    sp.getLong(legacyId, -2L)
+                } catch (_: Exception) {
+                    (sp.all[legacyId] as? Number)?.toLong() ?: -2L
+                }
+                prefs.eventsCalendarIds = if (raw >= 0L) setOf(raw) else emptySet()
+                prefs.remove(legacyId)
+            }
+            prefs.remove(Constants.PrefKeys.EVENTS_CALENDAR_NAME)
+        } catch (_: Exception) {
         }
 
         try {
@@ -250,9 +284,10 @@ class Migration(val context: Context) {
             }
         } catch (_: Exception) {}
 
+        prefs.retireLettersToggleIfNeeded()
+
         if (savedVersionCode in 1..101004) {
             prefs.commitFirstOpen(true)
-            prefs.commitThemePickerShown(true) // Skip auto theme picker, it's embedded in onboarding
         }
 
         prefs.appVersion = currentVersionCode

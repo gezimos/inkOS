@@ -24,6 +24,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.github.gezimos.inkos.MainActivity
+import com.github.gezimos.inkos.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,7 +34,8 @@ class QuoteWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val prefs = context.getSharedPreferences("com.github.gezimos.inkos", 0)
-        val quoteText = prefs.getString("QUOTE_TEXT", "Stay inspired") ?: "Stay inspired"
+        val defaultQuote = context.getString(R.string.default_quote_text)
+        val quoteText = prefs.getString("QUOTE_TEXT", defaultQuote) ?: defaultQuote
         val quoteSize = prefs.getInt("QUOTE_TEXT_SIZE", 18)
         val alignment = prefs.getInt("HOME_QUOTE_ALIGNMENT", -1)
         val homeAlignment = prefs.getInt("HOME_ALIGNMENT", 0)

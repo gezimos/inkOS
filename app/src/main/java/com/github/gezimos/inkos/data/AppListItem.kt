@@ -21,6 +21,46 @@ val collator: Collator = Collator.getInstance().apply {
     decomposition = Collator.CANONICAL_DECOMPOSITION
 }
 
+object AppInitials {
+    @Volatile
+    private var hanIsPinyin = false
+
+    private val transliterator by lazy {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                android.icu.text.Transliterator.getInstance("Any-Latin; Latin-ASCII")
+            } else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun configure(locale: Locale) {
+        hanIsPinyin = locale.language == "zh"
+    }
+
+    fun romanize(text: String): String? {
+        if (text.isEmpty()) return null
+        if (text.all { it.code < 128 }) return null
+
+        val script = try {
+            Character.UnicodeScript.of(text.trimStart().codePointAt(0))
+        } catch (_: Exception) {
+            null
+        }
+        if (script == Character.UnicodeScript.HAN && !hanIsPinyin) return null
+
+        return try {
+            transliterator?.transliterate(text)?.takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun initialOf(text: String): Char? =
+        text.trimStart().firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' }
+}
+
 data class AppListItem(
     val activityLabel: String,
     val activityPackage: String,
@@ -42,13 +82,12 @@ data class AppListItem(
         if (customLabel.isNotEmpty() && customLabel != activityLabel) normalizeLabel(activityLabel) else null
     }
 
-    /** Pre-computed first character of normalized label for instant A-Z filtering. */
-    val normalizedFirstChar: Char? by lazy {
-        normalizedLabel.trimStart().firstOrNull()?.takeIf { it in 'A'..'Z' }
-    }
+    private val sortText: String by lazy { AppInitials.romanize(label) ?: label }
+
+    val normalizedFirstChar: Char? by lazy { AppInitials.initialOf(normalizeLabel(sortText)) }
 
     /** Speed up sort and search — lazy so getCollationKey() runs once, not per compareTo() call. */
-    private val collationKey by lazy { collator.getCollationKey(label) }
+    private val collationKey by lazy { collator.getCollationKey(sortText) }
 
     override fun compareTo(other: AppListItem): Int =
         collationKey.compareTo(other.collationKey)

@@ -1,5 +1,134 @@
 # Changelog
 
+## v0.7 - December 2026
+
+### Home Screen
+- **Home Layout.** Classic, Top, Low, Center, All Top or Bottom.
+- **Dual Columns** for home apps, with a column gap setting.
+- **Apps never overlap widgets.** Apps that don't fit move to the next page. Pages can be set to Auto.
+- **Show Weather** on the date row, from Mudita Weather or Google's At a Glance.
+- **Media widget styles:** Default, Minimal, Card and Cover. The Auto Media Widget is on by default and can sit at the top or bottom.
+- **Media Controls** bottom widget that stays on screen when nothing plays.
+- **Events from several calendars**, up to 3 months ahead.
+- **Starting favorites** on a fresh install instead of an empty home.
+- **Long-press a home app** to open the Quick Menu, with Replace App first.
+
+### Clock & Date
+- **Android widget in place of the clock.** Thanks to Hanspeter Jochmann (#120).
+- **Date has its own settings:** style, alignment, gap to the clock, functions and gestures. Clock and Date have separate sheets in Edit Mode and separate sections in Settings.
+- **Date styles:** None, One line, Two lines, Next Event and Screen Time. Battery, weather and notification options only show for the styles that use them.
+- **Second clock uses real time zones.**
+- **Show seconds** on the Default, Box and Horizontal clocks.
+- **Clock sizes that fit** next to your home apps when picking a style or theme.
+- Options that a clock style doesn't support stay visible and say why.
+- Dual Clocks is hidden while Show seconds is on.
+
+### Edit Mode & Settings
+- **Edit Mode outlines** the clock, date, apps and widgets, and highlights what you're editing.
+- **Functions button** with Gestures, Notifications, Advanced and Extras.
+- **Show on Home button** turns the clock, date, apps and widgets on or off.
+- **Settings sections open as pages** with the same options as the Edit Mode sheets.
+- **Icons and short descriptions** on every setting. Sheets scroll and fade when there is more below.
+- **Reset** is in each sheet's title instead of on every slider.
+- **Locks.** Lock Home Apps, Long-press for App Info and Lock Settings are in one sheet under Advanced.
+- **UI & Theme.** Themes is the first row, UI Scale sits under Wallpaper.
+- Hold Back to leave Edit Mode.
+
+### App Drawer
+- **App folders.** Long-press an app and choose Add to folder. In a folder, the 3 dots menu edits, renames or deletes it.
+- **T9 search.** Typing digits also matches keypad letters.
+- **Device settings as shortcuts**, such as Wi-Fi or Bluetooth.
+- **Notification indicator** on apps and folders.
+
+### Widgets
+- **Widgets page.** Stack several Android widgets on their own page.
+- **Widget Colors:** theme, grayscale, high contrast or inverted, plus optional borders.
+
+### Screen Time
+- **Online / Offline split** on the Total Usage widget and under Most Used. Thanks to Andrei Gladkov.
+- **Breakdown:** Total, Total + Online, or Online + Offline.
+- **Unlock count** and **usage period** (Today, Week, Month, All Time).
+- **Recents settings in tabs**, with no jump when switching between Recents and Most Used.
+
+### Gestures & Keys
+- **Short and long swipes are separate gestures**, each with its own action.
+- **Short Swipe Zone.** Limit short swipes to the apps area. Whole Screen by default.
+- **Gesture cards** on the Gestures page.
+- **New actions:** Next Page, Previous Page and Screensaver. Double tap can open an app.
+- **Bottom Swipe Deadzone** so the system home gesture doesn't turn pages.
+- **Key Mapper.** Hold a number key, `*`, `#`, D-pad or volume key to run any action.
+- **Dial from home.** Type a number on the home screen to call, with contact matching.
+- **D-pad navigation** reaches bottom widgets and each date row item.
+
+### Notifications
+- **Android** as a notification count source.
+- Notification access recovers when the system drops it.
+- Missed call notifications on Mudita Kompakt.
+- Option to hide the SimpleTray brightness slider.
+
+### Look & Feel
+- **Oswald** font added.
+- **Font weight** for variable fonts. Archivo, Oswald, Public Sans, Zalando Sans Expanded, Vollkorn, Manrope and Space Grotesk support it. Import a variable font to get weight on your own fonts.
+- **Text hierarchy:** headings heavier, descriptions lighter, with variable fonts.
+- **Remix wallpapers** at the top of the Wallpaper page: Mesh and Patterns (Arcs, Stripes, Polka, Rays, Ripples, Chevron, Argyle, Harlequin, Topography). Generate new variations in theme colors or random colors.
+- **Collections:** Halftone, Geometric and Others. Browse sets your own photo.
+- **Wallpaper on every page**, each with its own visibility.
+- **Text Shadow** and an **Underline** highlight style.
+- **Themes:** new Aurora, Argyle and Contour themes, plus refreshed presets.
+- The color editor opens on the tab for the current mode.
+
+### Help
+- **Help** in the Quick Menu: show tooltips again, What's New, Guide and About.
+- **What's New** screen after updating, one feature per page with where to find it.
+- **Step-by-step tooltips** on home, the app drawer, Letters and Recents. Home tooltips list your long swipe actions.
+- **Guide** is one sequence of pages.
+
+### Startup
+- No blank home screen on launch.
+- The drawer opens populated.
+- Drawer icons show right away after a restart.
+- The wallpaper stays in memory.
+
+### Speed & Battery
+- Clock ticks redraw only the clock, not the whole home screen.
+- Icon packs load faster, and changing the icon style keeps the icon cache.
+- SimpleTray and Hub only rebuild when something changes.
+- SimpleTray no longer leaves system listeners running after it closes.
+- The tray media card stops checking the player while music is paused.
+- At a Glance weather stops updating while the home screen is hidden.
+
+### Languages
+- **14 languages** with a language picker in Settings, and right-to-left support.
+- **Dutch**, started by Rudi Timmermans.
+- App names follow your phone's language.
+- A-Z filter works in every script.
+
+### Fixes
+- Widgets such as Google Calendar showed a piece of an inkOS wallpaper on MediaTek phones (Titan 2).
+- Auto media widget no longer appears for old paused players.
+- Clocks no longer shift sideways as digits change.
+- Media widget cover updates when the track changes.
+- Theme presets reset columns, layout, weather, date and media style.
+- The last app in the drawer could be cut in half.
+- The drawer could show an outdated list after quick changes.
+- Restoring a backup could crash the home screen.
+- Split, Horizontal and Round clocks showed battery and date when turned off.
+- Theme and font changes apply without a restart.
+- System theme follows every light/dark switch.
+- Unhiding an app shows it again without a restart.
+- Music controls work with players like Transistor.
+- Page gestures no longer vibrate when there is no page to turn to.
+- No doubled Phone and Messages badges on Mudita Kompakt.
+- Hide Nav Bar works on Android 10 and below.
+- The clock updates exactly on the minute.
+- Turning off Search settings hides settings in drawer search.
+- HiBreak frontlight brightness (experimental).
+- Android widgets resize properly.
+- Widgets with their own setup screen open it when added, from home, the Widgets page or Settings.
+- Sliders can be dragged back to their starting value, and repeated drags on home Edit Mode handles add up.
+- Deleting a custom font no longer resets fonts that had stopped using it.
+- Crash fixes: work profile, Samsung notifications on Android 16 and 17, Edit Mode sheets, widget picker, home widget, tray permissions, Wallpaper Browse without a gallery app, a restored backup with mismatched settings, the brightness permission sheet, phones without a notification access screen.
+
 ## v0.6 - June 2026
 
 ### Fixes

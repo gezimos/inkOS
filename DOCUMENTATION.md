@@ -236,6 +236,15 @@ Shape of icon masks: Pill, Rounded, or Square.
 **Button-Island Corners**
 Corner style for UI buttons: Pill, Rounded, or Square.
 
+**Highlight Style**
+Focus indicator for menus and lists: Filled or Underline.
+- **Filled**: the selected item fills with a solid shape and its text inverts.
+- **Underline**: the selected item gets a thin line beneath it and the text keeps its normal color.
+
+In settings and dialogs the line spans the row. On the home screen, app drawer and recents it hugs
+the label and leaves the app icon alone. Icon-only controls, text buttons and Text Islands keep the
+filled look in both modes. Also available in home Edit Mode.
+
 ### Text Islands
 
 **Enable Text Islands**
@@ -261,31 +270,32 @@ Option to show/hide the navigation bar for fullscreen look.
 
 ### Tap & Click Actions
 
-**Double Tap (2)**
+These are touch gestures only. The number keys that used to double as shortcuts for them now have
+their own page, see Key Mapper below.
+
+**Double Tap**
 Customize double tap to open an app or perform an action.
 
-**Click on Clock (6)**
+**Click on Clock**
 Customize clock tap to open an app or perform an action.
 
-**Click on Date (7)**
+**Click on Date**
 Customize date tap to open an app or perform an action.
 
-**Click on Quote (8)**
+**Click on Quote**
 Customize quote widget tap to open an app or perform an action.
 
 ### Swipe Gestures
 
-**Swipe Left (>)**
-Customize left swipe to open an app or perform an action.
+Every direction has two slots. A short swipe and a long swipe can be set to different actions, and
+how far you have to swipe for each is set by the threshold ratios below.
 
-**Swipe Right (<)**
-Customize right swipe to open an app or perform an action.
+**Short Swipe Up / Down / Left / Right**
+Customize the short swipe in each direction. By default short swipe up and down turn home pages.
 
-**Swipe Up (^)**
-Customize up swipe to open an app or perform an action.
-
-**Swipe Down (v)**
-Customize down swipe to open an app or perform an action.
+**Long Swipe Up / Down / Left / Right**
+Customize the long swipe in each direction. By default long swipe up opens the app drawer and long
+swipe down opens the Simple Tray.
 
 **Gesture Options**
 - Open App (not available for double tap)
@@ -303,6 +313,10 @@ Customize down swipe to open an app or perform an action.
 - Exit inkOS (switch between launchers)
 - Toggle Private Space (if supported)
 - Toggle Work Profile (if available)
+- Next Page / Previous Page (swipe gestures and key slots only)
+- Call Screen
+- Quick Menu
+- Search
 - Disabled
 
 ### Swipe Threshold Ratios
@@ -315,6 +329,72 @@ Adjusts the sensitivity threshold for long swipes (1.1 to 5.0). Higher values re
 
 **Edge Swipe Back**
 Enables edge swipe back gesture functionality.
+
+---
+
+## ⌨️ Key Mapper
+
+Number keys do two separate things, so you never have to choose between shortcuts and dialling:
+
+- **Hold** a number key to run the action assigned to it.
+- **Tap** a number key to start typing a phone number.
+
+Each key takes the same actions as a swipe gesture, from the same three-tab picker
+(Open App / inkOS / System).
+
+### Number Keys
+
+**Hold 0-9, \* and #**
+Assign any action to any key. A key with nothing assigned does nothing when held.
+
+By default **hold 1** opens Search and **hold 9** opens the Quick Menu. Both are ordinary actions,
+so you can move them to any key. On upgrade the existing behaviour is carried over, so key 2 keeps
+the double tap action, 6 the clock action, 7 the date action and 8 the quote action.
+
+Because a tap and a hold have to be told apart, the tap action fires when you release the key.
+
+### D-pad
+
+**D-pad Left / Right**
+Assign any action. On upgrade these keep what they did before: D-pad left runs the long swipe
+**right** action, and D-pad right runs the long swipe **left** action, matching page-turn direction.
+
+**D-pad Up / Down** are navigation only and cannot be assigned. They move the selection through the
+clock, date, home apps and bottom widgets. Pressing up above the clock runs the long swipe **down**
+action, and pressing down below the last bottom widget runs the long swipe **up** action, matching
+the direction each swipe travels.
+
+While a bottom widget is focused (Shortcuts, Media or Events), left and right move within the
+widget rather than running the assigned action.
+
+**Volume Up / Volume Down** are assignable slots like the rest. They default to Previous Page and
+Next Page for anyone who had VolumeKey Navigation switched on, and to nothing otherwise, in which
+case they keep adjusting the volume. Page turning is the only binding that also works outside the
+home screen, so the drawer, Recents and the notification screens still page with them. A bound
+volume key always yields to media playback, so volume stays adjustable while something is playing.
+
+### Call Screen
+
+Tapping a number key opens this screen with what you typed. inkOS hands the number to your system
+dialer; it never places the call itself and asks for no calling permission.
+
+Matching contacts are listed by name as you type. Matching is by phone number **and** by keypad
+letters at the same time, so 5646 finds John, and 6994 finds a number starting with those digits.
+Number matching starts once you have typed three digits and matches from the start of the number,
+so a partial dial does not pull in half the phonebook.
+
+If nothing matches, the list stays empty and the call button dials exactly what you typed.
+
+Also reachable by assigning **Call Screen** to any key or gesture.
+
+### Supported devices
+
+The D-pad tooltip and keypad behaviour are enabled whenever Android reports a D-pad
+(`Configuration.NAVIGATION_DPAD`), which covers most keypad phones automatically. A name list
+covers devices that misreport their hardware: Mudita Kompakt, Duoqin/Qin, CAT S22 Flip, Doov, TCL
+Flip, Dumber, Sonim, Kyocera, AGM, Punkt, Energizer, Schok, RugGear, Sunbeam, Maxcom, Ulefone
+Armor Mini, TTfone, Ruio, Sharp Keitai, and Korean folder phones (Alt, Mive, Style Folder, Samsung
+Galaxy Folder, LG Folder).
 
 ---
 
@@ -473,6 +553,9 @@ Automatically launches the first search result when typing in the app drawer sea
 
 **Search Hidden Apps**
 Include hidden apps in search results.
+
+**T9 matching** is always on in search: a digits-only query is also matched by keypad letters, so
+5646 finds John. The number keys type into the search field once the drawer is open.
 
 **Search Contacts**
 Include contacts in search results. Requires contacts permission. When multiple contact accounts exist, you can choose which accounts to include.

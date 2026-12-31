@@ -1,0 +1,42 @@
+<h2>inkOS - Lanceur textuel adapté à l'encre électronique</h2>
+
+<b>Fonctions principales :</b>
+
+<b>Écran d'accueil</b>
+
+- Réorganisation des applications par glisser-déposer, avec espacement réglable
+- Plusieurs pages avec indicateurs
+- Widgets intégrés : horloge, audio, date, batterie
+- Nombre d'applications d'accueil configurable
+- Tiroir d'applications paginé, sans aucune animation
+- Masquage des applications indésirables
+- Renommage des applications avec des alias personnalisés
+- Verrouillage des applications par authentification biométrique
+- Options par appui long : supprimer, renommer, masquer, verrouiller ou afficher les informations
+
+<b>Notifications</b>
+
+- Indicateurs de notification intelligents (astérisque ou aperçu du texte)
+- Indicateurs de lecture avec le nom de la piste
+- Fenêtre de notification pour lire les messages complets
+- Liste d'autorisation pour rester concentré
+
+<b>Gestes et boutons</b>
+
+- Navigation entre les pages avec les touches de volume
+- Actions personnalisables pour le double appui, l'horloge, la date, la citation et les balayages
+- Actions disponibles : ouvrir une application, verrouiller l'écran, afficher les notifications, régler la luminosité et plus encore.
+
+<b>Personnalisation</b>
+
+- Thèmes clair et sombre avec couleurs personnalisées
+- Réglage de police indépendant pour chaque élément
+- Optimisation pour les écrans à encre électronique
+- Respect de la vie privée (aucune autorisation Internet)
+
+<b>Avancé</b>
+
+- Verrouillage biométrique des paramètres
+- Sauvegarde et restauration des paramètres
+
+<p>Dérivé de <a href="https://github.com/DroidWorksStudio/mLauncher">mlauncher</a></p>

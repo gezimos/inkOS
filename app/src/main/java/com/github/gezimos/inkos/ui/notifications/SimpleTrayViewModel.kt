@@ -70,10 +70,17 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
     val permissionRequests = _permissionRequests.asSharedFlow()
 
     private val cameraManager = appContext.getSystemService(CameraManager::class.java)
+    private val cleanups = mutableListOf<() -> Unit>()
 
     init {
         refreshStates()
         registerReceiversAndCallbacks()
+    }
+
+    override fun onCleared() {
+        cleanups.forEach { try { it() } catch (_: Exception) {} }
+        cleanups.clear()
+        super.onCleared()
     }
 
     fun refreshStates() {
@@ -146,6 +153,7 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
                 }
             }
             appContext.registerReceiver(wifiReceiver, IntentFilter(WifiManager.WIFI_STATE_CHANGED_ACTION))
+            cleanups += { appContext.unregisterReceiver(wifiReceiver) }
 
             // Bluetooth
             val bluetoothReceiver = object : BroadcastReceiver() {
@@ -159,6 +167,7 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
                 }
             }
             appContext.registerReceiver(bluetoothReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
+            cleanups += { appContext.unregisterReceiver(bluetoothReceiver) }
 
             // Connectivity callback
             val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
@@ -183,6 +192,7 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
                     cm?.registerNetworkCallback(req, networkCallback)
                 } catch (_: Exception) {}
             }
+            cleanups += { cm?.unregisterNetworkCallback(networkCallback) }
 
             // Torch callback
             try {
@@ -192,6 +202,7 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
                     }
                 }
                 cameraManager?.registerTorchCallback(torchCb, Handler(Looper.getMainLooper()))
+                cleanups += { cameraManager?.unregisterTorchCallback(torchCb) }
             } catch (_: Exception) {}
 
             try {
@@ -201,6 +212,7 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
                     }
                 }
                 appContext.registerReceiver(airplaneReceiver, IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED))
+                cleanups += { appContext.unregisterReceiver(airplaneReceiver) }
             } catch (_: Exception) {}
 
             try {
@@ -210,6 +222,7 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
                     }
                 }
                 appContext.registerReceiver(simReceiver, IntentFilter("android.intent.action.SIM_STATE_CHANGED"))
+                cleanups += { appContext.unregisterReceiver(simReceiver) }
             } catch (_: Exception) {}
 
             // Brightness observer
@@ -231,6 +244,7 @@ class SimpleTrayViewModel(application: Application) : AndroidViewModel(applicati
                     }
                 }
                 appContext.contentResolver.registerContentObserver(Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS), false, brightnessObserver)
+                cleanups += { appContext.contentResolver.unregisterContentObserver(brightnessObserver) }
             } catch (_: Exception) {}
 
         } catch (_: Exception) {}

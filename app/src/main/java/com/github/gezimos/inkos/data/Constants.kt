@@ -2,17 +2,20 @@ package com.github.gezimos.inkos.data
 
 import android.content.Context
 import android.graphics.Typeface
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.res.ResourcesCompat
 import com.github.gezimos.inkos.R
-import com.github.gezimos.inkos.helper.getTrueSystemFont
+import com.github.gezimos.inkos.helper.system.getTrueSystemFont
 
 interface EnumOption {
     @Composable
     fun string(): String
 }
 
+
+private val customTypefaceCache = java.util.concurrent.ConcurrentHashMap<String, Typeface>()
 
 object Constants {
     // E-ink refresh delay (ms)
@@ -65,6 +68,7 @@ object Constants {
     const val INKOS_SHORTCUT_SIMPLE_TRAY = "inkos_simple_tray"
     const val INKOS_SHORTCUT_HUB = "inkos_hub"
     const val INKOS_SHORTCUT_RECENTS = "inkos_recents"
+    const val INKOS_SHORTCUT_WIDGETS = "inkos_widgets"
     const val INKOS_SHORTCUT_SETTINGS = "inkos_settings"
 
     const val ACTION_OPEN_APP_DRAWER = "com.github.gezimos.inkos.action.OPEN_APP_DRAWER"
@@ -72,6 +76,7 @@ object Constants {
     const val ACTION_OPEN_SIMPLE_TRAY = "com.github.gezimos.inkos.action.OPEN_SIMPLE_TRAY"
     const val ACTION_OPEN_HUB = "com.github.gezimos.inkos.action.OPEN_HUB"
     const val ACTION_OPEN_RECENTS = "com.github.gezimos.inkos.action.OPEN_RECENTS"
+    const val ACTION_OPEN_WIDGETS = "com.github.gezimos.inkos.action.OPEN_WIDGETS"
     const val ACTION_OPEN_SETTINGS = "com.github.gezimos.inkos.action.OPEN_SETTINGS"
 
 
@@ -86,6 +91,9 @@ object Constants {
     const val SEPARATOR_EM_DASH = "com.inkos.separator.emdash"
     const val SEPARATOR_DOTS = "com.inkos.separator.dots"
     fun isSeparator(pkg: String) = pkg.startsWith("com.inkos.separator.")
+
+    const val INTERNAL_APP_FOLDER_PREFIX = "com.inkos.folder."
+    fun isAppFolder(pkg: String) = pkg.startsWith(INTERNAL_APP_FOLDER_PREFIX)
 
     // Max widget margins
     const val MAX_TOP_WIDGET_MARGIN = 200
@@ -136,17 +144,38 @@ object Constants {
         const val SHOW_DATE = "SHOW_DATE"
         const val SHOW_AM_PM = "SHOW_AM_PM"
         const val SHOW_SECOND_CLOCK = "SHOW_SECOND_CLOCK"
+        const val SHOW_CLOCK_SECONDS = "SHOW_CLOCK_SECONDS"
         const val CLOCK_MODE = "CLOCK_MODE"
         const val CLOCK_STYLE = "CLOCK_STYLE"
         const val SECOND_CLOCK_OFFSET_HOURS = "SECOND_CLOCK_OFFSET_HOURS"
+        const val SECOND_CLOCK_ZONE = "SECOND_CLOCK_ZONE"
         const val SHOW_CLOCK = "SHOW_CLOCK"
         const val SHOW_DATE_BATTERY_COMBO = "SHOW_DATE_BATTERY_COMBO"
+        const val SHOW_WEATHER = "SHOW_WEATHER"
+        const val HIDE_DATE_ROW_ICONS = "HIDE_DATE_ROW_ICONS"
+        const val DATE_ROW_TWO_LINES = "DATE_ROW_TWO_LINES"
+        const val HOME_APPS_POSITION = "HOME_APPS_POSITION"
+        const val SHOW_DATE_ROW = "SHOW_DATE_ROW"
+        const val DATE_ROW_MODE = "DATE_ROW_MODE"
+        const val AUDIO_WIDGET_POSITION = "AUDIO_WIDGET_POSITION"
+        const val AUDIO_WIDGET_STYLE = "AUDIO_WIDGET_STYLE"
+        const val DATE_ROW_PADDING = "DATE_ROW_PADDING"
+        const val CLOCK_MODULE = "CLOCK_MODULE"
+        const val SHOW_HOME_APPS = "SHOW_HOME_APPS"
+        const val LAST_CLOCK_STYLE = "LAST_CLOCK_STYLE"
+        const val LAST_BOTTOM_WIDGET_TYPE = "LAST_BOTTOM_WIDGET_TYPE"
         const val SHOW_NOTIFICATION_COUNT = "SHOW_NOTIFICATION_COUNT"
+        const val SHOW_SCREEN_TIME_SPLIT = "SHOW_SCREEN_TIME_SPLIT"
+        const val SCREEN_TIME_SPLIT_MODE = "SCREEN_TIME_SPLIT_MODE"
+        const val SHOW_UNLOCK_COUNT = "SHOW_UNLOCK_COUNT"
+        const val SCREEN_TIME_FORMAT = "SCREEN_TIME_FORMAT"
+        const val TOTAL_USAGE_PERIOD = "TOTAL_USAGE_PERIOD"
         const val NOTIFICATION_COUNT_SOURCE = "NOTIFICATION_COUNT_SOURCE"
         const val BACKGROUND_OPACITY = "BACKGROUND_OPACITY"
         const val HOME_ALIGNMENT = "HOME_ALIGNMENT"
         const val HOME_CLOCK_ALIGNMENT = "HOME_CLOCK_ALIGNMENT"
         const val HOME_DATE_ALIGNMENT = "HOME_DATE_ALIGNMENT"
+        const val DATE_GAP = "DATE_GAP"
         const val HOME_QUOTE_ALIGNMENT = "HOME_QUOTE_ALIGNMENT"
         const val HOME_APPS_Y_OFFSET = "HOME_APPS_Y_OFFSET"
 
@@ -161,6 +190,7 @@ object Constants {
         const val TEXT_ISLANDS = "TEXT_ISLANDS"
         const val TEXT_ISLANDS_INVERTED = "TEXT_ISLANDS_INVERTED"
         const val TEXT_ISLANDS_SHAPE = "TEXT_ISLANDS_SHAPE"
+        const val HIGHLIGHT_STYLE = "HIGHLIGHT_STYLE"
         const val SHOW_ICONS = "SHOW_ICONS"
         const val DRAWER_SHOW_ICONS = "DRAWER_SHOW_ICONS"
         const val APP_DRAWER_AZ_FILTER = "APP_DRAWER_AZ_FILTER"
@@ -181,10 +211,13 @@ object Constants {
         const val SHOW_ANDROID_WIDGET = "SHOW_ANDROID_WIDGET"
         const val ANDROID_WIDGET_ID = "ANDROID_WIDGET_ID"
         const val ANDROID_WIDGET_HEIGHT = "ANDROID_WIDGET_HEIGHT"
+        const val TOP_WIDGET_ID = "TOP_WIDGET_ID"
+        const val TOP_WIDGET_HEIGHT = "TOP_WIDGET_HEIGHT"
         const val ANDROID_WIDGET_MARGIN_START = "ANDROID_WIDGET_MARGIN_START"
         const val ANDROID_WIDGET_MARGIN_END = "ANDROID_WIDGET_MARGIN_END"
         const val BOTTOM_WIDGET_TYPE = "BOTTOM_WIDGET_TYPE"
         const val EVENTS_CALENDAR_ID = "EVENTS_CALENDAR_ID"
+        const val EVENTS_CALENDAR_IDS = "EVENTS_CALENDAR_IDS"
         const val EVENTS_FILTER = "EVENTS_FILTER"
         const val EVENTS_INDEX = "EVENTS_INDEX"
         const val EVENTS_CALENDAR_NAME = "EVENTS_CALENDAR_NAME"
@@ -211,15 +244,16 @@ object Constants {
         AndroidWidget("android_widget"),
         Shortcuts("search"), // value kept as "search" for backward compat
         TotalUsage("total_usage"),
-        PageDots("page_dots")
+        PageDots("page_dots"),
+        Media("media")
     }
 
-    enum class NotificationIndicator(val symbol: String, val label: String, val isSuperscript: Boolean) {
-        Asterisk("*", "Asterisk", true),
-        FilledCircle("●", "Filled Circle", false),
-        OutlineCircle("○", "Outline Circle", false),
-        FilledDiamond("◆", "Filled Diamond", false),
-        FilledSquare("■", "Filled Square", false);
+    enum class NotificationIndicator(val symbol: String, @get:StringRes val labelRes: Int, val isSuperscript: Boolean) {
+        Asterisk("*", R.string.indicator_asterisk, true),
+        FilledCircle("●", R.string.indicator_filled_circle, false),
+        OutlineCircle("○", R.string.indicator_outline_circle, false),
+        FilledDiamond("◆", R.string.indicator_filled_diamond, false),
+        FilledSquare("■", R.string.indicator_filled_square, false);
 
         companion object {
             fun fromOrdinal(value: Int): NotificationIndicator =
@@ -236,6 +270,8 @@ object Constants {
         Theme
     }
 
+    enum class Page { Drawer, Recents, SimpleTray, Hub, Letters, Widgets }
+
     enum class AppDrawerFlag {
         LaunchApp,
         HiddenApps,
@@ -245,15 +281,50 @@ object Constants {
         SetSwipeDown,
         SetSwipeLeft,
         SetSwipeRight,
+        SetShortSwipeUp,
+        SetShortSwipeDown,
+        SetShortSwipeLeft,
+        SetShortSwipeRight,
         SetClickClock,
         SetDoubleTap,
         SetClickDate,
         SetQuoteWidget,
         EditFavorites,
         EditHiddenApps,
+        EditOnlineApps,
         SetShortcutLeft,
         SetShortcutRight,
+        AppFolder,
+        EditAppFolder,
+    }
 
+    // Slot ids for the D-pad & Keypad page. Stored as "KEY_ACTION_<slot>" / "KEY_<slot>", so these
+    // strings are persisted and must not be renamed.
+    object KeySlot {
+        const val STAR = "STAR"
+        const val POUND = "POUND"
+        const val DPAD_LEFT = "DPAD_LEFT"
+        const val DPAD_RIGHT = "DPAD_RIGHT"
+        const val VOLUME_UP = "VOLUME_UP"
+        const val VOLUME_DOWN = "VOLUME_DOWN"
+
+        val DIGITS: List<String> = (0..9).map { it.toString() }
+        val NUMBER_KEYS: List<String> = DIGITS + listOf(STAR, POUND)
+        val KEYPAD_ROWS: List<List<String>> = listOf(
+            listOf("1", "2", "3"),
+            listOf("4", "5", "6"),
+            listOf("7", "8", "9"),
+            listOf(STAR, "0", POUND)
+        )
+        val DPAD_KEYS: List<String> = listOf(DPAD_LEFT, DPAD_RIGHT)
+        val VOLUME_KEYS: List<String> = listOf(VOLUME_UP, VOLUME_DOWN)
+        val ALL: List<String> = NUMBER_KEYS + DPAD_KEYS + VOLUME_KEYS
+
+        fun label(slot: String): String = when (slot) {
+            STAR -> "*"
+            POUND -> "#"
+            else -> slot
+        }
     }
 
     enum class Action : EnumOption {
@@ -263,30 +334,41 @@ object Constants {
     OpenLettersScreen,
     OpenRecentsScreen,
     OpenSimpleTray,
+    OpenWidgetsScreen,
     EinkRefresh,
     Brightness, // New action for brightness control
     LockScreen,
     ShowRecents,
     OpenQuickSettings,
     OpenPowerDialog,
+    StartScreensaver,
     RestartApp,
     ExitLauncher,
     OpenHub,
     OpenSettings,
     Search,
     TogglePrivateSpace,
-    ToggleWorkProfile;
+    ToggleWorkProfile,
+    NextPage,
+    PreviousPage,
+    OpenCall,
+    OpenQuickMenu,
+    OpenNotificationShade;
 
         companion object {
             /** inkOS-related actions for gesture picker Tab 2 */
             val INKOS_ACTIONS = listOf(
-                OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen,
-                OpenSimpleTray, OpenHub, OpenSettings, Search, EinkRefresh, Brightness
+                OpenAppDrawer, OpenLettersScreen, OpenRecentsScreen, OpenWidgetsScreen,
+                OpenSimpleTray, OpenHub, OpenSettings, OpenCall, OpenQuickMenu
+            )
+            val INKOS_FUNCTION_ACTIONS = listOf(
+                Search, EinkRefresh, Brightness, PreviousPage, NextPage
             )
             /** System actions for gesture picker Tab 3 */
             val SYSTEM_ACTIONS = listOf(
-                LockScreen, ShowRecents, OpenQuickSettings, OpenPowerDialog,
-                RestartApp, ExitLauncher, TogglePrivateSpace, ToggleWorkProfile, Disabled
+                LockScreen, ShowRecents, OpenNotificationShade, OpenQuickSettings, OpenPowerDialog,
+                StartScreensaver, RestartApp, ExitLauncher, TogglePrivateSpace, ToggleWorkProfile,
+                Disabled
             )
         }
 
@@ -297,19 +379,26 @@ object Constants {
                 ToggleWorkProfile -> context.getString(R.string.work_profile)
                 RestartApp -> context.getString(R.string.restart_launcher)
                 OpenLettersScreen -> context.getString(R.string.letters_screen_title)
-                OpenRecentsScreen -> "Recents"
+                OpenRecentsScreen -> context.getString(R.string.option_recents)
+                OpenWidgetsScreen -> context.getString(R.string.shortcut_widgets_short)
                 OpenSimpleTray -> context.getString(R.string.simple_tray_title)
                 OpenHub -> context.getString(R.string.shortcut_hub_short)
-                OpenSettings -> "Settings"
+                OpenSettings -> context.getString(R.string.settings_entry_settings)
                 OpenAppDrawer -> context.getString(R.string.app_drawer)
                 EinkRefresh -> context.getString(R.string.eink_refresh)
                 ExitLauncher -> context.getString(R.string.settings_exit_inkos_title)
                 LockScreen -> context.getString(R.string.lock_screen)
                 ShowRecents -> context.getString(R.string.show_recents)
+                OpenNotificationShade -> context.getString(R.string.notification_shade)
                 OpenQuickSettings -> context.getString(R.string.quick_settings)
                 OpenPowerDialog -> context.getString(R.string.power_dialog)
-                Brightness -> "Brightness" // Temporary string, add to strings.xml later
-                Search -> "Search"
+                StartScreensaver -> context.getString(R.string.screensaver)
+                Brightness -> context.getString(R.string.brightness)
+                Search -> context.getString(R.string.search)
+                NextPage -> context.getString(R.string.next_page)
+                PreviousPage -> context.getString(R.string.previous_page)
+                OpenCall -> context.getString(R.string.call_screen_title)
+                OpenQuickMenu -> context.getString(R.string.action_quick_menu)
                 Disabled -> context.getString(R.string.disabled)
             }
         }
@@ -322,19 +411,26 @@ object Constants {
                 ToggleWorkProfile -> stringResource(R.string.work_profile)
                 RestartApp -> stringResource(R.string.restart_launcher)
                 OpenLettersScreen -> stringResource(R.string.letters_screen_title)
-                OpenRecentsScreen -> "Recents"
+                OpenRecentsScreen -> stringResource(R.string.option_recents)
+                OpenWidgetsScreen -> stringResource(R.string.shortcut_widgets_short)
                 OpenSimpleTray -> stringResource(R.string.simple_tray_title)
                 OpenHub -> stringResource(R.string.shortcut_hub_short)
-                OpenSettings -> "Settings"
+                OpenSettings -> stringResource(R.string.settings_entry_settings)
                 OpenAppDrawer -> stringResource(R.string.app_drawer)
                 EinkRefresh -> stringResource(R.string.eink_refresh)
                 ExitLauncher -> stringResource(R.string.settings_exit_inkos_title)
                 LockScreen -> stringResource(R.string.lock_screen)
                 ShowRecents -> stringResource(R.string.show_recents)
+                OpenNotificationShade -> stringResource(R.string.notification_shade)
                 OpenQuickSettings -> stringResource(R.string.quick_settings)
                 OpenPowerDialog -> stringResource(R.string.power_dialog)
-                Brightness -> "Brightness" // Temporary string, add to strings.xml later
-                Search -> "Search"
+                StartScreensaver -> stringResource(R.string.screensaver)
+                Brightness -> stringResource(R.string.brightness)
+                Search -> stringResource(R.string.search)
+                NextPage -> stringResource(R.string.next_page)
+                PreviousPage -> stringResource(R.string.previous_page)
+                OpenCall -> stringResource(R.string.call_screen_title)
+                OpenQuickMenu -> stringResource(R.string.action_quick_menu)
                 Disabled -> stringResource(R.string.disabled)
             }
         }
@@ -375,23 +471,45 @@ object Constants {
         Shortstack,
         Manrope,
         Hoog,
+        Lato,
+        Archivo,
+        Oswald,
         System,
         Custom;
 
-        fun getFont(context: Context, customPath: String? = null): Typeface? {
+        fun getFont(context: Context, customPath: String?, weight: Int?, role: com.github.gezimos.inkos.helper.font.FontRole): Typeface? {
+            if (role == com.github.gezimos.inkos.helper.font.FontRole.Body) return getFont(context, customPath, weight)
+            val resolved = com.github.gezimos.inkos.helper.font.FontCoverage.resolve(this)
+            val path = if (resolved == Custom) customPath ?: Prefs(context).customFontPath else null
+            val range = com.github.gezimos.inkos.helper.font.VariableFonts.weightRange(context, resolved, path)
+                ?: return getFont(context, customPath, weight)
+            val base = weight ?: com.github.gezimos.inkos.helper.font.VariableFonts.defaultWeight(resolved)
+            return com.github.gezimos.inkos.helper.font.VariableFonts.typeface(context, resolved, path, (base + role.weightOffset).coerceIn(range))
+                ?: getFont(context, customPath, weight)
+        }
+
+        fun getFont(context: Context, customPath: String? = null, weight: Int? = null): Typeface? {
             val prefs = Prefs(context)
-            return when (this) {
+            val resolved = com.github.gezimos.inkos.helper.font.FontCoverage.resolve(this)
+            if (weight != null && resolved == Custom) {
+                val path = customPath ?: prefs.customFontPath
+                com.github.gezimos.inkos.helper.font.VariableFonts.typeface(context, Custom, path, weight)?.let { return it }
+            }
+            return when (resolved) {
                 System -> getTrueSystemFont()
+                Archivo, PublicSans, ZalandoExp, Vollkorn, Manrope, SpaceGrotesk, Oswald -> com.github.gezimos.inkos.helper.font.VariableFonts.typeface(
+                    context, resolved, null, weight ?: com.github.gezimos.inkos.helper.font.VariableFonts.defaultWeight(resolved)
+                ) ?: getTrueSystemFont()
                 Shortstack -> ResourcesCompat.getFont(context, R.font.shortstack)
-                PublicSans -> ResourcesCompat.getFont(context, R.font.publicsans)
-                Vollkorn -> ResourcesCompat.getFont(context, R.font.vollkorn)
                 Custom -> {
                     val path = customPath ?: prefs.customFontPath
                     if (!path.isNullOrBlank()) {
                         val file = java.io.File(path)
                         if (file.exists()) {
                             try {
-                                Typeface.createFromFile(path)
+                                customTypefaceCache.getOrPut("$path|${file.lastModified()}|${file.length()}") {
+                                    Typeface.createFromFile(path)
+                                }
                             } catch (_: Exception) {
                                 getTrueSystemFont()
                             }
@@ -401,30 +519,31 @@ object Constants {
                     } else getTrueSystemFont()
                 }
 
-                SpaceGrotesk -> ResourcesCompat.getFont(context, R.font.spacegrotesk)
                 PlusJakarta -> ResourcesCompat.getFont(context, R.font.plusjakartasansaitalic)
                 Merriweather -> ResourcesCompat.getFont(context, R.font.merriweather)
-                Manrope -> ResourcesCompat.getFont(context, R.font.manropemedium)
+                Lato -> ResourcesCompat.getFont(context, R.font.latomedium)
                 Hoog -> ResourcesCompat.getFont(context, R.font.hoog)
                 Iosevka -> ResourcesCompat.getFont(context, R.font.iosevka)
-                ZalandoExp -> ResourcesCompat.getFont(context, R.font.zalandosansexpandedregular)
             }
         }
 
         fun getString(context: Context): String {
             return when (this) {
                 System -> context.getString(R.string.system_default)
-                Shortstack -> "Shortstack"
-                PublicSans -> "Public Sans"
-                Vollkorn -> "Vollkorn"
-                SpaceGrotesk -> "Space Grotesk"
-                PlusJakarta -> "Plus Jakarta"
+                Shortstack -> context.getString(R.string.settings_font_shortstack)
+                PublicSans -> context.getString(R.string.settings_font_public_sans)
+                Vollkorn -> context.getString(R.string.settings_font_vollkorn)
+                SpaceGrotesk -> context.getString(R.string.settings_font_space_grotesk)
+                PlusJakarta -> context.getString(R.string.settings_font_plus_jakarta)
                 Merriweather -> context.getString(R.string.settings_font_merriweather)
-                Manrope -> "Manrope Medium"
+                Manrope -> context.getString(R.string.settings_font_manrope_medium)
+                Lato -> context.getString(R.string.settings_font_lato_medium)
                 Hoog -> context.getString(R.string.settings_font_hoog)
-                Iosevka -> "Iosevka"
-                ZalandoExp -> "Zalando Expanded"
-                Custom -> "Custom Font"
+                Archivo -> context.getString(R.string.settings_font_archivo)
+                Oswald -> context.getString(R.string.settings_font_oswald)
+                Iosevka -> context.getString(R.string.settings_font_iosevka)
+                ZalandoExp -> context.getString(R.string.settings_font_zalando_expanded)
+                Custom -> context.getString(R.string.settings_font_custom)
             }
         }
 
@@ -442,17 +561,20 @@ object Constants {
         override fun string(): String {
             return when (this) {
                 System -> stringResource(R.string.system_default)
-                Shortstack -> "Shortstack"
-                PublicSans -> "Public Sans"
-                Vollkorn -> "Vollkorn"
-                SpaceGrotesk -> "Space Grotesk"
-                PlusJakarta -> "Plus Jakarta"
+                Shortstack -> stringResource(R.string.settings_font_shortstack)
+                PublicSans -> stringResource(R.string.settings_font_public_sans)
+                Vollkorn -> stringResource(R.string.settings_font_vollkorn)
+                SpaceGrotesk -> stringResource(R.string.settings_font_space_grotesk)
+                PlusJakarta -> stringResource(R.string.settings_font_plus_jakarta)
                 Merriweather -> stringResource(R.string.settings_font_merriweather)
-                Manrope -> "Manrope Medium"
+                Manrope -> stringResource(R.string.settings_font_manrope_medium)
+                Lato -> stringResource(R.string.settings_font_lato_medium)
                 Hoog -> stringResource(R.string.settings_font_hoog)
-                Iosevka -> "Iosevka"
-                ZalandoExp -> "Zalando Expanded"
-                Custom -> "Custom Font"
+                Archivo -> stringResource(R.string.settings_font_archivo)
+                Oswald -> stringResource(R.string.settings_font_oswald)
+                Iosevka -> stringResource(R.string.settings_font_iosevka)
+                ZalandoExp -> stringResource(R.string.settings_font_zalando_expanded)
+                Custom -> stringResource(R.string.settings_font_custom)
             }
         }
     }

@@ -11,260 +11,62 @@ import androidx.lifecycle.viewModelScope
 import com.github.gezimos.common.CrashHandler
 import com.github.gezimos.common.showShortToast
 import com.github.gezimos.inkos.data.AppListItem
+import com.github.gezimos.inkos.data.ClockModule
+import com.github.gezimos.inkos.data.ClockStyles
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.HomeAppUiState
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.style.resolveThemeColors
 import com.github.gezimos.inkos.data.Constants.PrefKeys
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
-import com.github.gezimos.inkos.helper.CalendarEventsHelper
-import com.github.gezimos.inkos.helper.IconUtility
-import com.github.gezimos.inkos.helper.isinkosDefault
+import com.github.gezimos.inkos.helper.apps.AppFolders
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.time.CalendarEventsHelper
+import com.github.gezimos.inkos.helper.icon.IconPackUtility
+import com.github.gezimos.inkos.helper.icon.IconShapeUtility
+import com.github.gezimos.inkos.helper.icon.IconUtility
+import com.github.gezimos.inkos.helper.apps.ScreenTimeHelper
 import com.github.gezimos.inkos.services.NotificationManager
-import com.github.gezimos.inkos.ui.compose.HomeUiRenderState
+import com.github.gezimos.inkos.ui.home.HomeUiRenderState
+import com.github.gezimos.inkos.ui.home.withClock
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-data class HomeUiState(
-    val homeApps: List<HomeAppUiState> = emptyList(),
-    val showClock: Boolean = true,
-    val showDate: Boolean = true,
-    val showDateBatteryCombo: Boolean = false,
-    val showNotificationCount: Boolean = false,
-    val notificationCountSource: Int = 0, // 0 = SimpleTray, 1 = Letters
-    val showQuote: Boolean = false,
-    val showAmPm: Boolean = true,
-    val showSecondClock: Boolean = false,
-    val secondClockOffsetHours: Int = 0,
-    val quoteText: String = "",
-    val showAudioWidget: Boolean = false,
-    val homeAppsNum: Int = 8,
-    val homePagesNum: Int = 1,
-    val appTheme: Constants.Theme = Constants.Theme.Light,
-    val textColor: Int = 0,
-    val backgroundColor: Int = 0,
-    val appsFont: Constants.FontFamily = Constants.FontFamily.System,
-    val clockFont: Constants.FontFamily = Constants.FontFamily.System,
-    val quoteFont: Constants.FontFamily = Constants.FontFamily.System,
-    val notificationsFont: Constants.FontFamily = Constants.FontFamily.System,
-    val notificationFont: Constants.FontFamily = Constants.FontFamily.System,
-    val statusFont: Constants.FontFamily = Constants.FontFamily.System,
-    val lettersFont: Constants.FontFamily = Constants.FontFamily.System,
-    val lettersTitleFont: Constants.FontFamily = Constants.FontFamily.System,
-    val lettersTitle: String = "Letters",
-    val lettersTitleSize: Int = 36,
-    val notificationsTextSize: Int = 18,
-    val textPaddingSize: Int = 0,
-    val appSize: Int = 0,
-    val clockSize: Int = 0,
-    val quoteSize: Int = 0,
-    val settingsSize: Int = 16,
-    val showStatusBar: Boolean = false,
-    val showNavigationBar: Boolean = false,
-    val backgroundOpacity: Int = 0,
-    val dateText: String = "",
-    val batteryText: String = "",
-    val isCharging: Boolean = false,
-    // New fields for HomeUI refactor
-    val homeAlignment: Int = 0,
-    val clockAlignment: Int = 0,
-    val dateAlignment: Int = 0,
-    val quoteAlignment: Int = 0,
-    val homeAppsYOffset: Int = 0,
+private fun readKeyActions(prefs: Prefs): Map<String, Constants.Action> {
+    return Constants.KeySlot.ALL.associateWith { prefs.getKeyAction(it) }
+}
 
-    val bottomWidgetHeightPx: Int = 0,
-    val screenHeightDp: Int = 0,
-    val topWidgetMargin: Int = 0,
-    val bottomWidgetMargin: Int = 0,
-    val hideHomeApps: Boolean = false,
-    val dateFont: Constants.FontFamily = Constants.FontFamily.System,
-    val dateSize: Int = 0,
-    val allCapsApps: Boolean = false,
-    val smallCapsApps: Boolean = false,
-    val showNotificationBadge: Boolean = false,
-    val notificationIndicatorStyle: Int = 0,
-    val hapticFeedback: Boolean = false,
-    val vibrationScale: Int = 100,
-    val pageIndicatorVisible: Boolean = false,
-    val textIslands: Boolean = false,
-    val textIslandsInverted: Boolean = false,
-    val textIslandsShape: Int = 0,
-    val showIcons: Boolean = false,
-    val iconSourceMode: Int = 0,
-    val iconShape: Int = 0,
-    val iconTintContrast: Int = 10,
-    val selectedIconPackPackage: String = "",
-    // Notification Settings
-    val pushNotificationsEnabled: Boolean = false,
-    val showNotificationText: Boolean = false,
-    val showMediaIndicator: Boolean = false,
-    val showMediaName: Boolean = false,
-    val showNotificationSenderName: Boolean = false,
-    val showNotificationGroupName: Boolean = false,
-    val showNotificationMessage: Boolean = false,
-    val notificationsEnabled: Boolean = false,
-    val homeAppCharLimit: Int = 0,
-    val clearConversationOnAppOpen: Boolean = false,
-    val allowedBadgeNotificationApps: Set<String> = emptySet(),
-    val allowedNotificationApps: Set<String> = emptySet(),
-    val allowedSimpleTrayApps: Set<String> = emptySet(),
-    // SimpleTray Settings
-    val notificationsPerPage: Int = 3,
-    val enableBottomNav: Boolean = true,
-    // Extras Settings
-    val einkRefreshEnabled: Boolean = false,
-    val einkRefreshHomeButtonOnly: Boolean = false,
-    val einkRefreshDelay: Int = 0,
-    val useVolumeKeysForPages: Boolean = false,
-    val selectedAppShortcuts: Set<String>? = null, // null means all selected by default
-    val einkHelperMode: Int = 0,
-    // Advanced Settings
-    val homeLocked: Boolean = false,
-    val settingsLocked: Boolean = false,
-    val longPressAppInfoEnabled: Boolean = false,
-    val homeReset: Boolean = false,
-    val extendHomeAppsArea: Boolean = false,
-    val bottomWidgetType: String = "quote",
-    val shortcutLeftIcon: Constants.ShortcutIcon = Constants.ShortcutIcon.Search,
-    val shortcutLeftAction: Constants.Action = Constants.Action.Search,
-    val shortcutRightIcon: Constants.ShortcutIcon = Constants.ShortcutIcon.Phone,
-    val shortcutRightAction: Constants.Action = Constants.Action.OpenApp,
-    val shortcutPageDots: Boolean = false,
-    val shortcutHideOutline: Boolean = false,
-    // Android AppWidget hosting
-    val showAndroidWidget: Boolean = false,
-    val androidWidgetId: Int = -1,
-    val androidWidgetHeight: Int = 120,
-    val androidWidgetMarginStart: Int = 0,
-    val androidWidgetMarginEnd: Int = 0,
-    // Gesture Settings
-    val shortSwipeThresholdRatio: Float = 0f,
-    val longSwipeThresholdRatio: Float = 0f,
-    val doubleTapAction: Constants.Action = Constants.Action.Disabled,
-    val clickClockAction: Constants.Action = Constants.Action.Disabled,
-    val clickDateAction: Constants.Action = Constants.Action.Disabled,
-    val swipeLeftAction: Constants.Action = Constants.Action.Disabled,
-    val swipeRightAction: Constants.Action = Constants.Action.Disabled,
-    val swipeUpAction: Constants.Action = Constants.Action.Disabled,
-    val swipeDownAction: Constants.Action = Constants.Action.Disabled,
-    val quoteAction: Constants.Action = Constants.Action.Disabled,
-    val edgeSwipeBackEnabled: Boolean = true,
+private val FONT_WEIGHT_KEYS = com.github.gezimos.inkos.data.FONT_WEIGHT_CONTEXTS.map { "FONT_WEIGHT_$it" }.toSet()
 
-    // Drawer Settings
-    val appDrawerSize: Int = Constants.DEFAULT_APP_DRAWER_SIZE,
-    val appDrawerGap: Int = Constants.DEFAULT_APP_DRAWER_GAP,
-    val appDrawerAlignment: Int = 0, // 0: Left, 1: Center, 2: Right
-    val appDrawerAzFilter: Boolean = false,
-    val appDrawerSearchEnabled: Boolean = true,
-    val appDrawerAutoLaunch: Boolean = true,
-    val appDrawerAutoShowKeyboard: Boolean = false,
-    val appDrawerSearchContactsEnabled: Boolean = false,
-    val appDrawerSearchContactAccounts: Set<String>? = null,
-    val appDrawerSearchWebEnabled: Boolean = false,
-    val appDrawerSearchSettingsEnabled: Boolean = false,
-    val appDrawerSearchMusicEnabled: Boolean = false,
-    val appDrawerSearchFilesEnabled: Boolean = false,
-    val appDrawerSearchHiddenAppsEnabled: Boolean = false,
-
-    val labelnotificationsTextSize: Int = 0,
-    val clockCustomFontPath: String? = null,
-    val dateCustomFontPath: String? = null,
-    val quoteCustomFontPath: String? = null,
-    val notificationCustomFontPath: String? = null,
-    val currentPage: Int = 0,
-    
-    // Runtime clock data (updated by ticker)
-    val clockText: String = "",
-    val amPmText: String = "",
-    val is24Hour: Boolean = false,
-    val dateFormatStyle: Int = 0,
-    val clockMode: Int = 0,
-    val clockStyle: Int = 0,
-    val secondClockText: String = "",
-    val secondAmPmText: String = "",
-    // Events widget
-    val eventsList: List<CalendarEventsHelper.CalendarEvent> = emptyList(),
-    val eventsIndex: Int = 0,
-    val hasCalendarPermission: Boolean = false,
-    val eventsCalendarName: String = "",
-    val eventsHideControls: Boolean = false,
-    val maxHomeAppsYOffset: Int = Constants.MAX_HOME_APPS_Y_OFFSET
-)
-
-/**
- * Separate clock state so the 60-second ticker doesn't mutate the 140-field HomeUiState,
- * avoiding unnecessary recompositions in settings/drawer that observe HomeUiState.
- */
-data class ClockState(
-    val clockText: String = "",
-    val amPmText: String = "",
-    val is24Hour: Boolean = false,
-    val secondClockText: String = "",
-    val secondAmPmText: String = ""
-)
-
-@androidx.compose.runtime.Stable
-data class AppsDrawerUiState(
-    val appList: List<AppListItem> = emptyList(),
-    val hiddenApps: List<AppListItem> = emptyList(),
-    val azLetters: List<Char> = listOf('★') + ('A'..'Z').toList(),
-    // New fields for AppsUI refactor
-    val appsFont: Constants.FontFamily = Constants.FontFamily.System,
-    val appDrawerSize: Int = 0,
-    val appDrawerGap: Int = Constants.DEFAULT_APP_DRAWER_GAP,
-    val appDrawerAlignment: Int = 0,
-    val allCapsApps: Boolean = false,
-    val smallCapsApps: Boolean = false,
-    val showNotificationBadge: Boolean = false,
-    val notificationIndicatorStyle: Int = 0,
-    val hapticFeedback: Boolean = false,
-
-    val lockedApps: Set<String> = emptySet(),
-    val newlyInstalledApps: Set<String> = emptySet(),
-    val appTheme: Constants.Theme = Constants.Theme.Light,
-    val appDrawerAzFilter: Boolean = false,
-    val customFontPath: String? = null,
-    val appDrawerSearchEnabled: Boolean = true,
-    val appDrawerAutoLaunch: Boolean = true,
-    val appDrawerAutoShowKeyboard: Boolean = false,
-    val appDrawerSearchContactsEnabled: Boolean = false,
-    val appDrawerSearchContactAccounts: Set<String>? = null,
-    val appDrawerSearchWebEnabled: Boolean = false,
-    val appDrawerSearchSettingsEnabled: Boolean = false,
-    val appDrawerSearchMusicEnabled: Boolean = false,
-    val appDrawerSearchFilesEnabled: Boolean = false,
-    val appDrawerSearchHiddenAppsEnabled: Boolean = false,
-    val extendHomeAppsArea: Boolean = false,
-    val textIslandsShape: Int = 0,
-    val drawerShowIcons: Boolean = false,
-    val iconSourceMode: Int = 0,
-    val iconShape: Int = 0,
-    val iconTintContrast: Int = 10,
-    val selectedIconPackPackage: String = "",
-    // Recents screen preferences
-    val recentsDefaultView: Int = 0,
-    val recentsUsageFilter: Int = 1,
-    val recentsUsageUnit: Int = 0,
-    val recentsUnitCost: Int = 10,
-    val recentsUnitCurrencyChar: String = "$",
-    val recentsUnitCoffeePrice: Int = 3,
-    val recentsUnitEmojiChar: String = "☕",
-    val appDrawerSortOrder: Int = 0,
-    val privateSpaceApps: List<AppListItem> = emptyList(),
-    val hasPrivateSpace: Boolean = false
-)
+private data class DailyUsage(val totalMs: Long = 0L, val offlineMs: Long = 0L, val unlocks: Int = 0)
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    fun applyUiScale(modeId: Int, scale: Float) {
+        getPrefs().uiScaleMode = modeId
+        setSettingsSize((16 * scale).toInt())
+        setClockSize((48 * scale).toInt())
+        setAppSize((27 * scale).toInt())
+        setDateSize((18 * scale).toInt())
+        setQuoteSize((18 * scale).toInt())
+        setNotificationsTextSize((18 * scale).toInt())
+        setLettersTitleSize((36 * scale).toInt())
+        setAppDrawerSize((24 * scale).toInt())
+        setTextPaddingSize((10 * scale).toInt())
+        setAppDrawerGap((8 * scale).toInt())
+        setTopWidgetMargin((32 * scale).toInt())
+        setBottomWidgetMargin((32 * scale).toInt())
+    }
     private val appContext by lazy { application.applicationContext }
     private val prefs = Prefs(appContext)
     private val appsRepository = com.github.gezimos.inkos.data.repository.AppsRepository.getInstance(application)
@@ -302,8 +104,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _clockState = MutableStateFlow(ClockState())
 
-    private val _dailyTotalUsageMs = MutableStateFlow(0L)
-    val dailyTotalUsageMs: StateFlow<Long> = _dailyTotalUsageMs.asStateFlow()
+    private val _dailyUsage = MutableStateFlow(DailyUsage())
 
     fun loadDailyTotalUsage() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -314,16 +115,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     Process.myUid(),
                     appContext.packageName
                 ) == android.app.AppOpsManager.MODE_ALLOWED
-                if (!hasPermission) 0L
+                if (!hasPermission) DailyUsage()
                 else {
                     val usm = appContext.getSystemService(Context.USAGE_STATS_SERVICE) as android.app.usage.UsageStatsManager
                     val endTime = System.currentTimeMillis()
-                    val cal = java.util.Calendar.getInstance()
-                    cal.set(java.util.Calendar.HOUR_OF_DAY, 0)
-                    cal.set(java.util.Calendar.MINUTE, 0)
-                    cal.set(java.util.Calendar.SECOND, 0)
-                    cal.set(java.util.Calendar.MILLISECOND, 0)
-                    val startTime = cal.timeInMillis
+                    val startTime = ScreenTimeHelper.periodStart(prefs.totalUsagePeriod, endTime)
                     val installedPackages = appsRepository.appList.value
                         .map { it.activityPackage }
                         .filterNot { it == "app.inkos" || it == "app.inkos.debug" || it == appContext.packageName }
@@ -334,23 +130,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         .mapValues { (_, stats) ->
                             stats.fold(0L) { acc, stat -> acc + stat.totalTimeInForeground }
                         }
-                    usageMap.entries
-                        .filter { installedPackages.contains(it.key) }
-                        .sumOf { it.value }
+                        .filterKeys { installedPackages.contains(it) }
+                    val onlineApps = prefs.screenTimeOnlineApps
+                    val totalMs = usageMap.values.sum()
+                    DailyUsage(
+                        totalMs = totalMs,
+                        offlineMs = totalMs - usageMap.filterKeys { it in onlineApps }.values.sum(),
+                        unlocks = if (prefs.showUnlockCount) ScreenTimeHelper.countUnlocks(usm, startTime, endTime) else 0
+                    )
                 }
-            } catch (_: Exception) { 0L }
-            _dailyTotalUsageMs.value = result
-        }
-    }
-
-    private fun formatDailyUsage(ms: Long): String {
-        val totalMinutes = (ms / 60_000).toInt()
-        val hours = totalMinutes / 60
-        val minutes = totalMinutes % 60
-        return when {
-            hours > 0 && minutes > 0 -> "${hours}h ${minutes}min"
-            hours > 0 -> "${hours}h"
-            else -> "${minutes}min"
+            } catch (_: Exception) { DailyUsage() }
+            _dailyUsage.value = result
         }
     }
 
@@ -372,23 +162,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ================================================================================
 
     private val _homeUiState = MutableStateFlow(HomeUiState(
-        showClock = prefs.showClock,
         showDate = prefs.showDate,
         showDateBatteryCombo = prefs.showDateBatteryCombo,
+        showWeather = prefs.showWeather,
+        hideRowIcons = prefs.hideDateRowIcons,
+        dateRowTwoLines = prefs.dateRowTwoLines,
+        showDateRow = prefs.showDateRow,
+        dateRowMode = prefs.dateRowMode,
+        audioWidgetPosition = prefs.audioWidgetPosition,
+        audioWidgetStyle = prefs.audioWidgetStyle,
         showNotificationCount = prefs.showNotificationCount,
         notificationCountSource = prefs.notificationCountSource,
+        screenTimeSplit = prefs.screenTimeSplit,
+        showUnlockCount = prefs.showUnlockCount,
+        screenTimeFormat = prefs.screenTimeFormat,
+        totalUsagePeriod = prefs.totalUsagePeriod,
         showQuote = prefs.showQuote,
         showAmPm = prefs.showAmPm,
         showSecondClock = prefs.showSecondClock,
-        secondClockOffsetHours = prefs.secondClockOffsetHours,
+        showClockSeconds = prefs.showClockSeconds,
+        secondClockZone = prefs.secondClockZone,
         quoteText = prefs.quoteText,
         showAudioWidget = prefs.showAudioWidgetEnabled,
         homeAppsNum = prefs.homeAppsNum,
         homePagesNum = prefs.homePagesNum,
+        homeAppsFit = prefs.homeAppsFit,
+        homeAppsColumns = prefs.homeAppsColumns,
+        homeAppsColumnGap = prefs.homeAppsColumnGap,
         appTheme = prefs.appTheme,
         textColor = try { resolveThemeColors(appContext).first } catch (_: Exception) { android.graphics.Color.BLACK },
         backgroundColor = try { resolveThemeColors(appContext).second } catch (_: Exception) { android.graphics.Color.WHITE },
         appsFont = prefs.appsFont,
+        fontWeights = prefs.fontWeights(),
         clockFont = prefs.clockFont,
         quoteFont = prefs.quoteFont,
         notificationsFont = prefs.notificationsFont,
@@ -397,6 +202,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         lettersFont = prefs.lettersFont,
         lettersTitleFont = prefs.lettersTitleFont,
         lettersTitle = prefs.lettersTitle,
+        lettersAlignment = prefs.lettersAlignment,
         lettersTitleSize = prefs.lettersTitleSize,
         notificationsTextSize = prefs.notificationsTextSize,
         textPaddingSize = prefs.textPaddingSize,
@@ -409,8 +215,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showNavigationBar = prefs.showNavigationBar,
         // Initialize new fields
         homeAlignment = prefs.homeAlignment,
+        homeLayout = prefs.homeLayout,
         clockAlignment = prefs.homeClockAlignment,
         dateAlignment = prefs.homeDateAlignment,
+        dateGap = prefs.dateGap,
         quoteAlignment = prefs.homeQuoteAlignment,
         homeAppsYOffset = prefs.homeAppsYOffset,
         screenHeightDp = (appContext.resources.displayMetrics.heightPixels / appContext.resources.displayMetrics.density).toInt(),
@@ -444,6 +252,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         textIslands = prefs.textIslands,
         textIslandsInverted = prefs.textIslandsInverted,
         textIslandsShape = prefs.textIslandsShape,
+        highlightStyle = prefs.highlightStyle,
         showIcons = prefs.showIcons,
         iconSourceMode = prefs.iconSourceMode,
         iconShape = prefs.iconShape,
@@ -457,7 +266,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showNotificationSenderName = prefs.showNotificationSenderName,
         showNotificationGroupName = prefs.showNotificationGroupName,
         showNotificationMessage = prefs.showNotificationMessage,
-        notificationsEnabled = prefs.notificationsEnabled,
         homeAppCharLimit = prefs.homeAppCharLimit,
         clearConversationOnAppOpen = prefs.clearConversationOnAppOpen,
         allowedBadgeNotificationApps = prefs.allowedBadgeNotificationApps,
@@ -466,6 +274,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // SimpleTray Settings
         notificationsPerPage = prefs.notificationsPerPage,
         enableBottomNav = prefs.enableBottomNav,
+        showBrightnessSlider = prefs.showBrightnessSlider,
         // Extras Settings
         einkRefreshEnabled = prefs.einkRefreshEnabled,
         einkRefreshHomeButtonOnly = prefs.einkRefreshHomeButtonOnly,
@@ -478,6 +287,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         settingsLocked = prefs.settingsLocked,
         longPressAppInfoEnabled = prefs.longPressAppInfoEnabled,
         homeReset = prefs.homeReset,
+        bottomSwipeDeadzone = prefs.bottomSwipeDeadzone,
         extendHomeAppsArea = prefs.extendHomeAppsArea,
         // Bottom widget + Android AppWidget hosting
         bottomWidgetType = prefs.bottomWidgetType,
@@ -489,6 +299,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         shortcutHideOutline = prefs.shortcutHideOutline,
         showAndroidWidget = prefs.showAndroidWidget,
         androidWidgetId = prefs.androidWidgetId,
+        topWidgetId = prefs.topWidgetId,
+        topWidgetHeight = prefs.topWidgetHeight,
         androidWidgetHeight = prefs.androidWidgetHeight,
         androidWidgetMarginStart = prefs.androidWidgetMarginStart,
         androidWidgetMarginEnd = prefs.androidWidgetMarginEnd,
@@ -500,16 +312,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         doubleTapAction = prefs.doubleTapAction,
         clickClockAction = prefs.clickClockAction,
         clickDateAction = prefs.clickDateAction,
-        swipeLeftAction = prefs.swipeLeftAction,
-        swipeRightAction = prefs.swipeRightAction,
-        swipeUpAction = prefs.swipeUpAction,
-        swipeDownAction = prefs.swipeDownAction,
+        longSwipeLeftAction = prefs.longSwipeLeftAction,
+        longSwipeRightAction = prefs.longSwipeRightAction,
+        longSwipeUpAction = prefs.longSwipeUpAction,
+        longSwipeDownAction = prefs.longSwipeDownAction,
+        shortSwipeLeftAction = prefs.shortSwipeLeftAction,
+        shortSwipeRightAction = prefs.shortSwipeRightAction,
+        shortSwipeUpAction = prefs.shortSwipeUpAction,
+        shortSwipeDownAction = prefs.shortSwipeDownAction,
         quoteAction = prefs.quoteAction,
+        // D-pad & Keypad Settings
+        keyActions = readKeyActions(prefs),
         // Events widget
         eventsList = emptyList(),
         eventsIndex = 0,
         hasCalendarPermission = CalendarEventsHelper.hasCalendarPermission(appContext),
-        eventsCalendarName = prefs.eventsCalendarName,
         eventsHideControls = prefs.eventsHideControls,
         // Initialize new centralized fields
         labelnotificationsTextSize = prefs.labelnotificationsTextSize,
@@ -520,36 +337,76 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         currentPage = 0,
         dateFormatStyle = prefs.dateFormatStyle,
         clockMode = prefs.clockMode,
-        clockStyle = prefs.clockStyle
+        clockModule = prefs.clockModule,
+        showHomeApps = prefs.showHomeApps
     ))
     val homeUiState: StateFlow<HomeUiState> = _homeUiState.asStateFlow()
 
-    val homeRenderState: StateFlow<HomeUiRenderState> = combine(
+    val clockState: StateFlow<ClockState> = _clockState.asStateFlow()
+
+    val homeBodyState: StateFlow<HomeUiRenderState> = combine(
         _homeUiState,
         NotificationManager.getInstance(appContext).notificationInfoState,
         NotificationManager.getInstance(appContext).conversationNotificationsState,
         AudioWidgetHelper.getInstance(appContext).mediaPlayerState,
         com.github.gezimos.inkos.services.NotificationService.sbnState,
         appsRepository.iconCodes,
-        _dailyTotalUsageMs,
-        _clockState
-    ) { values ->
+        _dailyUsage
+    ) { values -> buildRenderState(values) }.stateIn(
+        scope = viewModelScope,
+        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
+        // Seeded from what is already known instead of a blank screen, so the first frame
+        // carries the home apps and the saved look rather than filling in a moment later.
+        initialValue = buildRenderState(currentRenderValues())
+    )
+
+    val homeRenderState: StateFlow<HomeUiRenderState> = combine(homeBodyState, _clockState) { body, clock ->
+        body.withClock(clock)
+    }.stateIn(
+        scope = viewModelScope,
+        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
+        initialValue = homeBodyState.value.withClock(_clockState.value)
+    )
+
+    private fun currentRenderValues(): Array<Any?> = arrayOf(
+        _homeUiState.value,
+        NotificationManager.getInstance(appContext).notificationInfoState.value,
+        NotificationManager.getInstance(appContext).conversationNotificationsState.value,
+        AudioWidgetHelper.getInstance(appContext).mediaPlayerState.value,
+        com.github.gezimos.inkos.services.NotificationService.sbnState.value,
+        appsRepository.iconCodes.value,
+        _dailyUsage.value
+    )
+
+    private fun withFolderNotifications(
+        homeApps: List<HomeAppUiState>,
+        notifications: Map<String, NotificationManager.NotificationInfo>
+    ): Map<String, NotificationManager.NotificationInfo> {
+        if (notifications.isEmpty() || homeApps.none { Constants.isAppFolder(it.activityPackage) }) return notifications
+        val folderInfos = homeApps.mapNotNull { home ->
+            val id = AppFolders.idOf(home.activityPackage) ?: return@mapNotNull null
+            val folder = AppFolders.get(appContext, id) ?: return@mapNotNull null
+            val infos = folder.apps.map { it.substringBefore('|') }.distinct()
+                .mapNotNull { notifications[it] }
+                .filter { it.category != android.app.Notification.CATEGORY_TRANSPORT && it.count > 0 }
+            val latest = infos.maxByOrNull { it.timestamp } ?: return@mapNotNull null
+            home.activityPackage to latest.copy(count = infos.sumOf { it.count }, category = null)
+        }
+        return if (folderInfos.isEmpty()) notifications else notifications + folderInfos
+    }
+
+    private fun buildRenderState(values: Array<out Any?>): HomeUiRenderState {
         @Suppress("UNCHECKED_CAST")
         val homeUi = values[0] as HomeUiState
-        val dailyUsageMs = values[6] as Long
+        val dailyUsage = values[6] as DailyUsage
         @Suppress("UNCHECKED_CAST")
-        val notifications = values[1] as Map<String, NotificationManager.NotificationInfo>
+        val notifications = withFolderNotifications(homeUi.homeApps, values[1] as Map<String, NotificationManager.NotificationInfo>)
         val mediaInfo = values[3] as? AudioWidgetHelper.MediaPlayerInfo
         @Suppress("UNCHECKED_CAST")
         val rawNotifications = values[4] as List<android.service.notification.StatusBarNotification>
         @Suppress("UNCHECKED_CAST")
         val iconCodes = values[5] as Map<String, String>
-        val clock = values[7] as ClockState
-        val appsPerPage = if (homeUi.homePagesNum > 0) {
-            kotlin.math.ceil(homeUi.homeApps.size.toDouble() / homeUi.homePagesNum).toInt().coerceAtLeast(1)
-        } else {
-            homeUi.homeApps.size.coerceAtLeast(1)
-        }
+        val (appsPerPage, totalPages) = homePaging(homeUi.homeApps.size, homeUi.homePagesNum, homeUi.homeAppsFit)
         
         // Compute notification count from selected source
         val notificationCount = when (homeUi.notificationCountSource) {
@@ -561,46 +418,69 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (allowed.isEmpty() || allowed.contains(pkg)) list.size else 0
                 }
             }
+            3 -> {
+                // Android: every notification the system shade lists, unfiltered
+                val notificationManager = NotificationManager.getInstance(appContext)
+                rawNotifications.count { sbn -> !notificationManager.isNotificationSummary(sbn) }
+            }
             else -> {
-                // SimpleTray: count live system notifications
+                // SimpleTray / Hub: count live system notifications plus direct-badge entries
                 val allowed = homeUi.allowedSimpleTrayApps
                 val notificationManager = NotificationManager.getInstance(appContext)
                 val notificationsFromSbn = rawNotifications.count { sbn ->
                     if (sbn.notification.category == android.app.Notification.CATEGORY_TRANSPORT) {
                         return@count false
                     }
+                    if (sbn.packageName in com.github.gezimos.inkos.services.DirectBadgeHelper.DIRECT_PACKAGES) {
+                        return@count false
+                    }
                     !notificationManager.isNotificationSummary(sbn) &&
                     (allowed.isEmpty() || allowed.contains(sbn.packageName))
                 }
+                @Suppress("UNCHECKED_CAST")
+                val conversations = values[2] as Map<String, List<NotificationManager.ConversationNotification>>
+                val directCount = conversations.entries.sumOf { (pkg, list) ->
+                    if (pkg in com.github.gezimos.inkos.services.DirectBadgeHelper.DIRECT_PACKAGES &&
+                        (allowed.isEmpty() || allowed.contains(pkg))) list.size else 0
+                }
                 val mediaCount = if (mediaInfo != null && (allowed.isEmpty() || allowed.contains(mediaInfo.packageName))) 1 else 0
-                notificationsFromSbn + mediaCount
+                notificationsFromSbn + directCount + mediaCount
             }
         }
-        
-        HomeUiRenderState(
+
+        return HomeUiRenderState(
             homeApps = homeUi.homeApps,
-            clockText = clock.clockText,
+            clockText = "",
             dateText = homeUi.dateText,
-            amPmText = clock.amPmText,
-            is24Hour = clock.is24Hour,
+            amPmText = "",
+            is24Hour = false,
             isCharging = homeUi.isCharging,
-            showClock = homeUi.showClock,
+            showClock = homeUi.hasClock,
             showDate = homeUi.showDate,
             showBattery = homeUi.showDateBatteryCombo,
             batteryText = homeUi.batteryText,
+            showWeather = homeUi.showWeather,
+            hideRowIcons = homeUi.hideRowIcons,
+            dateRowTwoLines = homeUi.dateRowTwoLines,
+            showDateRow = homeUi.showDateRow,
+            dateRowMode = homeUi.dateRowMode,
+            audioWidgetPosition = homeUi.audioWidgetPosition,
+            audioWidgetStyle = homeUi.audioWidgetStyle,
+            weatherText = homeUi.weatherText,
+            weatherIcon = homeUi.weatherIcon,
             showNotificationCount = homeUi.showNotificationCount,
             notificationCount = notificationCount,
-            showQuote = homeUi.showQuote,
             quoteText = homeUi.quoteText,
             backgroundColor = homeUi.backgroundColor,
             backgroundOpacity = homeUi.backgroundOpacity,
             textColor = homeUi.textColor,
             appsPerPage = appsPerPage,
-            totalPages = homeUi.homePagesNum,
+            totalPages = totalPages,
+            homeAppsColumns = homeUi.homeAppsColumns,
+            homeAppsColumnGap = homeUi.homeAppsColumnGap,
             currentPage = homeUi.currentPage,
             notifications = notifications,
             mediaInfo = mediaInfo,
-            mediaWidgetColor = homeUi.textColor,
             showMediaWidget = homeUi.showAudioWidget,
             showMediaIndicator = homeUi.showMediaIndicator,
             showMediaName = homeUi.showMediaName,
@@ -610,11 +490,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             quoteSize = homeUi.quoteSize,
             dateFont = homeUi.dateFont,
             dateSize = homeUi.dateSize,
-            clockMode = homeUi.clockMode,
-            clockStyle = homeUi.clockStyle,
+            clockStyle = homeUi.effectiveClockStyle,
+            showHomeApps = homeUi.showHomeApps,
             homeAlignment = homeUi.homeAlignment,
+            homeLayout = homeUi.homeLayout,
             clockAlignment = homeUi.clockAlignment,
             dateAlignment = homeUi.dateAlignment,
+            dateGap = homeUi.dateGap,
             quoteAlignment = homeUi.quoteAlignment,
             homeAppsYOffset = homeUi.homeAppsYOffset,
             maxHomeAppsYOffset = homeUi.maxHomeAppsYOffset,
@@ -623,11 +505,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             bottomWidgetMargin = homeUi.bottomWidgetMargin,
             topWidgetMargin = homeUi.topWidgetMargin,
             pageIndicatorVisible = homeUi.pageIndicatorVisible,
-            pageIndicatorColor = homeUi.textColor,
             appPadding = homeUi.textPaddingSize,
             textIslands = homeUi.textIslands,
             textIslandsInverted = homeUi.textIslandsInverted,
             textIslandsShape = homeUi.textIslandsShape,
+            highlightStyle = homeUi.highlightStyle,
             showIcons = homeUi.showIcons,
             iconSourceMode = homeUi.iconSourceMode,
             iconShape = homeUi.iconShape,
@@ -635,13 +517,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             selectedIconPackPackage = homeUi.selectedIconPackPackage,
             iconCodes = iconCodes,
             appTextSize = homeUi.appSize.toFloat(),
-            hideHomeApps = homeUi.hideHomeApps,
-            appDrawerGap = homeUi.appDrawerGap,
             showAmPm = homeUi.showAmPm,
-            showSecondClock = homeUi.showSecondClock,
-            secondClockText = clock.secondClockText,
-            secondAmPmText = clock.secondAmPmText,
-            secondClockOffsetHours = homeUi.secondClockOffsetHours,
+            showSecondClock = homeUi.showSecondClock && ClockStyles.supportsSecondClock(homeUi.effectiveClockStyle) &&
+                !(homeUi.showClockSeconds && ClockStyles.supportsSeconds(homeUi.effectiveClockStyle)),
+            secondClockText = "",
+            secondAmPmText = "",
             allCapsApps = homeUi.allCapsApps,
             smallCapsApps = homeUi.smallCapsApps,
             showNotificationBadge = homeUi.showNotificationBadge,
@@ -657,123 +537,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             dateCustomFontPath = homeUi.dateCustomFontPath,
             quoteCustomFontPath = homeUi.quoteCustomFontPath,
             notificationCustomFontPath = homeUi.notificationCustomFontPath,
+            fontWeights = homeUi.fontWeights,
             extendHomeAppsArea = homeUi.extendHomeAppsArea,
             bottomWidgetType = homeUi.bottomWidgetType,
-            showAndroidWidget = homeUi.showAndroidWidget,
             androidWidgetId = homeUi.androidWidgetId,
+            showTopWidget = homeUi.clockModule == ClockModule.WIDGET,
+            topWidgetId = homeUi.topWidgetId,
+            topWidgetHeight = homeUi.topWidgetHeight,
             androidWidgetHeight = homeUi.androidWidgetHeight,
             androidWidgetMarginStart = homeUi.androidWidgetMarginStart,
             androidWidgetMarginEnd = homeUi.androidWidgetMarginEnd,
             eventsList = homeUi.eventsList,
             eventsIndex = homeUi.eventsIndex,
             hasCalendarPermission = homeUi.hasCalendarPermission,
-            eventsCalendarName = homeUi.eventsCalendarName,
             eventsHideControls = prefs.eventsHideControls,
-            eventsCalendarId = prefs.eventsCalendarId,
-            eventsFilter = prefs.eventsFilter,
             shortcutLeftIcon = homeUi.shortcutLeftIcon,
-            shortcutLeftAction = homeUi.shortcutLeftAction,
             shortcutRightIcon = homeUi.shortcutRightIcon,
-            shortcutRightAction = homeUi.shortcutRightAction,
             shortcutPageDots = homeUi.shortcutPageDots,
             shortcutHideOutline = homeUi.shortcutHideOutline,
-            totalUsageText = formatDailyUsage(dailyUsageMs)
+            usageLine = ScreenTimeHelper.usageLine(
+                appContext, dailyUsage.totalMs, dailyUsage.offlineMs, dailyUsage.unlocks,
+                homeUi.screenTimeSplit, homeUi.showUnlockCount, homeUi.screenTimeFormat
+            )
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
-        initialValue = HomeUiRenderState(
-            homeApps = emptyList(),
-            clockText = "",
-            dateText = "",
-            amPmText = "",
-            is24Hour = false,
-            isCharging = false,
-            showClock = true,
-            showDate = true,
-            showBattery = false,
-            batteryText = "",
-            showNotificationCount = false,
-            notificationCount = 0,
-            showQuote = false,
-            quoteText = "",
-            backgroundColor = android.graphics.Color.WHITE,
-            backgroundOpacity = 255,
-            textColor = android.graphics.Color.BLACK,
-            appsPerPage = 1,
-            totalPages = prefs.homePagesNum,
-            currentPage = 0,
-            notifications = emptyMap(),
-            mediaInfo = null,
-            mediaWidgetColor = android.graphics.Color.BLACK,
-            showMediaWidget = false,
-            showMediaIndicator = false,
-            showMediaName = false,
-            clockFont = Constants.FontFamily.System,
-            quoteFont = Constants.FontFamily.System,
-            clockSize = 40,
-            quoteSize = 16,
-            dateFont = Constants.FontFamily.System,
-            dateSize = 18,
-            clockMode = 0,
-            clockStyle = 0,
-            homeAlignment = 0,
-            clockAlignment = 0,
-            dateAlignment = 0,
-            quoteAlignment = 0,
-            homeAppsYOffset = 0,
-            bottomWidgetMargin = 0,
-            topWidgetMargin = 0,
-            pageIndicatorVisible = false,
-            pageIndicatorColor = android.graphics.Color.BLACK,
-            appPadding = 0,
-            appTextSize = 16f,
-            hideHomeApps = false,
-            appDrawerGap = 0,
-            showAmPm = true,
-            showSecondClock = false,
-            secondClockText = "",
-            secondAmPmText = "",
-            secondClockOffsetHours = 0,
-            allCapsApps = false,
-            smallCapsApps = false,
-            showNotificationBadge = false,
-            showNotificationText = false,
-            showNotificationSenderName = false,
-            showNotificationGroupName = false,
-            showNotificationMessage = false,
-            homeAppCharLimit = 0,
-            notificationTextSize = 16,
-            notificationFont = Constants.FontFamily.System,
-            textIslands = false,
-            textIslandsInverted = false,
-            textIslandsShape = 0,
-            showIcons = false,
-            iconSourceMode = 0,
-            iconShape = 0,
-            iconTintContrast = 10,
-            selectedIconPackPackage = "",
-            iconCodes = emptyMap(),
-            clockCustomFontPath = null,
-            dateCustomFontPath = null,
-            quoteCustomFontPath = null,
-            notificationCustomFontPath = null,
-            extendHomeAppsArea = false,
-            bottomWidgetType = "quote",
-            showAndroidWidget = false,
-            androidWidgetId = -1,
-            androidWidgetHeight = 120,
-            androidWidgetMarginStart = 0,
-            androidWidgetMarginEnd = 0,
-            eventsList = emptyList(),
-            eventsIndex = 0,
-            hasCalendarPermission = false,
-            eventsCalendarName = "",
-            eventsHideControls = prefs.eventsHideControls,
-            eventsCalendarId = -1L,
-            eventsFilter = 1
-        )
-    )
+    }
+
 
     // API to update counts from UI
     fun setHomeAppsNum(value: Int) {
@@ -781,9 +569,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(homeAppsNum = value)
     }
 
+    fun setHomeAppsColumns(value: Int) {
+        prefs.homeAppsColumns = value
+        _homeUiState.value = _homeUiState.value.copy(homeAppsColumns = value.coerceIn(1, 2))
+    }
+
+    fun setHomeAppsColumnGap(value: Int) {
+        prefs.homeAppsColumnGap = value
+        _homeUiState.value = _homeUiState.value.copy(homeAppsColumnGap = prefs.homeAppsColumnGap)
+    }
+
     fun setHomePagesNum(value: Int) {
         prefs.homePagesNum = value
         _homeUiState.value = _homeUiState.value.copy(homePagesNum = value)
+        clampCurrentPage()
+    }
+
+    fun setHomeAppsFit(value: Int) {
+        if (_homeUiState.value.homeAppsFit == value) return
+        prefs.homeAppsFit = value
+        _homeUiState.value = _homeUiState.value.copy(homeAppsFit = value)
+        clampCurrentPage()
+    }
+
+    private fun clampCurrentPage() {
+        val state = _homeUiState.value
+        val last = maxOf(state.effectiveHomePages() - 1, 0)
+        if (state.currentPage > last) _homeUiState.value = state.copy(currentPage = last)
     }
 
     fun setEdgeSwipeBackEnabled(enabled: Boolean) {
@@ -797,6 +609,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _appsDrawerUiState = MutableStateFlow(AppsDrawerUiState(
         appsFont = prefs.appsFont,
+        appsFontWeight = prefs.getFontWeight("apps"),
         customFontPath = try { prefs.getCustomFontPathForContext("apps") } catch (_: Exception) { null },
         appDrawerSize = prefs.appDrawerSize,
         appDrawerGap = prefs.appDrawerGap,
@@ -808,7 +621,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         notificationIndicatorStyle = prefs.notificationIndicatorStyle,
         hapticFeedback = prefs.hapticFeedback,
 
-        lockedApps = prefs.lockedApps,
         newlyInstalledApps = prefs.newlyInstalledApps,
         appTheme = prefs.appTheme,
         appDrawerSearchEnabled = prefs.appDrawerSearchEnabled,
@@ -823,6 +635,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled,
         extendHomeAppsArea = prefs.extendHomeAppsArea,
         textIslandsShape = prefs.textIslandsShape,
+        highlightStyle = prefs.highlightStyle,
         drawerShowIcons = prefs.drawerShowIcons,
         iconSourceMode = prefs.iconSourceMode,
         iconShape = prefs.iconShape,
@@ -839,6 +652,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     ))
     val appsDrawerUiState: StateFlow<AppsDrawerUiState> = _appsDrawerUiState.asStateFlow()
 
+    private var drawerIconWarmJob: kotlinx.coroutines.Job? = null
+
     init {
         try {
             if (!prefs.initialLaunchCompleted) {
@@ -849,11 +664,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // ignore
         }
         IconUtility.tintContrast = prefs.iconTintContrast / 10f
+        // Home apps come from preferences alone, so they can be ready for the first frame instead
+        // of appearing once the fragment's view exists and asks for them.
+        try { refreshHomeAppsUiState(appContext) } catch (_: Exception) {}
         if (prefs.appDrawerSortOrder != 0) {
             loadAppUsageStats()
         }
         // Pre-load daily usage for Total Usage widget
-        if (prefs.bottomWidgetType == Constants.BottomWidgetType.TotalUsage.value) {
+        if (showsUsage()) {
             loadDailyTotalUsage()
         }
     }
@@ -887,7 +705,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            prefs.forceRefreshHomeFlow.collect {
+            prefs.forceRefreshHomeFlow.drop(1).collect {
                 try {
                     refreshHomeAppsUiState(appContext)
                 } catch (_: Exception) {
@@ -901,16 +719,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             combine(
                 appsRepository.appList,
                 appsRepository.hiddenAppsList,
+                appsRepository.folderedApps,
                 appsRepository.azLetters
-            ) { appList, hiddenApps, azLetters ->
-                Triple(appList, hiddenApps, azLetters)
-            }.collect { (appList, hiddenApps, azLetters) ->
-                _appsDrawerUiState.value = _appsDrawerUiState.value.copy(
+            ) { appList, hiddenApps, folderedApps, azLetters ->
+                _appsDrawerUiState.value.copy(
                     appList = appList,
                     hiddenApps = hiddenApps,
+                    folderedApps = folderedApps,
                     azLetters = azLetters
                 )
-            }
+            }.collect { _appsDrawerUiState.value = it }
         }
         // Observe private space state separately
         viewModelScope.launch {
@@ -930,7 +748,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appsRepository.refreshAppList(includeHiddenApps = false, flag = null)
         appsRepository.refreshHiddenApps()
 
-        viewModelScope.launch(Dispatchers.Default) {
+        drawerIconWarmJob = viewModelScope.launch(Dispatchers.Default) {
             // Wait for app list to be populated
             appsRepository.appList.first { it.isNotEmpty() }
             preWarmDrawerIcons()
@@ -947,6 +765,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.NAVIGATION_BAR -> currentState.copy(showNavigationBar = prefs.showNavigationBar)
             PrefKeys.TEXT_SIZE_SETTINGS -> currentState.copy(settingsSize = prefs.settingsSize)
             PrefKeys.APPS_FONT -> currentState.copy(appsFont = prefs.appsFont)
+            in FONT_WEIGHT_KEYS -> currentState.copy(fontWeights = prefs.fontWeights())
             PrefKeys.CLOCK_FONT -> currentState.copy(clockFont = prefs.clockFont)
             PrefKeys.QUOTE_FONT -> currentState.copy(quoteFont = prefs.quoteFont)
             PrefKeys.NOTIFICATIONS_FONT -> currentState.copy(notificationsFont = prefs.notificationsFont)
@@ -964,24 +783,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.SHOW_ANDROID_WIDGET -> currentState.copy(showAndroidWidget = prefs.showAndroidWidget)
             PrefKeys.BOTTOM_WIDGET_TYPE -> currentState.copy(bottomWidgetType = prefs.bottomWidgetType, showQuote = prefs.showQuote, showAndroidWidget = prefs.showAndroidWidget)
             PrefKeys.ANDROID_WIDGET_ID -> currentState.copy(androidWidgetId = prefs.androidWidgetId)
+            PrefKeys.TOP_WIDGET_ID -> currentState.copy(topWidgetId = prefs.topWidgetId)
+            PrefKeys.TOP_WIDGET_HEIGHT -> currentState.copy(topWidgetHeight = prefs.topWidgetHeight)
             PrefKeys.ANDROID_WIDGET_HEIGHT -> currentState.copy(androidWidgetHeight = prefs.androidWidgetHeight)
             PrefKeys.ANDROID_WIDGET_MARGIN_START -> currentState.copy(androidWidgetMarginStart = prefs.androidWidgetMarginStart)
             PrefKeys.ANDROID_WIDGET_MARGIN_END -> currentState.copy(androidWidgetMarginEnd = prefs.androidWidgetMarginEnd)
             PrefKeys.SHOW_DATE -> currentState.copy(showDate = prefs.showDate)
-            PrefKeys.SHOW_CLOCK -> currentState.copy(showClock = prefs.showClock)
             PrefKeys.SHOW_AM_PM -> currentState.copy(showAmPm = prefs.showAmPm)
             PrefKeys.SHOW_SECOND_CLOCK -> currentState.copy(showSecondClock = prefs.showSecondClock)
-            PrefKeys.SECOND_CLOCK_OFFSET_HOURS -> currentState.copy(secondClockOffsetHours = prefs.secondClockOffsetHours)
+            PrefKeys.SHOW_CLOCK_SECONDS -> currentState.copy(showClockSeconds = prefs.showClockSeconds)
+            PrefKeys.SECOND_CLOCK_ZONE -> currentState.copy(secondClockZone = prefs.secondClockZone)
             PrefKeys.CLOCK_MODE -> currentState.copy(clockMode = prefs.clockMode)
-            PrefKeys.CLOCK_STYLE -> currentState.copy(clockStyle = prefs.clockStyle)
+            PrefKeys.CLOCK_MODULE -> currentState.copy(clockModule = prefs.clockModule)
+            PrefKeys.SHOW_HOME_APPS -> currentState.copy(showHomeApps = prefs.showHomeApps)
             PrefKeys.SHOW_DATE_BATTERY_COMBO -> currentState.copy(showDateBatteryCombo = prefs.showDateBatteryCombo)
+            PrefKeys.SHOW_WEATHER -> currentState.copy(showWeather = prefs.showWeather)
+            PrefKeys.HIDE_DATE_ROW_ICONS -> currentState.copy(hideRowIcons = prefs.hideDateRowIcons)
+            PrefKeys.DATE_ROW_TWO_LINES -> currentState.copy(dateRowTwoLines = prefs.dateRowTwoLines)
+            PrefKeys.SHOW_DATE_ROW -> currentState.copy(showDateRow = prefs.showDateRow)
+            PrefKeys.DATE_ROW_MODE -> currentState.copy(dateRowMode = prefs.dateRowMode)
+            PrefKeys.AUDIO_WIDGET_POSITION -> currentState.copy(audioWidgetPosition = prefs.audioWidgetPosition)
+            PrefKeys.AUDIO_WIDGET_STYLE -> currentState.copy(audioWidgetStyle = prefs.audioWidgetStyle)
             PrefKeys.SHOW_NOTIFICATION_COUNT -> currentState.copy(showNotificationCount = prefs.showNotificationCount)
             PrefKeys.NOTIFICATION_COUNT_SOURCE -> currentState.copy(notificationCountSource = prefs.notificationCountSource)
+            PrefKeys.SCREEN_TIME_SPLIT_MODE -> currentState.copy(screenTimeSplit = prefs.screenTimeSplit)
+            PrefKeys.SHOW_UNLOCK_COUNT -> currentState.copy(showUnlockCount = prefs.showUnlockCount)
+            PrefKeys.SCREEN_TIME_FORMAT -> currentState.copy(screenTimeFormat = prefs.screenTimeFormat)
+            PrefKeys.TOTAL_USAGE_PERIOD -> currentState.copy(totalUsagePeriod = prefs.totalUsagePeriod)
             PrefKeys.BACKGROUND_OPACITY -> currentState.copy(backgroundOpacity = prefs.backgroundOpacity)
             // Update new fields
             PrefKeys.HOME_ALIGNMENT -> currentState.copy(homeAlignment = prefs.homeAlignment)
-            PrefKeys.HOME_CLOCK_ALIGNMENT -> currentState.copy(clockAlignment = prefs.homeClockAlignment)
+            PrefKeys.HOME_APPS_POSITION -> currentState.copy(homeLayout = prefs.homeLayout)
+            PrefKeys.HOME_CLOCK_ALIGNMENT -> currentState.copy(clockAlignment = prefs.homeClockAlignment, dateAlignment = prefs.homeDateAlignment)
             PrefKeys.HOME_DATE_ALIGNMENT -> currentState.copy(dateAlignment = prefs.homeDateAlignment)
+            PrefKeys.DATE_GAP -> currentState.copy(dateGap = prefs.dateGap)
             PrefKeys.HOME_QUOTE_ALIGNMENT -> currentState.copy(quoteAlignment = prefs.homeQuoteAlignment)
             PrefKeys.HOME_APPS_Y_OFFSET -> currentState.copy(homeAppsYOffset = prefs.homeAppsYOffset)
             PrefKeys.TOP_WIDGET_MARGIN -> currentState.copy(topWidgetMargin = prefs.topWidgetMargin)
@@ -1008,6 +843,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.TEXT_ISLANDS -> currentState.copy(textIslands = prefs.textIslands)
             PrefKeys.TEXT_ISLANDS_INVERTED -> currentState.copy(textIslandsInverted = prefs.textIslandsInverted)
             PrefKeys.TEXT_ISLANDS_SHAPE -> currentState.copy(textIslandsShape = prefs.textIslandsShape)
+            PrefKeys.HIGHLIGHT_STYLE -> currentState.copy(highlightStyle = prefs.highlightStyle)
             PrefKeys.SHOW_ICONS -> currentState.copy(showIcons = prefs.showIcons)
             else -> currentState
         }
@@ -1028,6 +864,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 clearAppsPerPageCache()
                 currentAppsState.copy(appDrawerSize = prefs.appDrawerSize)
             }
+            "FONT_WEIGHT_apps" -> currentAppsState.copy(appsFontWeight = prefs.getFontWeight("apps"))
             PrefKeys.APP_DRAWER_GAP -> {
                 clearAppsPerPageCache()
                 currentAppsState.copy(appDrawerGap = prefs.appDrawerGap)
@@ -1039,7 +876,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.NOTIFICATION_INDICATOR_STYLE -> currentAppsState.copy(notificationIndicatorStyle = prefs.notificationIndicatorStyle)
             PrefKeys.HAPTIC_FEEDBACK -> currentAppsState.copy(hapticFeedback = prefs.hapticFeedback)
             
-            PrefKeys.LOCKED_APPS -> currentAppsState.copy(lockedApps = prefs.lockedApps)
             "NEWLY_INSTALLED_APPS" -> currentAppsState.copy(newlyInstalledApps = prefs.newlyInstalledApps)
             PrefKeys.APP_THEME -> currentAppsState.copy(appTheme = prefs.appTheme)
             PrefKeys.APP_DRAWER_AZ_FILTER -> currentAppsState.copy(appDrawerAzFilter = prefs.appDrawerAzFilter)
@@ -1051,6 +887,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             PrefKeys.APP_DRAWER_AUTO_SHOW_KEYBOARD -> currentAppsState.copy(appDrawerAutoShowKeyboard = prefs.appDrawerAutoShowKeyboard)
             PrefKeys.APP_DRAWER_SEARCH_HIDDEN_APPS -> currentAppsState.copy(appDrawerSearchHiddenAppsEnabled = prefs.appDrawerSearchHiddenAppsEnabled)
             PrefKeys.TEXT_ISLANDS_SHAPE -> currentAppsState.copy(textIslandsShape = prefs.textIslandsShape)
+            PrefKeys.HIGHLIGHT_STYLE -> currentAppsState.copy(highlightStyle = prefs.highlightStyle)
             PrefKeys.DRAWER_SHOW_ICONS -> currentAppsState.copy(drawerShowIcons = prefs.drawerShowIcons)
             PrefKeys.SHOW_ICONS -> currentAppsState.copy(iconSourceMode = prefs.iconSourceMode, selectedIconPackPackage = prefs.selectedIconPackPackage)
             else -> currentAppsState
@@ -1073,12 +910,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ================================================================================
 
     init {
-        viewModelScope.launch {
-            while (true) {
-                updateClockState()
-                kotlinx.coroutines.delay(60_000L)
-            }
-        }
+        viewModelScope.launch { updateClockState() }
     }
 
     private fun updateClockState() {
@@ -1090,10 +922,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             2, 3 -> false
             else -> is24HourSystem
         }
+        val showSeconds = _homeUiState.value.showClockSeconds &&
+                ClockStyles.supportsSeconds(_homeUiState.value.effectiveClockStyle)
+        val sec = if (showSeconds) ":ss" else ""
         val clockPattern = when {
-            effectiveIs24Hour -> "HH:mm"
-            prefMode == 3 -> "h:mm"
-            else -> "hh:mm"
+            effectiveIs24Hour -> "HH:mm$sec"
+            prefMode == 3 -> "h:mm$sec"
+            else -> "hh:mm$sec"
         }
         val timeFormatter = java.text.SimpleDateFormat(clockPattern, java.util.Locale.getDefault())
         val now = java.util.Date()
@@ -1112,15 +947,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         var secondAmPmText = ""
         if (_homeUiState.value.showSecondClock) {
             try {
-                val cal = java.util.Calendar.getInstance()
-                cal.time = now
-                cal.add(java.util.Calendar.HOUR_OF_DAY, _homeUiState.value.secondClockOffsetHours)
-                secondClockText = timeFormatter.format(cal.time)
+                val zone = java.util.TimeZone.getTimeZone(_homeUiState.value.secondClockZone.ifEmpty { prefs.secondClockZone })
+                val zoneFormatter = (timeFormatter.clone() as java.text.SimpleDateFormat).apply { timeZone = zone }
+                secondClockText = zoneFormatter.format(now)
                 secondAmPmText = if (effectiveIs24Hour || !_homeUiState.value.showAmPm) {
                     ""
                 } else {
                     try {
-                        java.text.SimpleDateFormat("a", java.util.Locale.getDefault()).format(cal.time)
+                        java.text.SimpleDateFormat("a", java.util.Locale.getDefault()).apply { timeZone = zone }.format(now)
                     } catch (_: Exception) {
                         ""
                     }
@@ -1135,6 +969,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             clockText = clockText,
             amPmText = amPmText,
             is24Hour = effectiveIs24Hour,
+            systemIs24Hour = is24HourSystem,
             secondClockText = secondClockText,
             secondAmPmText = secondAmPmText
         )
@@ -1149,14 +984,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ================================================================================
 
     fun setCurrentPage(page: Int) {
-        val totalPages = _homeUiState.value.homePagesNum
+        val totalPages = _homeUiState.value.effectiveHomePages()
         val clampedPage = page.coerceIn(0, maxOf(totalPages - 1, 0))
         _homeUiState.value = _homeUiState.value.copy(currentPage = clampedPage)
     }
 
     fun nextPage() {
         val currentPage = _homeUiState.value.currentPage
-        val totalPages = _homeUiState.value.homePagesNum
+        val totalPages = _homeUiState.value.effectiveHomePages()
         if (currentPage < totalPages - 1) {
             setCurrentPage(currentPage + 1)
         }
@@ -1191,10 +1026,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { try { _backspaceEvents.emit(Unit) } catch (e: Exception) { android.util.Log.w("MainViewModel", "emitBackspaceEvent failed", e) } }
     }
 
+    private val _typedDigitEvents = MutableSharedFlow<Char>(replay = 4, extraBufferCapacity = 32)
+    val typedDigitEvents = _typedDigitEvents.asSharedFlow()
+
+    // No replay: a stale poke would raise the keyboard on a later drawer open
+    private val _keyboardPokeEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+    val keyboardPokeEvents = _keyboardPokeEvents.asSharedFlow()
+
+    fun emitKeyboardPoke() {
+        viewModelScope.launch { try { _keyboardPokeEvents.emit(Unit) } catch (e: Exception) { android.util.Log.w("MainViewModel", "emitKeyboardPoke failed", e) } }
+    }
+
+    fun emitTypedDigit(ch: Char) {
+        viewModelScope.launch { try { _typedDigitEvents.emit(ch) } catch (e: Exception) { android.util.Log.w("MainViewModel", "emitTypedDigit failed", e) } }
+    }
+
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun clearTypedCharReplay() {
         try {
             _typedCharEvents.resetReplayCache()
+            _typedDigitEvents.resetReplayCache()
         } catch (e: Exception) {
             android.util.Log.w("MainViewModel", "clearTypedCharReplay failed", e)
         }
@@ -1210,12 +1061,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshHomeAppsUiState(context: Context) {
-        val notifications =
-            NotificationManager.getInstance(context).notificationInfoState.value
-        val textColor = try { resolveThemeColors(context).first } catch (_: Exception) { android.graphics.Color.BLACK }
-        val backgroundColor = try { resolveThemeColors(context).second } catch (_: Exception) { android.graphics.Color.WHITE }
+        val (textColor, backgroundColor) = try {
+            resolveThemeColors(context)
+        } catch (_: Exception) {
+            Pair(android.graphics.Color.BLACK, android.graphics.Color.WHITE)
+        }
         val appFont = prefs.getFontForContext("apps")
-            .getFont(context, prefs.getCustomFontPathForContext("apps"))
+            .getFont(context, prefs.getCustomFontPathForContext("apps"), prefs.getFontWeight("apps"))
+        // The stored label is frozen at whatever locale was active when the app was assigned, so
+        // prefer the live one off the installed list and keep the stored string as the fallback.
+        val installedLabels = appsRepository.appList.value.associateBy(
+            { "${it.activityPackage}|${it.activityClass}|${it.shortcutId}" }, { it.activityLabel }
+        )
         val homeApps = (0 until prefs.homeAppsNum).map { i ->
             val appModel = prefs.getHomeAppModel(i)
             val aliasKey = if (appModel.shortcutId != null) {
@@ -1224,15 +1081,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "app_alias_${appModel.activityPackage}"
             }
             val customLabel = prefs.getAppAlias(aliasKey)
+            val liveLabel = installedLabels[
+                "${appModel.activityPackage}|${appModel.activityClass}|${appModel.shortcutId}"
+            ] ?: appModel.activityLabel
             val label = if (Constants.isSeparator(appModel.activityPackage)) appModel.activityLabel
-                        else if (customLabel.isNotEmpty()) customLabel else appModel.activityLabel
-            val notificationInfo = notifications[appModel.activityPackage]
+                        else if (customLabel.isNotEmpty()) customLabel else liveLabel
             HomeAppUiState(
                 id = i,
                 label = label,
                 font = appFont,
-                color = textColor,
-                notificationInfo = notificationInfo,
                 activityPackage = appModel.activityPackage,
                 activityClass = appModel.activityClass,
                 user = appModel.user,
@@ -1249,9 +1106,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             backgroundColor = backgroundColor
         )
 
+        refreshMediaAndEvents(context)
+    }
+
+    fun refreshMediaAndEvents(context: Context) {
         refreshAudioWidgetState(context)
 
-        if (_homeUiState.value.bottomWidgetType == Constants.BottomWidgetType.Events.value) {
+        if (_homeUiState.value.bottomWidgetType == Constants.BottomWidgetType.Events.value || showsNextEvent()) {
             loadEvents(context)
         }
     }
@@ -1266,30 +1127,51 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectAppForFlag(app: AppListItem, flag: AppDrawerFlag, position: Int = 0) {
+        bumpGestureAppsRevision()
         when (flag) {
             AppDrawerFlag.SetHomeApp -> {
                 prefs.setHomeAppModel(position, app)
                 refreshHomeAppsUiState(appContext)
             }
             AppDrawerFlag.SetSwipeLeft -> {
-                prefs.appSwipeLeft = app
-                prefs.swipeLeftAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeLeftAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeLeft = app
+                prefs.longSwipeLeftAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeLeftAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeUp -> {
+                prefs.appShortSwipeUp = app
+                prefs.shortSwipeUpAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeUpAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeDown -> {
+                prefs.appShortSwipeDown = app
+                prefs.shortSwipeDownAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeDownAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeLeft -> {
+                prefs.appShortSwipeLeft = app
+                prefs.shortSwipeLeftAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeLeftAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+            }
+            AppDrawerFlag.SetShortSwipeRight -> {
+                prefs.appShortSwipeRight = app
+                prefs.shortSwipeRightAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(shortSwipeRightAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetSwipeUp -> {
-                prefs.appSwipeUp = app
-                prefs.swipeUpAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeUpAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeUp = app
+                prefs.longSwipeUpAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeUpAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetSwipeRight -> {
-                prefs.appSwipeRight = app
-                prefs.swipeRightAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeRightAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeRight = app
+                prefs.longSwipeRightAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeRightAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetSwipeDown -> {
-                prefs.appSwipeDown = app
-                prefs.swipeDownAction = Constants.Action.OpenApp
-                try { _homeUiState.value = _homeUiState.value.copy(swipeDownAction = Constants.Action.OpenApp) } catch (_: Exception) {}
+                prefs.appLongSwipeDown = app
+                prefs.longSwipeDownAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(longSwipeDownAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetClickClock -> {
                 prefs.appClickClock = app
@@ -1308,6 +1190,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             AppDrawerFlag.SetDoubleTap -> {
                 prefs.appDoubleTap = app
+                prefs.doubleTapAction = Constants.Action.OpenApp
+                try { _homeUiState.value = _homeUiState.value.copy(doubleTapAction = Constants.Action.OpenApp) } catch (_: Exception) {}
             }
             AppDrawerFlag.SetShortcutLeft -> {
                 prefs.appShortcutLeft = app
@@ -1363,9 +1247,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         getHiddenApps()
     }
 
-    fun setShowClock(visibility: Boolean) {
-        _homeUiState.value = _homeUiState.value.copy(showClock = visibility)
-        prefs.showClock = visibility
+    fun setScreenTimeFormat(format: Int) {
+        _homeUiState.value = _homeUiState.value.copy(screenTimeFormat = format)
+        prefs.screenTimeFormat = format
+    }
+
+    fun setTotalUsagePeriod(period: Int) {
+        _homeUiState.value = _homeUiState.value.copy(totalUsagePeriod = period)
+        prefs.totalUsagePeriod = period
+        loadDailyTotalUsage()
+    }
+
+    fun saveOnlineApps(selected: List<AppListItem>) {
+        prefs.screenTimeOnlineApps = selected.map { it.activityPackage }.toSet()
+        loadDailyTotalUsage()
     }
 
     fun setShowAmPm(enabled: Boolean) {
@@ -1376,6 +1271,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setShowSecondClock(enabled: Boolean) {
         _homeUiState.value = _homeUiState.value.copy(showSecondClock = enabled)
         prefs.showSecondClock = enabled
+    }
+
+    fun setShowClockSeconds(enabled: Boolean) {
+        _homeUiState.value = _homeUiState.value.copy(showClockSeconds = enabled)
+        prefs.showClockSeconds = enabled
+        updateClockState()
     }
 
     fun setClockMode(mode: Int) {
@@ -1400,27 +1301,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun setClockStyle(style: Int) {
-        val clamped = style.coerceIn(0, 10)
-        prefs.clockStyle = clamped
-        // Auto-disable dual clocks for incompatible styles
-        val dualClockStyles = intArrayOf(0, 2, 6)
-        if (clamped !in dualClockStyles && prefs.showSecondClock) {
-            prefs.showSecondClock = false
-            _homeUiState.value = _homeUiState.value.copy(clockStyle = clamped, showSecondClock = false)
-        } else {
-            _homeUiState.value = _homeUiState.value.copy(clockStyle = clamped)
+    fun setClockModule(module: Int) {
+        if (prefs.clockModule == ClockModule.WIDGET && module != ClockModule.WIDGET && prefs.topWidgetId != -1) {
+            com.github.gezimos.inkos.helper.widget.AppWidgetHelper.getInstance(appContext).removeWidget(top = true)
+            _homeUiState.value = _homeUiState.value.copy(topWidgetId = -1)
         }
+        prefs.clockModule = module
+        if (ClockModule.hasClock(prefs.clockModule)) prefs.lastClockStyle = prefs.clockModule
+        _homeUiState.value = _homeUiState.value.copy(clockModule = prefs.clockModule)
+        updateClockState()
+        if (showsNextEvent()) loadEvents(appContext)
     }
 
-    fun setSecondClockOffsetHours(hours: Int) {
-        val clamped = hours.coerceIn(-12, 14)
-        prefs.secondClockOffsetHours = clamped
-        _homeUiState.value = _homeUiState.value.copy(secondClockOffsetHours = clamped)
+    fun setSecondClockZone(zoneId: String) {
+        prefs.secondClockZone = zoneId
+        _homeUiState.value = _homeUiState.value.copy(secondClockZone = zoneId)
         try {
             updateClockState()
         } catch (e: Exception) {
-            android.util.Log.w("MainViewModel", "setSecondClockOffsetHours: updateClockState failed", e)
+            android.util.Log.w("MainViewModel", "setSecondClockZone: updateClockState failed", e)
         }
     }
 
@@ -1434,14 +1333,117 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.showDateBatteryCombo = visibility
     }
 
+    fun setHideRowIcons(hidden: Boolean) {
+        _homeUiState.value = _homeUiState.value.copy(hideRowIcons = hidden)
+        prefs.hideDateRowIcons = hidden
+    }
+
+    fun setHomeLayout(layout: Int) {
+        val defaults = Prefs.defaults(appContext)
+        setHomeAppsYOffset(defaults.homeAppsYOffset)
+        setTopWidgetMargin(defaults.topWidgetMargin)
+        setBottomWidgetMargin(defaults.bottomWidgetMargin)
+        if (layout != prefs.homeLayout) homeAppsTopPx = -1f
+        prefs.homeLayout = layout
+        _homeUiState.value = _homeUiState.value.copy(homeLayout = prefs.homeLayout)
+    }
+
+    fun setDateStyle(style: com.github.gezimos.inkos.data.DateStyle) {
+        val none = style == com.github.gezimos.inkos.data.DateStyle.NONE
+        val itemsStyle = style == com.github.gezimos.inkos.data.DateStyle.ONE_LINE || style == com.github.gezimos.inkos.data.DateStyle.TWO_LINES
+        if (itemsStyle && !prefs.showDate && !prefs.showDateBatteryCombo && !prefs.showWeather && !prefs.showNotificationCount) {
+            prefs.showDate = true
+            _homeUiState.value = _homeUiState.value.copy(showDate = true)
+        }
+        prefs.showDateRow = !none
+        if (!none) {
+            prefs.dateRowTwoLines = style == com.github.gezimos.inkos.data.DateStyle.TWO_LINES
+            prefs.dateRowMode = when (style) {
+                com.github.gezimos.inkos.data.DateStyle.NEXT_EVENT -> com.github.gezimos.inkos.data.DateRowMode.EVENT
+                com.github.gezimos.inkos.data.DateStyle.SCREEN_TIME -> com.github.gezimos.inkos.data.DateRowMode.USAGE
+                else -> com.github.gezimos.inkos.data.DateRowMode.ITEMS
+            }
+        }
+        _homeUiState.value = _homeUiState.value.copy(
+            showDateRow = prefs.showDateRow,
+            dateRowTwoLines = prefs.dateRowTwoLines,
+            dateRowMode = prefs.dateRowMode
+        )
+        if (showsNextEvent()) loadEvents(appContext)
+        if (showsUsage()) loadDailyTotalUsage()
+    }
+
+    fun showsUsage(): Boolean =
+        prefs.bottomWidgetType == Constants.BottomWidgetType.TotalUsage.value ||
+            (prefs.showDateRow && prefs.dateRowMode == com.github.gezimos.inkos.data.DateRowMode.USAGE && !ClockStyles.hasBuiltInDate(ClockModule.effectiveStyle(prefs.clockModule)))
+
+    fun setAudioWidgetPosition(position: Int) {
+        prefs.audioWidgetPosition = position
+        _homeUiState.value = _homeUiState.value.copy(audioWidgetPosition = prefs.audioWidgetPosition)
+    }
+
+    fun setAudioWidgetStyle(style: Int) {
+        prefs.audioWidgetStyle = style
+        _homeUiState.value = _homeUiState.value.copy(audioWidgetStyle = prefs.audioWidgetStyle)
+    }
+
+    fun showsNextEvent(): Boolean {
+        val state = _homeUiState.value
+        return state.showDateRow && state.dateRowMode == com.github.gezimos.inkos.data.DateRowMode.EVENT && !ClockStyles.hasBuiltInDate(state.effectiveClockStyle)
+    }
+
+    fun setShowWeather(enabled: Boolean) {
+        _homeUiState.value = _homeUiState.value.copy(showWeather = enabled)
+        prefs.showWeather = enabled
+    }
+
+    fun updateWeather(weatherText: String?, weatherIcon: Int? = null) {
+        val current = _homeUiState.value
+        if (current.weatherText == weatherText && current.weatherIcon == weatherIcon) return
+        _homeUiState.value = current.copy(weatherText = weatherText, weatherIcon = weatherIcon)
+    }
+
     fun setShowNotificationCount(visibility: Boolean) {
         _homeUiState.value = _homeUiState.value.copy(showNotificationCount = visibility)
         prefs.showNotificationCount = visibility
     }
 
+    fun setScreenTimeSplit(mode: Int) {
+        _homeUiState.value = _homeUiState.value.copy(screenTimeSplit = mode)
+        prefs.screenTimeSplit = mode
+    }
+
+    fun setShowUnlockCount(visibility: Boolean) {
+        _homeUiState.value = _homeUiState.value.copy(showUnlockCount = visibility)
+        prefs.showUnlockCount = visibility
+        loadDailyTotalUsage()
+    }
+
     fun setNotificationCountSource(source: Int) {
         _homeUiState.value = _homeUiState.value.copy(notificationCountSource = source)
         prefs.notificationCountSource = source
+    }
+
+    fun setClockVisible(visible: Boolean) {
+        if (visible == _homeUiState.value.hasClock) return
+        setClockModule(if (visible) prefs.lastClockStyle else ClockModule.NONE)
+    }
+
+    fun setDateVisible(visible: Boolean) {
+        val state = _homeUiState.value
+        setDateStyle(
+            if (visible) com.github.gezimos.inkos.data.DateStyle.of(true, state.dateRowTwoLines, state.dateRowMode)
+            else com.github.gezimos.inkos.data.DateStyle.NONE
+        )
+    }
+
+    fun setShowHomeApps(visible: Boolean) {
+        prefs.showHomeApps = visible
+        _homeUiState.value = _homeUiState.value.copy(showHomeApps = visible)
+    }
+
+    fun setBottomWidgetVisible(visible: Boolean) {
+        setBottomWidgetType(if (visible) prefs.lastBottomWidgetType else Constants.BottomWidgetType.Disabled.value)
     }
 
     fun setShowAudioWidget(visibility: Boolean) {
@@ -1451,6 +1453,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setBottomWidgetType(type: String) {
         prefs.bottomWidgetType = type
+        if (type != Constants.BottomWidgetType.Disabled.value) prefs.lastBottomWidgetType = type
         _homeUiState.value = _homeUiState.value.copy(
             bottomWidgetType = type,
             showQuote = type == Constants.BottomWidgetType.Quote.value,
@@ -1496,6 +1499,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.androidWidgetId = widgetId
     }
 
+    fun setTopWidgetId(widgetId: Int) {
+        _homeUiState.value = _homeUiState.value.copy(topWidgetId = widgetId)
+        prefs.topWidgetId = widgetId
+    }
+
+    fun setTopWidgetHeight(height: Int) {
+        _homeUiState.value = _homeUiState.value.copy(topWidgetHeight = height)
+        prefs.topWidgetHeight = height
+    }
+
     fun setAndroidWidgetHeight(height: Int) {
         _homeUiState.value = _homeUiState.value.copy(androidWidgetHeight = height)
         prefs.androidWidgetHeight = height
@@ -1519,19 +1532,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = current.copy(eventsIndex = clamped)
     }
 
-    fun setEventsCalendar(id: Long, name: String) {
-        prefs.eventsCalendarId = id
-        prefs.eventsCalendarName = name
+    fun setEventsCalendars(ids: Set<Long>) {
+        prefs.eventsCalendarIds = ids
         prefs.eventsIndex = 0
-        _homeUiState.value = _homeUiState.value.copy(
-            eventsCalendarName = name,
-            eventsIndex = 0
-        )
+        _homeUiState.value = _homeUiState.value.copy(eventsIndex = 0)
         loadEvents(appContext)
     }
 
     fun setEventsFilter(index: Int) {
-        prefs.eventsFilter = index.coerceIn(0, 3)
+        prefs.eventsFilter = index.coerceIn(0, 4)
         prefs.eventsIndex = 0
         _homeUiState.value = _homeUiState.value.copy(eventsIndex = 0)
         loadEvents(appContext)
@@ -1548,10 +1557,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val list = if (!hasPerm) {
                 emptyList<CalendarEventsHelper.CalendarEvent>()
             } else {
-                val calId = prefs.eventsCalendarId
-                if (calId == -1L) emptyList()  // -1 = not selected, -2 = all calendars
-                else withContext(Dispatchers.IO) {
-                    CalendarEventsHelper.loadUpcomingEvents(context, calId, prefs.eventsFilter)
+                withContext(Dispatchers.IO) {
+                    CalendarEventsHelper.loadUpcomingEvents(
+                        context, prefs.eventsCalendarIds, prefs.eventsFilter
+                    )
                 }
             }
             val idx = prefs.eventsIndex.coerceIn(0, (list.size - 1).coerceAtLeast(0))
@@ -1559,8 +1568,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _homeUiState.value = _homeUiState.value.copy(
                 hasCalendarPermission = hasPerm,
                 eventsList = list,
-                eventsIndex = idx,
-                eventsCalendarName = prefs.eventsCalendarName
+                eventsIndex = idx
             )
         }
     }
@@ -1620,7 +1628,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 val dateFormat = java.text.SimpleDateFormat(datePattern, java.util.Locale.getDefault())
                 val dateText = dateFormat.format(java.util.Date())
-                val batteryText = "$batteryLevel%"
+                val batteryText = context.getString(R.string.battery_level_percent, batteryLevel)
                 
                 updateDateAndBatteryText(dateText, batteryText, isCharging)
             }
@@ -1629,11 +1637,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     
-    @Deprecated("Use updateDateAndBatteryText instead", ReplaceWith("updateDateAndBatteryText(dateText, \"\", isCharging)"))
-    fun updateDateText(dateText: String, isCharging: Boolean) {
-        updateDateAndBatteryText(dateText, "", isCharging)
-    }
-
 
     fun getAppLockKey(app: AppListItem): String {
         return if (app.isShortcut && app.shortcutId != null) {
@@ -1666,10 +1669,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val activityInfo = launcher.getActivityList(packageName, userHandle)
 
         if (activityInfo.isNotEmpty()) {
-            val component = ComponentName(packageName, activityInfo.first().name)
+            val stored = appListItem.activityClass
+            val activityName =
+                if (stored.isNotBlank() && activityInfo.any { it.name == stored }) stored
+                else activityInfo.first().name
+            val component = ComponentName(packageName, activityName)
             launchAppWithPermissionCheck(component, packageName, userHandle, launcher)
         } else {
-            appContext.showShortToast("App not found")
+            appContext.showShortToast(appContext.getString(R.string.app_not_found))
         }
     }
     
@@ -1698,7 +1705,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 newlyInstalled.remove(packageName)
                 prefs.newlyInstalledApps = newlyInstalled
             } catch (_: Exception) {
-                appContext.showShortToast("Unable to launch shortcut")
+                appContext.showShortToast(appContext.getString(R.string.unable_to_launch_shortcut))
             }
         } catch (e: Exception) {
             android.util.Log.e("MainViewModel", "Failed to launch shortcut: ${e.message}")
@@ -1708,10 +1715,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val component = ComponentName(packageName, activityInfo.first().name)
                     launchAppWithPermissionCheck(component, packageName, userHandle, launcher)
                 } else {
-                    appContext.showShortToast("Shortcut no longer available")
+                    appContext.showShortToast(appContext.getString(R.string.shortcut_no_longer_available))
                 }
             } catch (_: Exception) {
-                appContext.showShortToast("Unable to launch shortcut")
+                appContext.showShortToast(appContext.getString(R.string.unable_to_launch_shortcut))
             }
         }
     }
@@ -1738,10 +1745,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 newlyInstalled.remove(component.packageName)
                 prefs.newlyInstalledApps = newlyInstalled
             } catch (_: Exception) {
-                appContext.showShortToast("Unable to launch app")
+                appContext.showShortToast(appContext.getString(R.string.unable_to_launch_app))
             }
         } catch (_: Exception) {
-            appContext.showShortToast("Unable to launch app")
+            appContext.showShortToast(appContext.getString(R.string.unable_to_launch_app))
         }
     }
 
@@ -1752,10 +1759,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun getHiddenApps() {
         appsRepository.refreshHiddenApps()
-    }
-
-    fun isinkosDefault() {
-        isinkosDefault(appContext)
     }
 
 
@@ -1819,7 +1822,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             newSet.add(key)
         }
         prefs.hiddenApps = newSet
-        getAppList(includeHiddenApps = (flag == AppDrawerFlag.HiddenApps), flag = flag)
+        val includeHiddenApps = flag == AppDrawerFlag.HiddenApps
+        getAppList(includeHiddenApps = includeHiddenApps, flag = flag)
+        // The hidden-apps screen refreshes only the all-apps list, so the drawer keeps serving a
+        // list built before the change until something else rebuilds it.
+        if (includeHiddenApps) getAppList(includeHiddenApps = false, flag = AppDrawerFlag.LaunchApp)
         getHiddenApps()
     }
 
@@ -1844,6 +1851,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Uses cached sizePx from the Fragment's Compose TextMeasurer (persisted in Prefs).
      * Falls back to TextPaint computation on first-ever launch.
      */
+    private fun rewarmDrawerIcons() {
+        drawerIconWarmJob?.cancel()
+        drawerIconWarmJob = viewModelScope.launch(Dispatchers.Default) { preWarmDrawerIcons() }
+    }
+
     private suspend fun preWarmDrawerIcons() {
         if (!prefs.drawerShowIcons) return
         val iconMode = prefs.iconSourceMode
@@ -1865,13 +1877,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val textSizePx = scaledSp * dm.scaledDensity
                 val paint = android.text.TextPaint().apply {
                     textSize = textSizePx
-                    try { typeface = prefs.appsFont.getFont(appContext, customFontPath) } catch (_: Exception) {}
+                    try { typeface = prefs.appsFont.getFont(appContext, customFontPath, prefs.getFontWeight("apps")) } catch (_: Exception) {}
                 }
                 val layout = android.text.StaticLayout.Builder
                     .obtain("Ag", 0, 2, paint, Int.MAX_VALUE)
                     .setIncludePad(false)
                     .build()
-                layout.height.coerceAtLeast(1)
+                (layout.height * 1.25f).toInt().coerceAtLeast(1)
             }
         }
 
@@ -1892,7 +1904,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             activityClass = app.activityClass,
                             userHandle = app.user,
                             shortcutId = app.shortcutId,
-                            tintArgb = if (iconMode == 4 || iconMode == 5 || iconMode == 6) prefs.textColor else 0,
+                            tintArgb = if (IconShapeUtility.isTintedMode(iconMode)) prefs.textColor else 0,
                             iconShapeId = prefs.iconShape,
                             bgArgb = if (iconMode == 6) prefs.backgroundColor else 0
                         )
@@ -1905,6 +1917,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Get Prefs instance for Compose
     fun getPrefs(): Prefs = prefs
+
+    // A system dark mode switch writes no preference, so the colour flows never fire and the state
+    // has to be re-read. The activity's context is used because its resources carry the new uiMode.
+    fun refreshThemeColors(context: Context) {
+        val colors = try { resolveThemeColors(context) } catch (_: Exception) { return }
+        val current = _homeUiState.value
+        if (current.textColor == colors.first && current.backgroundColor == colors.second) return
+        _homeUiState.value = current.copy(textColor = colors.first, backgroundColor = colors.second)
+    }
 
     // ================================================================================
     // SETTINGS UPDATES (SSOT)
@@ -1956,12 +1977,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setShowNotificationMessage(enabled: Boolean) {
         prefs.showNotificationMessage = enabled
         _homeUiState.value = _homeUiState.value.copy(showNotificationMessage = enabled)
-    }
-
-    fun setNotificationsEnabled(enabled: Boolean) {
-        prefs.notificationsEnabled = enabled
-        _homeUiState.value = _homeUiState.value.copy(notificationsEnabled = enabled)
-        appsRepository.refreshAppList(includeHiddenApps = false, flag = null)
     }
 
 
@@ -2023,6 +2038,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(textIslandsShape = shape)
     }
 
+    fun setHighlightStyle(style: Int) {
+        prefs.highlightStyle = style
+        _homeUiState.value = _homeUiState.value.copy(highlightStyle = style)
+    }
+
     fun setShowIcons(enabled: Boolean) {
         prefs.showIcons = enabled
         _homeUiState.value = _homeUiState.value.copy(showIcons = enabled)
@@ -2034,10 +2054,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setIconSourceMode(mode: Int) {
+        if (prefs.iconSourceMode == mode && _homeUiState.value.iconSourceMode == mode &&
+            _appsDrawerUiState.value.iconSourceMode == mode) return
         prefs.iconSourceMode = mode
+        IconPackUtility.refreshThemedPackActive(appContext, mode, prefs.selectedIconPackPackage)
         _homeUiState.value = _homeUiState.value.copy(iconSourceMode = mode)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(iconSourceMode = mode)
-        IconUtility.clearCache()
+        rewarmDrawerIcons()
     }
 
     fun setIconShape(shape: Int) {
@@ -2049,17 +2072,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setIconTintContrast(value: Int) {
         prefs.iconTintContrast = value
         IconUtility.tintContrast = prefs.iconTintContrast / 10f
-        IconUtility.clearCache()
+        IconUtility.clearCache(appContext)
         _homeUiState.value = _homeUiState.value.copy(iconTintContrast = prefs.iconTintContrast)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(iconTintContrast = prefs.iconTintContrast)
         prefs.triggerForceRefreshHome()
     }
 
     fun setSelectedIconPackPackage(pkg: String) {
+        if (prefs.selectedIconPackPackage == pkg && _homeUiState.value.selectedIconPackPackage == pkg &&
+            _appsDrawerUiState.value.selectedIconPackPackage == pkg) return
         prefs.selectedIconPackPackage = pkg
+        IconPackUtility.refreshThemedPackActive(appContext, prefs.iconSourceMode, pkg)
         _homeUiState.value = _homeUiState.value.copy(selectedIconPackPackage = pkg)
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(selectedIconPackPackage = pkg)
-        IconUtility.clearCache()
+        if (prefs.iconSourceMode == 3) rewarmDrawerIcons()
     }
 
     fun setDrawerShowIcons(enabled: Boolean) {
@@ -2113,6 +2139,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(homeReset = enabled)
     }
 
+    fun setBottomSwipeDeadzone(enabled: Boolean) {
+        prefs.bottomSwipeDeadzone = enabled
+        _homeUiState.value = _homeUiState.value.copy(bottomSwipeDeadzone = enabled)
+    }
+
     fun setExtendHomeAppsArea(enabled: Boolean) {
         prefs.extendHomeAppsArea = enabled
         _homeUiState.value = _homeUiState.value.copy(extendHomeAppsArea = enabled)
@@ -2124,13 +2155,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val clamped = offset.coerceIn(Constants.MIN_HOME_APPS_Y_OFFSET, max)
         prefs.homeAppsYOffset = clamped
         _homeUiState.value = _homeUiState.value.copy(homeAppsYOffset = clamped)
-    }
-
-    fun updateScreenHeightDp(heightDp: Int) {
-        if (_homeUiState.value.screenHeightDp != heightDp) {
-            _homeUiState.value = _homeUiState.value.copy(screenHeightDp = heightDp)
-            recomputeMaxYOffset()
-        }
     }
 
     fun updateBottomWidgetHeightPx(heightPx: Int) {
@@ -2172,12 +2196,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setHomeClockAlignment(alignment: Int) {
         prefs.homeClockAlignment = alignment
-        _homeUiState.value = _homeUiState.value.copy(clockAlignment = alignment)
+        _homeUiState.value = _homeUiState.value.copy(clockAlignment = alignment, dateAlignment = prefs.homeDateAlignment)
     }
 
     fun setHomeDateAlignment(alignment: Int) {
         prefs.homeDateAlignment = alignment
         _homeUiState.value = _homeUiState.value.copy(dateAlignment = alignment)
+    }
+
+    fun setDateGap(gap: Int) {
+        prefs.dateGap = gap
+        _homeUiState.value = _homeUiState.value.copy(dateGap = prefs.dateGap)
     }
 
     fun setHomeQuoteAlignment(alignment: Int) {
@@ -2255,6 +2284,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(longSwipeThresholdRatio = ratio)
     }
 
+    fun setKeyAction(slot: String, action: Constants.Action) {
+        prefs.setKeyAction(slot, action)
+        _homeUiState.value = _homeUiState.value.copy(keyActions = readKeyActions(prefs))
+    }
+
+    fun setKeyApp(slot: String, app: AppListItem) {
+        prefs.setKeyApp(slot, app)
+        prefs.setKeyAction(slot, Constants.Action.OpenApp)
+        _homeUiState.value = _homeUiState.value.copy(
+            keyActions = readKeyActions(prefs),
+            gestureAppsRevision = _homeUiState.value.gestureAppsRevision + 1
+        )
+    }
+
+    private fun bumpGestureAppsRevision() {
+        try {
+            _homeUiState.value = _homeUiState.value.copy(
+                gestureAppsRevision = _homeUiState.value.gestureAppsRevision + 1
+            )
+        } catch (_: Exception) {}
+    }
+
     fun setDoubleTapAction(action: Constants.Action) {
         prefs.doubleTapAction = action
         _homeUiState.value = _homeUiState.value.copy(doubleTapAction = action)
@@ -2270,24 +2321,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(clickDateAction = action)
     }
 
-    fun setSwipeLeftAction(action: Constants.Action) {
-        prefs.swipeLeftAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeLeftAction = action)
+    fun setLongSwipeLeftAction(action: Constants.Action) {
+        prefs.longSwipeLeftAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeLeftAction = action)
     }
 
-    fun setSwipeRightAction(action: Constants.Action) {
-        prefs.swipeRightAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeRightAction = action)
+    fun setLongSwipeRightAction(action: Constants.Action) {
+        prefs.longSwipeRightAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeRightAction = action)
     }
 
-    fun setSwipeUpAction(action: Constants.Action) {
-        prefs.swipeUpAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeUpAction = action)
+    fun setLongSwipeUpAction(action: Constants.Action) {
+        prefs.longSwipeUpAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeUpAction = action)
     }
 
-    fun setSwipeDownAction(action: Constants.Action) {
-        prefs.swipeDownAction = action
-        _homeUiState.value = _homeUiState.value.copy(swipeDownAction = action)
+    fun setLongSwipeDownAction(action: Constants.Action) {
+        prefs.longSwipeDownAction = action
+        _homeUiState.value = _homeUiState.value.copy(longSwipeDownAction = action)
+    }
+
+    fun setShortSwipeLeftAction(action: Constants.Action) {
+        prefs.shortSwipeLeftAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeLeftAction = action)
+    }
+
+    fun setShortSwipeRightAction(action: Constants.Action) {
+        prefs.shortSwipeRightAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeRightAction = action)
+    }
+
+    fun setShortSwipeUpAction(action: Constants.Action) {
+        prefs.shortSwipeUpAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeUpAction = action)
+    }
+
+    fun setShortSwipeDownAction(action: Constants.Action) {
+        prefs.shortSwipeDownAction = action
+        _homeUiState.value = _homeUiState.value.copy(shortSwipeDownAction = action)
     }
 
     fun setQuoteAction(action: Constants.Action) {
@@ -2377,10 +2448,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appDrawerSearchHiddenAppsEnabled = enabled)
     }
 
+
     // ---------------------- Font / Text setters ----------------------
     fun setFontFamily(font: Constants.FontFamily) {
         prefs.fontFamily = font
         updateStateFromPreference(PrefKeys.APPS_FONT)
+    }
+
+    fun applyPresetFontWeights(clockWeight: Int) {
+        prefs.clearFontWeights()
+        prefs.setFontWeight("clock", clockWeight)
+        _homeUiState.value = _homeUiState.value.copy(fontWeights = prefs.fontWeights())
+        _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appsFontWeight = null)
+    }
+
+    fun setFontWeight(context: String, weight: Int) {
+        prefs.setFontWeight(context, weight)
+        _homeUiState.value = _homeUiState.value.copy(fontWeights = prefs.fontWeights())
+        if (context == "apps") _appsDrawerUiState.value = _appsDrawerUiState.value.copy(appsFontWeight = weight)
     }
 
     fun setUniversalFont(font: Constants.FontFamily) {
@@ -2498,8 +2583,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setClockSize(size: Int) {
+        pendingClockFit = false
+        applyClockSize(size)
+    }
+
+    private fun applyClockSize(size: Int) {
         prefs.clockSize = size
         _homeUiState.value = _homeUiState.value.copy(clockSize = prefs.clockSize)
+    }
+
+    private var homeHeaderTopPx = -1f
+    private var homeAppsTopPx = -1f
+    private var pendingClockFit = false
+
+    fun suggestClockSize(cap: Int = prefs.defaultClockSize, waitForLayout: Boolean = false) {
+        applyClockSize(cap)
+        pendingClockFit = true
+        if (!waitForLayout) fitClockSizeIfPending()
+    }
+
+    fun updateHomeLayout(headerTopPx: Float? = null, appsTopPx: Float? = null) {
+        headerTopPx?.let { homeHeaderTopPx = it }
+        appsTopPx?.let { homeAppsTopPx = it }
+        fitClockSizeIfPending()
+    }
+
+    private fun fitClockSizeIfPending() {
+        if (!pendingClockFit || homeHeaderTopPx < 0f || homeAppsTopPx < 0f) return
+        pendingClockFit = false
+        val state = _homeUiState.value
+        if (!com.github.gezimos.inkos.data.HomeLayout.fitsClockAboveApps(state.homeLayout)) return
+        val res = appContext.resources
+        val density = res.displayMetrics.density
+        val fontScale = res.configuration.fontScale
+        val scaleMode = prefs.uiScaleMode
+        val scale = if (scaleMode != 0) com.github.gezimos.inkos.style.UiScaleMode.fromId(scaleMode).scale
+            else com.github.gezimos.inkos.style.detectScaleMode(appContext).scale
+        val availableDp = (homeAppsTopPx - homeHeaderTopPx) / density - 12f
+        val hasDateRow = !ClockStyles.hasBuiltInDate(state.effectiveClockStyle) && state.showDateRow &&
+            (state.showDate || state.showDateBatteryCombo || state.showWeather || state.showNotificationCount)
+        val dateLine = state.dateSize * scale * fontScale * 1.25f + 4f
+        val dateRowDp = (state.dateGap * scale - 10f) + when {
+            !hasDateRow -> 0f
+            state.dateRowTwoLines || state.dateRowMode != 0 -> dateLine * 1.65f + 2f
+            else -> dateLine
+        }
+        val size = ClockStyles.fittingClockSize(state.effectiveClockStyle, state.clockSize, availableDp, scale, fontScale, dateRowDp)
+        if (size < state.clockSize) applyClockSize(size)
     }
 
     fun setDateSize(size: Int) {
@@ -2515,6 +2645,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setLabelNotificationsTextSize(size: Int) {
         prefs.labelnotificationsTextSize = size
         _homeUiState.value = _homeUiState.value.copy(labelnotificationsTextSize = prefs.labelnotificationsTextSize)
+    }
+
+    fun setLettersAlignment(value: Int) {
+        prefs.lettersAlignment = value
+        _homeUiState.value = _homeUiState.value.copy(lettersAlignment = prefs.lettersAlignment)
     }
 
     fun setLettersTitle(value: String) {
@@ -2534,16 +2669,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setFirstOpen(open: Boolean) {
         prefs.firstOpen = open
-        _homeUiState.value = _homeUiState.value.copy()
-    }
-
-    fun setLockModeOn(enabled: Boolean) {
-        prefs.lockModeOn = enabled
-        _homeUiState.value = _homeUiState.value.copy()
-    }
-
-    fun setLettersTextSize(size: Int) {
-        prefs.lettersTextSize = size
         _homeUiState.value = _homeUiState.value.copy()
     }
 
@@ -2592,8 +2717,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun removeCustomFontPathByPath(path: String) {
+    fun deleteCustomFont(path: String) {
         prefs.removeCustomFontPathByPath(path)
+        val custom = Constants.FontFamily.Custom
+        val system = Constants.FontFamily.System
+        prefs.customFontPathMap.filterValues { it == path }.keys.forEach { key ->
+            setCustomFontPath(key, null)
+            when (key) {
+                "universal" -> if (prefs.universalFont == custom) setUniversalFont(system)
+                "settings" -> if (prefs.fontFamily == custom) setFontFamily(system)
+                "apps" -> if (prefs.appsFont == custom) setAppsFont(system)
+                "clock" -> if (prefs.clockFont == custom) setClockFont(system)
+                "date" -> if (prefs.dateFont == custom) setDateFont(system)
+                "quote" -> if (prefs.quoteFont == custom) setQuoteFont(system)
+                "notification" -> if (prefs.labelnotificationsFont == custom) setLabelNotificationsFont(system)
+                "notifications" -> if (prefs.notificationsFont == custom) setNotificationsFont(system)
+                "lettersTitle" -> if (prefs.lettersTitleFont == custom) setLettersTitleFont(system)
+            }
+        }
     }
 
     fun addCustomFontPath(path: String) {
@@ -2650,6 +2791,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _homeUiState.value = _homeUiState.value.copy(backgroundOpacity = opacity)
     }
 
+    fun setWallpaperOpacity(page: Constants.Page?, opacity: Int) {
+        when {
+            prefs.universalOpacityEnabled -> {
+                setBackgroundOpacity(opacity)
+                Constants.Page.entries.forEach { prefs.setPageOpacity(it, opacity) }
+            }
+            page == null -> setBackgroundOpacity(opacity)
+            else -> prefs.setPageOpacity(page, opacity)
+        }
+    }
+
+    fun setUniversalOpacityEnabled(enabled: Boolean) {
+        prefs.universalOpacityEnabled = enabled
+        if (enabled) Constants.Page.entries.forEach { prefs.setPageOpacity(it, prefs.backgroundOpacity) }
+    }
+
     fun setNotificationsPerPage(pageCount: Int) {
         prefs.notificationsPerPage = pageCount
         _homeUiState.value = _homeUiState.value.copy(notificationsPerPage = pageCount)
@@ -2658,6 +2815,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setEnableBottomNav(enabled: Boolean) {
         prefs.enableBottomNav = enabled
         _homeUiState.value = _homeUiState.value.copy(enableBottomNav = enabled)
+    }
+
+    fun setShowBrightnessSlider(enabled: Boolean) {
+        prefs.showBrightnessSlider = enabled
+        _homeUiState.value = _homeUiState.value.copy(showBrightnessSlider = enabled)
     }
 
 }

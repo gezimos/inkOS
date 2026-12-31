@@ -62,6 +62,18 @@
     </shortcut>
 
     <shortcut
+        android:shortcutId="inkos_widgets"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_widgets_short"
+        android:shortcutLongLabel="@string/shortcut_widgets_short">
+        <intent
+            android:action="com.github.gezimos.inkos.action.OPEN_WIDGETS"
+            android:targetPackage="${applicationId}"
+            android:targetClass="com.github.gezimos.inkos.MainActivity" />
+    </shortcut>
+
+    <shortcut
         android:shortcutId="inkos_settings"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"

@@ -33,4 +33,6 @@
 
 # Data classes deserialized by Gson (field names must survive minification)
 -keep class com.github.gezimos.inkos.services.NotificationManager$ConversationNotification { *; }
--keep class com.github.gezimos.inkos.helper.PinnedShortcutData { *; }
+-keep class com.github.gezimos.inkos.helper.apps.PinnedShortcutData { *; }
+-keep class com.github.gezimos.inkos.helper.apps.AppFolders$AppFolder { *; }
+-keep class com.github.gezimos.inkos.data.repository.AppsRepository$CachedApp { *; }

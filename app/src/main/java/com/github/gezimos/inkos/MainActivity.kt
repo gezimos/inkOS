@@ -27,16 +27,16 @@ import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Migration
 import com.github.gezimos.inkos.data.Prefs
 import com.github.gezimos.inkos.databinding.ActivityMainBinding
-import com.github.gezimos.inkos.helper.AudioWidgetHelper
-import com.github.gezimos.inkos.helper.EditModeHelper
-import com.github.gezimos.inkos.helper.hideNavigationBar
-import com.github.gezimos.inkos.helper.isTablet
-import com.github.gezimos.inkos.helper.showNavigationBar
+import com.github.gezimos.inkos.helper.widget.AudioWidgetHelper
+import com.github.gezimos.inkos.helper.ui.EditModeHelper
+import com.github.gezimos.inkos.helper.system.hideNavigationBar
+import com.github.gezimos.inkos.helper.system.isTablet
+import com.github.gezimos.inkos.helper.system.showNavigationBar
 import com.github.gezimos.inkos.ui.dialogs.ComposeDialogManager
 import java.io.BufferedReader
 import java.io.FileOutputStream
 import java.io.InputStreamReader
-import com.github.gezimos.inkos.helper.utils.VibrationHelper as VH
+import com.github.gezimos.inkos.helper.system.VibrationHelper as VH
 
 class MainActivity : AppCompatActivity() {
 
@@ -48,13 +48,55 @@ class MainActivity : AppCompatActivity() {
     private var einkHelper: EinkHelper? = null
     private var wasInBackground: Boolean = false
     var allowEdgeSwipeBack: Boolean = true
-    private var backGesture: com.github.gezimos.inkos.helper.BackGesture? = null
+    private var backGesture: com.github.gezimos.inkos.helper.input.BackGesture? = null
+
+    // Set when a number key's long press fired, so its key-up does not also run the short press
+    @Volatile
+    private var digitLongPressKeyCode: Int? = null
+
+    // Don't focus a text field while this is true: the IME would multi-tap the held key
+    val isNumberKeyHeld: Boolean get() = digitLongPressKeyCode != null
 
     // --- Activity Result Launchers ---
 
     val defaultHomeLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         }
+
+    // Mudita Kompakt only: missed-call and unread-SMS badges for the Mudita Phone/Messages apps.
+    private val muditaBadgePermissionsLauncher: ActivityResultLauncher<Array<String>> =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            try {
+                com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).start()
+            } catch (_: Exception) {}
+        }
+
+
+    private var pendingPermissionResult: ((Boolean) -> Unit)? = null
+    private val permissionLauncher: ActivityResultLauncher<String> =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val cb = pendingPermissionResult
+            pendingPermissionResult = null
+            cb?.invoke(granted)
+        }
+
+    private var pendingMultiPermissionResult: ((Map<String, Boolean>) -> Unit)? = null
+    private val multiPermissionLauncher: ActivityResultLauncher<Array<String>> =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            val cb = pendingMultiPermissionResult
+            pendingMultiPermissionResult = null
+            cb?.invoke(result)
+        }
+
+    fun requestAppPermission(permission: String, onResult: (Boolean) -> Unit) {
+        pendingPermissionResult = onResult
+        permissionLauncher.launch(permission)
+    }
+
+    fun requestAppPermissions(permissions: Array<String>, onResult: (Map<String, Boolean>) -> Unit) {
+        pendingMultiPermissionResult = onResult
+        multiPermissionLauncher.launch(permissions)
+    }
 
     val backupWriteLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -114,11 +156,11 @@ class MainActivity : AppCompatActivity() {
                                 android.widget.Toast.makeText(this, getString(R.string.theme_imported), android.widget.Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
                                 Log.e("ThemeImport", "Import failed", e)
-                                ComposeDialogManager(this, this).showErrorDialog(this, "Import failed", e.message ?: "Unknown error")
+                                ComposeDialogManager(this, this).showErrorDialog(this, getString(R.string.error_import_failed_title), e.message ?: getString(R.string.error_unknown))
                                 return@registerForActivityResult
                             }
                         } else {
-                            prefs.clear()
+                            prefs.clear(deleteFiles = false)
                             prefs.loadFromString(string)
                         }
                     }
@@ -140,7 +182,7 @@ class MainActivity : AppCompatActivity() {
                         android.widget.Toast.makeText(this, getString(R.string.theme_exported), android.widget.Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
                         Log.e("ThemeExport", "Export failed", e)
-                        ComposeDialogManager(this, this).showErrorDialog(this, "Export failed", e.message ?: "Unknown error")
+                        ComposeDialogManager(this, this).showErrorDialog(this, getString(R.string.error_export_failed_title), e.message ?: getString(R.string.error_unknown))
                     }
                 }
             }
@@ -154,13 +196,13 @@ class MainActivity : AppCompatActivity() {
                         val prefs = Prefs(applicationContext)
                         val json = applicationContext.contentResolver.openInputStream(uri)?.use { input ->
                             BufferedReader(InputStreamReader(input)).use { it.readText() }
-                        } ?: throw IllegalArgumentException("Cannot read file")
+                        } ?: throw IllegalArgumentException(getString(R.string.error_cannot_read_file))
                         prefs.loadThemeFromJson(json)
                         android.widget.Toast.makeText(this, getString(R.string.theme_imported), android.widget.Toast.LENGTH_SHORT).show()
                         startActivity(Intent.makeRestartActivityTask(this.intent?.component))
                     } catch (e: Exception) {
                         Log.e("ThemeImport", "Import failed", e)
-                        ComposeDialogManager(this, this).showErrorDialog(this, "Import failed", e.message ?: "Unknown error")
+                        ComposeDialogManager(this, this).showErrorDialog(this, getString(R.string.error_import_failed_title), e.message ?: getString(R.string.error_unknown))
                     }
                 }
             }
@@ -208,7 +250,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             KeyEvent.KEYCODE_HOME -> {
-                com.github.gezimos.inkos.ui.HomeFragmentCompose.sendGoToFirstPageSignal()
+                com.github.gezimos.inkos.ui.home.HomeFragmentCompose.sendGoToFirstPageSignal()
                 backToHomeScreen()
                 true
             }
@@ -239,8 +281,53 @@ class MainActivity : AppCompatActivity() {
 
     var suppressKeyForwarding: Boolean = false
 
+    private var backLongPressHandled = false
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (isOnboarding()) return super.dispatchKeyEvent(event)
+
+        if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+            if (backLongPressHandled) {
+                if (event.action == KeyEvent.ACTION_UP) backLongPressHandled = false
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 && EditModeHelper.isEditMode()) {
+                backLongPressHandled = true
+                EditModeHelper.exitEditMode()
+                VH.trigger(VH.Effect.CLICK)
+                return true
+            }
+        }
+
+        // --- Number keys on home: hold runs the assigned action, tap types a phone number ---
+        val isDigitKey = com.github.gezimos.inkos.helper.search.SearchHelper.keyEventToDigit(event) != null
+        if (isDigitKey) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (event.repeatCount == 0) {
+                    // Heal a flag left behind by a release that never arrived
+                    digitLongPressKeyCode = null
+                } else if (digitLongPressKeyCode == event.keyCode) {
+                    // Already acted; eat the auto-repeat so it can't type into the new screen
+                    return true
+                } else if (::navController.isInitialized &&
+                    navController.currentDestination?.id == R.id.mainFragment
+                ) {
+                    // Home only, so digits still auto-repeat in search and the Call screen
+                    digitLongPressKeyCode = event.keyCode
+                    try {
+                        fragmentKeyHandler?.handleKeyEvent(event.keyCode, event)
+                    } catch (_: Exception) {}
+                    return true
+                }
+            } else if (event.action == KeyEvent.ACTION_UP &&
+                digitLongPressKeyCode == event.keyCode
+            ) {
+                // The hold already acted, so the release must not also type the digit
+                digitLongPressKeyCode = null
+                try { viewModel.emitKeyboardPoke() } catch (_: Exception) {}
+                return true
+            }
+        }
 
         // --- Fragment key handler ---
         val fragHandler = fragmentKeyHandler
@@ -253,32 +340,20 @@ class MainActivity : AppCompatActivity() {
         val handler = pageNavigationHandler
         if (handler != null) {
             // --- Volume keys for page navigation ---
-            if (prefs.useVolumeKeysForPages) {
-                val audioWidgetHelper = AudioWidgetHelper.getInstance(this)
-                val currentMediaPlayer = audioWidgetHelper.getCurrentMediaPlayer()
-                val isAudioPlaying = currentMediaPlayer?.isPlaying == true
-                
-                when (event.keyCode) {
-                    KeyEvent.KEYCODE_VOLUME_UP -> {
-                        if (event.action == KeyEvent.ACTION_DOWN) {
-                            if (!isAudioPlaying) {
-                                handler.pageUp()
-                            } else {
-                                return super.dispatchKeyEvent(event)
-                            }
-                        }
-                        return true
+            // Only the page actions carry off the home screen. Any other binding is a home slot and
+            // is left to HomeFragment, so a volume key bound to Search does not hijack this list.
+            val volumeSlot = com.github.gezimos.inkos.helper.input.KeyMapperHelper.slotForKeyCode(event.keyCode)
+            if (volumeSlot != null && com.github.gezimos.inkos.helper.input.KeyMapperHelper.isVolumeKey(event.keyCode)) {
+                val action = prefs.getKeyAction(volumeSlot)
+                if (action == Constants.Action.NextPage || action == Constants.Action.PreviousPage) {
+                    val audioWidgetHelper = AudioWidgetHelper.getInstance(this)
+                    val currentMediaPlayer = audioWidgetHelper.getCurrentMediaPlayer()
+                    val isAudioPlaying = currentMediaPlayer?.isPlaying == true
+                    if (isAudioPlaying) return super.dispatchKeyEvent(event)
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        if (action == Constants.Action.PreviousPage) handler.pageUp() else handler.pageDown()
                     }
-                    KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                        if (event.action == KeyEvent.ACTION_DOWN) {
-                            if (!isAudioPlaying) {
-                                handler.pageDown()
-                            } else {
-                                return super.dispatchKeyEvent(event)
-                            }
-                        }
-                        return true
-                    }
+                    return true
                 }
             }
 
@@ -300,11 +375,36 @@ class MainActivity : AppCompatActivity() {
         val superHandled = super.dispatchKeyEvent(event)
         if (superHandled) return true
 
+        // --- Number keys: a tap types a phone number, a hold already ran the assigned action ---
+        // Acting on key-up is what lets a tap be told apart from a hold. The long press has
+        // already been handled by fragmentKeyHandler on an earlier ACTION_DOWN.
+        try {
+            if (event.action == KeyEvent.ACTION_UP && !suppressKeyForwarding) {
+                val digit = com.github.gezimos.inkos.helper.search.SearchHelper.keyEventToDigit(event)
+                if (digit != null) {
+                    val onHome = ::navController.isInitialized &&
+                            navController.currentDestination?.id == R.id.mainFragment
+                    // Only claim digits on home. Swallowing them elsewhere would queue them into
+                    // the replay buffer and pre-fill the next screen that opens with stale input.
+                    if (!onHome) return false
+                    if (!prefs.numberKeyTapDial) return true
+                    try { viewModel.emitTypedDigit(digit) } catch (_: Exception) {}
+                    try {
+                        navController.navigate(
+                            R.id.callFragment,
+                            androidx.core.os.bundleOf("fromKeypad" to true)
+                        )
+                    } catch (_: Exception) {}
+                    return true
+                }
+            }
+        } catch (_: Exception) {}
+
         // --- Forward unhandled keys to app drawer search ---
         try {
             if (event.action == KeyEvent.ACTION_DOWN && !suppressKeyForwarding && prefs.appDrawerSearchEnabled) {
                 try {
-                    val ch = com.github.gezimos.inkos.helper.SearchHelper.keyEventToChar(event)
+                    val ch = com.github.gezimos.inkos.helper.search.SearchHelper.keyEventToChar(event)
                     if (ch != null) {
                         try { viewModel.emitTypedChar(ch) } catch (_: Exception) {}
                         try {
@@ -332,6 +432,20 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {}
 
         return false
+    }
+
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != com.github.gezimos.inkos.helper.widget.AppWidgetHelper.REQUEST_CONFIGURE) return
+        val ok = resultCode == RESULT_OK
+        val navHost = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) ?: return
+        for (fragment in navHost.childFragmentManager.fragments) {
+            when (fragment) {
+                is com.github.gezimos.inkos.ui.home.HomeFragmentCompose -> fragment.onWidgetConfigureResult(ok)
+                is com.github.gezimos.inkos.ui.widgets.WidgetFragment -> fragment.onWidgetConfigureResult(ok)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -363,6 +477,10 @@ class MainActivity : AppCompatActivity() {
                 try { navController.navigate(R.id.recentsFragment) } catch (_: Exception) {}
                 return
             }
+            Constants.ACTION_OPEN_WIDGETS -> {
+                try { navController.navigate(R.id.widgetsFragment) } catch (_: Exception) {}
+                return
+            }
             Constants.ACTION_OPEN_SETTINGS -> {
                 try { navController.navigate(R.id.settingsFragment) } catch (_: Exception) {}
                 return
@@ -385,7 +503,7 @@ class MainActivity : AppCompatActivity() {
         if (!::navController.isInitialized) return
         navController.popBackStack(R.id.mainFragment, false)
         try {
-            com.github.gezimos.inkos.helper.utils.EinkRefreshHelper.refreshEink(
+            com.github.gezimos.inkos.helper.display.EinkRefreshHelper.refreshEink(
                 this,
                 prefs,
                 null,
@@ -395,7 +513,11 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {}
     }
 
-    @RequiresPermission(anyOf = ["android.permission.READ_WALLPAPER_INTERNAL", Manifest.permission.MANAGE_EXTERNAL_STORAGE])
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.clear()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -418,16 +540,31 @@ class MainActivity : AppCompatActivity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
+        // Must run before setContentView: inflating the nav host builds the fragments, which build
+        // MainViewModel, which seeds its state from prefs. Migrating after that would leave the
+        // whole session reading pre-migration values.
         prefs = Prefs(this)
+        // Started here so the stored icons are in memory by the time the home screen composes,
+        // instead of each one being fetched after the first frame is already on screen.
+        com.github.gezimos.inkos.helper.icon.IconOverrides.load(this)
+        com.github.gezimos.inkos.helper.icon.IconPackUtility.refreshThemedPackActive(this, prefs.iconSourceMode, prefs.selectedIconPackPackage)
+        com.github.gezimos.inkos.helper.icon.IconUtility.warmMemoryCache(this)
 
         try {
             VH.init(applicationContext, prefs)
         } catch (_: Exception) {}
         migration = Migration(this)
         migration.migratePreferencesOnVersionUpdate(prefs)
+
+        val themeMode = when (prefs.appTheme) {
+            Constants.Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
+            Constants.Theme.Dark -> AppCompatDelegate.MODE_NIGHT_YES
+            Constants.Theme.System -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        AppCompatDelegate.setDefaultNightMode(themeMode)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (EinkHelper.isMuditaKompakt()) {
             einkHelper = EinkHelper(packageName)
@@ -462,15 +599,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        if (savedInstanceState == null) {
+            val appContext = applicationContext
+            Thread {
+                try {
+                    com.github.gezimos.inkos.helper.widget.AppWidgetHelper.getInstance(appContext).deleteOrphanWidgets()
+                } catch (_: Exception) {}
+            }.start()
+        }
 
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler(applicationContext))
-
-        val themeMode = when (prefs.appTheme) {
-            Constants.Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
-            Constants.Theme.Dark -> AppCompatDelegate.MODE_NIGHT_YES
-            Constants.Theme.System -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        }
-        AppCompatDelegate.setDefaultNightMode(themeMode)
 
         val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
         val isDarkTheme = prefs.getResolvedTheme() == Constants.Theme.Dark
@@ -504,33 +642,36 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (prefs.showStatusBar) {
-            com.github.gezimos.inkos.helper.showStatusBar(this)
+            com.github.gezimos.inkos.helper.system.showStatusBar(this)
         } else {
-            com.github.gezimos.inkos.helper.hideStatusBar(this)
+            com.github.gezimos.inkos.helper.system.hideStatusBar(this)
         }
 
 
         navController = this.findNavController(R.id.nav_host_fragment)
 
         if (prefs.firstOpen) {
-            if (com.github.gezimos.inkos.helper.device.DeviceHelper.isEinkDevice()) {
+            if (com.github.gezimos.inkos.helper.system.DeviceHelper.isEinkDevice()) {
                 prefs.appTheme = Constants.Theme.Light
             }
+            prefs.populateInitialFavorites()
             navController.navigate(R.id.onboardingFragment)
+        } else if (prefs.updateNoticePending) {
+            prefs.updateNoticePending = false
+            navController.navigate(R.id.updateFragment)
         }
 
 
 
         try {
-            backGesture = com.github.gezimos.inkos.helper.BackGesture(
+            backGesture = com.github.gezimos.inkos.helper.input.BackGesture(
                 binding.root,
                 navController,
                 prefs
             ) { allowEdgeSwipeBack && prefs.edgeSwipeBackEnabled }
         } catch (_: Exception) {}
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
-        viewModel.getAppList(includeHiddenApps = true)
-        
+
         try {
             val appsRepository = com.github.gezimos.inkos.data.repository.AppsRepository.getInstance(application)
             appsRepository.registerPackageReceiver(this)
@@ -546,7 +687,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     if (destination.id in skipIds) return@addOnDestinationChangedListener
                     if (prefs.einkRefreshEnabled && !prefs.einkRefreshHomeButtonOnly) {
-                        com.github.gezimos.inkos.helper.utils.EinkRefreshHelper.refreshEink(
+                        com.github.gezimos.inkos.helper.display.EinkRefreshHelper.refreshEink(
                             this,
                             prefs,
                             null,
@@ -570,7 +711,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     if (prefs.einkRefreshHomeButtonOnly) {
                         if (::navController.isInitialized && navController.currentDestination?.id == R.id.mainFragment) {
-                            com.github.gezimos.inkos.helper.utils.EinkRefreshHelper.refreshEink(
+                            com.github.gezimos.inkos.helper.display.EinkRefreshHelper.refreshEink(
                                 this,
                                 prefs,
                                 null,
@@ -580,7 +721,20 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 } catch (_: Exception) {}
+
+                try {
+                    if (!com.github.gezimos.inkos.services.NotificationService.isConnected) {
+                        com.github.gezimos.inkos.services.NotificationService
+                            .requestRebindThrottled(this)
+                    }
+                } catch (_: Exception) {}
             }
+
+            try {
+                com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).start()
+            } catch (_: Exception) {}
+
+            try { maybeRequestMuditaBadgePermissions() } catch (_: Exception) {}
         } catch (_: Exception) {}
 
         if (prefs.showNavigationBar) {
@@ -590,9 +744,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (prefs.showStatusBar) {
-            com.github.gezimos.inkos.helper.showStatusBar(this)
+            com.github.gezimos.inkos.helper.system.showStatusBar(this)
         } else {
-            com.github.gezimos.inkos.helper.hideStatusBar(this)
+            com.github.gezimos.inkos.helper.system.hideStatusBar(this)
         }
 
         window.decorView.postDelayed({
@@ -624,6 +778,9 @@ class MainActivity : AppCompatActivity() {
             wasInBackground = true
                 EditModeHelper.exitEditMode()
         } catch (_: Exception) {}
+        try {
+            com.github.gezimos.inkos.services.DirectBadgeHelper.getInstance(this).stop()
+        } catch (_: Exception) {}
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -640,16 +797,19 @@ class MainActivity : AppCompatActivity() {
 
         prefs.onSystemThemeChanged()
 
+        if (::viewModel.isInitialized) {
+            try { viewModel.refreshThemeColors(this) } catch (_: Exception) {}
+        }
+
         // --- Update AppCompat night mode for System theme ---
         if (prefs.appTheme == Constants.Theme.System) {
             val resolvedTheme = prefs.getResolvedTheme()
-            val themeMode = when (resolvedTheme) {
-                Constants.Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
-                Constants.Theme.Dark -> AppCompatDelegate.MODE_NIGHT_YES
-                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            // Pinning the mode to yes or no here stops the app following the system afterwards,
+            // so the first switch would stick and the way back would be ignored.
+            if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
             }
-            AppCompatDelegate.setDefaultNightMode(themeMode)
-            
+
             val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
             val isDarkTheme = resolvedTheme == Constants.Theme.Dark
             windowInsetsController.isAppearanceLightNavigationBars = !isDarkTheme
@@ -671,7 +831,8 @@ class MainActivity : AppCompatActivity() {
         try {
             val fragments = supportFragmentManager.fragments
             for (frag in fragments) {
-                if (frag is com.github.gezimos.inkos.ui.HomeFragmentCompose) continue
+                if (frag is com.github.gezimos.inkos.ui.home.HomeFragmentCompose) continue
+                if (frag is com.github.gezimos.inkos.ui.common.TranslucentPage && frag.isTranslucent()) continue
 
                 if (frag !is androidx.navigation.fragment.NavHostFragment) {
                     try {
@@ -689,7 +850,8 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val childFrags = frag.childFragmentManager.fragments
                     for (cf in childFrags) {
-                        if (cf is com.github.gezimos.inkos.ui.HomeFragmentCompose) continue
+                        if (cf is com.github.gezimos.inkos.ui.home.HomeFragmentCompose) continue
+                        if (cf is com.github.gezimos.inkos.ui.common.TranslucentPage && cf.isTranslucent()) continue
 
                         val cv = cf.view
                         if (cv != null) {
@@ -708,8 +870,8 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) {
             val fragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment)
             val homeFragment =
-                fragment?.childFragmentManager?.fragments?.find { it is com.github.gezimos.inkos.ui.HomeFragmentCompose } as? com.github.gezimos.inkos.ui.HomeFragmentCompose
-            if (homeFragment != null && com.github.gezimos.inkos.ui.HomeFragmentCompose.isHomeVisible) {
+                fragment?.childFragmentManager?.fragments?.find { it is com.github.gezimos.inkos.ui.home.HomeFragmentCompose } as? com.github.gezimos.inkos.ui.home.HomeFragmentCompose
+            if (homeFragment != null && com.github.gezimos.inkos.ui.home.HomeFragmentCompose.isHomeVisible) {
                 homeFragment.onWindowFocusGained()
             }
             einkHelper?.let {
@@ -731,9 +893,9 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     if (prefs.showStatusBar) {
-                        com.github.gezimos.inkos.helper.showStatusBar(this)
+                        com.github.gezimos.inkos.helper.system.showStatusBar(this)
                     } else {
-                        com.github.gezimos.inkos.helper.hideStatusBar(this)
+                        com.github.gezimos.inkos.helper.system.hideStatusBar(this)
                     }
                 } catch (_: Exception) {}
             }, 150)
@@ -762,6 +924,33 @@ class MainActivity : AppCompatActivity() {
     private fun isNotificationServiceEnabled(): Boolean {
         return NotificationManagerCompat.getEnabledListenerPackages(this)
             .contains(packageName)
+    }
+
+    // Mudita Kompakt only: ask for call log / SMS access for the missed-call and unread-SMS
+    // badges. Waits for notification access (onboarding page 2) so it never covers earlier pages.
+    private var muditaBadgeSheetShown = false
+    private fun maybeRequestMuditaBadgePermissions() {
+        if (muditaBadgeSheetShown) return
+        if (!com.github.gezimos.inkos.helper.system.DeviceHelper.isMuditaKompakt()) return
+        if (!com.github.gezimos.inkos.services.DirectBadgeHelper.handlesCalls(this) &&
+            !com.github.gezimos.inkos.services.DirectBadgeHelper.handlesSms(this)) return
+        if (!isNotificationServiceEnabled()) return
+        if (isOnboarding() && prefs.onboardingPage < 2) return
+        val needed = arrayOf(
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_SMS,
+            Manifest.permission.READ_CONTACTS
+        ).filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (needed.isEmpty()) return
+        muditaBadgeSheetShown = true
+        ComposeDialogManager(this, this).showConfirmSheet(
+            title = getString(R.string.perm_mudita_badge_title),
+            message = getString(R.string.perm_mudita_badge_body),
+            confirmText = getString(R.string.okay),
+            cancelText = getString(R.string.cancel)
+        ) {
+            try { muditaBadgePermissionsLauncher.launch(needed.toTypedArray()) } catch (_: Exception) {}
+        }
     }
 
 

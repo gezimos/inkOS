@@ -6,17 +6,43 @@ import android.graphics.Typeface
 import android.util.Log
 import com.github.gezimos.common.CrashHandler
 import com.github.gezimos.inkos.data.Prefs
+import com.github.gezimos.inkos.helper.system.LanguageHelper
 
 class inkOS : Application() {
     private lateinit var prefs: Prefs
+
+    private var vendorPreloadListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        clearVendorDrawablePreload()
+    }
+
+    private fun clearVendorDrawablePreload() {
+        try {
+            val list = getSharedPreferences("perf_img_scale", MODE_PRIVATE)
+            if (list.all.isNotEmpty()) list.edit().clear().commit()
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, _ ->
+                if (sp.all.isNotEmpty()) sp.edit().clear().apply()
+            }
+            vendorPreloadListener = listener
+            list.registerOnSharedPreferenceChangeListener(listener)
+        } catch (_: Exception) {
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
 
         Thread.setDefaultUncaughtExceptionHandler(CrashHandler(applicationContext))
 
+        // Must run before setCustomFont replaces Typeface.DEFAULT
+        com.github.gezimos.inkos.helper.system.captureSystemFont()
+
         // Initialize prefs here
         prefs = Prefs(applicationContext)
+
+        LanguageHelper.restore(prefs)
 
         setCustomFont(applicationContext)
 

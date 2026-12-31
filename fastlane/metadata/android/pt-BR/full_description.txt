@@ -1,0 +1,42 @@
+<h2>inkOS - Lançador em texto e compatível com telas e-ink</h2>
+
+<b>Principais recursos:</b>
+
+<b>Tela inicial</b>
+
+- Reordene os aplicativos arrastando, com espaçamento ajustável
+- Várias páginas com indicadores
+- Widgets integrados de relógio, áudio, data e bateria
+- Número de aplicativos na tela inicial configurável
+- Gaveta de aplicativos paginada, sem nenhuma animação
+- Oculte os aplicativos que você não quer ver
+- Renomeie aplicativos com apelidos personalizados
+- Bloqueie aplicativos com autenticação biométrica
+- Opções ao manter pressionado: excluir, renomear, ocultar, bloquear ou ver informações
+
+<b>Notificações</b>
+
+- Indicadores inteligentes de notificação (asterisco ou prévia do texto)
+- Indicadores de reprodução com o nome da faixa
+- Janela de notificações para ler as mensagens completas
+- Lista de permissões para manter o foco
+
+<b>Gestos e botões</b>
+
+- Navegação entre páginas com as teclas de volume
+- Ações personalizáveis para toque duplo, relógio, data, citação e deslizes
+- Ações disponíveis: abrir aplicativos, bloquear a tela, ver notificações, brilho e mais.
+
+<b>Personalização</b>
+
+- Temas claro e escuro com cores próprias
+- Controle de fonte independente para cada elemento
+- Otimização para telas e-ink
+- Respeito à privacidade (sem permissão de internet)
+
+<b>Avançado</b>
+
+- Bloqueio biométrico das configurações
+- Backup e restauração das configurações
+
+<p>Derivado do <a href="https://github.com/DroidWorksStudio/mLauncher">mlauncher</a></p>

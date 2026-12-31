@@ -6,22 +6,27 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.os.Build
 import android.util.Log
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.github.gezimos.inkos.BuildConfig
 import com.github.gezimos.inkos.R
+import com.github.gezimos.inkos.data.APP_FOLDERS
 import com.github.gezimos.inkos.data.AppListItem
 import com.github.gezimos.inkos.data.Constants
 import com.github.gezimos.inkos.data.Constants.AppDrawerFlag
 import com.github.gezimos.inkos.data.Prefs
-import com.github.gezimos.inkos.helper.getAppsList
-import com.github.gezimos.inkos.helper.IconUtility
-import com.github.gezimos.inkos.helper.PinnedShortcutUtility
-import com.github.gezimos.inkos.helper.utils.ProfileManager
+import com.github.gezimos.inkos.helper.apps.AppFolders
+import com.github.gezimos.inkos.helper.system.getAppsList
+import com.github.gezimos.inkos.helper.icon.IconUtility
+import com.github.gezimos.inkos.helper.apps.PinnedShortcutUtility
+import com.github.gezimos.inkos.helper.apps.ProfileManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 class AppsRepository(application: Application) {
     private val appContext: Context = application.applicationContext
     private val prefs = Prefs(appContext)
@@ -49,6 +54,23 @@ class AppsRepository(application: Application) {
         kotlinx.coroutines.Dispatchers.Default +
         kotlinx.coroutines.SupervisorJob()
     )
+
+    private val userManager by lazy {
+        appContext.getSystemService(Context.USER_SERVICE) as android.os.UserManager
+    }
+
+    private val appListCacheFile by lazy { java.io.File(appContext.filesDir, "app_list_cache.json") }
+    @Volatile private var persistedJson: String? = null
+
+    // Profiles are stored by serial number because a UserHandle cannot be rebuilt from JSON.
+    private data class CachedApp(
+        val label: String,
+        val pkg: String,
+        val cls: String,
+        val userSerial: Long,
+        val customLabel: String,
+        val shortcutId: String?
+    )
     
     // ================================================================================
     // STATE FLOWS
@@ -63,6 +85,11 @@ class AppsRepository(application: Application) {
     private val _allAppsList = MutableStateFlow<List<AppListItem>>(emptyList())
     val allAppsList: StateFlow<List<AppListItem>> = _allAppsList.asStateFlow()
     
+    private val refreshMutex = Mutex()
+
+    private val _folderedApps = MutableStateFlow<List<AppListItem>>(emptyList())
+    val folderedApps: StateFlow<List<AppListItem>> = _folderedApps.asStateFlow()
+
     private val _azLetters = MutableStateFlow<List<Char>>(listOf('★') + ('A'..'Z').toList())
     val azLetters: StateFlow<List<Char>> = _azLetters.asStateFlow()
     
@@ -111,8 +138,15 @@ class AppsRepository(application: Application) {
                     prefs.newlyInstalledApps = newlyInstalled
                     // Clean up orphaned shortcut icon files
                     IconUtility.deleteShortcutIconsForPackage(context, packageName)
+                    if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+                        AppFolders.removePackage(context, packageName)
+                    }
                 }
-                
+
+                // A reinstall or update can change the icon, so the stored one is no longer valid
+                IconUtility.evictPackage(context, packageName)
+                com.github.gezimos.inkos.helper.icon.IconPackUtility.forgetPack(packageName)
+
                 onPackageChanged()
             } catch (e: Exception) {
                 // Silently ignore errors
@@ -183,6 +217,8 @@ class AppsRepository(application: Application) {
     // ================================================================================
     
     init {
+        coroutineScope.launch { loadCachedAppList() }
+
         coroutineScope.launch {
             prefs.preferenceChangeFlow.collect { key ->
                 when {
@@ -193,6 +229,7 @@ class AppsRepository(application: Application) {
                     key == Constants.PrefKeys.HIDE_HOME_APPS ||
                     key == "HOME_APPS_NUM" ||
                     key == "PINNED_SHORTCUTS" ||
+                    key == APP_FOLDERS ||
                     key.startsWith("app_alias_") -> {
                         refreshAppList(includeHiddenApps = false, flag = null)
                     }
@@ -201,6 +238,74 @@ class AppsRepository(application: Application) {
         }
     }
     
+    // The drawer would otherwise sit empty until the system finishes listing every installed app,
+    // which takes about a second on a cold start. The stored list fills it immediately and the
+    // fresh one replaces it as soon as it arrives.
+    private fun loadCachedAppList() {
+        try {
+            if (_appList.value.isNotEmpty()) return
+            if (!appListCacheFile.exists()) return
+            val json = appListCacheFile.readText()
+            if (json.isBlank()) return
+            persistedJson = json
+            val type = object : com.google.gson.reflect.TypeToken<List<CachedApp>>() {}.type
+            val cached: List<CachedApp> = com.google.gson.Gson().fromJson(json, type) ?: return
+            com.github.gezimos.inkos.data.AppInitials.configure(
+                com.github.gezimos.inkos.helper.system.systemLocaleContext(appContext)
+                    .resources.configuration.locales.get(0) ?: java.util.Locale.ENGLISH
+            )
+            val apps = cached.mapNotNull { entry ->
+                val user = try {
+                    userManager.getUserForSerialNumber(entry.userSerial)
+                } catch (_: Exception) {
+                    null
+                } ?: return@mapNotNull null
+                AppListItem(
+                    activityLabel = entry.label,
+                    activityPackage = entry.pkg,
+                    activityClass = entry.cls,
+                    user = user,
+                    customLabel = entry.customLabel,
+                    shortcutId = entry.shortcutId
+                )
+            }
+            if (apps.isEmpty()) return
+            if (_appList.value.isEmpty()) {
+                _appList.value = apps
+                _azLetters.value = computeAzLetters(apps)
+            }
+        } catch (e: Exception) {
+            Log.w("AppsRepository", "Could not load cached app list", e)
+        }
+    }
+
+    private fun persistAppList(apps: List<AppListItem>) {
+        coroutineScope.launch {
+            try {
+                val cached = apps.map { app ->
+                    CachedApp(
+                        label = app.activityLabel,
+                        pkg = app.activityPackage,
+                        cls = app.activityClass,
+                        userSerial = try {
+                            userManager.getSerialNumberForUser(app.user)
+                        } catch (_: Exception) {
+                            0L
+                        },
+                        customLabel = app.customLabel,
+                        shortcutId = app.shortcutId
+                    )
+                }
+                val json = com.google.gson.Gson().toJson(cached)
+                if (json == persistedJson) return@launch
+                appListCacheFile.writeText(json)
+                persistedJson = json
+            } catch (e: Exception) {
+                Log.w("AppsRepository", "Could not store app list", e)
+            }
+        }
+    }
+
     // ================================================================================
     // PUBLIC API - PACKAGE RECEIVER
     // ================================================================================
@@ -288,6 +393,7 @@ class AppsRepository(application: Application) {
     fun onPackageChanged() {
         cachedPrivateSpaceUser = try { profileManager.getPrivateSpaceUser() } catch (_: Exception) { null }
         refreshAppList(includeHiddenApps = false, flag = null)
+        if (prefs.hiddenApps.isNotEmpty()) refreshHiddenApps()
     }
     
     // ================================================================================
@@ -295,7 +401,12 @@ class AppsRepository(application: Application) {
     // ================================================================================
     fun refreshAppList(includeHiddenApps: Boolean = false, flag: AppDrawerFlag? = null) {
         coroutineScope.launch {
+            refreshMutex.withLock {
             try {
+                com.github.gezimos.inkos.data.AppInitials.configure(
+                    com.github.gezimos.inkos.helper.system.systemLocaleContext(appContext)
+                        .resources.configuration.locales.get(0) ?: java.util.Locale.ENGLISH
+                )
                 // Get regular installed apps (including shortcuts)
                 val apps = getAppsList(
                     appContext,
@@ -350,12 +461,6 @@ class AppsRepository(application: Application) {
                     }.toMutableList()
                 }
                 
-                if (!prefs.notificationsEnabled) {
-                    filteredApps.removeIf { app ->
-                        app.activityPackage == BuildConfig.APPLICATION_ID &&
-                        app.shortcutId == Constants.INKOS_SHORTCUT_NOTIFICATIONS
-                    }
-                }
 
                 // Filter blacklisted packages
                 if (blacklist.isNotEmpty()) {
@@ -373,9 +478,21 @@ class AppsRepository(application: Application) {
                     Log.d("AppsRepository", "Adding ${visiblePinnedShortcuts.size} pinned shortcuts to app list (${pinnedShortcuts.size - visiblePinnedShortcuts.size} filtered out)")
                     filteredApps.addAll(visiblePinnedShortcuts)
                 }
+
+                val settingsItems = com.github.gezimos.inkos.helper.search.SettingsSearchHelper.getAll(appContext)
+                if (settingsItems.isNotEmpty()) {
+                    val visibleSettingsItems = settingsItems.filter { app ->
+                        val key = getAppKey(app)
+                        val isHidden = if (!includeHiddenApps) hiddenAppsSet.contains(key) else false
+                        val isHomeApp = homeAppKeys.contains(key)
+                        isShortcutInSelection(app, key) && !isHidden && !isHomeApp
+                    }
+                    filteredApps.addAll(visibleSettingsItems)
+                }
                 
                 val privateSpaceUser = cachedPrivateSpaceUser
-                val isUnlocked = privateSpaceUser != null && !profileManager.isPrivateSpaceLocked()
+                val isUnlocked = privateSpaceUser != null &&
+                    try { !profileManager.isPrivateSpaceLocked() } catch (_: Exception) { false }
                 _hasPrivateSpace.value = isUnlocked
 
                 val regularApps: MutableList<AppListItem>
@@ -389,25 +506,53 @@ class AppsRepository(application: Application) {
                     psApps = emptyList()
                 }
 
-                val azLetters = computeAzLetters(regularApps)
+                val folders = AppFolders.all(appContext)
+                val memberKeys = folders.flatMapTo(HashSet()) { it.apps }
+                val (foldered, unfoldered) = if (memberKeys.isEmpty()) {
+                    emptyList<AppListItem>() to regularApps
+                } else {
+                    regularApps.partition { memberKeys.contains(getAppKey(it)) }
+                }
+                val presentKeys = foldered.mapTo(HashSet()) { getAppKey(it) }
+                val folderRows = folders
+                    .filter { folder -> folder.apps.any { presentKeys.contains(it) } }
+                    .map { folder ->
+                        AppListItem(
+                            activityLabel = folder.name,
+                            activityPackage = folder.packageName,
+                            activityClass = "",
+                            user = android.os.Process.myUserHandle(),
+                            customLabel = prefs.getAppAlias("app_alias_${folder.packageName}")
+                        )
+                    }
+                    .filterNot { homeAppKeys.contains(getAppKey(it)) }
 
                 // Update State
                 if (!includeHiddenApps) {
-                    _appList.value = regularApps
+                    val drawerApps = unfoldered + folderRows
+                    _folderedApps.value = foldered
+                    _appList.value = drawerApps
+                    persistAppList(drawerApps)
                     _privateSpaceApps.value = psApps
-                    _azLetters.value = azLetters
+                    _azLetters.value = computeAzLetters(drawerApps)
                 } else {
-                    _allAppsList.value = filteredApps
+                    _allAppsList.value = filteredApps + folderRows
                 }
             } catch (e: Exception) {
                 Log.e("AppsRepository", "Error refreshing app list", e)
             }
+            }
         }
     }
     fun refreshHiddenApps() {
+        val hidden = prefs.hiddenApps
+        if (hidden.isEmpty()) {
+            _hiddenAppsList.value = emptyList()
+            return
+        }
         coroutineScope.launch {
             try {
-                val hiddenAppsList = getHiddenAppsList(prefs.hiddenApps)
+                val hiddenAppsList = getHiddenAppsList(hidden)
                 _hiddenAppsList.value = hiddenAppsList
             } catch (e: Exception) {
                 Log.e("AppsRepository", "Error refreshing hidden apps", e)
@@ -422,6 +567,26 @@ class AppsRepository(application: Application) {
         context: Context, packageName: String, fragment: Fragment, shortcutId: String? = null
     ): Boolean {
         when {
+            packageName == Constants.INTERNAL_SETTINGS -> {
+                val action = shortcutId ?: return false
+                com.github.gezimos.inkos.helper.search.SettingsSearchHelper.launch(context, action)
+                return true
+            }
+
+            Constants.isAppFolder(packageName) -> {
+                val id = AppFolders.idOf(packageName) ?: return true
+                if (AppFolders.get(context, id) == null) return true
+                try {
+                    fragment.findNavController().navigate(
+                        R.id.appsFragment,
+                        bundleOf("flag" to AppDrawerFlag.AppFolder.toString(), "folderId" to id)
+                    )
+                } catch (e: Exception) {
+                    Log.w("AppsRepository", "Could not open folder $id", e)
+                }
+                return true
+            }
+
             packageName == BuildConfig.APPLICATION_ID && shortcutId != null -> {
                 try {
                     when (shortcutId) {
@@ -441,6 +606,8 @@ class AppsRepository(application: Application) {
                             fragment.findNavController().navigate(R.id.hubFragment)
                         Constants.INKOS_SHORTCUT_RECENTS ->
                             fragment.findNavController().navigate(R.id.recentsFragment)
+                        Constants.INKOS_SHORTCUT_WIDGETS ->
+                            fragment.findNavController().navigate(R.id.widgetsFragment)
                         Constants.INKOS_SHORTCUT_SETTINGS ->
                             fragment.findNavController().navigate(R.id.settingsFragment)
                         else -> return false
@@ -562,11 +729,13 @@ class AppsRepository(application: Application) {
     private fun computeAzLetters(apps: List<AppListItem>): List<Char> {
         return try {
             val present = BooleanArray(26)
+            var hasOther = false
             for (app in apps) {
-                val ch = app.normalizedFirstChar ?: continue
-                present[ch - 'A'] = true
+                val ch = app.normalizedFirstChar
+                if (ch == null) hasOther = true else present[ch - 'A'] = true
             }
             val letters = mutableListOf<Char>()
+            if (hasOther) letters.add('#')
             for (i in 0 until 26) if (present[i]) letters.add(('A' + i))
             listOf('★') + letters
         } catch (_: Exception) {

@@ -6,18 +6,11 @@
 
     <fragment
         android:id="@+id/mainFragment"
-        android:name="com.github.gezimos.inkos.ui.HomeFragmentCompose"
+        android:name="com.github.gezimos.inkos.ui.home.HomeFragmentCompose"
         android:label="mainFragment">
         <action
             android:id="@+id/action_mainFragment_to_appListFragment"
             app:destination="@id/appListFragment" />
-
-        <action
-            android:id="@+id/action_mainFragment_to_lettersFragment"
-            app:destination="@id/lettersFragment" />
-        <action
-            android:id="@+id/action_mainFragment_to_recentsFragment"
-            app:destination="@id/recentsFragment" />
         <action
             android:id="@+id/action_mainFragment_to_simpleTrayFragment"
             app:destination="@id/simpleTrayFragment" />
@@ -31,7 +24,7 @@
 
     <fragment
         android:id="@+id/appListFragment"
-        android:name="com.github.gezimos.inkos.ui.AppsFragment"
+        android:name="com.github.gezimos.inkos.ui.drawer.AppsFragment"
         android:label="appListFragment">
         <argument
             android:name="flag"
@@ -41,21 +34,11 @@
             android:name="n"
             app:argType="integer"
             android:defaultValue="0" />
-        <action
-            android:id="@+id/action_appListFragment_to_settingsFragment"
-            app:destination="@id/settingsFragment"
-            app:popUpTo="@+id/appListFragment"
-            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
-        android:id="@+id/appDrawerListFragment"
-        android:name="com.github.gezimos.inkos.ui.AppsFragment"
-        android:label="AppsFragment" />
-
-    <fragment
         android:id="@+id/appsFragment"
-        android:name="com.github.gezimos.inkos.ui.AppsFragment"
+        android:name="com.github.gezimos.inkos.ui.drawer.AppsFragment"
         android:label="AppsFragment">
         <argument
             android:name="flag"
@@ -74,8 +57,13 @@
 
     <fragment
         android:id="@+id/recentsFragment"
-        android:name="com.github.gezimos.inkos.ui.RecentsFragment"
+        android:name="com.github.gezimos.inkos.ui.recents.RecentsFragment"
         android:label="RecentsFragment" />
+
+    <fragment
+        android:id="@+id/widgetsFragment"
+        android:name="com.github.gezimos.inkos.ui.widgets.WidgetFragment"
+        android:label="WidgetFragment" />
 
     <fragment
         android:id="@+id/simpleTrayFragment"
@@ -88,12 +76,19 @@
         android:label="HubFragment" />
 
     <fragment
+        android:id="@+id/callFragment"
+        android:name="com.github.gezimos.inkos.ui.call.CallFragment"
+        android:label="CallFragment">
+        <argument
+            android:name="fromKeypad"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </fragment>
+
+    <fragment
         android:id="@+id/settingsFragment"
-        android:name="com.github.gezimos.inkos.ui.SettingsFragment"
+        android:name="com.github.gezimos.inkos.ui.settings.SettingsFragment"
         android:label="SettingsFragment">
-        <action
-            android:id="@+id/action_settingsFragment_to_appListFragment"
-            app:destination="@id/appListFragment" />
     </fragment>
 
     <fragment
@@ -113,11 +108,16 @@
 
     <fragment
         android:id="@+id/guideFragment"
-        android:name="com.github.gezimos.inkos.ui.compose.GuideFragment"
+        android:name="com.github.gezimos.inkos.ui.onboarding.GuideFragment"
         android:label="GuideFragment" />
 
     <fragment
+        android:id="@+id/updateFragment"
+        android:name="com.github.gezimos.inkos.ui.onboarding.UpdateFragment"
+        android:label="UpdateFragment" />
+
+    <fragment
         android:id="@+id/onboardingFragment"
-        android:name="com.github.gezimos.inkos.ui.compose.OnboardingFragment"
+        android:name="com.github.gezimos.inkos.ui.onboarding.OnboardingFragment"
         android:label="OnboardingFragment" />
 </navigation>

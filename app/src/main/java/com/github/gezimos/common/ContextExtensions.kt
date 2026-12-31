@@ -27,6 +27,7 @@ import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.github.gezimos.inkos.R
 import com.github.gezimos.inkos.services.ActionService
 import java.util.Calendar
 import java.util.Date
@@ -117,6 +118,21 @@ fun Context.openDialerApp() {
     CrashHandler.logUserAction("Dialer App Launched")
 }
 
+// Hands the number to the system dialer prefilled. inkOS never places the call itself, so no
+// CALL_PHONE permission and no ACTION_CALL.
+fun Context.dialNumber(number: String) {
+    val digits = number.trim()
+    if (digits.isEmpty()) return
+    try {
+        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(digits)}"))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        this.startActivity(intent)
+    } catch (e: java.lang.Exception) {
+        d("dialNumber", e.toString())
+    }
+    CrashHandler.logUserAction("Dialer Opened With Number")
+}
+
 fun Context.openAlarmApp() {
     try {
         val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS)
@@ -142,7 +158,7 @@ fun Context.openBatteryManager() {
         val intent = Intent(Intent.ACTION_POWER_USAGE_SUMMARY)
         this.startActivity(intent)
     } catch (_: ActivityNotFoundException) {
-        showLongToast("Battery manager settings are not available on this device.")
+        showLongToast(getString(R.string.battery_manager_unavailable))
     }
     CrashHandler.logUserAction("Battery Manager Launched")
 }
