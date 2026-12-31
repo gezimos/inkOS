@@ -481,6 +481,7 @@ class RecentsFragment : Fragment(), com.github.gezimos.inkos.ui.common.Transluce
                                             currentPage = state.currentPage,
                                             totalPages = totalPages,
                                             displayAppsSize = displayRecentApps.size,
+                                            appsPerPage = state.appsPerPage,
                                             onPreviousPage = { previousPage() },
                                             onNextPage = { nextPage() },
                                             onAppClick = { index ->

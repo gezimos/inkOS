@@ -894,6 +894,7 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                             currentPage = state.currentPage,
                                             totalPages = totalPages,
                                             displayAppsSize = displayApps.size,
+                                            appsPerPage = state.appsPerPage,
                                             onPreviousPage = { previousPage() },
                                             onNextPage = { nextPage() },
                                             onAppClick = { index ->

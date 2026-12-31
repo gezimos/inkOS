@@ -462,6 +462,7 @@ object NavHelper {
         currentPage: Int,
         totalPages: Int,
         displayAppsSize: Int,
+        appsPerPage: Int,
         onPreviousPage: () -> Unit,
         onNextPage: () -> Unit,
         onAppClick: (index: Int) -> Unit,
@@ -601,7 +602,7 @@ object NavHelper {
                         selectedIndexSetter(selected - 1)
                     } else if (currentPage > 0) {
                         onPreviousPage()
-                        selectedIndexSetter(displayAppsSize - 1)
+                        selectedIndexSetter(appsPerPage - 1)
                     } else if (isEditFavoritesMode || titleFocusable) {
                         // At first item on first page — focus the title/header action
                         onTitleFocusChange?.invoke(true)
