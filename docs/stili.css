@@ -751,6 +751,32 @@ a { color: inherit; }
     margin: 0 auto;
     align-items: stretch;
 }
+.presets-masonry {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+.presets-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.presets-col img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+}
+@media (max-width: 900px) {
+    .presets-masonry { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .presets-masonry, .presets-col { gap: 12px; }
+    .presets-col img { border-radius: 12px; }
+}
 .f-card {
     display: grid;
     grid-template-rows: auto 1fr;
