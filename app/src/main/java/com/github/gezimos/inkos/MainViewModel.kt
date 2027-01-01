@@ -1075,12 +1075,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         val homeApps = (0 until prefs.homeAppsNum).map { i ->
             val appModel = prefs.getHomeAppModel(i)
-            val aliasKey = if (appModel.shortcutId != null) {
-                "app_alias_${appModel.activityPackage}_${appModel.shortcutId}"
-            } else {
-                "app_alias_${appModel.activityPackage}"
-            }
-            val customLabel = prefs.getAppAlias(aliasKey)
+            val customLabel = appModel.customLabel
             val liveLabel = installedLabels[
                 "${appModel.activityPackage}|${appModel.activityClass}|${appModel.shortcutId}"
             ] ?: appModel.activityLabel
@@ -1093,7 +1088,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 activityPackage = appModel.activityPackage,
                 activityClass = appModel.activityClass,
                 user = appModel.user,
-                shortcutId = appModel.shortcutId
+                shortcutId = appModel.shortcutId,
+                showsCloneMark = appModel.showsCloneMark
             )
         }
         val labels = homeApps.map { it.label }
@@ -1124,6 +1120,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } catch (_: Exception) {
             // Ignore errors during widget refresh
         }
+    }
+
+    fun gestureApp(flag: AppDrawerFlag): AppListItem? = when (flag) {
+        AppDrawerFlag.SetShortSwipeUp -> prefs.appShortSwipeUp
+        AppDrawerFlag.SetShortSwipeDown -> prefs.appShortSwipeDown
+        AppDrawerFlag.SetShortSwipeLeft -> prefs.appShortSwipeLeft
+        AppDrawerFlag.SetShortSwipeRight -> prefs.appShortSwipeRight
+        AppDrawerFlag.SetSwipeUp -> prefs.appLongSwipeUp
+        AppDrawerFlag.SetSwipeDown -> prefs.appLongSwipeDown
+        AppDrawerFlag.SetSwipeLeft -> prefs.appLongSwipeLeft
+        AppDrawerFlag.SetSwipeRight -> prefs.appLongSwipeRight
+        AppDrawerFlag.SetClickClock -> prefs.appClickClock
+        AppDrawerFlag.SetClickDate -> prefs.appClickDate
+        AppDrawerFlag.SetQuoteWidget -> prefs.appQuoteWidget
+        AppDrawerFlag.SetDoubleTap -> prefs.appDoubleTap
+        AppDrawerFlag.SetShortcutLeft -> prefs.appShortcutLeft
+        AppDrawerFlag.SetShortcutRight -> prefs.appShortcutRight
+        else -> null
     }
 
     fun selectAppForFlag(app: AppListItem, flag: AppDrawerFlag, position: Int = 0) {
@@ -1768,15 +1782,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // HOME SCREEN & APP DRAWER OPERATIONS
     // ================================================================================
 
-    fun renameApp(packageName: String, newName: String, flag: AppDrawerFlag? = null, shortcutId: String? = null) {
-        // For shortcuts, use format: "package_shortcutId"
-        // For regular apps, use format: "package"
-        val aliasKey = if (shortcutId != null) {
-            "${packageName}_$shortcutId"
-        } else {
-            packageName
-        }
-        
+    fun renameApp(packageName: String, newName: String, flag: AppDrawerFlag? = null, shortcutId: String? = null, user: UserHandle? = null) {
+        val aliasKey = prefs.aliasId(packageName, shortcutId, user)
         if (newName.isEmpty()) {
             prefs.removeAppAlias(aliasKey)
         } else {

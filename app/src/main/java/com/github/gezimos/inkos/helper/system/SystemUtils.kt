@@ -103,15 +103,14 @@ suspend fun getAppsList(
                     if (includeHiddenApps && isHidden ||
                         includeRegularApps && !isHidden
                     ) {
-                        val customLabel = prefs.getAppAlias("app_alias_$appPackage")
                         appList.add(
                             AppListItem(
                                 activityLabel = label,
                                 activityPackage = appPackage,
                                 activityClass = activityName,
                                 user = profile,
-                                customLabel = customLabel
-                            )
+                                customLabel = ""
+                            ).also(prefs::applyAlias)
                         )
                     }
                 }
@@ -143,16 +142,15 @@ suspend fun getAppsList(
                                 if (includeHiddenApps && isHidden ||
                                     includeRegularApps && !isHidden
                                 ) {
-                                    val customLabel = prefs.getAppAlias("app_alias_${appPackage}_$shortcutId")
                                     shortcutList.add(
                                         AppListItem(
                                             activityLabel = label,
                                             activityPackage = appPackage,
                                             activityClass = "", // Shortcuts don't have activity classes
                                             user = profile,
-                                            customLabel = customLabel,
+                                            customLabel = "",
                                             shortcutId = shortcutId
-                                        )
+                                        ).also(prefs::applyAlias)
                                     )
                                 }
                             }
@@ -309,16 +307,14 @@ fun getShortcutAsAppListItem(
             ?: shortcut.longLabel?.toString() 
             ?: shortcutId
             
-        val customLabel = Prefs(context).getAppAlias("app_alias_${packageName}_$shortcutId")
-        
         AppListItem(
             activityLabel = label,
             activityPackage = packageName,
             activityClass = "",
             user = userHandle,
-            customLabel = customLabel,
+            customLabel = "",
             shortcutId = shortcutId
-        )
+        ).also(Prefs(context)::applyAlias)
     } catch (e: Exception) {
         Log.d("SystemUtils", "Error getting shortcut: ${e.message}")
         null

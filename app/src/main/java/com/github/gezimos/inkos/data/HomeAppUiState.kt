@@ -9,6 +9,7 @@ data class HomeAppUiState(
     val activityPackage: String,
     val activityClass: String = "",
     val user: UserHandle? = null,
-    val shortcutId: String? = null
+    val shortcutId: String? = null,
+    val showsCloneMark: Boolean = false
 )
 

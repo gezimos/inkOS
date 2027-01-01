@@ -1463,7 +1463,8 @@ class SettingsFragment : Fragment() {
                     dialogBuilder.showGestureActionPicker(
                         requireContext(), R.string.dpad_keypad_settings_title,
                         AppDrawerFlag.LaunchApp, allowed, current, appLabel, viewModel,
-                        resetAction = Prefs.defaults(requireContext()).getKeyAction(slot)
+                        resetAction = Prefs.defaults(requireContext()).getKeyAction(slot),
+                        currentApp = prefs.getKeyApp(slot)
                     ) { action, app ->
                         if (action == Action.OpenApp && app != null) viewModel.setKeyApp(slot, app)
                         else viewModel.setKeyAction(slot, action)
@@ -1515,7 +1516,8 @@ class SettingsFragment : Fragment() {
                         dialogBuilder.showGestureActionPicker(
                             requireContext(), R.string.dpad_keypad_settings_title,
                             AppDrawerFlag.LaunchApp, keyActions, current, appLabel, viewModel,
-                            resetAction = Prefs.defaults(requireContext()).getKeyAction(slot)
+                            resetAction = Prefs.defaults(requireContext()).getKeyAction(slot),
+                            currentApp = prefs.getKeyApp(slot)
                         ) { action, app ->
                             if (action == Action.OpenApp && app != null) viewModel.setKeyApp(slot, app)
                             else viewModel.setKeyAction(slot, action)

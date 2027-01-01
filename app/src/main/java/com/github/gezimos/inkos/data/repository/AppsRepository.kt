@@ -69,7 +69,8 @@ class AppsRepository(application: Application) {
         val cls: String,
         val userSerial: Long,
         val customLabel: String,
-        val shortcutId: String?
+        val shortcutId: String?,
+        val hasProfileName: Boolean = false
     )
     
     // ================================================================================
@@ -266,7 +267,8 @@ class AppsRepository(application: Application) {
                     activityClass = entry.cls,
                     user = user,
                     customLabel = entry.customLabel,
-                    shortcutId = entry.shortcutId
+                    shortcutId = entry.shortcutId,
+                    hasProfileName = entry.hasProfileName
                 )
             }
             if (apps.isEmpty()) return
@@ -293,7 +295,8 @@ class AppsRepository(application: Application) {
                             0L
                         },
                         customLabel = app.customLabel,
-                        shortcutId = app.shortcutId
+                        shortcutId = app.shortcutId,
+                        hasProfileName = app.hasProfileName
                     )
                 }
                 val json = com.google.gson.Gson().toJson(cached)
@@ -416,17 +419,7 @@ class AppsRepository(application: Application) {
                 )
                 
                 // Load custom labels for each app
-                apps.forEach { app ->
-                    val aliasKey = if (app.isShortcut) {
-                        "app_alias_${app.activityPackage}_${app.shortcutId}"
-                    } else {
-                        "app_alias_${app.activityPackage}"
-                    }
-                    val customLabel = prefs.getAppAlias(aliasKey)
-                    if (customLabel.isNotEmpty()) {
-                        app.customLabel = customLabel
-                    }
-                }
+                apps.forEach(prefs::applyAlias)
                 
                 val hiddenAppsSet = prefs.hiddenApps
                 
@@ -649,10 +642,7 @@ class AppsRepository(application: Application) {
                         }
                         
                         app?.let {
-                            val customLabel = prefs.getAppAlias("app_alias_${it.activityPackage}_${it.shortcutId}")
-                            if (customLabel.isNotEmpty()) {
-                                it.customLabel = customLabel
-                            }
+                            prefs.applyAlias(it)
                             hiddenApps.add(it)
                         }
                     }
@@ -672,10 +662,7 @@ class AppsRepository(application: Application) {
                         }
 
                         app?.let {
-                            val customLabel = prefs.getAppAlias("app_alias_${it.activityPackage}")
-                            if (customLabel.isNotEmpty()) {
-                                it.customLabel = customLabel
-                            }
+                            prefs.applyAlias(it)
                             hiddenApps.add(it)
                         }
                     }

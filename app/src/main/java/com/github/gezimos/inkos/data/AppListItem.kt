@@ -1,5 +1,6 @@
 package com.github.gezimos.inkos.data
 
+import android.os.Process
 import android.os.UserHandle
 import java.text.Collator
 import java.text.Normalizer
@@ -68,8 +69,13 @@ data class AppListItem(
     val user: UserHandle,
     var customLabel: String, // TODO make immutable by refining data flow
     val shortcutId: String? = null, // Non-null for app shortcuts, null for regular apps
+    var hasProfileName: Boolean = false,
 ) : Comparable<AppListItem> {
     val label get() = customLabel.ifEmpty { activityLabel }
+
+    val showsCloneMark: Boolean get() = !hasProfileName && user != Process.myUserHandle()
+
+    val displayName: String get() = if (showsCloneMark) "$label^" else label
 
     /** Returns true if this item represents an app shortcut */
     val isShortcut: Boolean get() = shortcutId != null

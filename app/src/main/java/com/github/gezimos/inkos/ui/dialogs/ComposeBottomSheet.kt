@@ -1076,9 +1076,13 @@ fun GestureActionPickerSheet(
     viewModel: MainViewModel,
     onSelect: (Action, AppListItem?) -> Unit,
     onDismiss: () -> Unit,
-    resetAction: Action? = null
+    resetAction: Action? = null,
+    currentApp: AppListItem? = null
 ) {
     val context = LocalContext.current
+    val chosenApp = remember(flag, currentApp) {
+        (currentApp ?: viewModel.gestureApp(flag))?.takeIf { it.activityPackage.isNotBlank() }
+    }
     val selectedTabIndex = remember { mutableIntStateOf(0) }
     val showOpenAppTab = Action.OpenApp in allowedActions
 
@@ -1169,10 +1173,11 @@ fun GestureActionPickerSheet(
                             }
                         }
                         items(filteredApps) { app ->
-                            val label = app.customLabel.takeIf { it.isNotEmpty() } ?: app.activityLabel
+                            val isCurrentApp = if (chosenApp != null) chosenApp.identity == app.identity
+                                else currentAppLabel == app.label && app.user == android.os.Process.myUserHandle()
                             GesturePickerRow(
-                                label = label,
-                                isSelected = currentAction == Action.OpenApp && currentAppLabel == label
+                                label = app.displayName,
+                                isSelected = currentAction == Action.OpenApp && isCurrentApp
                             ) {
                                 onSelect(Action.OpenApp, app)
                                 onDismiss()

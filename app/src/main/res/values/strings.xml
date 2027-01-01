@@ -414,7 +414,6 @@
     <!-- Format strings (edit mode sliders) -->
     <string name="hidden_count_fmt">%1$d hidden</string>
     <string name="favorites_count_fmt">%1$d/%2$d apps</string>
-    <string name="clone_label_fmt" translatable="false">%1$s^</string>
     <string name="icon_code_music">Mu</string>
     <string name="icon_code_files">Do</string>
 

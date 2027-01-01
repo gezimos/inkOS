@@ -116,7 +116,7 @@ object PinnedShortcutUtility {
                 prefs.selectedAppShortcuts = selected
             }
             // Also remove any custom alias for this shortcut
-            prefs.removeAppAlias("${packageName}_$shortcutId")
+            prefs.removeAppAlias(prefs.aliasId(packageName, shortcutId, userHandle))
             
             unpinFromSystem(context, packageName, shortcutId, userHandle)
             
@@ -193,10 +193,7 @@ object PinnedShortcutUtility {
             
             if (appListItem != null) {
                 // Apply any custom label
-                val customLabel = prefs.getAppAlias("app_alias_${shortcut.packageName}_${shortcut.shortcutId}")
-                if (customLabel.isNotEmpty()) {
-                    appListItem.customLabel = customLabel
-                }
+                prefs.applyAlias(appListItem)
                 validShortcuts.add(appListItem)
             } else {
                 // Shortcut no longer exists, mark for removal

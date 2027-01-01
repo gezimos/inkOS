@@ -470,11 +470,6 @@ fun AppsDrawerLayout(
                             }
                         ) { index, app ->
                             if (app != null) {
-                                val isWorkProfile = try {
-                                    app.user != android.os.Process.myUserHandle()
-                                } catch (_: Exception) {
-                                    false
-                                }
                                 val isNewlyInstalled = uiState.newlyInstalledApps.contains(app.activityPackage)
                                 val hasNotification = notifiedPackages.isNotEmpty() && (
                                     if (Constants.isAppFolder(app.activityPackage)) {
@@ -512,7 +507,6 @@ fun AppsDrawerLayout(
                                     isSelected = (index == state.selectedItemIndex),
                                     isDpadMode = state.isDpadMode && !state.azFilterFocused && !state.doneFocused && !state.titleFocused && !state.dragHandleFocused,
                                     showRename = (state.renameApp == app && state.showRenameOverlay),
-                                    isWorkProfile = isWorkProfile,
                                     isNewlyInstalled = isNewlyInstalled,
                                     hasNotification = hasNotification && !isSelectionMode,
                                     onClick = {
@@ -817,7 +811,6 @@ fun AppItem(
     isSelected: Boolean = false,
     isDpadMode: Boolean = false,
     showRename: Boolean = false,
-    isWorkProfile: Boolean = false,
     isNewlyInstalled: Boolean = false,
     hasNotification: Boolean = false,
     onClick: () -> Unit,
@@ -839,9 +832,7 @@ fun AppItem(
     modifier: Modifier = Modifier
 ) {
     val screenScale = rememberScreenScale()
-    val displayText = remember(app.customLabel, app.label) {
-        if (app.customLabel.isNotEmpty()) app.customLabel else app.label
-    }
+    val displayText = app.displayName
     val finalText = remember(displayText, uiState.allCapsApps, uiState.smallCapsApps) {
         when {
             uiState.allCapsApps -> displayText.uppercase()
@@ -849,11 +840,10 @@ fun AppItem(
             else -> displayText
         }
     }
-    val cloneLabel = if (isWorkProfile) stringResource(R.string.clone_label_fmt, finalText) else finalText
     val indicator = remember(uiState.notificationIndicatorStyle) {
         Constants.NotificationIndicator.fromOrdinal(uiState.notificationIndicatorStyle)
     }
-    val labelWithCloneIndicator = remember(cloneLabel, hasNotification, indicator, uiState.appDrawerAlignment, uiState.appDrawerSize) {
+    val labelWithCloneIndicator = remember(finalText, hasNotification, indicator, uiState.appDrawerAlignment, uiState.appDrawerSize) {
         buildAnnotatedString {
             val indicatorStyle = SpanStyle(baselineShift = BaselineShift(0.15f), fontSize = (uiState.appDrawerSize * 0.75f).sp)
             val rightAligned = uiState.appDrawerAlignment == 2
@@ -861,7 +851,7 @@ fun AppItem(
                 withStyle(indicatorStyle) { append(indicator.symbol) }
                 append("\u2009")
             }
-            append(cloneLabel)
+            append(finalText)
             if (hasNotification && !rightAligned) {
                 append("\u2009")
                 withStyle(indicatorStyle) { append(indicator.symbol) }
@@ -878,7 +868,7 @@ fun AppItem(
     }
     val modeIsFullBleed = remember(uiState.iconSourceMode, uiState.selectedIconPackPackage) { IconShapeUtility.isFullBleedMode(uiState.iconSourceMode) }
 
-    val initialText = if (app.customLabel.isNotEmpty()) app.customLabel else app.label
+    val initialText = app.displayName
     var renameText by remember(app.activityPackage, app.shortcutId, showRename) {
         mutableStateOf(
             TextFieldValue(
@@ -1542,7 +1532,7 @@ fun AppContextMenuSheet(
 
     val deleteOrUnpinIcon = if (appTypeFlags.isPinnedShortcut || appTypeFlags.isAppShortcut)
         Icons.Rounded.PushPin else Icons.Rounded.Delete
-    val displayName = if (app.customLabel.isNotEmpty()) app.customLabel else app.label
+    val displayName = app.displayName
 
     val actions = buildList {
         if (menuItemsEnabled[0]) add(AppSheetAction(

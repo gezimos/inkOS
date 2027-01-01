@@ -240,6 +240,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
         currentAppLabel: String,
         viewModel: MainViewModel,
         resetAction: Action? = null,
+        currentApp: AppListItem? = null,
         onSelect: (Action, AppListItem?) -> Unit
     ) {
         sheetHost.show {
@@ -250,6 +251,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
                 allowedActions = allowedActions,
                 currentAction = currentAction,
                 currentAppLabel = currentAppLabel,
+                currentApp = currentApp,
                 viewModel = viewModel,
                 onSelect = onSelect,
                 onDismiss = sheetHost::dismiss

@@ -1091,6 +1091,20 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         return prefs.getString(key, "").toString()
     }
 
+    fun aliasId(packageName: String, shortcutId: String?, user: UserHandle?): String {
+        val id = if (shortcutId != null) "${packageName}_$shortcutId" else packageName
+        return if (user == null || user == android.os.Process.myUserHandle()) id else "$id|$user"
+    }
+
+    fun applyAlias(app: AppListItem) {
+        val shared = aliasId(app.activityPackage, app.shortcutId, null)
+        val own = aliasId(app.activityPackage, app.shortcutId, app.user)
+        val profileName = if (own != shared) getAppAlias("app_alias_$own") else ""
+        val name = profileName.ifEmpty { getAppAlias("app_alias_$shared") }
+        if (name.isNotEmpty()) app.customLabel = name
+        app.hasProfileName = profileName.isNotEmpty()
+    }
+
     fun setAppAlias(packageName: String, appAlias: String) {
         prefs.edit { putString("app_alias_$packageName", appAlias) }
     }
@@ -2151,13 +2165,6 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             null
         }
         
-        val aliasKey = if (shortcutId != null) {
-            "app_alias_${appPackage}_$shortcutId"
-        } else {
-            "app_alias_$appPackage"
-        }
-        val customLabel = getAppAlias(aliasKey)
-
         val userHandleString = try {
             prefs.getString("${APP_USER}_$id", "").toString()
         } catch (_: Exception) {
@@ -2168,11 +2175,11 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         return AppListItem(
             activityLabel = appName,
             activityPackage = appPackage,
-            customLabel = customLabel, // Set the custom label when loading the app
+            customLabel = "",
             activityClass = appActivityName,
             user = userHandle,
             shortcutId = shortcutId
-        )
+        ).also(::applyAlias)
     }
 
     private fun storeApp(id: String, app: AppListItem) {

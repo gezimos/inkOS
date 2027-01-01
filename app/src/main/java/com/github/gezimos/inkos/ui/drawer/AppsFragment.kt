@@ -924,14 +924,10 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                                                 flag = flag,
                                                                 isLocked = viewModel.isAppLocked(selectedApp),
                                                                 onDelete = { handleAppDelete(it) },
-                                                                onRename = { pkg, newName ->
+                                                                onRename = { _, newName ->
                                                                     if (newName.isEmpty()) {
-                                                                        val parts = pkg.split("|", limit = 2)
-                                                                        val app = displayApps.find { it.activityPackage == parts[0] && (parts.size < 2 || it.shortcutId == parts[1]) }
-                                                                        if (app != null) {
-                                                                            state.renameApp = app
-                                                                            state.showRenameOverlay = true
-                                                                        }
+                                                                        state.renameApp = selectedApp
+                                                                        state.showRenameOverlay = true
                                                                     } else {
                                                                         val appToRename = state.renameApp
                                                                         if (appToRename != null) handleRenameApp(appToRename, newName)
@@ -1246,14 +1242,10 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                                     flag = flag,
                                                     isLocked = viewModel.isAppLocked(app),
                                                     onDelete = { handleAppDelete(it) },
-                                                    onRename = { pkg, newName ->
+                                                    onRename = { _, newName ->
                                                         if (newName.isEmpty()) {
-                                                            val rParts = pkg.split("|", limit = 2)
-                                                            val a = displayApps.find { it.activityPackage == rParts[0] && (rParts.size < 2 || it.shortcutId == rParts[1]) }
-                                                            if (a != null) {
-                                                                state.renameApp = a
-                                                                state.showRenameOverlay = true
-                                                            }
+                                                            state.renameApp = app
+                                                            state.showRenameOverlay = true
                                                         } else {
                                                             val appToRename = state.renameApp
                                                             if (appToRename != null) handleRenameApp(appToRename, newName)
@@ -1278,15 +1270,10 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
                                         }
                                     }
                                 },
-                                onRename = { pkg, newName ->
+                                onRename = { _, newName ->
                                     try { com.github.gezimos.inkos.helper.system.VibrationHelper.trigger(com.github.gezimos.inkos.helper.system.VibrationHelper.Effect.CLICK) } catch (_: Exception) {}
                                     if (newName.isEmpty()) {
-                                        val parts = pkg.split("|", limit = 2)
-                                        val app = displayApps.find { it.activityPackage == parts[0] && (parts.size < 2 || it.shortcutId == parts[1]) }
-                                        if (app != null) {
-                                            state.renameApp = app
-                                            state.showRenameOverlay = true
-                                        }
+                                        state.showRenameOverlay = state.renameApp != null
                                     } else {
                                         val appToRename = state.renameApp
                                         if (appToRename != null) handleRenameApp(appToRename, newName)
@@ -1646,9 +1633,9 @@ class AppsFragment : Fragment(), com.github.gezimos.inkos.ui.common.TranslucentP
 
     private fun handleRenameApp(app: AppListItem, newName: String) {
         if (newName == "RESET_TO_ORIGINAL") {
-            viewModel.renameApp(app.activityPackage, "", flag, app.shortcutId)
+            viewModel.renameApp(app.activityPackage, "", flag, app.shortcutId, app.user)
         } else {
-            viewModel.renameApp(app.activityPackage, newName, flag, app.shortcutId)
+            viewModel.renameApp(app.activityPackage, newName, flag, app.shortcutId, app.user)
         }
     }
 

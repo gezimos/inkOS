@@ -260,21 +260,13 @@ fun RecentAppItem(
 ) {
     val screenScale = rememberScreenScale()
     val app = recentApp.app
-    val displayText = remember(app.customLabel, app.label) {
-        if (app.customLabel.isNotEmpty()) app.customLabel else app.label
-    }
+    val displayText = app.displayName
     val finalText = remember(displayText, uiState.allCapsApps, uiState.smallCapsApps) {
         when {
             uiState.allCapsApps -> displayText.uppercase()
             uiState.smallCapsApps -> displayText.lowercase()
             else -> displayText
         }
-    }
-    val isOtherProfile = remember(app.user) {
-        app.user != android.os.Process.myUserHandle()
-    }
-    val labelWithCloneIndicator = remember(finalText, isOtherProfile) {
-        if (isOtherProfile) "$finalText^" else finalText
     }
 
     val isRightAligned = uiState.appDrawerAlignment == 2
@@ -436,7 +428,7 @@ fun RecentAppItem(
                                     }
                             ) {
                                 Text(
-                                    text = labelWithCloneIndicator,
+                                    text = finalText,
                                     modifier = Modifier.wrapContentHeight(unbounded = true),
                                     color = HighlightHelper.contentColor(uiState.highlightStyle, isSelected && isDpadMode, textColor, invertedHighlightTextColor),
                                     fontSize = uiState.appDrawerSize.sp.scaled(screenScale),

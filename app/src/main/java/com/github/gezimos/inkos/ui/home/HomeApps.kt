@@ -542,8 +542,7 @@ private fun HomeAppButton(
     val isDpadActivated = dpadActivatedAppId == app.id
     val pulseAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
     val placeholderLabel = stringResource(id = R.string.select_app)
-    val isOtherProfile = app.user != null && app.user != android.os.Process.myUserHandle()
-    val rawLabel = (app.label.ifBlank { placeholderLabel }).let { if (isOtherProfile) "$it^" else it }
+    val rawLabel = (app.label.ifBlank { placeholderLabel }).let { if (app.showsCloneMark) "$it^" else it }
     val notificationInfo = if (ignoreNotifications) null else state.notifications[app.activityPackage]
     val badgeMediaInfo = if (ignoreNotifications) null else state.mediaInfo
     val fallbackMessage = stringResource(id = R.string.notification_received_fallback)
