@@ -119,6 +119,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -246,6 +249,7 @@ class SettingsFragment : Fragment() {
 
     // Scroll infrastructure
     private lateinit var contentComposeView: ComposeView
+    private var turnPage: (Int, Boolean) -> Unit = { _, _ -> }
 
     private var onCustomFontSelected: ((Typeface, String) -> Unit)? = null
     private val fontPickerLauncher = registerForActivityResult(
@@ -363,6 +367,29 @@ class SettingsFragment : Fragment() {
         currentPage = 0
         pageCount = 1
         scrollResetTrigger++
+    }
+
+    private fun focusFirstVisibleRow() {
+        contentComposeView.requestFocus(
+            View.FOCUS_DOWN,
+            android.graphics.Rect(0, -1, contentComposeView.width, 0)
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val act = activity as? com.github.gezimos.inkos.MainActivity ?: return
+        act.pageNavigationHandler = object : com.github.gezimos.inkos.MainActivity.PageNavigationHandler {
+            override val handleDpadAsPage: Boolean = false
+            override val handlePageKeys: Boolean = true
+            override fun pageUp() = turnPage(-1, true)
+            override fun pageDown() = turnPage(1, true)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        (activity as? com.github.gezimos.inkos.MainActivity)?.pageNavigationHandler = null
     }
 
     // ------------------------------------------------------------------
@@ -511,6 +538,7 @@ class SettingsFragment : Fragment() {
                 SettingsTheme {
                     val scrollState = rememberScrollState()
                     val scope = rememberCoroutineScope()
+                    val focusManager = LocalFocusManager.current
                     val overlapFraction = 0.2f
 
                     // Reset scroll when route changes
@@ -551,25 +579,34 @@ class SettingsFragment : Fragment() {
                         }
                     }
 
+                    val movePage: (Int, Boolean) -> Unit = move@{ delta, fromKey ->
+                        val vp = viewportHeightPx.intValue
+                        if (vp <= 0) return@move
+                        val overlap = (vp * overlapFraction).toInt()
+                        val step = (vp - overlap).coerceAtLeast(1)
+                        val maxScroll = scrollState.maxValue.coerceAtLeast(0)
+                        val pages = if (maxScroll <= 0) 1 else (1 + ((maxScroll + step - 1) / step))
+                        val targetPage = (currentPage + delta).coerceIn(0, pages - 1)
+                        if (targetPage != currentPage) {
+                            val targetScroll = (targetPage * step).coerceAtMost(maxScroll)
+                            scope.launch {
+                                val moveFocus = fromKey && !contentComposeView.isInTouchMode
+                                if (moveFocus) focusManager.clearFocus(force = true)
+                                scrollState.scrollTo(targetScroll)
+                                if (moveFocus) {
+                                    withFrameNanos { }
+                                    contentComposeView.post { focusFirstVisibleRow() }
+                                }
+                            }
+                        }
+                    }
+                    SideEffect { turnPage = movePage }
+
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .onSizeChanged { viewportHeightPx.intValue = it.height }
-                            .gestureHelper(
-                                onVerticalPageMove = { delta ->
-                                    val vp = viewportHeightPx.intValue
-                                    if (vp <= 0) return@gestureHelper
-                                    val overlap = (vp * overlapFraction).toInt()
-                                    val step = (vp - overlap).coerceAtLeast(1)
-                                    val maxScroll = scrollState.maxValue.coerceAtLeast(0)
-                                    val pages = if (maxScroll <= 0) 1 else (1 + ((maxScroll + step - 1) / step))
-                                    val targetPage = (currentPage + delta).coerceIn(0, pages - 1)
-                                    if (targetPage != currentPage) {
-                                        val targetScroll = (targetPage * step).coerceAtMost(maxScroll)
-                                        scope.launch { scrollState.scrollTo(targetScroll) }
-                                    }
-                                }
-                            )
+                            .gestureHelper(onVerticalPageMove = { delta -> movePage(delta, false) })
                     ) {
                         Column(
                             modifier = Modifier

@@ -267,6 +267,7 @@ class MainActivity : AppCompatActivity() {
 
     interface PageNavigationHandler {
         val handleDpadAsPage: Boolean
+        val handlePageKeys: Boolean get() = handleDpadAsPage
         fun pageUp()
         fun pageDown()
     }
@@ -358,16 +359,17 @@ class MainActivity : AppCompatActivity() {
             }
 
             // --- DPAD / PAGE keys ---
-            if (event.action == KeyEvent.ACTION_DOWN && handler.handleDpadAsPage) {
-                when (event.keyCode) {
-                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PAGE_UP -> {
-                        handler.pageUp()
-                        return true
-                    }
-                    KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> {
-                        handler.pageDown()
-                        return true
-                    }
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                val delta = when (event.keyCode) {
+                    KeyEvent.KEYCODE_DPAD_UP -> if (handler.handleDpadAsPage) -1 else 0
+                    KeyEvent.KEYCODE_DPAD_DOWN -> if (handler.handleDpadAsPage) 1 else 0
+                    KeyEvent.KEYCODE_PAGE_UP -> if (handler.handlePageKeys) -1 else 0
+                    KeyEvent.KEYCODE_PAGE_DOWN -> if (handler.handlePageKeys) 1 else 0
+                    else -> 0
+                }
+                if (delta != 0) {
+                    if (delta < 0) handler.pageUp() else handler.pageDown()
+                    return true
                 }
             }
         }
