@@ -430,7 +430,7 @@ class AppsRepository(application: Application) {
                 
                 val hiddenAppsSet = prefs.hiddenApps
                 
-                val homeAppKeys: Set<String> = if (prefs.hideHomeApps && (flag == null || flag == AppDrawerFlag.LaunchApp)) {
+                val homeAppKeys: Set<String> = if (!includeHiddenApps && prefs.hideHomeApps && (flag == null || flag == AppDrawerFlag.LaunchApp)) {
                     (0 until prefs.homeAppsNum).mapNotNull { index ->
                         val homeApp = prefs.getHomeAppModel(index)
                         if (homeApp.activityPackage.isNotEmpty()) {
