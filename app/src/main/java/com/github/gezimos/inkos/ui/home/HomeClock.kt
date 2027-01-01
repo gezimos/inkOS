@@ -515,7 +515,7 @@ internal fun HomeHeader(
                 }
                 7 -> { // Stacked: hours over minutes
                     val singleWidth = textMeasurer.measure(
-                        text = state.clockText.substringBefore(":").padStart(2, '0'),
+                        text = ClockDigits.tabular(state.clockText.substringBefore(":").padStart(2, '0'), ClockDigits.spacing(clockTypeface)),
                         style = TextStyle(fontSize = s.sp, fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS),
                         maxLines = 1
                     ).size.width
@@ -527,7 +527,7 @@ internal fun HomeHeader(
                         state.clockText + "  /  " + state.secondClockText
                     } else state.clockText
                     val measured = textMeasurer.measure(
-                        text = measureText,
+                        text = ClockDigits.tabular(measureText, ClockDigits.spacing(clockTypeface)),
                         style = TextStyle(fontSize = s.sp, fontFamily = clockFontFamily, fontFeatureSettings = TABULAR_DIGITS),
                         maxLines = 1
                     )
@@ -1939,11 +1939,14 @@ internal fun clockInkBounds(text: String, typeface: android.graphics.Typeface?, 
     val bounds = android.graphics.Rect()
     paint.getTextBounds(text, 0, text.length, bounds)
     val advance = paint.measureText(text)
+    val digitAdvance = paint.measureText("0")
+    paint.letterSpacing = ClockDigits.trim(typeface)
+    val edgeTrim = (digitAdvance - paint.measureText("0")) / 2
     return ClockInk(
         top = digits.top.toFloat(),
         bottom = digits.bottom.toFloat(),
-        left = bounds.left.toFloat().coerceAtLeast(0f),
-        right = if (hasTrailing) 0f else (advance - bounds.right).coerceAtLeast(0f)
+        left = (bounds.left - edgeTrim).coerceAtLeast(0f),
+        right = if (hasTrailing) 0f else (advance - bounds.right - edgeTrim).coerceAtLeast(0f)
     )
 }
 
