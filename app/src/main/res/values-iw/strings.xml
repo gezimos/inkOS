@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">אפליקציות שנחשבות זמן מקוון</string>
     <string name="desc_screen_time_unlocks">הצגת מספר פתיחות המכשיר</string>
     <string name="desc_default_view">באיזו רשימה נפתחים האחרונים</string>
+    <string name="recents_entry">סמל אחרונים</string>
+    <string name="desc_recents_entry">רשומת אפליקציה נפרדת</string>
     <string name="desc_most_used_unit">הצגת שימוש כזמן, כסף או קפה</string>
     <string name="desc_currency_symbol">הסמל שמוצג ליד העלויות</string>
     <string name="desc_hourly_rate">כמה שווה שעה מהזמן שלך</string>

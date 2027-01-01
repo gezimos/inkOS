@@ -95,6 +95,7 @@ suspend fun getAppsList(
                 for (launcherActivityInfo in launcherApps.getActivityList(null, profile)) {
                     val activityName = launcherActivityInfo.name
                     val appPackage = launcherActivityInfo.applicationInfo.packageName
+                    if (appPackage == context.packageName && activityName == com.github.gezimos.inkos.helper.apps.RecentsEntry.CLASS_NAME) continue
                     val label = launcherActivityInfo.label.toString()
 
                     val hiddenKey = "$appPackage|${profile.toString()}"

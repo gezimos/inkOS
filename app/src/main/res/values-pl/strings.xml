@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">Aplikacje liczone jako czas online</string>
     <string name="desc_screen_time_unlocks">Pokaż, jak często odblokowujesz</string>
     <string name="desc_default_view">Która lista otwiera się w Ostatnich</string>
+    <string name="recents_entry">Ikona Ostatnich</string>
+    <string name="desc_recents_entry">Osobna pozycja aplikacji</string>
     <string name="desc_most_used_unit">Pokaż użycie jako czas, pieniądze lub kawę</string>
     <string name="desc_currency_symbol">Symbol wyświetlany przy kosztach</string>
     <string name="desc_hourly_rate">Ile jest warta godzina twojego czasu</string>

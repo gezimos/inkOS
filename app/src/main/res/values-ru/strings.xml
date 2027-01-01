@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">Приложения, считающиеся временем онлайн</string>
     <string name="desc_screen_time_unlocks">Показывать, как часто вы разблокируете</string>
     <string name="desc_default_view">Какой список открывается в недавних</string>
+    <string name="recents_entry">Значок недавних</string>
+    <string name="desc_recents_entry">Отдельный пункт приложения</string>
     <string name="desc_most_used_unit">Показывать использование как время, деньги или кофе</string>
     <string name="desc_currency_symbol">Символ рядом со стоимостью</string>
     <string name="desc_hourly_rate">Сколько стоит час вашего времени</string>

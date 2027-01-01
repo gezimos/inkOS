@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">App conteggiate come tempo online</string>
     <string name="desc_screen_time_unlocks">Mostra quante volte sblocchi</string>
     <string name="desc_default_view">Quale elenco apre Recenti</string>
+    <string name="recents_entry">Icona Recenti</string>
+    <string name="desc_recents_entry">Voce app separata</string>
     <string name="desc_most_used_unit">Mostra l\'uso come tempo, denaro o caffè</string>
     <string name="desc_currency_symbol">Simbolo mostrato con i costi</string>
     <string name="desc_hourly_rate">Quanto vale un\'ora del tuo tempo</string>

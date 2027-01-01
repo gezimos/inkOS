@@ -2805,6 +2805,11 @@ object EditModeHelper {
                                 vm.setRecentsUsageFilter(next)
                                 onUpdate()
                             }
+                            val recentsEntry = remember { mutableStateOf(com.github.gezimos.inkos.helper.apps.RecentsEntry.isEnabled(context)) }
+                            ToggleRow(stringResource(R.string.recents_entry), recentsEntry.value, note = stringResource(R.string.desc_recents_entry), icon = Icons.Rounded.History) { checked ->
+                                com.github.gezimos.inkos.helper.apps.RecentsEntry.setEnabled(context, checked)
+                                recentsEntry.value = checked
+                            }
                             UsagePermissionRow(context)
                         }
                         1 -> {

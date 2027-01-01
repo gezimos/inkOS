@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">计为在线时间的应用</string>
     <string name="desc_screen_time_unlocks">显示解锁次数</string>
     <string name="desc_default_view">最近使用默认打开的列表</string>
+    <string name="recents_entry">最近使用图标</string>
+    <string name="desc_recents_entry">独立的应用入口</string>
     <string name="desc_most_used_unit">以时间、金钱或咖啡显示使用量</string>
     <string name="desc_currency_symbol">费用旁显示的符号</string>
     <string name="desc_hourly_rate">你一小时时间的价值</string>

@@ -1200,6 +1200,8 @@
     <string name="desc_online_apps">Apps die als onlinetijd tellen</string>
     <string name="desc_screen_time_unlocks">Tonen hoe vaak je ontgrendelt</string>
     <string name="desc_default_view">Welke lijst Recent als eerste toont</string>
+    <string name="recents_entry">App-icoon Recent</string>
+    <string name="desc_recents_entry">Aparte app-vermelding</string>
     <string name="desc_most_used_unit">Gebruik tonen als tijd, geld of koffie</string>
     <string name="desc_currency_symbol">Symbool bij de kosten</string>
     <string name="desc_hourly_rate">Wat een uur van je tijd waard is</string>

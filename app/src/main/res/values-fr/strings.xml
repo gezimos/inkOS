@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">Apps comptées comme temps en ligne</string>
     <string name="desc_screen_time_unlocks">Afficher combien de fois vous déverrouillez</string>
     <string name="desc_default_view">Liste affichée à l\'ouverture des Récents</string>
+    <string name="recents_entry">Icône Récents</string>
+    <string name="desc_recents_entry">Entrée d\'app séparée</string>
     <string name="desc_most_used_unit">Afficher l\'usage en temps, argent ou café</string>
     <string name="desc_currency_symbol">Symbole affiché avec les coûts</string>
     <string name="desc_hourly_rate">Valeur d\'une heure de votre temps</string>

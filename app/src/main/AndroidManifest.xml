@@ -91,6 +91,138 @@
                 android:value="true" />
         </activity>
 
+        <activity-alias
+            android:name="com.github.gezimos.inkos.RecentsEntry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_recents_short"
+            android:targetActivity="com.github.gezimos.inkos.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name="com.github.gezimos.inkos.PageShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity-alias
+            android:name="com.github.gezimos.inkos.shortcut.AppDrawer"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_app_drawer_short"
+            android:targetActivity="com.github.gezimos.inkos.PageShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="page_action"
+                android:value="com.github.gezimos.inkos.action.OPEN_APP_DRAWER" />
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.github.gezimos.inkos.shortcut.Letters"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_letters_short"
+            android:targetActivity="com.github.gezimos.inkos.PageShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="page_action"
+                android:value="com.github.gezimos.inkos.action.OPEN_NOTIFICATIONS" />
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.github.gezimos.inkos.shortcut.SimpleTray"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_simple_tray_short"
+            android:targetActivity="com.github.gezimos.inkos.PageShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="page_action"
+                android:value="com.github.gezimos.inkos.action.OPEN_SIMPLE_TRAY" />
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.github.gezimos.inkos.shortcut.Hub"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_hub_short"
+            android:targetActivity="com.github.gezimos.inkos.PageShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="page_action"
+                android:value="com.github.gezimos.inkos.action.OPEN_HUB" />
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.github.gezimos.inkos.shortcut.Recents"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_recents_short"
+            android:targetActivity="com.github.gezimos.inkos.PageShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="page_action"
+                android:value="com.github.gezimos.inkos.action.OPEN_RECENTS" />
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.github.gezimos.inkos.shortcut.Widgets"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_widgets_short"
+            android:targetActivity="com.github.gezimos.inkos.PageShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="page_action"
+                android:value="com.github.gezimos.inkos.action.OPEN_WIDGETS" />
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.github.gezimos.inkos.shortcut.Settings"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/shortcut_settings_short"
+            android:targetActivity="com.github.gezimos.inkos.PageShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="page_action"
+                android:value="com.github.gezimos.inkos.action.OPEN_SETTINGS" />
+        </activity-alias>
+
         <activity
             android:name="com.github.gezimos.inkos.CrashReportActivity"
             android:enabled="true"
@@ -108,11 +240,6 @@
             <!-- Handle modern pin shortcut requests (API 26+) -->
             <intent-filter>
                 <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
-            </intent-filter>
-            <!-- Handle legacy shortcut creation -->
-            <intent-filter>
-                <action android:name="android.intent.action.CREATE_SHORTCUT" />
-                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <!-- Handle legacy INSTALL_SHORTCUT broadcasts -->
             <intent-filter>

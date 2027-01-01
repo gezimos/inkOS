@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">온라인 시간으로 계산할 앱</string>
     <string name="desc_screen_time_unlocks">잠금 해제 횟수 표시</string>
     <string name="desc_default_view">최근 항목이 처음 여는 목록</string>
+    <string name="recents_entry">최근 앱 아이콘</string>
+    <string name="desc_recents_entry">별도의 앱 항목</string>
     <string name="desc_most_used_unit">사용량을 시간, 돈, 커피로 표시</string>
     <string name="desc_currency_symbol">비용과 함께 표시할 기호</string>
     <string name="desc_hourly_rate">내 시간 1시간의 가치</string>

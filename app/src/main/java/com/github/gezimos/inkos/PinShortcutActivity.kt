@@ -13,7 +13,7 @@ import com.github.gezimos.inkos.helper.apps.PinnedShortcutUtility
  * Activity that handles incoming shortcut pin requests from other apps.
  * 
  * This handles two types of requests:
- * 1. Legacy ACTION_CREATE_SHORTCUT intents (deprecated but still used)
+ * 1. Legacy INSTALL_SHORTCUT intents (deprecated but still used)
  * 2. LauncherApps.PinItemRequest (API 26+) for modern pinning
  */
 class PinShortcutActivity : AppCompatActivity() {
@@ -47,11 +47,6 @@ class PinShortcutActivity : AppCompatActivity() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             intent.action == LauncherApps.ACTION_CONFIRM_PIN_SHORTCUT -> {
                 handlePinShortcutRequest()
-            }
-            
-            // Handle legacy shortcut creation
-            intent.action == Intent.ACTION_CREATE_SHORTCUT -> {
-                handleLegacyShortcut(intent)
             }
             
             intent.action == "com.android.launcher.action.INSTALL_SHORTCUT" -> {
@@ -129,70 +124,6 @@ class PinShortcutActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Log.e(TAG, "Error handling pin shortcut request", e)
             showShortToast(getString(R.string.toast_shortcut_pin_error))
-        }
-        
-        finish()
-    }
-    
-    /**
-     * Handle legacy ACTION_CREATE_SHORTCUT intent.
-     * This is the old way apps requested shortcuts before API 26.
-     */
-    private fun handleLegacyShortcut(intent: Intent) {
-        try {
-            // Extract shortcut info from the intent extras
-            val shortcutIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT, Intent::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT)
-            }
-            
-            val shortcutName = intent.getStringExtra(Intent.EXTRA_SHORTCUT_NAME) ?: getString(R.string.default_shortcut_name)
-
-            if (shortcutIntent != null) {
-                val packageName = shortcutIntent.`package`
-                    ?: shortcutIntent.component?.packageName
-                    ?: "unknown"
-
-                // Generate a unique ID for this shortcut
-                val shortcutId = "legacy_${System.currentTimeMillis()}"
-                
-                Log.d(TAG, "Legacy shortcut creation: $packageName/$shortcutId ($shortcutName)")
-                
-                // Store as a pinned shortcut
-                val added = PinnedShortcutUtility.addPinnedShortcut(
-                    context = this,
-                    packageName = packageName,
-                    shortcutId = shortcutId,
-                    label = shortcutName
-                )
-                
-                if (added) {
-                    showShortToast(getString(R.string.toast_shortcut_added, shortcutName))
-                    
-                    // Notify refresh
-                    try {
-                        val appsRepo = com.github.gezimos.inkos.data.repository.AppsRepository.getInstance(application)
-                        appsRepo.onPackageChanged()
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Failed to refresh app list", e)
-                    }
-                    
-                    // Set result OK for the requesting app
-                    setResult(RESULT_OK)
-                } else {
-                    showShortToast(getString(R.string.toast_shortcut_exists))
-                    setResult(RESULT_CANCELED)
-                }
-            } else {
-                Log.w(TAG, "No shortcut intent found in legacy shortcut request")
-                setResult(RESULT_CANCELED)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error handling legacy shortcut", e)
-            showShortToast(getString(R.string.toast_shortcut_create_error))
-            setResult(RESULT_CANCELED)
         }
         
         finish()

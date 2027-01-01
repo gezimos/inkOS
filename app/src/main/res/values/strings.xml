@@ -1354,6 +1354,8 @@
     <string name="desc_online_apps">Apps that count as online time</string>
     <string name="desc_screen_time_unlocks">Show how often you unlock</string>
     <string name="desc_default_view">Which list Recents opens on</string>
+    <string name="recents_entry">Recents App Icon</string>
+    <string name="desc_recents_entry">Separate app entry</string>
     <string name="desc_most_used_unit">Show usage as time, money or coffee</string>
     <string name="desc_currency_symbol">Symbol shown with costs</string>
     <string name="desc_hourly_rate">What an hour of your time is worth</string>

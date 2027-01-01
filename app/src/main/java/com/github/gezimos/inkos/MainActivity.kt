@@ -450,6 +450,25 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun pageFor(intent: Intent?): Int? {
+        if (com.github.gezimos.inkos.helper.apps.RecentsEntry.isLaunch(intent)) return R.id.recentsFragment
+        return when (intent?.action) {
+            Constants.ACTION_OPEN_APP_DRAWER -> R.id.appListFragment
+            Constants.ACTION_OPEN_NOTIFICATIONS -> R.id.lettersFragment
+            Constants.ACTION_OPEN_SIMPLE_TRAY -> R.id.simpleTrayFragment
+            Constants.ACTION_OPEN_HUB -> R.id.hubFragment
+            Constants.ACTION_OPEN_RECENTS -> R.id.recentsFragment
+            Constants.ACTION_OPEN_WIDGETS -> R.id.widgetsFragment
+            Constants.ACTION_OPEN_SETTINGS -> R.id.settingsFragment
+            else -> null
+        }
+    }
+
+    private fun openPage(page: Int) {
+        if (navController.currentDestination?.id == page) return
+        try { navController.navigate(page) } catch (_: Exception) {}
+    }
+
     override fun onNewIntent(intent: Intent) {
         if (isOnboarding()) return
         super.onNewIntent(intent)
@@ -458,35 +477,9 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (!::navController.isInitialized) return
-        when (intent.action) {
-            Constants.ACTION_OPEN_APP_DRAWER -> {
-                try { navController.navigate(R.id.appListFragment) } catch (_: Exception) {}
-                return
-            }
-            Constants.ACTION_OPEN_NOTIFICATIONS -> {
-                try { navController.navigate(R.id.lettersFragment) } catch (_: Exception) {}
-                return
-            }
-            Constants.ACTION_OPEN_SIMPLE_TRAY -> {
-                try { navController.navigate(R.id.simpleTrayFragment) } catch (_: Exception) {}
-                return
-            }
-            Constants.ACTION_OPEN_HUB -> {
-                try { navController.navigate(R.id.hubFragment) } catch (_: Exception) {}
-                return
-            }
-            Constants.ACTION_OPEN_RECENTS -> {
-                try { navController.navigate(R.id.recentsFragment) } catch (_: Exception) {}
-                return
-            }
-            Constants.ACTION_OPEN_WIDGETS -> {
-                try { navController.navigate(R.id.widgetsFragment) } catch (_: Exception) {}
-                return
-            }
-            Constants.ACTION_OPEN_SETTINGS -> {
-                try { navController.navigate(R.id.settingsFragment) } catch (_: Exception) {}
-                return
-            }
+        pageFor(intent)?.let {
+            openPage(it)
+            return
         }
         if (intent.action == Intent.ACTION_MAIN) {
             backToHomeScreen()
@@ -661,6 +654,8 @@ class MainActivity : AppCompatActivity() {
         } else if (prefs.updateNoticePending) {
             prefs.updateNoticePending = false
             navController.navigate(R.id.updateFragment)
+        } else if (savedInstanceState == null) {
+            pageFor(intent)?.let { openPage(it) }
         }
 
 

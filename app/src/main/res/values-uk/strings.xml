@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">Застосунки, що рахуються як час онлайн</string>
     <string name="desc_screen_time_unlocks">Показувати, як часто ви розблоковуєте</string>
     <string name="desc_default_view">Який список відкривається в нещодавніх</string>
+    <string name="recents_entry">Значок нещодавніх</string>
+    <string name="desc_recents_entry">Окремий пункт застосунку</string>
     <string name="desc_most_used_unit">Показувати використання як час, гроші чи каву</string>
     <string name="desc_currency_symbol">Символ поруч із вартістю</string>
     <string name="desc_hourly_rate">Скільки коштує година вашого часу</string>

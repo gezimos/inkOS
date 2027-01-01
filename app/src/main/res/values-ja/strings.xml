@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">オンライン時間として数えるアプリ</string>
     <string name="desc_screen_time_unlocks">ロック解除の回数を表示</string>
     <string name="desc_default_view">最近使用で最初に開くリスト</string>
+    <string name="recents_entry">最近のアプリアイコン</string>
+    <string name="desc_recents_entry">独立したアプリ項目</string>
     <string name="desc_most_used_unit">使用量を時間、お金、コーヒーで表示</string>
     <string name="desc_currency_symbol">費用と一緒に表示する記号</string>
     <string name="desc_hourly_rate">あなたの1時間の価値</string>

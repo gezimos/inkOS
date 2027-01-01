@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">Apps que cuentan como tiempo en línea</string>
     <string name="desc_screen_time_unlocks">Mostrar cuántas veces desbloqueas</string>
     <string name="desc_default_view">Qué lista abre Recientes</string>
+    <string name="recents_entry">Icono de Recientes</string>
+    <string name="desc_recents_entry">Entrada de app separada</string>
     <string name="desc_most_used_unit">Mostrar el uso como tiempo, dinero o café</string>
     <string name="desc_currency_symbol">Símbolo que se muestra con los costes</string>
     <string name="desc_hourly_rate">Lo que vale una hora de tu tiempo</string>

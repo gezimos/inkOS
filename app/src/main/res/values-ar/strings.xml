@@ -1314,6 +1314,8 @@
     <string name="desc_online_apps">التطبيقات التي تُحسب وقتًا متصلًا</string>
     <string name="desc_screen_time_unlocks">عرض عدد مرات فتح القفل</string>
     <string name="desc_default_view">القائمة التي تُفتح عليها الأخيرة</string>
+    <string name="recents_entry">أيقونة تطبيق الأخيرة</string>
+    <string name="desc_recents_entry">إدخال تطبيق منفصل</string>
     <string name="desc_most_used_unit">عرض الاستخدام كوقت أو مال أو قهوة</string>
     <string name="desc_currency_symbol">الرمز المعروض مع التكاليف</string>
     <string name="desc_hourly_rate">قيمة ساعة من وقتك</string>
