@@ -28,7 +28,7 @@ It works well with these minimal/dumbphone devices:
 - LightPhone 3 (tested on emulator)
 - QIN F22
 - Cat S22 flip
-
+- DOOV R77 Pro
 
 # Downloading
 
