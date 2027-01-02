@@ -2,8 +2,24 @@
 
 ## v0.8 - In development
 
+### Clock & Date
+- **Clock spacing follows the font weight.** Thin clocks no longer have wide gaps between the digits.
+
+### App Drawer
+- **Cloned and work apps have their own name.** Rename one to remove the ^ mark. The main app keeps its name.
+- **Fixed Lock in the app drawer on phones without a fingerprint.** Tapping Lock did nothing there. It now asks for your PIN, pattern or password.
+- Shortcuts from the same app stay separate in Edit Favorites and Hidden Apps.
+- Hide Home Apps no longer hides them when you choose an app for a gesture or key.
+- D-pad Up from a short last page goes to the end of the page before it, in Recents too.
+
+### Gestures & Keys
+- **Page shortcuts for other apps**, such as Key Mapper: App Drawer, Letters, SimpleTray, Hub, Recents, Widgets and inkOS Settings.
+- **Recents App Icon.** Show Recents as its own app. Off by default.
+- **Page keys** turn pages in Settings. Volume keys do too when set to Next Page or Previous Page.
+
 ### Look & Feel
 - **Android wallpapers set outside inkOS now show on home**, live ones too. Thanks to Nicolae G (#134).
+- Text Shadow is off on Android 12.0, where it kept the old page on screen.
 
 ## v0.7 - December 2026
 
