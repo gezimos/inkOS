@@ -102,7 +102,7 @@ fun Modifier.pageBackground(color: Color, opacity: Int): Modifier {
 
 @Composable
 fun Modifier.textShadow(): Modifier {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S_V2) return this
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
     var enabled by remember { mutableStateOf(prefs.textShadowEnabled) }
