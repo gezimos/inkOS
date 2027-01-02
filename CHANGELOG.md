@@ -4,6 +4,7 @@
 
 ### Clock & Date
 - **Clock spacing follows the font weight.** Thin clocks no longer have wide gaps between the digits.
+- Fixed the tiny clock in the Woods theme.
 
 ### App Drawer
 - **Cloned and work apps have their own name.** Rename one to remove the ^ mark. The main app keeps its name.

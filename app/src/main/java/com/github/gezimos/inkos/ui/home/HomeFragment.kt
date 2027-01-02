@@ -607,7 +607,7 @@ class HomeFragmentCompose : Fragment() {
                             ),
                             onHomeAppsBoundsChanged = {
                                 homeAppsBoundsState.value = it
-                                it?.let { bounds -> viewModel.updateHomeLayout(appsTopPx = bounds.top) }
+                                it?.let { bounds -> viewModel.updateHomeLayout(appsTopPx = if (bounds.isEmpty) -1f else bounds.top) }
                             },
                             onHeaderTopChanged = { viewModel.updateHomeLayout(headerTopPx = it) },
                             onBottomWidgetHeightChanged = { viewModel.updateBottomWidgetHeightPx(it) }
