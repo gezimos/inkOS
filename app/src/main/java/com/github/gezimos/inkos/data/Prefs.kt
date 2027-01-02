@@ -533,9 +533,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         if (fileName == PREFS_FILENAME) registerSharedListenerOnce()
         if (Shared.seededFiles.add(fileName)) {
             if (!prefs.contains(BACKGROUND_OPACITY)) {
-                // A live wallpaper is already active on a fresh install: don't hide it behind a solid background
-                val live = try { android.app.WallpaperManager.getInstance(context).wallpaperInfo != null } catch (_: Exception) { false }
-                prefs.edit { putInt(BACKGROUND_OPACITY, if (live) 0 else 255) }
+                prefs.edit { putInt(BACKGROUND_OPACITY, 255) }
             }
             if (!prefs.contains(DARK_TEXT_COLOR)) {
                 prefs.edit { putInt(DARK_TEXT_COLOR, android.graphics.Color.WHITE) }

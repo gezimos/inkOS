@@ -162,7 +162,6 @@ class WallpaperUtility(private val context: Context) {
             }
 
             screenSizedBitmap.recycle()
-            // Remembered so MainActivity does not treat this change as one made outside inkOS
             Prefs(context).lastSystemWallpaperId = wallpaperManager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
 
             true

@@ -699,16 +699,15 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    // Same cleanup as setting an Android wallpaper from inside inkOS, for wallpapers set elsewhere
-    // (e.g. live wallpapers, which can only be set through the system picker).
     private fun revealExternallySetWallpaper() {
-        val wm = WallpaperManager.getInstance(this)
-        val id = wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+        val id = WallpaperManager.getInstance(this).getWallpaperId(WallpaperManager.FLAG_SYSTEM)
         val last = prefs.lastSystemWallpaperId
+        if (id == last) return
         prefs.lastSystemWallpaperId = id
-        // A new id means it was changed outside inkOS; the first run only records it
-        if (last == -1 || id == last) return
-        prefs.apply { inkosWallpaperPath = null; inkosWallpaperResourceId = 0; if (backgroundOpacity == 255) backgroundOpacity = 0 }
+        if (last == -1) return
+        prefs.inkosWallpaperPath = null
+        prefs.inkosWallpaperResourceId = 0
+        if (prefs.backgroundOpacity == 255) prefs.backgroundOpacity = 0
     }
 
     override fun onResume() {
