@@ -156,6 +156,7 @@ private const val ICON_SHAPE = "ICON_SHAPE"
 private const val ICON_TINT_CONTRAST = "ICON_TINT_CONTRAST"
 private const val SELECTED_ICON_PACK_PACKAGE = "SELECTED_ICON_PACK_PACKAGE"
 private const val INKOS_WALLPAPER_PATH = "INKOS_WALLPAPER_PATH"
+private const val LAST_SYSTEM_WALLPAPER_ID = "LAST_SYSTEM_WALLPAPER_ID"
 private const val INKOS_WALLPAPER_RESOURCE_ID = "INKOS_WALLPAPER_RESOURCE_ID"
 private const val BACKUP_WALLPAPER_NAME = "BACKUP_WALLPAPER_NAME"
 const val INKOS_WALLPAPER_VERSION = "INKOS_WALLPAPER_VERSION"
@@ -532,7 +533,9 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         if (fileName == PREFS_FILENAME) registerSharedListenerOnce()
         if (Shared.seededFiles.add(fileName)) {
             if (!prefs.contains(BACKGROUND_OPACITY)) {
-                prefs.edit { putInt(BACKGROUND_OPACITY, 255) }
+                // A live wallpaper is already active on a fresh install: don't hide it behind a solid background
+                val live = try { android.app.WallpaperManager.getInstance(context).wallpaperInfo != null } catch (_: Exception) { false }
+                prefs.edit { putInt(BACKGROUND_OPACITY, if (live) 0 else 255) }
             }
             if (!prefs.contains(DARK_TEXT_COLOR)) {
                 prefs.edit { putInt(DARK_TEXT_COLOR, android.graphics.Color.WHITE) }
@@ -1007,6 +1010,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_ID)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_NAME)
         all.remove(Constants.PrefKeys.EVENTS_CALENDAR_IDS)
+        all.remove(LAST_SYSTEM_WALLPAPER_ID)
         com.github.gezimos.inkos.helper.wallpaper.WallpaperUtility(context).presetName(inkosWallpaperResourceId)?.let { all[BACKUP_WALLPAPER_NAME] = it }
         return Gson().toJson(all)
     }
@@ -1019,7 +1023,7 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             val pm = context.packageManager
             wallpaperName = all.remove(BACKUP_WALLPAPER_NAME) as? String
             for ((key, value) in all) {
-                if (key in deprecatedImportKeys) continue
+                if (key in deprecatedImportKeys || key == LAST_SYSTEM_WALLPAPER_ID) continue
                 if (key == "allowed_notification_apps" || key == "allowed_badge_notification_apps" ||
                     key == HIDDEN_APPS || key == LOCKED_APPS ||
                     key == SCREEN_TIME_ONLINE_APPS
@@ -2570,6 +2574,10 @@ class Prefs(val context: Context, private val fileName: String = PREFS_FILENAME)
             putString(INKOS_WALLPAPER_PATH, value)
             putLong(INKOS_WALLPAPER_VERSION, System.currentTimeMillis())
         }
+
+    var lastSystemWallpaperId: Int
+        get() = prefs.getInt(LAST_SYSTEM_WALLPAPER_ID, -1)
+        set(value) = prefs.edit { putInt(LAST_SYSTEM_WALLPAPER_ID, value) }
 
     var inkosWallpaperResourceId: Int
         get() = prefs.getInt(INKOS_WALLPAPER_RESOURCE_ID, 0)
