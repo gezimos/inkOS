@@ -8,6 +8,7 @@
 
 ### App Drawer
 - **Cloned and work apps have their own name.** Rename one to remove the ^ mark. The main app keeps its name.
+- **Renamed apps show their original name** in the long-press menu.
 - **Fixed Lock in the app drawer on phones without a fingerprint.** Tapping Lock did nothing there. It now asks for your PIN, pattern or password.
 - **Change Icon works for shortcuts**, including web apps from EinkBro or Chrome. Each one keeps its own icon. Needs an icon pack.
 - Shortcuts from the same app stay separate in Edit Favorites and Hidden Apps.

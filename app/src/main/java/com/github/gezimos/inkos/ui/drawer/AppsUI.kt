@@ -1532,7 +1532,7 @@ fun AppContextMenuSheet(
 
     val deleteOrUnpinIcon = if (appTypeFlags.isPinnedShortcut || appTypeFlags.isAppShortcut)
         Icons.Rounded.PushPin else Icons.Rounded.Delete
-    val displayName = app.displayName
+    val displayName = if (app.label != app.activityLabel) "${app.activityLabel} / ${app.displayName}" else app.displayName
 
     val actions = buildList {
         if (menuItemsEnabled[0]) add(AppSheetAction(
