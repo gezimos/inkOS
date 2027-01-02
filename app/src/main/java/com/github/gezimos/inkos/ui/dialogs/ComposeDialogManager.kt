@@ -429,7 +429,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
     ) {
         val prefs = Prefs(context)
         val pack = prefs.selectedIconPackPackage
-        val canChangeIcon = prefs.iconSourceMode == 3 && pack.isNotBlank() && app.shortcutId == null
+        val canChangeIcon = prefs.iconSourceMode == 3 && pack.isNotBlank()
         val folderId = AppFolders.idOf(app.activityPackage)
         val folderContext = flag == AppDrawerFlag.LaunchApp || flag == AppDrawerFlag.AppFolder
         val key = AppFolders.keyOf(app)
@@ -562,6 +562,7 @@ class ComposeDialogManager(val context: Context, val activity: Activity) {
             IconPickerSheet(
                 appLabel = app.customLabel.ifEmpty { app.label },
                 packageName = app.activityPackage,
+                shortcutId = app.shortcutId,
                 packPackage = packPackage,
                 onDismiss = sheetHost::dismiss
             )

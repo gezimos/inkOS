@@ -1,5 +1,6 @@
 package com.github.gezimos.inkos.helper.apps
 
+import com.github.gezimos.inkos.helper.icon.IconOverrides
 import com.github.gezimos.inkos.helper.icon.IconUtility
 import com.github.gezimos.inkos.helper.system.getShortcutAsAppListItem
 import com.github.gezimos.inkos.helper.system.getUserHandleFromString
@@ -117,6 +118,7 @@ object PinnedShortcutUtility {
             }
             // Also remove any custom alias for this shortcut
             prefs.removeAppAlias(prefs.aliasId(packageName, shortcutId, userHandle))
+            if (IconOverrides.get(packageName, shortcutId) != null) IconOverrides.set(context, packageName, null, shortcutId)
             
             unpinFromSystem(context, packageName, shortcutId, userHandle)
             

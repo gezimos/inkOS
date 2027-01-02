@@ -26,11 +26,15 @@ object IconOverrides {
         }.toMap()
     }
 
-    fun get(packageName: String): Override? = overrides[packageName]
+    private fun keyOf(packageName: String, shortcutId: String?): String =
+        if (shortcutId == null) packageName else "$packageName|$shortcutId"
 
-    fun set(context: Context, packageName: String, override: Override?) {
-        Prefs(context).setIconOverride(packageName, override?.encode())
-        overrides = if (override == null) overrides - packageName else overrides + (packageName to override)
+    fun get(packageName: String, shortcutId: String? = null): Override? = overrides[keyOf(packageName, shortcutId)]
+
+    fun set(context: Context, packageName: String, override: Override?, shortcutId: String? = null) {
+        val key = keyOf(packageName, shortcutId)
+        Prefs(context).setIconOverride(key, override?.encode())
+        overrides = if (override == null) overrides - key else overrides + (key to override)
         IconUtility.evictPackage(context, packageName)
         version++
     }

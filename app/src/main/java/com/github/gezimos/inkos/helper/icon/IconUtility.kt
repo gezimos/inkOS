@@ -255,18 +255,22 @@ object IconUtility {
         val shapeSuffix = if ((iconSourceMode == 5 || iconSourceMode == 6) && iconShapeId >= 0) ":s$iconShapeId" else ""
         val contrastSuffix = if (iconSourceMode == 4) ":c${(tintContrast * 10f).toInt()}" else ""
         val bgSuffix = if (iconSourceMode == 6) ":b$bgArgb" else ""
-        val overrideSuffix = if (iconSourceMode == 3 && shortcutId == null) IconOverrides.get(packageName)?.let { ":o${it.encode()}" }.orEmpty() else ""
+        val overrideSuffix = if (iconSourceMode == 3) overrideFor(packageName, shortcutId, isSynth)?.let { ":o${it.encode()}" }.orEmpty() else ""
         return if (shortcutId != null && !isSynth) {
             when (iconSourceMode) {
                 4 -> "shortcut:mono:$tintArgb:$packageName:$shortcutId:$selectedIconPackPackage:$sizePx$contrastSuffix"
                 5 -> "shortcut:minimal:$tintArgb:$packageName:$shortcutId:$selectedIconPackPackage:$sizePx$shapeSuffix"
                 6 -> "shortcut:filled:$tintArgb:$packageName:$shortcutId:$selectedIconPackPackage:$sizePx$shapeSuffix$bgSuffix"
-                else -> "shortcut:$packageName:$shortcutId:$iconSourceMode:$selectedIconPackPackage:$sizePx"
+                else -> "shortcut:$packageName:$shortcutId:$iconSourceMode:$selectedIconPackPackage:$sizePx" +
+                    if (overrideSuffix.isEmpty()) "" else "$overrideSuffix:$tintArgb"
             }
         } else {
             buildCacheKey(packageName, iconSourceMode, sizePx, isSynth, selectedIconPackPackage, activityClass, userHandle, tintArgb) + shapeSuffix + contrastSuffix + bgSuffix + overrideSuffix
         }
     }
+
+    private fun overrideFor(packageName: String, shortcutId: String?, isSynth: Boolean): IconOverrides.Override? =
+        IconOverrides.get(packageName, shortcutId) ?: if (isSynth) IconOverrides.get(packageName) else null
 
     fun loadAppIcon(
         context: Context,
@@ -299,7 +303,7 @@ object IconUtility {
             when {
                 isSynth -> {
                     val themedPack = iconSourceMode == 3 && tintArgb != 0
-                    val override = if (iconSourceMode == 3) IconOverrides.get(packageName) else null
+                    val override = if (iconSourceMode == 3) overrideFor(packageName, shortcutId, true) else null
                     val overrideIcon = override?.let { IconPackUtility.getPackDrawable(context, it.packPackage, it.drawableName) }
                         ?: if (themedPack) {
                             lawniconsGenericName(packageName)
@@ -369,8 +373,11 @@ object IconUtility {
                         if (iconSourceMode == 6 && isPinned && sil != null) invertToFilledTile(sil, sizePx, tintArgb, bgArgb, iconShapeId) else sil
                     } else {
                         val raw = if (iconSourceMode == 3) {
-                            IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName)
-                                ?.let { drawableToBitmap(it, sizePx) }
+                            IconOverrides.get(packageName, shortcutId)
+                                ?.let { IconPackUtility.getPackDrawable(context, it.packPackage, it.drawableName) }
+                                ?.let { packIconBitmap(it, sizePx, tintArgb) }
+                                ?: IconPackUtility.getIconFromPack(context, selectedIconPackPackage, packageName)
+                                    ?.let { drawableToBitmap(it, sizePx) }
                                 ?: getShortcutIconBitmap(context, packageName, shortcutId!!, userHandle, sizePx)
                                 ?: getFullAppIconBitmap(context, packageName, sizePx, activityClass, userHandle)
                         } else {

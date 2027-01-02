@@ -8,6 +8,7 @@
 ### App Drawer
 - **Cloned and work apps have their own name.** Rename one to remove the ^ mark. The main app keeps its name.
 - **Fixed Lock in the app drawer on phones without a fingerprint.** Tapping Lock did nothing there. It now asks for your PIN, pattern or password.
+- **Change Icon works for shortcuts**, including web apps from EinkBro or Chrome. Each one keeps its own icon. Needs an icon pack.
 - Shortcuts from the same app stay separate in Edit Favorites and Hidden Apps.
 - Hide Home Apps no longer hides them when you choose an app for a gesture or key.
 - D-pad Up from a short last page goes to the end of the page before it, in Recents too.

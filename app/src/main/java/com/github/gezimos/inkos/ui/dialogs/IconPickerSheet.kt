@@ -59,6 +59,7 @@ import kotlinx.coroutines.withContext
 fun IconPickerSheet(
     appLabel: String,
     packageName: String,
+    shortcutId: String?,
     packPackage: String,
     onDismiss: () -> Unit
 ) {
@@ -83,11 +84,11 @@ fun IconPickerSheet(
             matches + rest
         }
     }
-    val hasOverride = remember { IconOverrides.get(packageName) != null }
+    val hasOverride = remember { IconOverrides.get(packageName, shortcutId) != null }
     val focusManager = LocalFocusManager.current
     fun pickFirst() {
         val first = filtered.firstOrNull() ?: return
-        IconOverrides.set(context, packageName, IconOverrides.Override(packPackage, first))
+        IconOverrides.set(context, packageName, IconOverrides.Override(packPackage, first), shortcutId)
         onDismiss()
     }
     val cellPx = with(LocalDensity.current) { 40.dp.roundToPx() }
@@ -99,7 +100,7 @@ fun IconPickerSheet(
                 title = stringResource(R.string.reset_icon),
                 imageVector = Icons.Rounded.Restore,
                 onClick = {
-                    IconOverrides.set(context, packageName, null)
+                    IconOverrides.set(context, packageName, null, shortcutId)
                     onDismiss()
                 },
                 horizontalPadding = 0.dp,
@@ -156,7 +157,7 @@ fun IconPickerSheet(
                         .size(56.dp)
                         .then(if (focused) Modifier.border(2.dp, Theme.colors.text, RoundedCornerShape(6.dp)) else Modifier)
                         .clickable(interactionSource = interaction, indication = null) {
-                            IconOverrides.set(context, packageName, IconOverrides.Override(packPackage, name))
+                            IconOverrides.set(context, packageName, IconOverrides.Override(packPackage, name), shortcutId)
                             onDismiss()
                         },
                     contentAlignment = Alignment.Center
