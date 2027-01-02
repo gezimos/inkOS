@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8 - In development
+
+### Look & Feel
+- **Android wallpapers set outside inkOS now show on home**, live ones too. Thanks to Nicolae G (#134).
+
 ## v0.7 - December 2026
 
 ### Home Screen
