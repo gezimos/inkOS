@@ -2,6 +2,7 @@ package com.github.gezimos.inkos
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.WallpaperManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -701,6 +702,18 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    // Same cleanup as setting an Android wallpaper from inside inkOS, for wallpapers set elsewhere
+    // (e.g. live wallpapers, which can only be set through the system picker).
+    private fun revealExternallySetWallpaper() {
+        val wm = WallpaperManager.getInstance(this)
+        val id = wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+        val last = prefs.lastSystemWallpaperId
+        prefs.lastSystemWallpaperId = id
+        // A new id means it was changed outside inkOS; the first run only records it
+        if (last == -1 || id == last) return
+        prefs.apply { inkosWallpaperPath = null; inkosWallpaperResourceId = 0; if (backgroundOpacity == 255) backgroundOpacity = 0 }
+    }
+
     override fun onResume() {
         super.onResume()
 
@@ -735,6 +748,8 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {}
 
             try { maybeRequestMuditaBadgePermissions() } catch (_: Exception) {}
+
+            try { revealExternallySetWallpaper() } catch (_: Exception) {}
         } catch (_: Exception) {}
 
         if (prefs.showNavigationBar) {
